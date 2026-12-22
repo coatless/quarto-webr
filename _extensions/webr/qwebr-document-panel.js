@@ -184,11 +184,14 @@ class QwebrPanel {
       try {
         failed = (await qwebrExecuteCode(editor ? editor.getValue() : cell.code, cell.id, cell.options)).error;
       } finally {
-        if (failed) this.queue = [];
+        // Also when webR itself fails, which throws.
+        if (failed) {
+          this.queue = [];
+          this.stoppedAt = cell;
+          this.update();
+        }
       }
-      if (failed) this.stoppedAt = cell;
     }
-    this.update();
   }
 
   phaseOf(cell) {
