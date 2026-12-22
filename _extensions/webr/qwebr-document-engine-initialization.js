@@ -44,53 +44,105 @@ async function qwebrProcessRPackagesWithStatus(packages, processType) {
 // Start a timer
 const initializeWebRTimerStart = performance.now();
 
-// Encase with a dynamic import statement
-globalThis.qwebrInstance = import(qwebrCustomizedWebROptions.baseURL + "webr.mjs").then(
-  async ({ WebR, ChannelType }) => {
-    // Populate WebR options with defaults or new values based on `webr` meta
-    globalThis.mainWebR = new WebR(qwebrCustomizedWebROptions);
+// webR's own script, which a restart uses again
+const qwebrModule = import(qwebrCustomizedWebROptions.baseURL + "webr.mjs");
 
-    // Initialization WebR
-    await mainWebR.init();
+// Function to start webR with the packages the document asks for
+async function qwebrStartWebR() {
+  const { WebR } = await qwebrModule;
 
-    // Setup a shelter
-    globalThis.mainWebRCodeShelter = await new mainWebR.Shelter();
+  // Populate WebR options with defaults or new values based on `webr` meta
+  globalThis.mainWebR = new WebR(qwebrCustomizedWebROptions);
 
-    // Setup a pager to allow processing help documentation
-    await mainWebR.evalRVoid('webr::pager_install()');
+  // Initialization WebR
+  await mainWebR.init();
 
-    // Setup a viewer to allow processing htmlwidgets.
-    // This might not be available in old webr version
-    await mainWebR.evalRVoid('try({ webr::viewer_install() })');
+  // Setup a shelter
+  globalThis.mainWebRCodeShelter = await new mainWebR.Shelter();
 
-    // Override the existing install.packages() to use webr::install()
-    await mainWebR.evalRVoid('webr::shim_install()');
+  // Setup a pager to allow processing help documentation
+  await mainWebR.evalRVoid('webr::pager_install()');
 
-    // Specify the repositories to pull from
-    // Note: webR does not use the `repos` option, but instead uses `webr_pkg_repos`
-    // inside of `install()`. However, other R functions still pull from `repos`.
-    await mainWebR.evalRVoid(`
-      options(
-        webr_pkg_repos = c(${qwebrPackageRepoURLS.map(repoURL => `'${repoURL}'`).join(',')}),
-        repos = c(${qwebrPackageRepoURLS.map(repoURL => `'${repoURL}'`).join(',')})
-      )
-    `);
+  // Setup a viewer to allow processing htmlwidgets.
+  // This might not be available in old webr version
+  await mainWebR.evalRVoid('try({ webr::viewer_install() })');
 
-    // Check to see if any packages need to be installed
-    if (qwebrSetupRPackages) {
-      // Obtain only a unique list of packages
-      const uniqueRPackageList = Array.from(new Set(qwebrInstallRPackagesList));
+  // Override the existing install.packages() to use webr::install()
+  await mainWebR.evalRVoid('webr::shim_install()');
 
-      // Install R packages one at a time (either silently or with a status update)
-      await qwebrProcessRPackagesWithStatus(uniqueRPackageList, 'install');
+  // Specify the repositories to pull from
+  // Note: webR does not use the `repos` option, but instead uses `webr_pkg_repos`
+  // inside of `install()`. However, other R functions still pull from `repos`.
+  await mainWebR.evalRVoid(`
+    options(
+      webr_pkg_repos = c(${qwebrPackageRepoURLS.map(repoURL => `'${repoURL}'`).join(',')}),
+      repos = c(${qwebrPackageRepoURLS.map(repoURL => `'${repoURL}'`).join(',')})
+    )
+  `);
 
-      if (qwebrAutoloadRPackages) {
-        // Load R packages one at a time (either silently or with a status update)
-        await qwebrProcessRPackagesWithStatus(uniqueRPackageList, 'load');
-      }
+  // Check to see if any packages need to be installed
+  if (qwebrSetupRPackages) {
+    // Obtain only a unique list of packages
+    const uniqueRPackageList = Array.from(new Set(qwebrInstallRPackagesList));
+
+    // Install R packages one at a time (either silently or with a status update)
+    await qwebrProcessRPackagesWithStatus(uniqueRPackageList, 'install');
+
+    if (qwebrAutoloadRPackages) {
+      // Load R packages one at a time (either silently or with a status update)
+      await qwebrProcessRPackagesWithStatus(uniqueRPackageList, 'load');
     }
   }
-);
+}
+
+globalThis.qwebrInstance = qwebrStartWebR();
+
+// The setup cells that have run, which R needs again after a restart
+const qwebrFinishedSetup = new Set();
+
+// Function to run a setup cell, with all of its output thrown away
+globalThis.qwebrRunSetupCell = async function(entry) {
+  qwebrLogCodeToHistory(entry.code, entry.options);
+  await mainWebR.evalRVoid(`${entry.code}`);
+  qwebrFinishedSetup.add(entry);
+}
+
+// Whether the hidden cells have run, and the page has said that R is ready
+globalThis.qwebrStarted = false;
+
+// The restart in progress, if there is one. Resolves to whether R came back,
+// and stays if it didn't.
+globalThis.qwebrRestarting = null;
+
+// Function to replace webR. It is the only way to end code on a page where R
+// can't be interrupted, and it clears every variable.
+globalThis.qwebrRestart = function() {
+  qwebrRestarting ??= (async () => {
+    qwebrUpdateStatusHeader("Restarting R…");
+    qwebrSetInteractiveButtonState("Restarting R…", false);
+    qwebrPanel.restarting();
+    try {
+      mainWebR.close();
+      await qwebrStartWebR();
+      for (const entry of [...qwebrFinishedSetup]) {
+        await qwebrRunSetupCell(entry);
+      }
+      // During startup there are still hidden cells to run.
+      if (qwebrStarted) {
+        qwebrMarkReady();
+        qwebrSetInteractiveButtonState("");
+      }
+      qwebrRestarting = null;
+      return true;
+    } catch (error) {
+      console.error(error);
+      qwebrUpdateStatusHeader("webR couldn't restart", "failed");
+      qwebrSetInteractiveButtonState("webR couldn't restart", false);
+      return false;
+    }
+  })();
+  return qwebrRestarting;
+}
 
 // Stop timer
 const initializeWebRTimerEnd = performance.now();

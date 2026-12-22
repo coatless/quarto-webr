@@ -51,6 +51,7 @@ describe('R cells', () => {
     expect($('.qwebr-button-run').disabled).toBe(false)
     expect($('.qwebr-button-reset').hidden).toBe(true)
     expect([...ctx.document.querySelectorAll('.qwebr-editor-toolbar button')].map((button) => button.getAttribute('aria-label') || button.textContent.trim())).toEqual(['Run', 'Reset code', 'Copy code'])
+    expect(text('.qwebr-activity .qwebr-button-stop')).toBe('Stop')
   })
 
   it('shows what it is doing under the code, with the time, and how it went', async () => {
@@ -60,11 +61,11 @@ describe('R cells', () => {
     ctx.qwebrShowCellPhase(1, 'queued')
     await wait(20)
     expect($('.qwebr-activity').hidden).toBe(false)
-    expect(text('.qwebr-activity')).toBe('Queued')
+    expect(text('.qwebr-activity')).toBe('Queued Stop')
     ctx.qwebrShowCellPhase(1, 'running')
     vi.setSystemTime(3200)
     await wait(300)
-    expect(text('.qwebr-activity')).toBe('Running 3 s')
+    expect(text('.qwebr-activity')).toBe('Running 3 s Stop')
     ctx.qwebrShowCellPhase(1, 'done', 3240)
     expect($('.qwebr-activity').hidden).toBe(true)
     expect(text('.qwebr-cell-status')).toBe('Done in 3.2 s')
@@ -73,6 +74,8 @@ describe('R cells', () => {
     expect($('#qwebr-interactive-area-1').dataset.phase).toBe('error')
     ctx.qwebrShowCellPhase(1, 'skipped')
     expect(text('.qwebr-cell-status')).toBe('Not run')
+    ctx.qwebrShowCellPhase(1, 'stopped')
+    expect(text('.qwebr-cell-status')).toBe('Stopped')
   })
 
   it('never shows that a quick cell was busy', async () => {
@@ -102,7 +105,7 @@ describe('R cells', () => {
 
   it('puts an error in its own box and reports it', async () => {
     const cell = load()
-    expect(await run(cell, { output: [out('[1] 1 <b>'), err('Error: boom')] })).toEqual({ error: true })
+    expect(await run(cell, { output: [out('[1] 1 <b>'), err('Error: boom')] })).toMatchObject({ error: true })
     expect(text('#qwebr-output-code-area-1 > pre')).toBe('[1] 1 <b>')
     expect(text('#qwebr-output-code-area-1 > .qwebr-output-error')).toBe('Error: boom')
     expect(text('.qwebr-cell-status')).toBe('Error')
@@ -149,7 +152,11 @@ describe('R cells', () => {
     ctx.qwebrSetInteractiveButtonState('')
     $('.qwebr-button-run').focus()
     const running = run(cell)
-    ctx.document.activeElement.blur()
+    // A browser takes the focus from a button that gets disabled.
+    ctx.mainWebRCodeShelter.captureR = async () => {
+      ctx.document.activeElement.blur()
+      return { output: [], images: [] }
+    }
     await running
     expect(ctx.document.activeElement.id).toBe('qwebr-button-run-1')
   })
@@ -176,7 +183,7 @@ describe('R cells', () => {
     await wait()
     expect(phases()).toEqual(['running', 'done'])
     ends[2]()
-    expect(await runs[2]).toEqual({ error: false })
+    expect(await runs[2]).toMatchObject({ error: false })
     expect(phases()).toEqual(['done', 'done'])
   })
 
@@ -187,6 +194,168 @@ describe('R cells', () => {
     ctx.mainWebRCodeShelter = { captureR: async () => { calls += 1; if (calls === 1) throw new Error('lost'); return { output: [], images: [] } }, purge() {} }
     const [first, second] = [1, 1].map((id) => ctx.qwebrExecuteCode('x', id, cell.options))
     await expect(first).rejects.toThrow('lost')
-    expect(await second).toEqual({ error: false })
+    expect(await second).toMatchObject({ error: false })
+  })
+
+  describe('Stop', () => {
+    const stop = (id = 1) => $(`#qwebr-button-stop-${id}`).click()
+    const phase = (id = 1) => $(`#qwebr-interactive-area-${id}`).dataset.phase
+
+    // An R whose runs last until the test ends them. Interrupting one ends it
+    // too, unless it is `stuck`.
+    const slowR = ({ isolated, stuck = false } = {}) => {
+      ctx.crossOriginIsolated = isolated
+      const r = { runs: [], probes: 0, interrupts: 0, restarts: 0 }
+      const ended = (interrupted, output = [out('[1] 1')]) => ({ output, images: [], result: { toBoolean: async () => interrupted } })
+      ctx.mainWebR = {
+        init: async () => {},
+        flush: async () => [],
+        evalRVoid: async () => { r.probes += 1 },
+        interrupt: () => { r.interrupts += 1; if (!stuck) r.runs.at(-1).resolve(ended(true)) },
+      }
+      ctx.mainWebRCodeShelter = {
+        captureR: (code) => new Promise((resolve, reject) => r.runs.push({ code, resolve, reject, end: () => resolve(ended(false)) })),
+        purge() {},
+      }
+      ctx.qwebrRestart = () => { r.restarts += 1; ctx.qwebrRestarting = new Promise((done) => { r.ready = () => { ctx.qwebrRestarting = null; done() } }) }
+      ctx.qwebrSetInteractiveButtonState('')
+      return r
+    }
+    const twoCells = () => {
+      const cell = load()
+      ctx.document.querySelector('main').insertAdjacentHTML('beforeend', '<div id="qwebr-insertion-location-2"></div>')
+      ctx.qwebrCreateHTMLElement({ ...cell, id: 2 })
+      return cell
+    }
+
+    it('on an isolated page interrupts R, and keeps what the code printed so far', async () => {
+      const cell = load()
+      const r = slowR({ isolated: true })
+      const run = ctx.qwebrExecuteCode('x', 1, cell.options)
+      await wait()
+      expect($('#qwebr-button-stop-1').title).toBe('Stop')
+      stop()
+      expect(await run).toMatchObject({ stopped: true, error: false })
+      expect([r.interrupts, r.restarts]).toEqual([1, 0])
+      expect(text('#qwebr-output-code-area-1 pre')).toBe('[1] 1')
+      expect(text('#qwebr-output-code-area-1 .qwebr-output-notice')).toBe('Execution interrupted.')
+      expect(text('.qwebr-cell-status')).toBe('Stopped')
+      // An interrupt that came too late would swallow R's next task.
+      expect(r.probes).toBe(1)
+    })
+
+    it('counts as done if the code ended by itself just before', async () => {
+      const cell = load()
+      const r = slowR({ isolated: true, stuck: true })
+      const run = ctx.qwebrExecuteCode('x', 1, cell.options)
+      await wait()
+      stop()
+      r.runs[0].end()
+      expect(await run).toMatchObject({ stopped: false, error: false })
+      expect(r.probes).toBe(1)
+      expect($('.qwebr-output-notice')).toBe(null)
+    })
+
+    it('copes with an interrupt outside the code itself, which webR throws', async () => {
+      const cell = load()
+      const r = slowR({ isolated: true, stuck: true })
+      const run = ctx.qwebrExecuteCode('x', 1, cell.options)
+      await wait()
+      stop()
+      r.runs[0].reject(new Error('A non-local transfer of control occurred during evaluation'))
+      expect(await run).toMatchObject({ stopped: true })
+      expect(text('#qwebr-output-code-area-1')).toBe('Execution interrupted.')
+    })
+
+    it('pressed twice restarts an R that does not respond', async () => {
+      const cell = load()
+      const r = slowR({ isolated: true, stuck: true })
+      const run = ctx.qwebrExecuteCode('x', 1, cell.options)
+      await wait()
+      vi.useFakeTimers({ toFake: ['Date'], now: 0 })
+      stop()
+      vi.setSystemTime(300)
+      stop()
+      expect(r.restarts, 'a double click means Stop, not restart').toBe(0)
+      vi.setSystemTime(600)
+      stop()
+      expect(await run).toMatchObject({ stopped: true })
+      expect(r.restarts).toBe(1)
+    })
+
+    it('on any other page restarts R, says so, and lets nothing run until R is back', async () => {
+      const cell = twoCells()
+      const r = slowR({ isolated: false })
+      const first = ctx.qwebrExecuteCode('x', 1, cell.options)
+      const second = ctx.qwebrExecuteCode('y', 2, cell.options)
+      await wait()
+      expect($('#qwebr-button-stop-1').title).toBe('Stop (restarts R and clears variables)')
+      expect($('#qwebr-button-stop-2').title).toBe('Take this cell out of the queue')
+      stop()
+      expect(await first).toMatchObject({ stopped: true })
+      expect([r.interrupts, r.restarts]).toEqual([0, 1])
+      expect(text('#qwebr-output-code-area-1')).toBe('Stopped. R was restarted, so variables from earlier cells were cleared. Setup cells were run again.')
+      await wait()
+      expect([phase(1), phase(2), r.runs.length]).toEqual(['stopped', 'queued', 1])
+      r.ready()
+      await wait()
+      expect([phase(2), r.runs.length]).toEqual(['running', 2])
+      r.runs[1].end()
+      expect(await second).toMatchObject({ error: false, stopped: false })
+    })
+
+    it('runs nothing more if R does not come back', async () => {
+      const cell = twoCells()
+      const r = slowR({ isolated: false })
+      ctx.qwebrRestart = () => { ctx.qwebrRestarting = Promise.resolve(false) }
+      ctx.qwebrExecuteCode('x', 1, cell.options)
+      const second = ctx.qwebrExecuteCode('y', 2, cell.options)
+      await wait()
+      stop()
+      expect(await second).toMatchObject({ stopped: true })
+      expect([phase(2), r.runs.length]).toEqual(['skipped', 1])
+      expect(await ctx.qwebrExecuteCode('z', 2, cell.options)).toMatchObject({ stopped: true })
+    })
+
+    it('takes a cell out of the queue without touching the running one', async () => {
+      const cell = twoCells()
+      const r = slowR({ isolated: true })
+      const first = ctx.qwebrExecuteCode('x', 1, cell.options)
+      const second = ctx.qwebrExecuteCode('y', 2, cell.options)
+      await wait()
+      stop(2)
+      expect(await second).toMatchObject({ stopped: true, error: false })
+      expect([phase(1), phase(2), r.interrupts]).toEqual(['running', 'skipped', 0])
+      r.runs[0].end()
+      await first
+      await wait()
+      expect(r.runs).toHaveLength(1)
+    })
+
+    it('gives the keyboard to Run', async () => {
+      const cell = load()
+      slowR({ isolated: true })
+      const run = ctx.qwebrExecuteCode('x', 1, cell.options)
+      await wait(20)
+      $('#qwebr-button-stop-1').focus()
+      stop()
+      await run
+      expect(ctx.document.activeElement.id).toBe('qwebr-button-run-1')
+    })
+
+    it('leaves code waiting while webR is still loading', async () => {
+      const cell = load()
+      let loaded
+      ctx.qwebrInstance = new Promise((resolve) => { loaded = resolve })
+      const r = slowR({ isolated: true })
+      const run = ctx.qwebrExecuteCode('x', 1, cell.options)
+      await wait()
+      expect([phase(), r.runs.length]).toEqual(['queued', 0])
+      loaded()
+      await wait()
+      expect([phase(), r.runs.length]).toEqual(['running', 1])
+      r.runs[0].end()
+      await run
+    })
   })
 })
