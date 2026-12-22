@@ -42,9 +42,10 @@ local hasServiceWorkerFiles = false
 ---@type string
 local homeDir = "/home/web_user"
 
---- Define whether a startup message should be displayed
+--- Define whether a startup message should be displayed. Left alone, it only
+--- shows where the page has no margin for the status.
 ---@type string
-local showStartUpMessage = "true"
+local showStartUpMessage = "null"
 
 --- Define whether header type messages should be displayed
 ---@type string
@@ -206,7 +207,7 @@ local webrOptions = {
     homeDir = pandoc.utils.stringify(value)
   end },
 
-  -- Display a startup message indicating the WebR state at the top of the document.
+  -- Display a startup message indicating the webR state at the top of the document.
   { key = "show-startup-message", apply = function(value)
     showStartUpMessage = pandoc.utils.stringify(value)
   end },
@@ -380,6 +381,9 @@ local function ensureWebRSetup()
 
   -- Insert the document history script
   includeFileInHTMLTag("in-header", "qwebr-document-history.js", "js")
+
+  -- Insert the R links for the margin
+  includeFileInHTMLTag("in-header", "qwebr-document-panel.js", "js")
 
   -- Insert the extension element creation scripts
   includeFileInHTMLTag("in-header", "qwebr-cell-elements.js", "js")

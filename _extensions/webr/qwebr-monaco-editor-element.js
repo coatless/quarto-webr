@@ -26,7 +26,7 @@ globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
     editor = monaco.editor.create(editorDiv, {
       value: initialCode,
       language: 'r',
-      theme: 'vs-light',
+      theme: qwebrMonacoTheme(),
       automaticLayout: true,           // Works wonderfully with RevealJS
       scrollBeyondLastLine: false,
       minimap: {

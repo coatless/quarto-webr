@@ -1,42 +1,35 @@
-// Function to update Monaco Editors when body class changes
-function updateMonacoEditorsOnBodyClassChange() {
-    // Select the body element
-    const body = document.querySelector('body');
-
-    // Options for the observer (which mutations to observe)
-    const observerOptions = {
-        attributes: true,  // Observe changes to attributes
-        attributeFilter: ['class'] // Only observe changes to the 'class' attribute
-    };
-
-    // Callback function to execute when mutations are observed
-    const bodyClassChangeCallback = function(mutationsList, observer) {
-        for(let mutation of mutationsList) {
-            if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
-                // Class attribute has changed
-                // Update all Monaco Editors on the page
-                updateMonacoEditorTheme();
-            }
-        }
-    };
-
-    // Create an observer instance linked to the callback function
-    const observer = new MutationObserver(bodyClassChangeCallback);
-
-    // Start observing the target node for configured mutations
-    observer.observe(body, observerOptions);
+// Function to tell whether a color, as the browser reports it, is a dark one
+function qwebrIsDarkColor(color) {
+    const [red, green, blue, alpha = 1] = (color.match(/[\d.]+/g) || []).map(Number);
+    return blue !== undefined && alpha > 0 && 0.299 * red + 0.587 * green + 0.114 * blue < 128;
 }
 
-// Function to update all instances of Monaco Editors on the page
-function updateMonacoEditorTheme() {
-    // Determine what VS Theme to use
-    const vsThemeToUse = document.body.classList.contains("quarto-dark") ? 'vs-dark' : 'vs' ;
+// Function to tell whether the page is dark. Quarto's label on the body only
+// counts when the page has a light/dark toggle: with a single theme it says
+// `quarto-light` regardless, so look at the page itself.
+function qwebrIsDark() {
+    if (document.body.classList.contains('quarto-dark')) return true;
+    if (document.querySelector('link.quarto-color-alternate')) return false;
+    return qwebrIsDarkColor(getComputedStyle(document.body).backgroundColor);
+}
 
-    // Iterate through all initialized Monaco Editors
-    qwebrEditorInstances.forEach( function(editorInstance) { 
-        editorInstance.updateOptions({ theme: vsThemeToUse }); 
+// Function to pick the Monaco Editor theme that matches the page
+globalThis.qwebrMonacoTheme = function() {
+    return qwebrIsDark() ? 'vs-dark' : 'vs';
+}
+
+// Function to tell our styles about a page whose only theme is dark, and to
+// update all Monaco Editors on the page when the body's classes change
+globalThis.qwebrWatchTheme = function() {
+    if (!document.body.classList.contains('quarto-dark') && qwebrIsDark()) {
+        document.body.classList.add('qwebr-dark');
+    }
+
+    const observer = new MutationObserver(() => {
+        const theme = qwebrMonacoTheme();
+        qwebrEditorInstances.forEach((editorInstance) => editorInstance.updateOptions({ theme }));
     });
+    observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
 }
 
-// Call the function to start observing changes to body class
-updateMonacoEditorsOnBodyClassChange();
+qwebrWatchTheme();

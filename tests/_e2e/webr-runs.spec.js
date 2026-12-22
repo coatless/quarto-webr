@@ -8,6 +8,8 @@ let baseURL
 
 test.beforeAll(async () => {
   renderFixture('basic-cell')
+  renderFixture('run-all')
+  renderFixture('slides', 'revealjs')
   const started = await startServer(path.resolve('tests/_fixtures'))
   server = started.server
   // The server binds 127.0.0.1, so address it directly: `localhost` can resolve
@@ -40,4 +42,41 @@ test('the status indicator reaches ready', async ({ page }) => {
   await expect(page.locator('#qwebr-status-message-text')).toHaveText(/Ready/, {
     timeout: 120000,
   })
+})
+
+test('Run all stops at an error, on a page that is always dark', async ({ page }) => {
+  await page.goto(`${baseURL}/run-all.html`)
+  const runAll = page.getByRole('button', { name: 'Run all cells' })
+  await expect(runAll).not.toHaveAttribute('aria-disabled', 'true', { timeout: 120000 })
+  await runAll.click()
+
+  await expect(page.locator('.qwebr-panel-note')).toHaveText('Stopped at an error in fails')
+  await expect(page.locator('#qwebr-output-code-area-1')).toContainText('[1] 42')
+  await expect(page.locator('#qwebr-output-code-area-2')).toContainText('Error: boom')
+  await expect(page.locator('#qwebr-output-code-area-3')).toHaveText('')
+  await expect(page.locator('#TOC .qwebr-toc-mark')).toHaveCount(2)
+  await expect(page.locator('#TOC a[href="#fails"] .qwebr-toc-mark')).toHaveAttribute('aria-label', 'Error')
+
+  // Dark text on a dark page can't be read.
+  await expect(page.locator('.qwebr-output-code-stdout').first()).toHaveCSS('color', 'rgb(238, 238, 238)', { timeout: 5000 })
+
+  await page.getByRole('button', { name: 'View history' }).click()
+  const history = page.getByRole('dialog', { name: 'R history' })
+  await expect(history.locator('.qwebr-history-label')).toHaveText(['works', 'fails'])
+  await expect(history.locator('.qwebr-code-comment')).toHaveText('# a comment')
+  await page.keyboard.press('Escape')
+  await expect(history).toBeHidden()
+})
+
+test('slides have the links in the menu, and a history window in their fonts', async ({ page }) => {
+  await page.goto(`${baseURL}/slides.html`)
+  await expect(page.locator('#title-slide #qwebr-status-message-text')).toHaveText(/Ready/, { timeout: 120000 })
+  await page.locator('#qwebr-run-all').evaluate((link) => link.click())
+  await expect(page.locator('#qwebr-output-code-area-1')).toContainText('[1] 2')
+
+  await page.locator('#qwebrRHistoryButton').evaluate((link) => link.click())
+  const dialog = page.locator('#qwebr-history-dialog')
+  const slideFont = await page.locator('.reveal').evaluate((node) => getComputedStyle(node).fontFamily)
+  await expect(dialog.locator('h2')).toHaveCSS('font-family', slideFont, { timeout: 5000 })
+  await expect(dialog.locator('pre')).toHaveCSS('font-family', /mono/i, { timeout: 5000 })
 })
