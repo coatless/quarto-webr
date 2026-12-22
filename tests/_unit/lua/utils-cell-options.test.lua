@@ -4,6 +4,7 @@ local utils = require("qwebr-utils")
 -- buildDefaultCellOptions
 local defaults = utils.buildDefaultCellOptions(false)
 tap.eq(defaults["context"], "interactive", "defaults: context")
+tap.eq(defaults["fig-alt"], "", "defaults: no description for plots")
 tap.eq(defaults["editor-font-scale"], "1", "defaults: font scale for html")
 tap.eq(utils.buildDefaultCellOptions(true)["editor-font-scale"], "0.5",
        "defaults: font scale for revealjs")

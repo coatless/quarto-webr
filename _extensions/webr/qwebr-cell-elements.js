@@ -34,6 +34,84 @@ globalThis.qwebrScaledFontSize = function(div, qwebrOptions) {
 }
 
 
+// Function to describe how long something took: "12 ms", "3.4 s", "2 min 5 s"
+globalThis.qwebrFormatDuration = function(ms) {
+  if (Math.round(ms) < 100) return `${Math.round(ms)} ms`;
+  if (Math.round(ms / 100) < 600) return `${(ms / 1000).toFixed(1)} s`;
+  const seconds = Math.round(ms / 1000);
+  return `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
+}
+
+// Cells quicker than this never show that they were busy.
+globalThis.qwebrActivityDelay = 400;
+
+// The timers of each busy cell, by its id
+const qwebrActivityTimers = new Map();
+
+// Function to show what an interactive cell is doing. While it is "queued" or
+// "running", a line under the code says so. After that, a note in the toolbar
+// says how it went: "done", "error", or "skipped" if it never got its turn.
+globalThis.qwebrShowCellPhase = function(id, phase, ms = 0) {
+  const cell = document.getElementById(`qwebr-interactive-area-${id}`);
+  if (!cell) return;
+  cell.dataset.phase = phase;
+
+  const activity = cell.querySelector('.qwebr-activity');
+  const time = cell.querySelector('.qwebr-activity-time');
+  const status = cell.querySelector('.qwebr-cell-status');
+  const timers = qwebrActivityTimers.get(id) ?? {};
+  clearInterval(timers.tick);
+  status.replaceChildren();
+  time.textContent = '';
+
+  if (phase === 'queued' || phase === 'running') {
+    cell.querySelector('.qwebr-activity-message').textContent = phase === 'queued' ? 'Queued' : 'Running';
+    timers.show ??= setTimeout(() => { activity.hidden = false; }, qwebrActivityDelay);
+    if (phase === 'running') {
+      const start = Date.now();
+      timers.tick = setInterval(() => {
+        const seconds = Math.floor((Date.now() - start) / 1000);
+        if (seconds >= 1) time.textContent = `${seconds} s`;
+      }, 250);
+    }
+    qwebrActivityTimers.set(id, timers);
+    return;
+  }
+
+  clearTimeout(timers.show);
+  qwebrActivityTimers.delete(id);
+  activity.hidden = true;
+  if (phase === 'done') {
+    const prefix = document.createElement('span');
+    prefix.className = 'qwebr-visually-hidden';
+    prefix.textContent = 'Done in ';
+    status.append(qwebrIcon('fa-solid fa-check'), prefix, qwebrFormatDuration(ms));
+  } else if (phase === 'error') {
+    status.append(qwebrIcon('fa-solid fa-xmark'), 'Error');
+  } else if (phase === 'skipped') {
+    status.append('Not run');
+  }
+}
+
+// Function to create an icon, which screen readers skip
+globalThis.qwebrIcon = function(className) {
+  const icon = document.createElement('i');
+  icon.className = className;
+  icon.setAttribute('aria-hidden', 'true');
+  return icon;
+}
+
+// Function to create a toolbar button
+function qwebrToolbarButton(name, qwebrCounter, title, ...contents) {
+  const button = document.createElement('button');
+  button.className = `qwebr-button qwebr-button-${name}`;
+  button.type = 'button';
+  button.id = `qwebr-button-${name}-${qwebrCounter}`;
+  button.title = title;
+  button.append(...contents);
+  return button;
+}
+
 // Function that dispatches the creation request
 globalThis.qwebrCreateHTMLElement = function (
   cellData
@@ -97,37 +175,35 @@ globalThis.qwebrCreateInteractiveElement = function (qwebrCounter, qwebrOptions)
   var rightButtonsDiv = document.createElement('div');
   rightButtonsDiv.className = 'qwebr-editor-toolbar-right-buttons';
 
-  // Create Run Code button
-  var runCodeButton = document.createElement('button');
-  runCodeButton.className = 'btn btn-default qwebr-button qwebr-button-run';
+  // Create Run button
+  var runCodeButton = qwebrToolbarButton('run', qwebrCounter, 'Run code (Shift + Enter)', qwebrIcon('fa-solid fa-play'), 'Run');
   runCodeButton.disabled = true;
-  runCodeButton.type = 'button';
-  runCodeButton.id = 'qwebr-button-run-' + qwebrCounter;
-  runCodeButton.textContent = '🟡 Loading webR...';
-  runCodeButton.title = `Run code (Shift + Enter)`;
 
   // Append buttons to the leftButtonsDiv
   leftButtonsDiv.appendChild(runCodeButton);
 
-  // Create Reset button
-  var resetButton = document.createElement('button');
-  resetButton.className = 'btn btn-light btn-xs qwebr-button qwebr-button-reset';
-  resetButton.type = 'button';
-  resetButton.id = 'qwebr-button-reset-' + qwebrCounter;
-  resetButton.title = 'Start over';
-  resetButton.innerHTML = '<i class="fa-solid fa-arrows-rotate"></i>';
+  // Say why the cell can't run yet
+  var loadingSpan = document.createElement('span');
+  loadingSpan.className = 'qwebr-cell-loading';
+  loadingSpan.textContent = 'Loading webR…';
+
+  // Say how the last run went
+  var statusSpan = document.createElement('span');
+  statusSpan.id = 'qwebr-cell-status-' + qwebrCounter;
+  statusSpan.className = 'qwebr-cell-status';
+  statusSpan.setAttribute('aria-live', 'polite');
+
+  // Create Reset button, which shows once the code has changed
+  var resetButton = qwebrToolbarButton('reset', qwebrCounter, 'Go back to the original code', qwebrIcon('fa-solid fa-rotate-left'), 'Reset');
+  resetButton.setAttribute('aria-label', 'Reset code');
+  resetButton.hidden = true;
 
   // Create Copy button
-  var copyButton = document.createElement('button');
-  copyButton.className = 'btn btn-light btn-xs qwebr-button qwebr-button-copy';
-  copyButton.type = 'button';
-  copyButton.id = 'qwebr-button-copy-' + qwebrCounter;
-  copyButton.title = 'Copy code';
-  copyButton.innerHTML = '<i class="fa-regular fa-copy"></i>';
+  var copyButton = qwebrToolbarButton('copy', qwebrCounter, 'Copy code', qwebrIcon('fa-regular fa-copy'));
+  copyButton.setAttribute('aria-label', 'Copy code');
 
-  // Append buttons to the rightButtonsDiv
-  rightButtonsDiv.appendChild(resetButton);
-  rightButtonsDiv.appendChild(copyButton);
+  // Append notes and buttons to the rightButtonsDiv
+  rightButtonsDiv.append(loadingSpan, statusSpan, resetButton, copyButton);
 
   // Create console area div
   var consoleAreaDiv = document.createElement('div');
@@ -139,16 +215,26 @@ globalThis.qwebrCreateInteractiveElement = function (qwebrCounter, qwebrOptions)
   editorDiv.id = 'qwebr-editor-' + qwebrCounter;
   editorDiv.className = 'qwebr-editor';
 
+  // Create the line that says what a busy cell is doing
+  var activityDiv = document.createElement('div');
+  activityDiv.className = 'qwebr-activity';
+  activityDiv.hidden = true;
+  var spinnerSpan = document.createElement('span');
+  spinnerSpan.className = 'qwebr-icon-spinner';
+  spinnerSpan.setAttribute('aria-hidden', 'true');
+  var messageSpan = document.createElement('span');
+  messageSpan.className = 'qwebr-activity-message';
+  messageSpan.setAttribute('aria-live', 'polite');
+  // Apart from the message, so screen readers don't read out every second
+  var timeSpan = document.createElement('span');
+  timeSpan.className = 'qwebr-activity-time';
+  activityDiv.append(spinnerSpan, messageSpan, ' ', timeSpan);
+
   // Create output code area div
   var outputCodeAreaDiv = document.createElement('div');
   outputCodeAreaDiv.id = 'qwebr-output-code-area-' + qwebrCounter;
   outputCodeAreaDiv.className = 'qwebr-output-code-area';
-  outputCodeAreaDiv.setAttribute('aria-live', 'assertive');
-
-  // Create pre element inside output code area
-  var preElement = document.createElement('pre');
-  preElement.style.visibility = 'hidden';
-  outputCodeAreaDiv.appendChild(preElement);
+  outputCodeAreaDiv.setAttribute('aria-live', 'polite');
 
   // Create output graph area div
   var outputGraphAreaDiv = document.createElement('div');
@@ -162,6 +248,7 @@ globalThis.qwebrCreateInteractiveElement = function (qwebrCounter, qwebrOptions)
   // Append all elements to the main div
   mainDiv.appendChild(toolbarDiv);
   consoleAreaDiv.appendChild(editorDiv);
+  consoleAreaDiv.appendChild(activityDiv);
   consoleAreaDiv.appendChild(outputCodeAreaDiv);
   mainDiv.appendChild(consoleAreaDiv);
   mainDiv.appendChild(outputGraphAreaDiv);
@@ -191,12 +278,7 @@ globalThis.qwebrCreateNonInteractiveOutputElement = function(qwebrCounter, qwebr
   var outputCodeAreaDiv = document.createElement('div');
   outputCodeAreaDiv.id = 'qwebr-output-code-area-' + qwebrCounter;
   outputCodeAreaDiv.className = 'qwebr-output-code-area';
-  outputCodeAreaDiv.setAttribute('aria-live', 'assertive');
-
-  // Create pre element inside output code area
-  var preElement = document.createElement('pre');
-  preElement.style.visibility = 'hidden';
-  outputCodeAreaDiv.appendChild(preElement);
+  outputCodeAreaDiv.setAttribute('aria-live', 'polite');
 
   // Create output graph area div
   var outputGraphAreaDiv = document.createElement('div');
@@ -247,17 +329,18 @@ globalThis.createLoadingContainer = function(qwebrCounter) {
 
   // Create an R project logo to indicate its a code space
   const rProjectIcon = document.createElement('i');
-  rProjectIcon.className = 'fa-brands fa-r-project fa-3x qwebr-r-project-logo';
+  rProjectIcon.className = 'fa-brands fa-r-project qwebr-r-project-logo';
 
-  // Setup a loading icon from font awesome
-  const spinnerIcon = document.createElement('i');
-  spinnerIcon.className = 'fa-solid fa-spinner fa-spin fa-1x qwebr-icon-status-spinner';
+  // Setup a loading icon
+  const spinnerIcon = document.createElement('span');
+  spinnerIcon.className = 'qwebr-icon-spinner';
+  spinnerIcon.setAttribute('aria-hidden', 'true');
 
   // Add a section for status text
   const statusText = document.createElement('p');
   statusText.id = `qwebr-status-text-${qwebrCounter}`;
   statusText.className = `qwebr-status-text qwebr-cell-needs-evaluation`;
-  statusText.innerText = 'Loading webR...';
+  statusText.textContent = 'Loading webR…';
 
   // Incorporate an inner container
   const innerContainer = document.createElement('div');

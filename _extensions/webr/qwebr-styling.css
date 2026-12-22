@@ -9,6 +9,15 @@ body {
   --qwebr-ready: #0d7a20;
   --qwebr-error: #b3261e;
   --qwebr-focus: #0d6efd;
+  --qwebr-stdout: #111111;
+  --qwebr-warning: #7a5200;
+  --qwebr-error-bg: #fdecea;
+  --qwebr-error-border: #f1aeb5;
+  --qwebr-button-bg: #ffffff;
+  --qwebr-button-border: #c9ced4;
+  --qwebr-button-hover: #d9dce0;
+  --qwebr-activity-bg: rgba(13, 110, 253, 0.06);
+  --qwebr-highlight-line: rgba(255, 213, 79, 0.35);
   /* The colors of Monaco's `vs` theme, and `vs-dark` below. */
   --qwebr-code: #111111;
   --qwebr-code-keyword: #0000ff;
@@ -27,6 +36,15 @@ body:is(.quarto-dark, .qwebr-dark) {
   --qwebr-ready: #5cd17a;
   --qwebr-error: #ff8a80;
   --qwebr-focus: #6ea8fe;
+  --qwebr-stdout: #eeeeee;
+  --qwebr-warning: #e5c07b;
+  --qwebr-error-bg: #3b1d1d;
+  --qwebr-error-border: #7a2e2e;
+  --qwebr-button-bg: #363b40;
+  --qwebr-button-border: #545b62;
+  --qwebr-button-hover: #3d4247;
+  --qwebr-activity-bg: rgba(110, 168, 254, 0.1);
+  --qwebr-highlight-line: rgba(255, 213, 79, 0.18);
   --qwebr-code: #eeeeee;
   --qwebr-code-keyword: #569cd6;
   --qwebr-code-constant: #569cd6;
@@ -40,127 +58,300 @@ body:is(.quarto-dark, .qwebr-dark) {
   background-color: unset !important;
 }
 
+/* One card: the buttons, the code, what the cell is doing, and its output. */
+.qwebr-interactive-area {
+  margin: 1rem 0;
+  border: 1px solid var(--qwebr-border);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
 .qwebr-editor-toolbar {
   width: 100%;
   display: flex;
   justify-content: space-between;
+  align-items: center;
   box-sizing: border-box;
+  gap: 0.5rem;
+  padding: 0.3rem 0.4rem;
+  background-color: var(--qwebr-header-bg);
+  border-bottom: 1px solid var(--qwebr-border);
 }
 
-.qwebr-editor-toolbar-left-buttons, .qwebr-editor-toolbar-right-buttons {
+.qwebr-editor-toolbar-left-buttons,
+.qwebr-editor-toolbar-right-buttons {
   display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
 }
 
-.qwebr-non-interactive-loading-container.qwebr-cell-needs-evaluation, .qwebr-non-interactive-loading-container.qwebr-cell-evaluated {
+.qwebr-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--qwebr-text);
+  background-color: transparent;
+  border: 1px solid transparent;
+  padding: 0.375rem 0.6rem;
+  font-size: 0.9rem;
+  border-radius: 0.25rem;
+  cursor: pointer;
+  transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out;
+}
+
+/* Room for the icon before its font has loaded. */
+.qwebr-button i {
+  min-width: 0.85em;
+  min-height: 1em;
+}
+
+.qwebr-button:hover {
+  background-color: var(--qwebr-button-hover);
+  border-color: var(--qwebr-border);
+}
+
+.qwebr-button:focus-visible,
+.qwebr-canvas-image-download-btn:focus-visible {
+  outline: 2px solid var(--qwebr-focus);
+  outline-offset: 2px;
+}
+
+.qwebr-button:disabled {
+  cursor: default;
+  opacity: 0.55;
+  background-color: transparent;
+  border-color: transparent;
+}
+
+.qwebr-button[hidden] {
+  display: none;
+}
+
+/* The button that does something to R looks pressable; the rest are quiet. */
+.qwebr-button-run {
+  background-color: var(--qwebr-button-bg);
+  border-color: var(--qwebr-button-border);
+}
+
+.qwebr-button-run:not(:disabled):hover {
+  border-color: var(--qwebr-muted);
+}
+
+.qwebr-button-run i {
+  font-size: 0.8em;
+}
+
+.qwebr-button-reset,
+.qwebr-button-copy {
+  color: var(--qwebr-muted);
+}
+
+.qwebr-cell-status,
+.qwebr-cell-loading {
+  color: var(--qwebr-muted);
+  font-size: 0.85rem;
+  margin-right: 0.25rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.qwebr-cell-loading:empty {
+  display: none;
+}
+
+.qwebr-cell-status:empty {
+  margin-right: 0;
+}
+
+.qwebr-cell-status i {
+  margin-right: 0.35rem;
+}
+
+[data-phase="error"] .qwebr-cell-status {
+  color: var(--qwebr-error);
+}
+
+.qwebr-editor {
+  overflow: hidden;
+}
+
+.qwebr-editor .monaco-editor {
+  --vscode-editorLineNumber-foreground: var(--qwebr-muted);
+}
+
+.qwebr-editor-highlight-line {
+  background-color: var(--qwebr-highlight-line);
+}
+
+/* What the cell is doing, between its code and its output. */
+.qwebr-activity {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.3rem 0.4rem 0.3rem 0.85rem;
+  color: var(--qwebr-text);
+  font-size: 0.875rem;
+  background-color: var(--qwebr-activity-bg);
+  border-top: 1px solid var(--qwebr-border);
+}
+
+.qwebr-activity[hidden] {
+  display: none;
+}
+
+.qwebr-activity .qwebr-icon-spinner {
+  flex: none;
+  color: var(--qwebr-focus);
+}
+
+/* In line, but not working: a still ring. */
+[data-phase="queued"] .qwebr-activity .qwebr-icon-spinner {
+  animation: none;
+  border-right-color: currentColor;
+}
+
+.qwebr-activity-time {
+  color: var(--qwebr-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.qwebr-icon-spinner {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  vertical-align: -0.1em;
+  border: 0.15em solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  opacity: 0.7;
+  animation: qwebr-spin 0.8s linear infinite;
+}
+
+/* The output */
+
+.qwebr-output-code-area pre {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  overflow-x: auto;
+  color: var(--qwebr-stdout);
+  background: transparent;
+  border: none;
+}
+
+/* Help pages and files. Other output gets its size with its text. */
+.qwebr-output-code-pager {
+  font-size: 0.875em;
+}
+
+/* The theme's colors and padding for code in a sentence. */
+.qwebr-output-code-area pre code {
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+  background: transparent;
+}
+
+.qwebr-output-code-area pre .qwebr-output-code-message {
+  color: var(--qwebr-muted);
+}
+
+.qwebr-output-code-area pre .qwebr-output-code-warning {
+  color: var(--qwebr-warning);
+}
+
+.qwebr-output-error {
+  margin: 0.5rem 0;
+  background-color: var(--qwebr-error-bg);
+  border: 1px solid var(--qwebr-error-border);
+  border-radius: 0.375rem;
+}
+
+.qwebr-output-error pre {
+  color: var(--qwebr-error);
+}
+
+/* These are sentences, unlike the tables R prints. */
+.qwebr-output-code-area pre .qwebr-output-code-stderr {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* In a card, output starts where the code does. */
+.qwebr-interactive-area {
+  --qwebr-output-left: var(--qwebr-gutter, 2.6rem);
+}
+
+@media (max-width: 575.98px) {
+  .qwebr-interactive-area {
+    --qwebr-output-left: 0.75rem;
+  }
+}
+
+.qwebr-interactive-area .qwebr-output-code-area:not(:empty),
+.qwebr-interactive-area .qwebr-output-graph-area:not(:empty) {
+  border-top: 1px solid var(--qwebr-border);
+}
+
+.qwebr-interactive-area .qwebr-console-area:has(.qwebr-output-code-area:not(:empty)) + .qwebr-output-graph-area {
+  border-top: none;
+}
+
+.qwebr-interactive-area .qwebr-output-code-area pre {
+  padding-left: var(--qwebr-output-left);
+}
+
+/* Errors fill the card from edge to edge. */
+.qwebr-interactive-area .qwebr-output-error {
+  margin: 0;
+  border-width: 1px 0;
+  border-radius: 0;
+}
+
+.qwebr-interactive-area .qwebr-output-error:first-child {
+  border-top: none;
+}
+
+.qwebr-interactive-area .qwebr-console-area:has(+ .qwebr-output-graph-area:empty) .qwebr-output-error {
+  border-bottom: none;
+}
+
+/* Where the result of an output or setup cell will be */
+
+.qwebr-non-interactive-loading-container {
+  display: flex;
   justify-content: center;
-  display: flex;
-  background-color: rgba(250, 250, 250, 0.65);
-  border: 1px solid rgba(233, 236, 239, 0.65);
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  margin: 1rem 0;
+  color: var(--qwebr-muted);
+  background-color: var(--qwebr-header-bg);
+  border: 1px solid var(--qwebr-border);
   border-radius: 0.5rem;
-  margin-top: 15px;
-  margin-bottom: 15px;
+}
+
+.qwebr-non-interactive-loading-container > div {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.qwebr-status-text {
+  margin: 0;
 }
 
 .qwebr-r-project-logo {
   color: #2767B0; /* R Project's blue color */
+  font-size: 1.25rem;
 }
 
-.qwebr-icon-status-spinner {
-  color: #7894c4;
-}
-
-.qwebr-icon-run-code {
-  color: #0d9c29
-}
-
-body:not(.quarto-dark, .qwebr-dark) .qwebr-output-code-stdout {
-  color: #111;
-}
-
-body:is(.quarto-dark, .qwebr-dark) .qwebr-output-code-stdout {
-  color: #EEE;
-}
-
-.qwebr-output-code-stderr {
-  color: #db4133;
-}
-
-body:not(.quarto-dark, .qwebr-dark) .qwebr-editor {
-  border: 1px solid #EEEEEE;
-}
-
-body:not(.quarto-dark, .qwebr-dark) .qwebr-editor-toolbar {
-  background-color: #EEEEEE;
-  padding: 0.2rem 0.5rem;
-}
-
-body:is(.quarto-dark, .qwebr-dark) .qwebr-editor {
-  border: 1px solid #111;
-}
-
-body:is(.quarto-dark, .qwebr-dark) .qwebr-editor-toolbar {
-  background-color: #111;
-  padding: 0.2rem 0.5rem;
-}
-
-.qwebr-button {
-  display: inline-block;
-  font-weight: 400;
-  line-height: 1;
-  text-decoration: none;
-  text-align: center;
-  padding: 0.375rem 0.75rem;
-  font-size: .9rem;
-  border-radius: 0.25rem;
-  transition: color .15s ease-in-out,background-color .15s ease-in-out,border-color .15s ease-in-out,box-shadow .15s ease-in-out;
-}
-
-body:not(.quarto-dark, .qwebr-dark) .qwebr-button {
-  background-color: #EEEEEE;
-  color: #000;
-  border-color: #dee2e6;
-  border: 1px solid rgba(0,0,0,0);
-}
-
-body:is(.quarto-dark, .qwebr-dark) .qwebr-button {
-  background-color: #111;
-  color: #EEE;
-  border-color: #dee2e6;
-  border: 1px solid rgba(0,0,0,0);
-}
-
-body:not(.quarto-dark, .qwebr-dark) .qwebr-button:hover {
-  color: #000;
-  background-color: #d9dce0;
-  border-color: #c8ccd0;
-}
-
-body:is(.quarto-dark, .qwebr-dark) .qwebr-button:hover {
-  color: #d9dce0;
-  background-color: #323232;
-  border-color: #d9dce0;
-}
-
-.qwebr-button:disabled,.qwebr-button.disabled,fieldset:disabled .qwebr-button {
-  pointer-events: none;
-  opacity: .65
-}
-
-.qwebr-button-reset {
-  color: #696969; /*#4682b4;*/
-}
-
-.qwebr-button-copy {
-  color: #696969;
-}
-
-/* Style the code highlight lines */
-body:not(.quarto-dark, .qwebr-dark) .qwebr-editor-highlight-line {
-  background-color: lightblue;
-}
-
-body:is(.quarto-dark, .qwebr-dark) .qwebr-editor-highlight-line {
-  background-color: darkblue;
+body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
+  color: #7aa7e0;
 }
 
 /* The history window */
@@ -433,6 +624,17 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-editor-highlight-line {
   .qwebr-toc-mark {
     animation: none !important;
   }
+
+  .qwebr-icon-spinner {
+    animation: none;
+    border-right-color: currentColor;
+    opacity: 0.4;
+  }
+
+  .qwebr-button,
+  .qwebr-canvas-image-download-btn {
+    transition: none;
+  }
 }
 
 .qwebr-panel a[aria-disabled="true"] {
@@ -462,6 +664,12 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-editor-highlight-line {
 
 .quarto-dashboard .qwebr-panel-status {
   margin: 0;
+}
+
+/* Cells keep their height and the card scrolls. Otherwise a plot runs over the
+   next cell. */
+.quarto-dashboard [id^="qwebr-insertion-location-"] {
+  flex-shrink: 0;
 }
 
 /* Links from the panel land below a fixed navbar. */
@@ -496,28 +704,63 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-editor-highlight-line {
   }
 }
 
-/* Styling to download image that is created */
+/* Plots, each with a button that downloads it */
 
 .qwebr-canvas-image {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.5rem 0;
+}
+
+.qwebr-interactive-area .qwebr-canvas-image {
+  padding: 0.75rem 0.75rem 0.75rem var(--qwebr-output-left);
+}
+
+.qwebr-canvas-image-plot {
   position: relative;
-  display: inline-block;
-  margin: 10px;
+  max-width: 100%;
+}
+
+.qwebr-canvas-image-plot canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.qwebr-canvas-image figcaption {
+  margin: 0;
+  color: var(--qwebr-muted);
+  font-size: 0.9rem;
 }
 
 .qwebr-canvas-image-download-btn {
   position: absolute;
-  top: 10px;
-  right: 10px;
-  padding: 5px 10px;
-  background-color: #007BFF;
-  color: white;
-  border: none;
+  top: 0.4rem;
+  right: 0.4rem;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem;
+  color: var(--qwebr-text);
+  background-color: var(--qwebr-header-bg);
+  border: 1px solid var(--qwebr-border);
+  border-radius: 0.25rem;
   cursor: pointer;
-  display: none;
+  opacity: 0;
+  transition: opacity 0.15s ease-in-out;
 }
 
-figure:hover .qwebr-canvas-image-download-btn {
-  display: block;
+.qwebr-canvas-image-plot:hover .qwebr-canvas-image-download-btn,
+.qwebr-canvas-image-plot:focus-within .qwebr-canvas-image-download-btn {
+  opacity: 1;
+}
+
+/* Touch screens have no pointer to bring the button up. */
+@media (hover: none) {
+  .qwebr-canvas-image-download-btn {
+    opacity: 1;
+  }
 }
 
 /* Custom styling for RevealJS Presentations*/
@@ -528,51 +771,42 @@ figure:hover .qwebr-canvas-image-download-btn {
   box-shadow: none;
   max-width: 100%;
   max-height: 100%;
-  margin: 0;
+  margin: 0 0 0.4em;
   padding: 0;
 }
 
-/* Provide space to entries */
-.reveal div.qwebr-output-code-area pre div {
-  margin: 1px 2px 1px 10px;
+/* Sized like the code, which is half as large as the text on a slide. */
+.reveal .qwebr-button {
+  font-size: 0.5em;
+}
+
+.reveal .qwebr-cell-status,
+.reveal .qwebr-cell-loading,
+.reveal .qwebr-activity {
+  font-size: 0.45em;
+}
+
+.reveal .slide figure.qwebr-canvas-image > figcaption,
+.reveal .qwebr-non-interactive-loading-container,
+.reveal .qwebr-output-code-pager {
+  font-size: 0.5em;
+}
+
+.reveal .qwebr-output-code-area pre {
+  width: 100%;
+  box-shadow: none;
+  line-height: 1.4;
 }
 
 /* Collapse the inside code tags to avoid extra space between line outputs */
-.reveal pre div code.qwebr-output-code-stdout, .reveal pre div code.qwebr-output-code-stderr {
-  padding: 0;
+.reveal .qwebr-output-code-area pre code {
   display: contents;
 }
 
-body.reveal:not(.quarto-dark, .qwebr-dark) pre div code.qwebr-output-code-stdout {
-  color: #111;
-}
-
-body.reveal:is(.quarto-dark, .qwebr-dark) pre div code.qwebr-output-code-stdout {
-  color: #EEEEEE;
-}
-
-.reveal pre div code.qwebr-output-code-stderr {
-  color: #db4133;
-}
-
-
-/* Create a border around console and output (does not effect graphs) */
-body.reveal:not(.quarto-dark, .qwebr-dark) div.qwebr-console-area {
-  border: 1px solid #EEEEEE;
-  box-shadow: 2px 2px 10px #EEEEEE;
-}
-
-body.reveal:is(.quarto-dark, .qwebr-dark) div.qwebr-console-area {
-  border: 1px solid #111;
-  box-shadow: 2px 2px 10px #111;
-}
-
-
 /* Cap output height and allow text to scroll */
-/* TODO: Is there a better way to fit contents/max it parallel to the monaco editor size? */
-.reveal div.qwebr-output-code-area pre {
+.reveal .qwebr-output-code-area pre {
   max-height: 400px;
-  overflow: scroll;
+  overflow: auto;
 }
 
 iframe.qwebr-output-code-browse {
