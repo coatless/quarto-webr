@@ -11,12 +11,13 @@ describe('restarting R', () => {
   const messages = []
   const wait = () => new Promise((resolve) => setTimeout(resolve))
 
-  const start = async ({ packages = [''] } = {}) => {
+  const load = ({ packages = [''], isolationWorker = null } = {}) => {
     instances = []
     messages.length = 0
     ctx = loadBrowserScript([], '', {
       qwebrCustomizedWebROptions: { baseURL: 'https://webr.test/' },
       qwebrPackageRepoURLS: [''],
+      qwebrIsolationWorker: isolationWorker,
       qwebrInstallRPackagesList: packages,
       qwebrSetupRPackages: !packages.includes(''),
       qwebrAutoloadRPackages: false,
@@ -36,7 +37,11 @@ describe('restarting R', () => {
         async evalRVoid(code) { if (ctx.broken) throw new Error('offline'); this.code.push(code) }
       },
     })
-    ctx.eval(source.replace(/import\([^)]*\)/, 'webRModule'))
+  }
+  const begin = () => ctx.eval(source.replace(/import\([^)]*\)/, 'webRModule'))
+  const start = async (options) => {
+    load(options)
+    begin()
     await ctx.qwebrInstance
   }
 
@@ -57,6 +62,14 @@ describe('restarting R', () => {
     // Not once more for every restart.
     await ctx.qwebrRestart()
     expect(instances[2].code.filter((code) => code === 'a <- 1')).toHaveLength(1)
+  })
+
+  it.each([[true, 0], [false, 1]])('with a service worker to install, and a page that reloads: %s, starts webR %s times', async (reloads, times) => {
+    load({ isolationWorker: './worker.js' })
+    ctx.qwebrIsolate = async (url) => { expect(url).toBe('./worker.js'); return reloads }
+    begin()
+    await wait()
+    expect(instances).toHaveLength(times)
   })
 
   it('restarts once for two requests at the same time', async () => {
