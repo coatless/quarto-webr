@@ -158,6 +158,20 @@ describe('the R panel', () => {
     expect(text('.qwebr-panel-note')).toBe('')
   })
 
+  it('Run all can be used again after webR itself fails', async () => {
+    load()
+    ctx.qwebrExecuteCode = async (code, id) => {
+      ctx.qwebrCellStarted(id)
+      ctx.qwebrCellFinished(id, true)
+      throw new Error('webR crashed')
+    }
+    ctx.qwebrMarkReady()
+    await expect(ctx.qwebrPanel.runAll()).rejects.toThrow('webR crashed')
+    expect($('#qwebr-run-all').hasAttribute('aria-disabled')).toBe(false)
+    expect(text('.qwebr-panel-note')).toBe('Stopped at an error in cell 1')
+    expect([mark('one'), mark('two')]).toEqual(['error', undefined])
+  })
+
   it('moves a mark when the table of contents unfolds while scrolling', async () => {
     load()
     ctx.qwebrCellStarted(3)
