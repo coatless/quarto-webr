@@ -164,13 +164,15 @@ class QwebrPanel {
   started(id) {
     this.stoppedAt = null;
     this.running = this.cells.find((cell) => cell.id === id) ?? null;
+    qwebrShowCellPhase(id, 'running');
     this.update();
   }
 
-  finished(id, error) {
+  finished(id, error, ms) {
     const cell = this.cells.find((each) => each.id === id);
     if (cell) cell.result = error ? 'error' : 'done';
     if (this.running === cell) this.running = null;
+    qwebrShowCellPhase(id, error ? 'error' : 'done', ms);
     this.update();
   }
 
@@ -178,6 +180,7 @@ class QwebrPanel {
   async runAll() {
     if (this.phase !== 'ready' || this.busy) return;
     this.queue = [...this.cells];
+    for (const cell of this.queue) qwebrShowCellPhase(cell.id, 'queued');
     while (this.queue.length) {
       const cell = this.queue.shift();
       const editor = globalThis.qwebrEditorInstances?.[cell.id];
@@ -187,6 +190,7 @@ class QwebrPanel {
       } finally {
         // Also when webR itself fails, which throws.
         if (failed) {
+          for (const other of this.queue) qwebrShowCellPhase(other.id, 'skipped');
           this.queue = [];
           this.stoppedAt = cell;
           this.update();
@@ -298,4 +302,4 @@ qwebrPanel.mount();
 
 // The compute engine reports every run here.
 globalThis.qwebrCellStarted = (id) => qwebrPanel.started(id);
-globalThis.qwebrCellFinished = (id, error = false) => qwebrPanel.finished(id, error);
+globalThis.qwebrCellFinished = (id, error = false, ms = 0) => qwebrPanel.finished(id, error, ms);

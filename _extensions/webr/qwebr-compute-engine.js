@@ -29,26 +29,80 @@ globalThis.qwebrLogCodeToHistory = function(codeToRun, options) {
     qwebrRCommandHistory.push({ label: options.label, code: codeToRun, date: new Date() });
 };
 
-// Function to attach a download button onto the canvas
-// allowing the user to download the image.
-function qwebrImageCanvasDownloadButton(canvas, canvasContainer) {
+// Function to sort R's output lines into "stdout", "message", "warning" and
+// "error". R prints all but the first kind to the same place.
+globalThis.qwebrSortOutput = function(events) {
+    let warning = "";
+    const lines = events
+        .filter(({ type }) => type === "stdout" || type === "stderr")
+        .map(({ type, data }) => {
+            if (type === "stdout") {
+                warning = "";
+                return { type, data, kind: "stdout" };
+            }
+            if (/^Warning messages?:/.test(data)) {
+                // R held these back until the code ended, so only they follow.
+                warning = "rest";
+            } else if (/^Warning(:| in )/.test(data)) {
+                warning = "indented";
+            } else if (warning === "indented" && !/^\s/.test(data)) {
+                warning = "";
+            }
+            return { type, data, kind: warning ? "warning" : "message" };
+        });
 
-    // Create the download button
-    const downloadButton = document.createElement('button');
-    downloadButton.className = 'qwebr-canvas-image-download-btn';
-    downloadButton.textContent = 'Download Image';
-    canvasContainer.appendChild(downloadButton);
+    // An error ends the code, so nothing else is printed after it.
+    const end = lines.findLastIndex(({ type }) => type === "stdout") + 1;
+    const start = lines.findIndex(({ data }, n) => n >= end && /^Error(:| in )/.test(data));
+    if (start !== -1) lines.slice(start).forEach((line) => { line.kind = "error"; });
+    return lines;
+};
 
-    // Trigger a download of the image when the button is clicked
-    downloadButton.addEventListener('click', function() {
-        const image = canvas.toDataURL('image/png');
-        const link = document.createElement('a');
-        link.href = image;
-        link.download = 'qwebr-canvas-image.png';
-        link.click();
-    });
+// Function to show lines of output, without a gap if there are none
+function qwebrOutputBlock(html, fontSize) {
+    const pre = document.createElement("pre");
+    const div = document.createElement("div");
+    div.innerHTML = html;
+    pre.style.fontSize = `${fontSize}px`;
+    pre.appendChild(div);
+    return pre;
 }
 
+const qwebrDownloadIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/><path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708z"/></svg>`;
+
+// Function to show one plot with a button that downloads it
+function qwebrPlot(img, index, options, defaultWidth) {
+    const label = options["label"] || "plot";
+    const plot = document.createElement("div");
+    plot.className = "qwebr-canvas-image-plot";
+    plot.style.width = options["out-width"] || defaultWidth;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = img.width;
+    canvas.height = img.height;
+    if (options["out-height"]) {
+        canvas.style.height = options["out-height"];
+    }
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", options["fig-alt"] || options["fig-cap"] || `Plot ${index} from ${label}`);
+    canvas.getContext("2d").drawImage(img, 0, 0, img.width, img.height);
+
+    const downloadButton = document.createElement("button");
+    downloadButton.type = "button";
+    downloadButton.className = "qwebr-canvas-image-download-btn";
+    downloadButton.title = "Download image";
+    downloadButton.setAttribute("aria-label", "Download image");
+    downloadButton.innerHTML = qwebrDownloadIcon;
+    downloadButton.addEventListener("click", () => {
+        const link = document.createElement("a");
+        link.href = canvas.toDataURL("image/png");
+        link.download = `${label}-${index}.png`;
+        link.click();
+    });
+
+    plot.append(canvas, downloadButton);
+    return plot;
+}
 
 // Function to parse the pager results
 globalThis.qwebrParseTypePager = async function (msg) {
@@ -164,15 +218,16 @@ globalThis.qwebrComputeEngine = async function(
     // Setup a webR canvas by making a namespace call into the {webr} package
     // Evaluate the R code
     // Remove the active canvas silently
+    const start = performance.now();
     const result = await mainWebRCodeShelter.captureR(
         `${codeToRun}`,
         captureOutputOptions
     );
+    const ms = performance.now() - start;
 
     // An R error doesn't throw here. R only prints it.
-    const error = result.output.some(
-        evt => evt.type === "stderr" && /^Error(:| in )/.test(evt.data)
-    );
+    const lines = qwebrSortOutput(result.output);
+    const error = lines.some(({ kind }) => kind === "error");
 
     // -----
 
@@ -184,19 +239,18 @@ globalThis.qwebrComputeEngine = async function(
             break processResultOutput;
         }
 
-        // Merge output streams of STDOUT and STDErr (messages and errors are combined.)
-        // Require both `warning` and `message` to be true to display `STDErr`.
-        const out = result.output
-        .filter(
-            evt => evt.type === "stdout" ||
-            ( evt.type === "stderr" && (options.warning === "true" && options.message === "true"))
-        )
-        .map((evt, index) => {
-            const className = `qwebr-output-code-${evt.type}`;
-            const outputResult = qwebrPrefixComment(processOutput(evt.data), options.comment);
-            return `<code id="${className}-editor-${elements.id}-result-${index + 1}" class="${className}">${outputResult}</code>`;
-        })
-        .join("\n");
+        // Require both `warning` and `message` to be true to display either.
+        // Errors always show: code that fails in silence helps nobody.
+        const showConditions = options.warning === "true" && options.message === "true";
+        const toHTML = ({ type, data, kind }, index) => {
+            const className = `qwebr-output-code-${type}`;
+            const kindClass = type === "stderr" ? ` qwebr-output-code-${kind}` : "";
+            const outputResult = qwebrPrefixComment(processOutput(data), options.comment);
+            return `<code id="${className}-editor-${elements.id}-result-${index + 1}" class="${className}${kindClass}">${outputResult}</code>`;
+        };
+        const shown = lines.filter(({ kind }) => kind === "stdout" || kind === "error" || showConditions);
+        const out = shown.filter(({ kind }) => kind !== "error").map(toHTML).join("\n");
+        const errorOut = shown.filter(({ kind }) => kind === "error").map(toHTML).join("\n");
 
 
         // Clean the state
@@ -234,26 +288,20 @@ globalThis.qwebrComputeEngine = async function(
         elements.outputCodeDiv.innerHTML = "";
         elements.outputGraphDiv.innerHTML = "";
 
-        // Design an output object for messages
-        const pre = document.createElement("pre");
+        // Match the size of Quarto's own code blocks, or that of the editor on slides
+        const fontSize = qwebrScaledFontSize(elements.outputCodeDiv, options)
+            * (document.body.classList.contains("reveal") ? 1 : 0.875);
+
         if (/\S/.test(out)) {
-            // Display results as HTML elements to retain output styling
-            const div = document.createElement("div");
-            div.innerHTML = out;
-
-            // Calculate a scaled font-size value
-            const scaledFontSize = qwebrScaledFontSize(
-                elements.outputCodeDiv, options);
-
-            // Override output code cell size
-            pre.style.fontSize = `${scaledFontSize}px`;
-            pre.appendChild(div);
-        } else {
-            // If nothing is present, hide the element.
-            pre.style.visibility = "hidden";
+            elements.outputCodeDiv.appendChild(qwebrOutputBlock(out, fontSize));
         }
 
-        elements.outputCodeDiv.appendChild(pre);
+        if (errorOut) {
+            const errorDiv = document.createElement("div");
+            errorDiv.className = "qwebr-output-error";
+            errorDiv.appendChild(qwebrOutputBlock(errorOut, fontSize));
+            elements.outputCodeDiv.appendChild(errorDiv);
+        }
 
         // Determine if we have graphs to display
         if (result.images.length > 0) {
@@ -263,41 +311,14 @@ globalThis.qwebrComputeEngine = async function(
             figureElement.className = "qwebr-canvas-image";
 
             // Place each rendered graphic onto a canvas element
-            result.images.forEach((img) => {
-
-                // Construct canvas for object
-                const canvas = document.createElement("canvas");
-
-                // Add an image download button
-                qwebrImageCanvasDownloadButton(canvas, figureElement);
-
-                // Set canvas size to image
-                canvas.width = img.width;
-                canvas.height = img.height;
-
-                // Apply output truncations
-                canvas.style.width = options["out-width"] ? options["out-width"] : `${fig_width}px`;
-                if (options["out-height"]) {
-                    canvas.style.height = options["out-height"];
-                }
-
-                // Apply styling
-                canvas.style.display = "block";
-                canvas.style.margin = "auto";
-
-                // Draw image onto Canvas
-                const ctx = canvas.getContext("2d");
-                ctx.drawImage(img, 0, 0, img.width, img.height);
-
-                // Append canvas to figure output area
-                figureElement.appendChild(canvas);
-
+            result.images.forEach((img, index) => {
+                figureElement.appendChild(qwebrPlot(img, index + 1, options, `${fig_width}px`));
             });
 
             if (options['fig-cap']) {
                 // Create figcaption element
                 const figcaptionElement = document.createElement('figcaption');
-                figcaptionElement.innerText = options['fig-cap'];
+                figcaptionElement.textContent = options['fig-cap'];
                 // Append figcaption to figure
                 figureElement.appendChild(figcaptionElement);
             }
@@ -339,7 +360,7 @@ globalThis.qwebrComputeEngine = async function(
         mainWebRCodeShelter.purge();
     }
 
-    return { error };
+    return { error, ms };
 };
 
 // Function to execute the code (accepts code as an argument). Tells whether it
@@ -369,32 +390,28 @@ globalThis.qwebrExecuteCode = async function (
         id: id,
     }
 
+    // A disabled button loses the keyboard
+    const hadFocus = elements.runButton !== null && document.activeElement === elements.runButton;
+
     // Disallowing execution of other code cells
     document.querySelectorAll(".qwebr-button-run").forEach((btn) => {
         btn.disabled = true;
     });
 
-    if (options.context == EvalTypes.Interactive) {
-        // Emphasize the active code cell
-        elements.runButton.innerHTML = '<i class="fa-solid fa-spinner fa-spin qwebr-icon-status-spinner"></i> <span>Run Code</span>';
-    }
-
     // Evaluate the code and parse the output into the document
     qwebrCellStarted(id);
-    let error = true;
+    let error = true, ms = 0;
     try {
-        ({ error } = await qwebrComputeEngine(codeToRun, elements, options));
+        ({ error, ms } = await qwebrComputeEngine(codeToRun, elements, options));
     } finally {
         // Switch to allowing execution of code
         document.querySelectorAll(".qwebr-button-run").forEach((btn) => {
             btn.disabled = false;
         });
-
-        if (options.context == EvalTypes.Interactive) {
-            // Revert to the initial code cell state
-            elements.runButton.innerHTML = '<i class="fa-solid fa-play qwebr-icon-run-code"></i> <span>Run Code</span>';
+        if (hadFocus && document.activeElement === document.body) {
+            elements.runButton.focus({ preventScroll: true });
         }
-        qwebrCellFinished(id, error);
+        qwebrCellFinished(id, error, ms);
     }
     return { error };
 }

@@ -22,6 +22,7 @@ local M = {}
 ---@field classes string
 ---@field dpi integer|string
 ---@field ["fig-cap"] string
+---@field ["fig-alt"] string
 ---@field ["fig-width"] integer|string
 ---@field ["fig-height"] integer|string
 ---@field ["out-width"] string
@@ -134,6 +135,7 @@ function M.buildDefaultCellOptions(isRevealJS)
     ["classes"] = "",
     ["dpi"] = 72,
     ["fig-cap"] = "",
+    ["fig-alt"] = "",
     ["fig-width"] = 7,
     ["fig-height"] = 5,
     ["out-width"] = "700px",

@@ -14,7 +14,7 @@ async function qwebrProcessRPackagesWithStatus(packages, processType) {
   const messagePrefix = processType === 'install' ? 'Installing' : 'Loading';
 
   // Modify button state
-  qwebrSetInteractiveButtonState(`🟡 ${messagePrefix} package ...`, false);
+  qwebrSetInteractiveButtonState(`${messagePrefix} packages…`, false);
 
   // Iterate over packages
   for (let i = 0; i < packages.length; i++) {

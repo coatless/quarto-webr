@@ -1,0 +1,19 @@
+---
+title: Dashboard
+format: dashboard
+engine: markdown
+filters:
+  - webr
+---
+
+```{webr-r}
+#| label: two-plots
+plot(1:10)
+plot(10:1)
+```
+
+```{webr-r}
+#| label: messages
+message("a note")
+stop("a much longer sentence about what went wrong, which does not fit on one line of a phone")
+```

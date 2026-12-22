@@ -75,12 +75,12 @@ For details regarding run options, please see [Hiding and Executing Code](qwebr-
 |-----------|---------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `results` | `markup`      | Controls how to display the text results through either: `markup` (Mark up text output with appropriate environments), `asis` (Write text output as-is, raw text results directly into the output document), or `hide` (Hide text output). |
 | `output`  | `true`        | Controls inclusion of results: `true` (all results), `false` (no results), or `'asis'` (output as-is, raw text results directly into the output document).                                                                                 |
-| `warning` | `true`        | Preserve standard error output (`warning()`, `message()`, or `stop()`) in the output.                                                                                                                                                      |
+| `warning` | `true`        | Show warnings and messages (`warning()` and `message()`) in the output.                                                                                                                                                                    |
 | `message` | `true`        | See prior entry.                                                                                                                                                                                                                           |
 
 
 :::{.callout-important}
-At the present time, we cannot differentiate between the type of condition being sent to standard error. Thus, if either `warning` or `message` is set to `false`, the output for both will be surpressed.
+R sends warnings and messages to the same place, so setting either `warning` or `message` to `false` hides both. Errors are always shown.
 :::
 
 ## Figures
@@ -88,8 +88,11 @@ At the present time, we cannot differentiate between the type of condition being
 | Option       | Default Value | Description                                                                                                                   |
 |--------------|---------------|-------------------------------------------------------------------------------------------------------------------------------|
 | `fig-cap`    | `""`          | Figure caption that should appear under the canvas                                                                            |
+| `fig-alt`    | `""`          | Description of the plot for people who use a screen reader. Without one, they hear the caption.                               |
 | `dpi`        | `72`          | Dots per inch to use in calculating pixel values for `fig-height` and `fig-width`, e.g. `dpi * inches = pixels`.              |
 | `fig-width`  | `7`           | Width of the plot (in inches)                                                                                                 |
 | `fig-height` | `5`           | Height of the plot (in inches)                                                                                                |
 | `out-width`  | `700px`       | Width of the plot in the output document, which can be different from its physical `fig-width` such as `"100%"` or `"250px"`. |
 | `out-height` | `""`          | Height of the plot in the output document, similar to `out-width`.                                                            |
+
+Point at a plot to download it as an image. The file is named after the cell's `label`, such as `scatter-1.png`.

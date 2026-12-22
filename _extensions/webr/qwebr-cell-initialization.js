@@ -24,7 +24,7 @@ qwebrInstance.then(
 
 
     // Modify button state
-    qwebrSetInteractiveButtonState(`🟡 Running hidden code cells ...`, false);
+    qwebrSetInteractiveButtonState("Running hidden cells…", false);
 
     // Begin processing non-interactive sections
     // Due to the iteration policy, we must use a for() loop.
@@ -100,14 +100,12 @@ qwebrInstance.then(
     // Release document status as ready
     qwebrMarkReady();
 
-    qwebrSetInteractiveButtonState(
-      `<i class="fa-solid fa-play qwebr-icon-run-code"></i> <span>Run Code</span>`, 
-      true
-    );  
+    qwebrSetInteractiveButtonState("");
   }
 ).catch(
   (error) => {
     qwebrUpdateStatusHeader("webR couldn't finish loading", "failed");
+    qwebrSetInteractiveButtonState("webR couldn't finish loading", false);
     // Leave the reason in the browser's console
     throw error;
   }

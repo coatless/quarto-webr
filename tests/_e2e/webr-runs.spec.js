@@ -10,6 +10,7 @@ test.beforeAll(async () => {
   renderFixture('basic-cell')
   renderFixture('run-all')
   renderFixture('slides', 'revealjs')
+  renderFixture('dashboard', 'dashboard')
   const started = await startServer(path.resolve('tests/_fixtures'))
   server = started.server
   // The server binds 127.0.0.1, so address it directly: `localhost` can resolve
@@ -79,4 +80,41 @@ test('slides have the links in the menu, and a history window in their fonts', a
   const slideFont = await page.locator('.reveal').evaluate((node) => getComputedStyle(node).fontFamily)
   await expect(dialog.locator('h2')).toHaveCSS('font-family', slideFont, { timeout: 5000 })
   await expect(dialog.locator('pre')).toHaveCSS('font-family', /mono/i, { timeout: 5000 })
+})
+
+test('every plot can be downloaded, and none covers the next cell of a dashboard', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 700 })
+  await page.goto(`${baseURL}/dashboard.html`)
+  const run = page.locator('.qwebr-button-run')
+  await expect(run.first()).toBeEnabled({ timeout: 120000 })
+  await run.first().click()
+  await expect(page.locator('.qwebr-cell-status').first()).toHaveText(/^Done in /)
+
+  const plots = page.locator('.qwebr-canvas-image-plot')
+  await expect(plots).toHaveCount(2, { timeout: 5000 })
+  await plots.nth(1).hover()
+  const download = page.waitForEvent('download')
+  await plots.nth(1).getByRole('button', { name: 'Download image' }).click()
+  expect((await download).suggestedFilename()).toBe('two-plots-2.png')
+
+  const bottom = (box) => box.y + box.height
+  expect((await page.locator('#qwebr-interactive-area-2').boundingBox()).y)
+    .toBeGreaterThanOrEqual(bottom(await plots.nth(1).boundingBox()))
+})
+
+test('a phone shows the whole error and all of a plot', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 })
+  await page.goto(`${baseURL}/dashboard.html`)
+  const run = page.locator('.qwebr-button-run')
+  for (const cell of [0, 1]) {
+    await expect(run.nth(cell)).toBeEnabled({ timeout: 120000 })
+    await run.nth(cell).click()
+  }
+  const error = page.locator('.qwebr-output-error pre')
+  await expect(error).toContainText('of a phone')
+  expect(await error.evaluate((node) => node.scrollWidth - node.clientWidth)).toBe(0)
+  const plot = await page.locator('.qwebr-canvas-image-plot').first().boundingBox()
+  expect(plot.x + plot.width).toBeLessThanOrEqual(390)
+  // A note is calmer than an error.
+  await expect(page.locator('.qwebr-output-code-message')).not.toHaveCSS('color', await error.evaluate((node) => getComputedStyle(node).color), { timeout: 5000 })
 })

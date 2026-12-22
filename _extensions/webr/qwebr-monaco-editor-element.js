@@ -35,6 +35,14 @@ globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
       fontSize: qwebrScaledFontSize(editorDiv, qwebrOptions),         
       renderLineHighlight: "none",      // Disable current line highlighting
       hideCursorInOverviewRuler: true,  // Remove cursor indictor in right hand side scroll bar
+      overviewRulerLanes: 0,
+      overviewRulerBorder: false,
+      padding: { top: 8, bottom: 8 },
+      glyphMargin: false,               // Short cells need no room for markers and folding
+      folding: false,
+      lineNumbersMinChars: 3,
+      lineDecorationsWidth: 12,
+      scrollbar: { alwaysConsumeMouseWheel: false }, // Let the page scroll with the pointer over a cell
       readOnly: qwebrOptions['read-only'] ?? false,
       quickSuggestions: qwebrOptions['editor-quick-suggestions'] ?? false,
       wordWrap: (qwebrOptions['editor-word-wrap'] == 'true' ? "on" : "off")
@@ -201,6 +209,21 @@ globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
     // Manually re-update height to account for the content we inserted into the call
     updateHeight();
 
+    // Line up the output with the code, wherever the line numbers push it
+    const updateGutter = () => {
+      editorDiv.closest('.qwebr-interactive-area')
+        ?.style.setProperty('--qwebr-gutter', `${editor.getLayoutInfo().contentLeft}px`);
+    };
+    editor.onDidLayoutChange(updateGutter);
+    updateGutter();
+
+    // Offer to reset the code once there is something to go back to. Running
+    // the last line adds an empty one below it, which is not an edit.
+    const originalCode = initialCode.replace(/\r\n/g, '\n').trimEnd();
+    editor.onDidChangeModelContent(() => {
+      resetButton.hidden = editor.getValue().trimEnd() === originalCode;
+    });
+
     // Store the editor instance in the global dictionary
     qwebrEditorInstances[editor.__qwebrCounter] = editor;
 
@@ -211,16 +234,21 @@ globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
     qwebrExecuteCode(editor.getValue(), editor.__qwebrCounter, editor.__qwebrOptions);
   };
 
-  // Add a click event listener to the reset button
+  // Add a click event listener to the copy button
+  let copyTimer;
   copyButton.onclick = function () {
     // Retrieve current code data
     const data = editor.getValue();
     
-    // Write code data onto the clipboard.
-    navigator.clipboard.writeText(data || "");
+    // Write code data onto the clipboard, and show for a moment that it worked.
+    navigator.clipboard?.writeText(data || "").then(() => {
+      copyButton.replaceChildren(qwebrIcon('fa-solid fa-check'));
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => copyButton.replaceChildren(qwebrIcon('fa-regular fa-copy')), 2000);
+    }, () => {});
   };
   
-  // Add a click event listener to the copy button
+  // Add a click event listener to the reset button
   resetButton.onclick = function () {
     editor.setValue(editor.__qwebrinitialCode);
   };

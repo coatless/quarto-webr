@@ -6,11 +6,13 @@ globalThis.qwebrOffScreenCanvasSupport = function() {
   return typeof OffscreenCanvas !== 'undefined'
 }
 
-// Function to set the button text
-globalThis.qwebrSetInteractiveButtonState = function(buttonText, enableCodeButton = true) {
+// Function to let cells run, or to say next to their buttons why they can't yet
+globalThis.qwebrSetInteractiveButtonState = function(message, enableCodeButton = true) {
   document.querySelectorAll(".qwebr-button-run").forEach((btn) => {
-    btn.innerHTML = buttonText;
     btn.disabled = !enableCodeButton;
+  });
+  document.querySelectorAll(".qwebr-cell-loading").forEach((elem) => {
+    elem.textContent = message;
   });
 }
 

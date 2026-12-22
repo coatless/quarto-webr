@@ -1,0 +1,156 @@
+import { describe, it, expect, vi, afterEach } from 'vitest'
+import { loadBrowserScript } from '../../_harness/load-globals.js'
+
+const OPTIONS = { context: 'interactive', label: 'fit', results: 'markup', output: 'true', warning: 'true', message: 'true', comment: '', 'fig-width': 7, 'fig-height': 5, dpi: 72, 'out-width': '700px' }
+
+describe('R cells', () => {
+  let ctx
+  const $ = (selector) => ctx.document.querySelector(selector)
+  const text = (selector) => $(selector).textContent.replace(/\s+/g, ' ').trim()
+  const wait = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms))
+
+  const load = (options = {}) => {
+    const scripts = ['qwebr-document-status.js', 'qwebr-document-history.js', 'qwebr-cell-elements.js', 'qwebr-document-panel.js', 'qwebr-compute-engine.js']
+    const cell = { id: 1, code: 'x', options: { ...OPTIONS, ...options } }
+    ctx = loadBrowserScript(scripts, '<header id="title-block-header"></header><main id="quarto-document-content"><div id="qwebr-insertion-location-1"></div></main>', {
+      OffscreenCanvas: class {},
+      qwebrShowStartupMessage: null,
+      qwebrShowHeaderMessage: false,
+      qwebrCellDetails: [cell],
+      qwebrEditorInstances: [],
+      crossOriginIsolated: false,
+    })
+    ctx.qwebrActivityDelay = 0
+    ctx.HTMLCanvasElement.prototype.getContext = () => ({ drawImage() {} })
+    ctx.HTMLCanvasElement.prototype.toDataURL = function () { return `data:image/png,${this.width}` }
+    ctx.qwebrCreateHTMLElement(cell)
+    return cell
+  }
+
+  /** Run the cell on an R that answers with `output` and `images`. */
+  const run = (cell, { output = [], images = [] } = {}) => {
+    ctx.mainWebR = { init: async () => {}, flush: async () => [] }
+    ctx.mainWebRCodeShelter = { captureR: async () => ({ output, images }), purge() {} }
+    ctx.qwebrSetInteractiveButtonState('')
+    return ctx.qwebrExecuteCode(cell.code, cell.id, cell.options)
+  }
+  const out = (data) => ({ type: 'stdout', data })
+  const err = (data) => ({ type: 'stderr', data })
+
+  afterEach(() => vi.useRealTimers())
+
+  it('says why it cannot run yet, and offers no Reset for untouched code', () => {
+    load()
+    expect(text('.qwebr-button-run')).toBe('Run')
+    expect($('.qwebr-button-run').disabled).toBe(true)
+    expect(text('.qwebr-cell-loading')).toBe('Loading webR…')
+    ctx.qwebrSetInteractiveButtonState('Installing packages…', false)
+    expect(text('.qwebr-cell-loading')).toBe('Installing packages…')
+    ctx.qwebrSetInteractiveButtonState('')
+    expect(text('.qwebr-cell-loading')).toBe('')
+    expect($('.qwebr-button-run').disabled).toBe(false)
+    expect($('.qwebr-button-reset').hidden).toBe(true)
+    expect([...ctx.document.querySelectorAll('.qwebr-editor-toolbar button')].map((button) => button.getAttribute('aria-label') || button.textContent.trim())).toEqual(['Run', 'Reset code', 'Copy code'])
+  })
+
+  it('shows what it is doing under the code, with the time, and how it went', async () => {
+    load()
+    vi.useFakeTimers({ toFake: ['Date'], now: 0 })
+    expect($('.qwebr-activity').hidden).toBe(true)
+    ctx.qwebrShowCellPhase(1, 'queued')
+    await wait(20)
+    expect($('.qwebr-activity').hidden).toBe(false)
+    expect(text('.qwebr-activity')).toBe('Queued')
+    ctx.qwebrShowCellPhase(1, 'running')
+    vi.setSystemTime(3200)
+    await wait(300)
+    expect(text('.qwebr-activity')).toBe('Running 3 s')
+    ctx.qwebrShowCellPhase(1, 'done', 3240)
+    expect($('.qwebr-activity').hidden).toBe(true)
+    expect(text('.qwebr-cell-status')).toBe('Done in 3.2 s')
+    ctx.qwebrShowCellPhase(1, 'error')
+    expect(text('.qwebr-cell-status')).toBe('Error')
+    expect($('#qwebr-interactive-area-1').dataset.phase).toBe('error')
+    ctx.qwebrShowCellPhase(1, 'skipped')
+    expect(text('.qwebr-cell-status')).toBe('Not run')
+  })
+
+  it('never shows that a quick cell was busy', async () => {
+    load()
+    ctx.qwebrActivityDelay = 30
+    ctx.qwebrShowCellPhase(1, 'running')
+    ctx.qwebrShowCellPhase(1, 'done', 5)
+    await wait(60)
+    expect($('.qwebr-activity').hidden).toBe(true)
+  })
+
+  it.each([[0.4, '0 ms'], [12, '12 ms'], [340, '0.3 s'], [59960, '1 min 0 s'], [125000, '2 min 5 s']])('describes %s ms as "%s"', (ms, words) => {
+    load()
+    expect(ctx.qwebrFormatDuration(ms)).toBe(words)
+  })
+
+  it('tells printed text, messages, warnings and errors apart', () => {
+    load()
+    const kinds = (...events) => ctx.qwebrSortOutput(events).map((line) => line.kind).join(' ')
+    expect(kinds(out('1'), err('Hi'), err('Warning in f() :'), err('  careful'), err('Bye'), out('2'))).toBe('stdout message warning warning message stdout')
+    expect(kinds(err('Warning message:'), err('In f() : careful'), err('Hi'))).toBe('warning warning warning')
+    expect(kinds(out('1'), err('Error in f() :'), err('  no'))).toBe('stdout error error')
+    expect(kinds(err('Error: <text>:2:0: unexpected end of input'), err('1: f('), err('   ^'))).toBe('error error error')
+    // An error ends the code, so this can only be a message.
+    expect(kinds(err('Error: just kidding'), out('1'))).toBe('message stdout')
+  })
+
+  it('puts an error in its own box and reports it', async () => {
+    const cell = load()
+    expect(await run(cell, { output: [out('[1] 1 <b>'), err('Error: boom')] })).toEqual({ error: true })
+    expect(text('#qwebr-output-code-area-1 > pre')).toBe('[1] 1 <b>')
+    expect(text('#qwebr-output-code-area-1 > .qwebr-output-error')).toBe('Error: boom')
+    expect(text('.qwebr-cell-status')).toBe('Error')
+  })
+
+  it('shows errors even in cells that hide messages', async () => {
+    const cell = load({ message: 'false' })
+    await run(cell, { output: [err('Loading a package'), err('Error: boom')] })
+    expect(text('#qwebr-output-code-area-1')).toBe('Error: boom')
+  })
+
+  it('leaves no gap where there is no text', async () => {
+    const cell = load()
+    expect($('#qwebr-output-code-area-1').childElementCount).toBe(0)
+    await run(cell, { images: [{ width: 1008, height: 720 }] })
+    expect($('#qwebr-output-code-area-1').childElementCount).toBe(0)
+    expect(text('.qwebr-cell-status')).toMatch(/^Done in \d+ ms$/)
+  })
+
+  it('gives every plot its own download button, named after the cell', async () => {
+    const cell = load({ 'fig-cap': 'Mileage' })
+    await run(cell, { images: [{ width: 1, height: 1 }, { width: 2, height: 1 }] })
+    const plots = [...ctx.document.querySelectorAll('.qwebr-canvas-image-plot')]
+    expect(plots.map((plot) => [plot.querySelectorAll('canvas').length, plot.querySelectorAll('button').length])).toEqual([[1, 1], [1, 1]])
+    const saved = []
+    ctx.HTMLAnchorElement.prototype.click = function () { saved.push([this.download, this.href]) }
+    for (const plot of plots) plot.querySelector('button[aria-label="Download image"]').click()
+    expect(saved).toEqual([['fit-1.png', 'data:image/png,1'], ['fit-2.png', 'data:image/png,2']])
+    expect(ctx.document.querySelectorAll('figcaption')).toHaveLength(1)
+  })
+
+  it.each([
+    [{ 'fig-alt': 'A falling line', 'fig-cap': 'Mileage' }, 'A falling line'],
+    [{ 'fig-cap': 'Mileage' }, 'Mileage'],
+    [{}, 'Plot 1 from fit'],
+  ])('describes a plot to screen readers with %j', async (options, words) => {
+    await run(load(options), { images: [{ width: 1, height: 1 }] })
+    expect($('canvas').getAttribute('role')).toBe('img')
+    expect($('canvas').getAttribute('aria-label')).toBe(words)
+  })
+
+  it('gives the keyboard back to Run after a run', async () => {
+    const cell = load()
+    ctx.qwebrSetInteractiveButtonState('')
+    $('.qwebr-button-run').focus()
+    const running = run(cell)
+    ctx.document.activeElement.blur()
+    await running
+    expect(ctx.document.activeElement.id).toBe('qwebr-button-run-1')
+  })
+})

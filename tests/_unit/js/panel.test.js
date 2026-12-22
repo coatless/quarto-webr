@@ -27,7 +27,7 @@ describe('the R panel', () => {
   const settle = () => new Promise((resolve) => setTimeout(resolve))
 
   const load = (body = PAGE, globals = {}) => {
-    const scripts = ['qwebr-document-status.js', 'qwebr-document-panel.js']
+    const scripts = ['qwebr-document-status.js', 'qwebr-cell-elements.js', 'qwebr-document-panel.js']
     ctx = loadBrowserScript(scripts, `${body}<script id="qwebr-monaco-editor-init" type="module"></script>`, {
       OffscreenCanvas: class {},
       qwebrShowStartupMessage: null,
