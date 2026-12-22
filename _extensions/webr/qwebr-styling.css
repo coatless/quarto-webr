@@ -346,16 +346,16 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-editor-highlight-line {
   transform: scale(1.35);
 }
 
-/* In line with the words above it, past the icon. */
 .qwebr-panel-status {
-  padding: 0 0 0.2rem 1.12rem;
+  margin-bottom: 0.2rem;
+  font-size: 0.8rem;
   line-height: 1.1rem;
   color: var(--qwebr-muted);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 
-ul li .qwebr-panel-status a {
+.qwebr-panel-status a {
   padding: 0;
   color: inherit;
   font-weight: inherit;
@@ -461,9 +461,7 @@ ul li .qwebr-panel-status a {
 }
 
 .quarto-dashboard .qwebr-panel-status {
-  display: flex;
-  gap: 0.5rem;
-  padding: 0;
+  margin: 0;
 }
 
 /* Links from the panel land below a fixed navbar. */

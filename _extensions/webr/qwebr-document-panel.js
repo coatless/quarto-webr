@@ -130,19 +130,20 @@ class QwebrPanel {
     mark.setAttribute('aria-hidden', 'true');
     this.heading.append(mark);
 
+    // One line that is always there, so the links below it stay put.
     this.status = qwebrElement('div', 'qwebr-panel-status');
     this.headline = qwebrElement('a');
-    this.note = qwebrElement('div', 'qwebr-panel-note');
-    this.status.append(this.headline, ' ', this.note);
+    this.gap = document.createTextNode('');
+    this.note = qwebrElement('span', 'qwebr-panel-note');
+    this.status.append(this.headline, this.gap, this.note);
 
     const list = qwebrElement('ul');
-    const first = qwebrElement('li');
-    if (this.cells.length) first.append(this.runLink);
-    first.append(this.status);
-    const second = qwebrElement('li');
-    second.append(history('View history'));
-    list.append(first, second);
-    root.append(this.heading, list);
+    for (const link of [...(this.cells.length ? [this.runLink] : []), history('View history')]) {
+      const item = qwebrElement('li');
+      item.append(link);
+      list.append(item);
+    }
+    root.append(this.heading, this.status, list);
     qwebrMarginSidebar().append(root);
 
     // Quarto folds and unfolds entries as the reader scrolls.
@@ -214,18 +215,16 @@ class QwebrPanel {
     this.headline.textContent = cell ? `Running ${qwebrCellName(cell)}` : this.message;
     if (cell) this.headline.href = `#${cell.element.id}`;
     else this.headline.removeAttribute('href');
+    // While busy, the note finishes the sentence. Otherwise it stands alone.
+    this.gap.data = cell ? '' : ' ';
     this.note.replaceChildren(...this.noteFor(cell));
-    // The dot says "Ready" to everyone but a screen reader.
-    this.headline.classList.toggle('qwebr-visually-hidden', phase === 'ready');
-    this.status.classList.toggle('qwebr-visually-hidden', phase === 'ready' && !this.note.textContent);
+    // News takes the place of "Ready", which the dot says too.
+    this.headline.classList.toggle('qwebr-visually-hidden', phase === 'ready' && this.note.textContent !== '');
     this.markContents();
   }
 
   noteFor(cell) {
-    if (cell) {
-      const waiting = this.queue.length;
-      return waiting ? [`${waiting} ${waiting === 1 ? 'cell' : 'cells'} waiting`] : [];
-    }
+    if (cell) return this.queue.length ? [`, ${this.queue.length} waiting`] : [];
     if (!this.stoppedAt || this.busy) return [];
     const link = qwebrElement('a', '', qwebrCellName(this.stoppedAt));
     link.href = `#${this.stoppedAt.element.id}`;
