@@ -51,8 +51,8 @@ beforeAll(() => {
 })
 
 describe('webr.show-startup-message', () => {
-  it('leaves the startup message on when the document says nothing', () => {
-    expect(setting(doc['meta-cell-options'], 'qwebrShowStartupMessage')).toBe('true')
+  it('leaves the startup message to the page when the document says nothing', () => {
+    expect(setting(doc['meta-cell-options'], 'qwebrShowStartupMessage')).toBe('null')
   })
 
   it('turns the startup message off when the document asks it to', () => {

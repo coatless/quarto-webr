@@ -5,8 +5,8 @@ import path from 'node:path'
 const FIXTURE_DIR = path.resolve('tests/_fixtures')
 
 /** Render a fixture and return its HTML. */
-export function renderFixture(name) {
-  execFileSync('quarto', ['render', `${name}.qmd`, '--to', 'html'], {
+export function renderFixture(name, format = 'html') {
+  execFileSync('quarto', ['render', `${name}.qmd`, '--to', format], {
     cwd: FIXTURE_DIR,
     stdio: 'pipe',
   })

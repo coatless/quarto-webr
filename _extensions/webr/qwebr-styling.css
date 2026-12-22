@@ -1,3 +1,41 @@
+/* Quarto toggles `quarto-dark` on the body, and our script adds `qwebr-dark` to
+   pages whose only theme is dark. */
+
+body {
+  --qwebr-border: #dee2e6;
+  --qwebr-header-bg: #f6f7f8;
+  --qwebr-text: #212529;
+  --qwebr-muted: #6c757d;
+  --qwebr-ready: #0d7a20;
+  --qwebr-error: #b3261e;
+  --qwebr-focus: #0d6efd;
+  /* The colors of Monaco's `vs` theme, and `vs-dark` below. */
+  --qwebr-code: #111111;
+  --qwebr-code-keyword: #0000ff;
+  --qwebr-code-constant: #dd0000;
+  --qwebr-code-string: #a31515;
+  --qwebr-code-comment: #008000;
+  --qwebr-code-number: #098658;
+  --qwebr-code-tag: #800000;
+}
+
+body:is(.quarto-dark, .qwebr-dark) {
+  --qwebr-border: #3d4247;
+  --qwebr-header-bg: #2b2f33;
+  --qwebr-text: #e9ecef;
+  --qwebr-muted: #adb5bd;
+  --qwebr-ready: #5cd17a;
+  --qwebr-error: #ff8a80;
+  --qwebr-focus: #6ea8fe;
+  --qwebr-code: #eeeeee;
+  --qwebr-code-keyword: #569cd6;
+  --qwebr-code-constant: #569cd6;
+  --qwebr-code-string: #ce9178;
+  --qwebr-code-comment: #608b4e;
+  --qwebr-code-number: #b5cea8;
+  --qwebr-code-tag: #569cd6;
+}
+
 .monaco-editor pre {
   background-color: unset !important;
 }
@@ -35,11 +73,11 @@
   color: #0d9c29
 }
 
-body.quarto-light .qwebr-output-code-stdout {
+body:not(.quarto-dark, .qwebr-dark) .qwebr-output-code-stdout {
   color: #111;
 }
 
-body.quarto-dark .qwebr-output-code-stdout {
+body:is(.quarto-dark, .qwebr-dark) .qwebr-output-code-stdout {
   color: #EEE;
 }
 
@@ -47,20 +85,20 @@ body.quarto-dark .qwebr-output-code-stdout {
   color: #db4133;
 }
 
-body.quarto-light .qwebr-editor {
+body:not(.quarto-dark, .qwebr-dark) .qwebr-editor {
   border: 1px solid #EEEEEE;
 }
 
-body.quarto-light .qwebr-editor-toolbar {
+body:not(.quarto-dark, .qwebr-dark) .qwebr-editor-toolbar {
   background-color: #EEEEEE;
   padding: 0.2rem 0.5rem;
 }
 
-body.quarto-dark .qwebr-editor {
+body:is(.quarto-dark, .qwebr-dark) .qwebr-editor {
   border: 1px solid #111;
 }
 
-body.quarto-dark .qwebr-editor-toolbar {
+body:is(.quarto-dark, .qwebr-dark) .qwebr-editor-toolbar {
   background-color: #111;
   padding: 0.2rem 0.5rem;
 }
@@ -77,27 +115,27 @@ body.quarto-dark .qwebr-editor-toolbar {
   transition: color .15s ease-in-out,background-color .15s ease-in-out,border-color .15s ease-in-out,box-shadow .15s ease-in-out;
 }
 
-body.quarto-light .qwebr-button {
+body:not(.quarto-dark, .qwebr-dark) .qwebr-button {
   background-color: #EEEEEE;
   color: #000;
   border-color: #dee2e6;
   border: 1px solid rgba(0,0,0,0);
 }
 
-body.quarto-dark .qwebr-button {
+body:is(.quarto-dark, .qwebr-dark) .qwebr-button {
   background-color: #111;
   color: #EEE;
   border-color: #dee2e6;
   border: 1px solid rgba(0,0,0,0);
 }
 
-body.quarto-light .qwebr-button:hover {
+body:not(.quarto-dark, .qwebr-dark) .qwebr-button:hover {
   color: #000;
   background-color: #d9dce0;
   border-color: #c8ccd0;
 }
 
-body.quarto-dark .qwebr-button:hover {
+body:is(.quarto-dark, .qwebr-dark) .qwebr-button:hover {
   color: #d9dce0;
   background-color: #323232;
   border-color: #d9dce0;
@@ -117,65 +155,345 @@ body.quarto-dark .qwebr-button:hover {
 }
 
 /* Style the code highlight lines */
-body.quarto-light .qwebr-editor-highlight-line {
+body:not(.quarto-dark, .qwebr-dark) .qwebr-editor-highlight-line {
   background-color: lightblue;
 }
 
-body.quarto-dark .qwebr-editor-highlight-line {
+body:is(.quarto-dark, .qwebr-dark) .qwebr-editor-highlight-line {
   background-color: darkblue;
 }
 
-/* Style the modal pop-up */
+/* The history window */
 
-/* The Modal (background) */
-.qwebr-modal {
-  display: none; /* Hidden by default */
-  position: fixed; /* Stay in place */
-  z-index: 1; /* Sit on top */
-  left: 0;
-  top: 0;
-  width: 100%; /* Full width */
-  height: 100%; /* Full height */
-  overflow: auto; /* Enable scroll if needed */
-  background-color: rgb(0,0,0); /* Fallback color */
-  background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
-  padding-top: 60px;
+.qwebr-dialog {
+  width: min(48rem, 92vw);
+  max-height: 85vh;
+  color: var(--qwebr-text);
+  background-color: var(--bs-body-bg, #ffffff);
+  border: 1px solid var(--qwebr-border);
+  border-radius: 0.5rem;
+  padding: 0;
+  overflow: hidden;
 }
 
-/* Modal Content */
-.qwebr-modal-content {
-  background-color: #fefefe;
-  margin: 5% auto; /* 15% from the top and centered */
-  padding: 20px;
-  border: 1px solid #888;
-  width: 80%; /* Could be more or less, depending on screen size */
+/* The runs scroll between a fixed title and fixed buttons. */
+.qwebr-dialog[open] {
+  display: flex;
+  flex-direction: column;
 }
 
-.qwebr-modal-content-code {
-  max-height: 50vh;
-  min-height: 5vh;
-  overflow: scroll;
-  border: 1px solid #888;
+.qwebr-dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.45);
 }
 
-/* The Close Button */
-.qwebr-modal-close {
-  color: #aaa;
-  float: right;
-  font-size: 28px;
-  font-weight: bold;
+.qwebr-dialog h2 {
+  margin: 0;
+  padding: 1rem 1.25rem;
+  font-size: 1.2rem;
+  border-bottom: 1px solid var(--qwebr-border);
 }
 
-.qwebr-modal-close:hover,
-.qwebr-modal-close:focus {
-  color: black;
-  text-decoration: none;
+.qwebr-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  border-top: 1px solid var(--qwebr-border);
+}
+
+.qwebr-history-list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-height: 0;
+  padding: 1rem 1.25rem;
+  overflow-y: auto;
+}
+
+.qwebr-history-list:focus-visible {
+  outline: 2px solid var(--qwebr-focus);
+  outline-offset: -2px;
+}
+
+.qwebr-history-list > p {
+  margin: 0;
+  color: var(--qwebr-muted);
+}
+
+.qwebr-history-run {
+  flex: none;
+  border: 1px solid var(--qwebr-border);
+  border-radius: 0.375rem;
+  overflow: hidden;
+}
+
+.qwebr-history-run header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.85rem;
+  background-color: var(--qwebr-header-bg);
+  border-bottom: 1px solid var(--qwebr-border);
+}
+
+.qwebr-history-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.qwebr-history-run time {
+  flex: none;
+  color: var(--qwebr-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.qwebr-history-run pre {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  overflow-x: auto;
+  color: var(--qwebr-code);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  white-space: pre;
+  background: transparent;
+  border: none;
+}
+
+.qwebr-code-keyword {
+  color: var(--qwebr-code-keyword);
+}
+
+.qwebr-code-string {
+  color: var(--qwebr-code-string);
+}
+
+.qwebr-code-comment {
+  color: var(--qwebr-code-comment);
+}
+
+.qwebr-code-number {
+  color: var(--qwebr-code-number);
+}
+
+.qwebr-code-constant {
+  color: var(--qwebr-code-constant);
+}
+
+.qwebr-code-tag {
+  color: var(--qwebr-code-tag);
+}
+
+/* On slides the window sits outside `.reveal`, which is what sets the fonts
+   and styles the buttons there. */
+.reveal-viewport .qwebr-dialog {
+  font-family: var(--r-main-font, sans-serif);
+}
+
+.reveal-viewport .qwebr-dialog h2 {
+  font-family: var(--r-heading-font, inherit);
+}
+
+.reveal-viewport .qwebr-dialog pre {
+  font-family: var(--r-code-font, monospace);
+}
+
+.reveal-viewport .qwebr-dialog .btn {
+  padding: 0.375rem 0.75rem;
+  color: inherit;
+  font: inherit;
+  background-color: transparent;
+  border: 1px solid var(--qwebr-border);
+  border-radius: 0.25rem;
   cursor: pointer;
 }
 
-.qwebr-download-btn {
-  margin-top: 10px;
-  text-decoration: none !important;
+.reveal-viewport .qwebr-dialog .btn:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+/* The R links in the margin. Quarto and the theme style the heading and the
+   links, as they do for "Edit this page". The rest is what they don't know
+   about. */
+
+.qwebr-panel {
+  margin-top: 1rem;
+}
+
+.qwebr-panel > h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.qwebr-panel > h2 .qwebr-mark {
+  width: 0.55rem;
+  height: 0.55rem;
+}
+
+.qwebr-panel a[role="button"]:focus-visible,
+.qwebr-panel-status a:focus-visible {
+  outline: 2px solid var(--qwebr-focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Drawn smaller than the other icons. */
+.qwebr-panel .bi-play::before {
+  transform: scale(1.35);
+}
+
+.qwebr-panel-status {
+  margin-bottom: 0.2rem;
+  font-size: 0.8rem;
+  line-height: 1.1rem;
+  color: var(--qwebr-muted);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.qwebr-panel-status a {
+  padding: 0;
+  color: inherit;
+  font-weight: inherit;
+}
+
+.qwebr-panel-status a[href] {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+/* A dot for the page's state: still when idle, turning while busy. */
+.qwebr-mark,
+.qwebr-toc-mark {
+  display: inline-block;
+  flex: none;
+  box-sizing: border-box;
+  width: 0.65rem;
+  height: 0.65rem;
+  border: 2px solid var(--qwebr-muted);
+  border-radius: 50%;
+}
+
+/* Next to text of any size, down to a title slide's. */
+#qwebr-status-message-text .qwebr-mark {
+  width: 0.6em;
+  height: 0.6em;
+  margin-right: 0.15em;
+  border-width: 0.12em;
+  vertical-align: 0.05em;
+}
+
+.qwebr-toc-mark {
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-left: 0.4rem;
+}
+
+/* Finished sections are the ones that matter least. */
+.qwebr-toc-mark[data-phase="done"] {
+  width: 0.4rem;
+  height: 0.4rem;
+  vertical-align: 0.05rem;
+  opacity: 0.75;
+}
+
+[data-phase="ready"] > .qwebr-mark,
+.qwebr-toc-mark[data-phase="done"] {
+  background-color: var(--qwebr-ready);
+  border-color: var(--qwebr-ready);
+}
+
+[data-phase="starting"] > .qwebr-mark,
+[data-phase="running"] > .qwebr-mark,
+.qwebr-toc-mark[data-phase="running"] {
+  border-color: var(--qwebr-focus);
+  border-right-color: transparent;
+  animation: qwebr-spin 0.8s linear infinite;
+}
+
+[data-phase="failed"] > .qwebr-mark,
+.qwebr-toc-mark[data-phase="error"] {
+  background-color: var(--qwebr-error);
+  border-color: var(--qwebr-error);
+  border-radius: 2px;
+}
+
+@keyframes qwebr-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qwebr-mark,
+  .qwebr-toc-mark {
+    animation: none !important;
+  }
+}
+
+.qwebr-panel a[aria-disabled="true"] {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* Dashboards have no margin. There the links are a row above the cards. */
+.quarto-dashboard .qwebr-panel,
+.quarto-dashboard .qwebr-panel ul,
+.quarto-dashboard .qwebr-panel li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1rem;
+  margin: 0;
+  padding: 0;
+}
+
+.quarto-dashboard .qwebr-panel {
+  padding: 0.75rem 1rem 0;
+}
+
+.quarto-dashboard .qwebr-panel > h2 {
+  margin: 0;
+}
+
+.quarto-dashboard .qwebr-panel-status {
+  margin: 0;
+}
+
+/* Links from the panel land below a fixed navbar. */
+[id^="qwebr-insertion-location-"] {
+  scroll-margin-top: 5rem;
+}
+
+.qwebr-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The status under the title is for screens without a margin. On others it
+   stays for screen readers, which announce its changes. */
+@media (min-width: 768px) {
+  .qwebr-narrow-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media print {
+  .qwebr-panel {
+    display: none;
+  }
 }
 
 /* Styling to download image that is created */
@@ -225,11 +543,11 @@ figure:hover .qwebr-canvas-image-download-btn {
   display: contents;
 }
 
-body.reveal.quarto-light pre div code.qwebr-output-code-stdout {
+body.reveal:not(.quarto-dark, .qwebr-dark) pre div code.qwebr-output-code-stdout {
   color: #111;
 }
 
-body.reveal.quarto-dark pre div code.qwebr-output-code-stdout {
+body.reveal:is(.quarto-dark, .qwebr-dark) pre div code.qwebr-output-code-stdout {
   color: #EEEEEE;
 }
 
@@ -239,12 +557,12 @@ body.reveal.quarto-dark pre div code.qwebr-output-code-stdout {
 
 
 /* Create a border around console and output (does not effect graphs) */
-body.reveal.quarto-light div.qwebr-console-area {
+body.reveal:not(.quarto-dark, .qwebr-dark) div.qwebr-console-area {
   border: 1px solid #EEEEEE;
   box-shadow: 2px 2px 10px #EEEEEE;
 }
 
-body.reveal.quarto-dark div.qwebr-console-area {
+body.reveal:is(.quarto-dark, .qwebr-dark) div.qwebr-console-area {
   border: 1px solid #111;
   box-shadow: 2px 2px 10px #111;
 }

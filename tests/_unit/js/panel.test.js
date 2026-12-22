@@ -1,0 +1,199 @@
+import { describe, it, expect } from 'vitest'
+import { loadBrowserScript } from '../../_harness/load-globals.js'
+
+const PAGE = `
+  <div id="quarto-margin-sidebar"><nav id="TOC" role="doc-toc"><ul>
+    <li><a href="#one" class="nav-link" data-scroll-target="#one">One</a></li>
+    <li><a href="#two" class="nav-link" data-scroll-target="#two">Two</a>
+      <ul class="collapse"><li><a href="#two-a" class="nav-link" data-scroll-target="#two-a">Two A</a></li></ul></li>
+  </ul></nav></div>
+  <main id="quarto-document-content">
+    <header id="title-block-header"></header>
+    <section id="one"><div id="qwebr-insertion-location-1"></div><div id="qwebr-insertion-location-2"></div></section>
+    <section id="two"><section id="two-a"><div id="qwebr-insertion-location-3"></div></section></section>
+  </main>`
+
+const SLIDES = `
+  <div class="reveal"><div class="slides"><section id="title-slide"></section></div></div>
+  <div data-panel="Custom0"><ul class="slide-menu-items"><li class="slide-tool-item" data-item="0"><a>Tool</a></li></ul></div>`
+
+const cell = (id, context = 'interactive', label = `unnamed-chunk-${id}`) => ({ id, code: `code ${id}`, options: { context, label } })
+
+describe('the R panel', () => {
+  let ctx
+  const $ = (selector) => ctx.document.querySelector(selector)
+  const text = (selector) => $(selector).textContent.replace(/\s+/g, ' ').trim()
+  const mark = (id) => $(`#TOC a[href="#${id}"] .qwebr-toc-mark`)?.dataset.phase
+  const settle = () => new Promise((resolve) => setTimeout(resolve))
+
+  const load = (body = PAGE, globals = {}) => {
+    const scripts = ['qwebr-document-status.js', 'qwebr-document-panel.js']
+    ctx = loadBrowserScript(scripts, `${body}<script id="qwebr-monaco-editor-init" type="module"></script>`, {
+      OffscreenCanvas: class {},
+      qwebrShowStartupMessage: null,
+      qwebrShowHeaderMessage: false,
+      qwebrCellDetails: [cell(1), cell(2, 'interactive', 'fit'), cell(3), cell(4, 'setup')],
+      qwebrEditorInstances: [],
+      crossOriginIsolated: false,
+      ...globals,
+    })
+    ctx.qwebrPanelDelay = 0
+  }
+
+  /** Stand in for the engine: every run waits until the test ends it. */
+  const runs = []
+  const fakeEngine = () => {
+    runs.length = 0
+    ctx.qwebrExecuteCode = async (code, id) => {
+      ctx.qwebrCellStarted(id)
+      const { error } = await new Promise((end) => runs.push({ code, id, end }))
+      ctx.qwebrCellFinished(id, error)
+      return { error }
+    }
+  }
+
+  it("lists its links the way Quarto lists the margin's other links", () => {
+    load()
+    const panel = $('#quarto-margin-sidebar > #TOC + .quarto-code-links.qwebr-panel')
+    expect([panel.getAttribute('role'), panel.getAttribute('aria-label')]).toEqual(['group', 'R'])
+    expect(text('.qwebr-panel > h2')).toBe('R')
+    // Always there, so that news never moves the links below it.
+    expect(text('.qwebr-panel > h2 + .qwebr-panel-status')).toBe('Loading webR…')
+    expect([...panel.querySelectorAll('ul a[role="button"]')].map((link) => link.textContent)).toEqual(['Run all cells', 'View history'])
+  })
+
+  it('makes a margin sidebar on a page without one', () => {
+    load('<div id="quarto-content"><main id="quarto-document-content" class="content column-page"><header id="title-block-header"><div class="quarto-title-meta column-page"></div></header></main></div>')
+    expect($('#quarto-margin-sidebar').nextElementSibling.id).toBe('quarto-document-content')
+    expect($('#quarto-margin-sidebar .qwebr-panel')).not.toBe(null)
+    // `page-layout: full` runs the text under an empty margin, and Quarto folds
+    // the margin away as long as anything reaches into it.
+    expect($('main').className).toBe('content column-page-left')
+    expect($('.quarto-title-meta').className).toBe('quarto-title-meta column-page-left')
+  })
+
+  it('leaves out Run all on a page without cells to run', () => {
+    load(PAGE, { qwebrCellDetails: [cell(1, 'output')] })
+    expect([...$('.qwebr-panel').querySelectorAll('a[role="button"]')].map((link) => link.textContent)).toEqual(['View history'])
+  })
+
+  it('follows R from loading to ready, in place of the line under the title', () => {
+    load()
+    expect($('.qwebr-panel > h2').dataset.phase).toBe('starting')
+    expect(text('.qwebr-panel-status')).toBe('Loading webR…')
+    expect($('#qwebr-run-all').getAttribute('aria-disabled')).toBe('true')
+    ctx.qwebrUpdateStatusHeader('Installing package 1 out of 2: dplyr')
+    expect(text('.qwebr-panel-status')).toBe('Installing package 1 out of 2: dplyr')
+    ctx.qwebrMarkReady()
+    expect($('.qwebr-panel > h2').dataset.phase).toBe('ready')
+    expect(text('.qwebr-panel-status')).toBe('Ready')
+    expect($('#qwebr-run-all').hasAttribute('aria-disabled')).toBe(false)
+  })
+
+  it('says so when webR cannot finish loading', () => {
+    load()
+    ctx.qwebrUpdateStatusHeader("webR couldn't finish loading", 'failed')
+    expect($('.qwebr-panel > h2').dataset.phase).toBe('failed')
+    expect(text('.qwebr-panel-status')).toBe("webR couldn't finish loading")
+    expect($('#qwebr-run-all').getAttribute('aria-disabled')).toBe('true')
+  })
+
+  // The margin is hidden on narrow screens, so the line stays on for those.
+  it.each([[null, true], [true, false]])('shows the line under the title, with the option at %s only on narrow screens: %s', (option, narrow) => {
+    load(PAGE, { qwebrShowStartupMessage: option })
+    expect(text('#qwebr-status-message-title')).toBe('WebR Status')
+    expect($('#title-block-header .quarto-title-meta').classList.contains('qwebr-narrow-only')).toBe(narrow)
+    expect(text('#qwebr-status-message-text')).toBe('Loading webR…')
+    ctx.qwebrMarkReady()
+    expect(text('#qwebr-status-message-text')).toBe('Ready')
+    expect($('#qwebr-status-message-text').dataset.phase).toBe('ready')
+  })
+
+  it('leaves the line out for documents that turn it off', () => {
+    load(PAGE, { qwebrShowStartupMessage: false })
+    expect($('#qwebr-status-message-area')).toBe(null)
+    expect(() => ctx.qwebrMarkReady()).not.toThrow()
+  })
+
+  it('Run all runs what is in each editor, in order, and names the running cell', async () => {
+    load()
+    fakeEngine()
+    ctx.qwebrEditorInstances[2] = { getValue: () => 'edited', __qwebrOptions: {} }
+    ctx.qwebrMarkReady()
+    $('#qwebr-run-all').click()
+    await settle()
+    expect(runs.map(({ code, id }) => [id, code])).toEqual([[1, 'code 1']])
+    expect(text('.qwebr-panel-status')).toBe('Running cell 1, 2 waiting')
+    expect($('.qwebr-panel-status a').getAttribute('href')).toBe('#qwebr-insertion-location-1')
+    expect([mark('one'), mark('two')]).toEqual(['running', 'queued'])
+    // A second press while R is busy does nothing.
+    $('#qwebr-run-all').click()
+    runs[0].end({})
+    await settle()
+    expect(runs.map(({ code, id }) => [id, code])).toEqual([[1, 'code 1'], [2, 'edited']])
+    expect(text('.qwebr-panel-status')).toBe('Running fit, 1 waiting')
+    runs[1].end({})
+    await settle()
+    runs[2].end({})
+    await settle()
+    expect(runs).toHaveLength(3)
+    expect(text('.qwebr-panel-status')).toBe('Ready')
+    expect([mark('one'), mark('two')]).toEqual(['done', 'done'])
+  })
+
+  it('Run all ends at the first error and links to it', async () => {
+    load()
+    fakeEngine()
+    ctx.qwebrMarkReady()
+    $('#qwebr-run-all').click()
+    await settle()
+    runs[0].end({})
+    await settle()
+    runs[1].end({ error: true })
+    await settle()
+    expect(runs).toHaveLength(2)
+    expect(text('.qwebr-panel-note')).toBe('Stopped at an error in fit')
+    expect($('.qwebr-panel-status > a').classList.contains('qwebr-visually-hidden'), 'the error takes the place of "Ready"').toBe(true)
+    expect($('.qwebr-panel-note a').getAttribute('href')).toBe('#qwebr-insertion-location-2')
+    expect([mark('one'), mark('two')]).toEqual(['error', undefined])
+    // The note goes once the reader runs something else.
+    ctx.qwebrCellStarted(2)
+    expect(text('.qwebr-panel-note')).toBe('')
+  })
+
+  it('Run all can be used again after webR itself fails', async () => {
+    load()
+    ctx.qwebrExecuteCode = async (code, id) => {
+      ctx.qwebrCellStarted(id)
+      ctx.qwebrCellFinished(id, true)
+      throw new Error('webR crashed')
+    }
+    ctx.qwebrMarkReady()
+    await expect(ctx.qwebrPanel.runAll()).rejects.toThrow('webR crashed')
+    expect($('#qwebr-run-all').hasAttribute('aria-disabled')).toBe(false)
+    expect(text('.qwebr-panel-note')).toBe('Stopped at an error in cell 1')
+    expect([mark('one'), mark('two')]).toEqual(['error', undefined])
+  })
+
+  it('moves a mark when the table of contents unfolds while scrolling', async () => {
+    load()
+    ctx.qwebrCellStarted(3)
+    expect([mark('two'), mark('two-a')]).toEqual(['running', undefined])
+    $('#TOC ul ul').classList.remove('collapse')
+    await settle()
+    expect([mark('two'), mark('two-a')]).toEqual([undefined, 'running'])
+  })
+
+  it('on slides, adds its links to the tools menu and keeps the status on the title slide', () => {
+    load(SLIDES)
+    expect([...ctx.document.querySelectorAll('.slide-menu-items a')].map((link) => link.textContent.trim())).toEqual(['Tool', 'Run all cells', 'View R history'])
+    expect([...ctx.document.querySelectorAll('.slide-menu-items li')].map((item) => item.dataset.item)).toEqual(['0', '1', '2'])
+    expect($('#title-slide .quarto-title-meta').className).toBe('quarto-title-meta')
+    expect($('.qwebr-panel')).toBe(null)
+    expect(() => ctx.qwebrMarkReady()).not.toThrow()
+  })
+
+  it('on slides without a tools menu, goes without', () => {
+    expect(() => load('<div class="reveal"><div class="slides"></div></div>')).not.toThrow()
+  })
+})

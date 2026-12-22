@@ -1,0 +1,31 @@
+---
+title: Run all
+format:
+  html:
+    theme: darkly
+    toc: true
+engine: markdown
+filters:
+  - webr
+---
+
+## Works
+
+```{webr-r}
+#| label: works
+x <- 41 # a comment
+x + 1
+```
+
+## Fails
+
+```{webr-r}
+#| label: fails
+stop("boom")
+```
+
+## Never runs
+
+```{webr-r}
+x
+```
