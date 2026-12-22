@@ -1,0 +1,299 @@
+// The R links in the right margin: what R is doing across the whole page, and
+// the controls that act on all of it. Each section's cells are marked in the
+// table of contents. Slides get the controls in the tools menu.
+
+// Don't show the page as busy for cells that finish at once.
+globalThis.qwebrPanelDelay = 400;
+
+// Marks in the table of contents, most urgent first.
+const qwebrMarkTitles = {
+  running: 'Running',
+  queued: 'Queued',
+  error: 'Error',
+  done: 'Done',
+};
+
+// What to call a cell: its label, or "cell 3" if the author gave it none.
+const qwebrCellName = (cell) => (cell.options.label || `cell ${cell.id}`).replace(/^unnamed-chunk-(\d+)$/, 'cell $1');
+
+function qwebrElement(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+// An action that looks like the links Quarto puts in the margin.
+function qwebrActionLink(id, iconClass, label, title, onClick) {
+  const link = qwebrElement('a');
+  link.href = '#';
+  link.id = id;
+  link.title = title;
+  link.setAttribute('role', 'button');
+  const icon = qwebrElement('i', `bi ${iconClass}`);
+  icon.setAttribute('aria-hidden', 'true');
+  link.append(icon, label);
+  link.addEventListener('click', (event) => {
+    event.preventDefault();
+    onClick();
+  });
+  // Buttons answer to the space bar, which scrolls the page from a link.
+  link.addEventListener('keydown', (event) => {
+    if (event.key !== ' ') return;
+    event.preventDefault();
+    link.click();
+  });
+  return link;
+}
+
+// The right margin, which Quarto leaves out of pages that have nothing in it.
+function qwebrMarginSidebar() {
+  let sidebar = document.getElementById('quarto-margin-sidebar');
+  if (sidebar) {
+    // Quarto puts an empty sidebar underneath the text, where it can't be clicked:
+    // https://github.com/quarto-dev/quarto-cli/commit/f0c53a1ffcaa1de4eccbf07803b096898248adcc
+    sidebar.classList.remove('zindex-bottom');
+    return sidebar;
+  }
+  sidebar = qwebrElement('div', 'sidebar margin-sidebar');
+  sidebar.id = 'quarto-margin-sidebar';
+  sidebar.style.top = '0px';
+  sidebar.style.maxHeight = 'calc(0px + 100vh)';
+  const content = document.getElementById('quarto-document-content');
+  if (content) {
+    // A full-width page would run its text underneath the links, and Quarto
+    // folds the margin away as long as anything reaches into it.
+    for (const wide of document.querySelectorAll('main.column-page, #title-block-header .column-page')) {
+      wide.classList.replace('column-page', 'column-page-left');
+    }
+    content.before(sidebar);
+  } else {
+    document.body.appendChild(sidebar);
+  }
+  return sidebar;
+}
+
+function qwebrAddToRevealMenu(links) {
+  const list = document.querySelector('div[data-panel="Custom0"] > ul.slide-menu-items');
+  if (!list) return;
+  const last = list.querySelector('li.slide-tool-item:last-child');
+  let next = last ? parseInt(last.dataset.item, 10) + 1 : 0;
+  for (const link of links) {
+    const item = qwebrElement('li', 'slide-tool-item');
+    item.dataset.item = String(next++);
+    link.prepend(qwebrElement('kbd', '', ' '));
+    link.lastChild.before(' ');
+    item.append(link);
+    list.append(item);
+  }
+}
+
+class QwebrPanel {
+  constructor(cellDetails) {
+    // Setup and output cells run by themselves, so only interactive ones count.
+    this.cells = cellDetails
+      .filter((cell) => cell.options.context === 'interactive')
+      .map(({ id, code, options }) => ({ id, code, options, result: '', element: document.getElementById(`qwebr-insertion-location-${id}`) }));
+    this.running = null;
+    this.queue = [];
+    // The cell whose error ended the last Run all.
+    this.stoppedAt = null;
+    this.phase = 'starting';
+    this.message = 'Loading webR…';
+    this.busyTimer = null;
+    this.showBusy = false;
+    this.marks = new Map();
+  }
+
+  get busy() {
+    return this.running !== null || this.queue.length > 0;
+  }
+
+  mount() {
+    const history = (label) => qwebrActionLink('qwebrRHistoryButton', 'bi-clock-history', label, 'View R history', () => qwebrOpenHistory());
+    this.runLink = qwebrActionLink('qwebr-run-all', 'bi-play', 'Run all cells', 'Run every R cell in order', () => this.runAll());
+
+    if (qwebrIsRevealJS()) {
+      const links = [...(this.cells.length ? [this.runLink] : []), history('View R history')];
+      const Reveal = globalThis.Reveal;
+      if (Reveal && typeof Reveal.isReady === 'function' && !Reveal.isReady()) Reveal.on('ready', () => qwebrAddToRevealMenu(links));
+      else qwebrAddToRevealMenu(links);
+      return;
+    }
+
+    // Quarto's class for lists of links lets the page's theme style them.
+    const root = qwebrElement('div', 'quarto-code-links qwebr-panel');
+    root.setAttribute('role', 'group');
+    root.setAttribute('aria-label', 'R');
+    this.heading = qwebrElement('h2', '', 'R');
+    const mark = qwebrElement('span', 'qwebr-mark');
+    mark.setAttribute('aria-hidden', 'true');
+    this.heading.append(mark);
+
+    this.status = qwebrElement('div', 'qwebr-panel-status');
+    this.headline = qwebrElement('a');
+    this.note = qwebrElement('div', 'qwebr-panel-note');
+    this.status.append(this.headline, ' ', this.note);
+
+    const list = qwebrElement('ul');
+    const first = qwebrElement('li');
+    if (this.cells.length) first.append(this.runLink);
+    first.append(this.status);
+    const second = qwebrElement('li');
+    second.append(history('View history'));
+    list.append(first, second);
+    root.append(this.heading, list);
+    qwebrMarginSidebar().append(root);
+
+    // Quarto folds and unfolds entries as the reader scrolls.
+    const contents = document.getElementById('TOC');
+    if (contents) {
+      new MutationObserver(() => this.markContents()).observe(contents, { attributes: true, attributeFilter: ['class'], subtree: true });
+    }
+    this.update();
+  }
+
+  /** Startup news: `phase` is starting, ready or failed. */
+  progress(message, phase) {
+    this.message = message;
+    this.phase = phase;
+    this.update();
+  }
+
+  started(id) {
+    this.stoppedAt = null;
+    this.running = this.cells.find((cell) => cell.id === id) ?? null;
+    this.update();
+  }
+
+  finished(id, error) {
+    const cell = this.cells.find((each) => each.id === id);
+    if (cell) cell.result = error ? 'error' : 'done';
+    if (this.running === cell) this.running = null;
+    this.update();
+  }
+
+  /** Run what is in each editor, in order, ending at the first error. */
+  async runAll() {
+    if (this.phase !== 'ready' || this.busy) return;
+    this.queue = [...this.cells];
+    while (this.queue.length) {
+      const cell = this.queue.shift();
+      const editor = globalThis.qwebrEditorInstances?.[cell.id];
+      let failed = true;
+      try {
+        failed = (await qwebrExecuteCode(editor ? editor.getValue() : cell.code, cell.id, cell.options)).error;
+      } finally {
+        if (failed) this.queue = [];
+      }
+      if (failed) this.stoppedAt = cell;
+    }
+    this.update();
+  }
+
+  phaseOf(cell) {
+    if (cell === this.running) return 'running';
+    return this.queue.includes(cell) ? 'queued' : cell.result;
+  }
+
+  update() {
+    this.noticeBusy();
+    const blocked = this.phase !== 'ready' || this.busy;
+    if (blocked) this.runLink.setAttribute('aria-disabled', 'true');
+    else this.runLink.removeAttribute('aria-disabled');
+    if (!this.heading) return;
+
+    // While R starts, its own news comes first.
+    const cell = this.phase === 'ready' && this.showBusy ? this.running : null;
+    const phase = cell ? 'running' : this.phase;
+    this.heading.dataset.phase = phase;
+    this.heading.title = phase === 'ready' ? 'Ready' : '';
+    this.headline.textContent = cell ? `Running ${qwebrCellName(cell)}` : this.message;
+    if (cell) this.headline.href = `#${cell.element.id}`;
+    else this.headline.removeAttribute('href');
+    this.note.replaceChildren(...this.noteFor(cell));
+    // The dot says "Ready" to everyone but a screen reader.
+    this.headline.classList.toggle('qwebr-visually-hidden', phase === 'ready');
+    this.status.classList.toggle('qwebr-visually-hidden', phase === 'ready' && !this.note.textContent);
+    this.markContents();
+  }
+
+  noteFor(cell) {
+    if (cell) {
+      const waiting = this.queue.length;
+      return waiting ? [`${waiting} ${waiting === 1 ? 'cell' : 'cells'} waiting`] : [];
+    }
+    if (!this.stoppedAt || this.busy) return [];
+    const link = qwebrElement('a', '', qwebrCellName(this.stoppedAt));
+    link.href = `#${this.stoppedAt.element.id}`;
+    return ['Stopped at an error in ', link];
+  }
+
+  /** Show that R is busy only once it has been for a moment. */
+  noticeBusy() {
+    if (!this.busy) {
+      clearTimeout(this.busyTimer);
+      this.busyTimer = null;
+      this.showBusy = false;
+    } else if (!qwebrPanelDelay) {
+      this.showBusy = true;
+    } else if (!this.showBusy && this.busyTimer === null) {
+      this.busyTimer = setTimeout(() => {
+        this.busyTimer = null;
+        this.showBusy = true;
+        this.update();
+      }, qwebrPanelDelay);
+    }
+  }
+
+  /** The entry for the closest section around `cell` that the table of contents lists and shows. */
+  entryFor(cell) {
+    let section = cell.element?.closest('section[id]');
+    while (section) {
+      const entry = [...document.querySelectorAll('#TOC a')]
+        .find((link) => [link.getAttribute('href'), link.dataset.scrollTarget].includes(`#${section.id}`));
+      if (entry && !entry.closest('ul.collapse')) return entry;
+      section = section.parentElement?.closest('section[id]');
+    }
+    return null;
+  }
+
+  markContents() {
+    const phases = new Map();
+    for (const cell of this.cells) {
+      const entry = this.entryFor(cell);
+      if (entry) phases.set(entry, [...(phases.get(entry) || []), this.phaseOf(cell)]);
+    }
+    for (const [entry, mark] of this.marks) {
+      if (phases.has(entry)) continue;
+      mark.remove();
+      this.marks.delete(entry);
+    }
+    for (const [entry, list] of phases) {
+      const phase = Object.keys(qwebrMarkTitles)
+        .find((name) => (name === 'done' ? list.every((each) => each === 'done') : list.includes(name)));
+      let mark = this.marks.get(entry);
+      if (!phase) {
+        mark?.remove();
+        this.marks.delete(entry);
+        continue;
+      }
+      if (!mark) {
+        mark = qwebrElement('span', 'qwebr-toc-mark');
+        mark.setAttribute('role', 'img');
+        entry.append(mark);
+        this.marks.set(entry, mark);
+      }
+      mark.dataset.phase = phase;
+      mark.title = qwebrMarkTitles[phase];
+      mark.setAttribute('aria-label', qwebrMarkTitles[phase]);
+    }
+  }
+}
+
+globalThis.qwebrPanel = new QwebrPanel(qwebrCellDetails);
+qwebrPanel.mount();
+
+// The compute engine reports every run here.
+globalThis.qwebrCellStarted = (id) => qwebrPanel.started(id);
+globalThis.qwebrCellFinished = (id, error = false) => qwebrPanel.finished(id, error);

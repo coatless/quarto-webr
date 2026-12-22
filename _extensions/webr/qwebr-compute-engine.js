@@ -26,9 +26,7 @@ globalThis.qwebrPrefixComment = function(x, comment) {
 
 // Function to store the code in the history
 globalThis.qwebrLogCodeToHistory = function(codeToRun, options) {
-    qwebrRCommandHistory.push(
-        `# Ran code in ${options.label} at ${new Date().toLocaleString()} ----\n${codeToRun}`
-    );
+    qwebrRCommandHistory.push({ label: options.label, code: codeToRun, date: new Date() });
 };
 
 // Function to attach a download button onto the canvas
@@ -169,6 +167,11 @@ globalThis.qwebrComputeEngine = async function(
     const result = await mainWebRCodeShelter.captureR(
         `${codeToRun}`,
         captureOutputOptions
+    );
+
+    // An R error doesn't throw here. R only prints it.
+    const error = result.output.some(
+        evt => evt.type === "stderr" && /^Error(:| in )/.test(evt.data)
     );
 
     // -----
@@ -335,9 +338,12 @@ globalThis.qwebrComputeEngine = async function(
         // Clean up the remaining code
         mainWebRCodeShelter.purge();
     }
+
+    return { error };
 };
 
-// Function to execute the code (accepts code as an argument)
+// Function to execute the code (accepts code as an argument). Tells whether it
+// ended with an R error.
 globalThis.qwebrExecuteCode = async function (
     codeToRun,
     id,
@@ -374,15 +380,21 @@ globalThis.qwebrExecuteCode = async function (
     }
 
     // Evaluate the code and parse the output into the document
-    await qwebrComputeEngine(codeToRun, elements, options);
+    qwebrCellStarted(id);
+    let error = true;
+    try {
+        ({ error } = await qwebrComputeEngine(codeToRun, elements, options));
+    } finally {
+        // Switch to allowing execution of code
+        document.querySelectorAll(".qwebr-button-run").forEach((btn) => {
+            btn.disabled = false;
+        });
 
-    // Switch to allowing execution of code
-    document.querySelectorAll(".qwebr-button-run").forEach((btn) => {
-        btn.disabled = false;
-    });
-
-    if (options.context == EvalTypes.Interactive) {
-        // Revert to the initial code cell state
-        elements.runButton.innerHTML = '<i class="fa-solid fa-play qwebr-icon-run-code"></i> <span>Run Code</span>';
+        if (options.context == EvalTypes.Interactive) {
+            // Revert to the initial code cell state
+            elements.runButton.innerHTML = '<i class="fa-solid fa-play qwebr-icon-run-code"></i> <span>Run Code</span>';
+        }
+        qwebrCellFinished(id, error);
     }
+    return { error };
 }

@@ -6,14 +6,14 @@ import { JSDOM } from 'jsdom'
 /**
  * The extension's browser scripts are plain globals, not modules, so they
  * cannot be imported. Evaluate one inside a jsdom context and hand back the
- * context so tests can reach the functions it defined.
+ * context so tests can reach the functions it defined. Give a list of scripts
+ * to load them in page order, and `globals` for what they expect to find.
  */
-export function loadBrowserScript(relativePath, bodyHtml = '') {
+export function loadBrowserScript(relativePaths, bodyHtml = '', globals = {}) {
   const dom = new JSDOM(`<!doctype html><html><body>${bodyHtml}</body></html>`, {
     runScripts: 'outside-only',
   })
-  const source = readFileSync(path.resolve('_extensions/webr', relativePath), 'utf8')
-  const context = dom.getInternalVMContext()
+  const context = Object.assign(dom.getInternalVMContext(), globals)
 
   // dom.getInternalVMContext() is a separate V8 realm with its own Date
   // constructor, so vi.useFakeTimers()/vi.setSystemTime() in the host realm
@@ -25,6 +25,8 @@ export function loadBrowserScript(relativePath, bodyHtml = '') {
     get: () => globalThis.Date,
   })
 
-  vm.runInContext(source, context)
+  for (const relativePath of [relativePaths].flat()) {
+    vm.runInContext(readFileSync(path.resolve('_extensions/webr', relativePath), 'utf8'), context)
+  }
   return context
 }

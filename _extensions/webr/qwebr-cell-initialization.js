@@ -36,10 +36,8 @@ qwebrInstance.then(
       currentHiddenCell = currentHiddenCell + 1;
       const formattedMessage = `Evaluating hidden cell ${currentHiddenCell} out of ${nHiddenCells}`;
 
-      // Update the document status header
-      if (qwebrShowStartupMessage) {
-        qwebrUpdateStatusHeader(formattedMessage);
-      }
+      // Update the document status
+      qwebrUpdateStatusHeader(formattedMessage);
 
       // Display the update in non-active areas
       qwebrUpdateStatusMessage(formattedMessage);
@@ -67,8 +65,7 @@ qwebrInstance.then(
           // TODO: Make this more standardized.
           // At the moment, we're overriding the interactive status update by pretending its
           // output-like. 
-          const tempOptions = entry.options;
-          tempOptions["context"] = "output"
+          const tempOptions = { ...entry.options, context: "output" };
           // Run the code in a non-interactive state that is geared to displaying output
           await qwebrExecuteCode(`${cellCode}`, qwebrCounter, tempOptions);
           break;
@@ -101,14 +98,17 @@ qwebrInstance.then(
 ).then(
   () => {
     // Release document status as ready
+    qwebrMarkReady();
 
-    if (qwebrShowStartupMessage) {
-      qwebrStartupMessage.innerText = "🟢 Ready!"
-    }
-  
     qwebrSetInteractiveButtonState(
       `<i class="fa-solid fa-play qwebr-icon-run-code"></i> <span>Run Code</span>`, 
       true
     );  
+  }
+).catch(
+  (error) => {
+    qwebrUpdateStatusHeader("webR couldn't finish loading", "failed");
+    // Leave the reason in the browser's console
+    throw error;
   }
 );

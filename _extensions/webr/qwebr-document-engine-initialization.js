@@ -9,7 +9,7 @@ async function qwebrLoadRPackage(packageName) {
 }
 
 // Generic function to process R packages
-async function qwebrProcessRPackagesWithStatus(packages, processType, displayStatusMessageUpdate = true) {
+async function qwebrProcessRPackagesWithStatus(packages, processType) {
   // Switch between contexts
   const messagePrefix = processType === 'install' ? 'Installing' : 'Loading';
 
@@ -21,10 +21,8 @@ async function qwebrProcessRPackagesWithStatus(packages, processType, displaySta
     const activePackage = packages[i];
     const formattedMessage = `${messagePrefix} package ${i + 1} out of ${packages.length}: ${activePackage}`;
 
-    // Display the update in header
-    if (displayStatusMessageUpdate) {
-      qwebrUpdateStatusHeader(formattedMessage);
-    }
+    // Display the update in the document status
+    qwebrUpdateStatusHeader(formattedMessage);
 
     // Display the update in non-active areas
     qwebrUpdateStatusMessage(formattedMessage);
@@ -84,11 +82,11 @@ globalThis.qwebrInstance = import(qwebrCustomizedWebROptions.baseURL + "webr.mjs
       const uniqueRPackageList = Array.from(new Set(qwebrInstallRPackagesList));
 
       // Install R packages one at a time (either silently or with a status update)
-      await qwebrProcessRPackagesWithStatus(uniqueRPackageList, 'install', qwebrShowStartupMessage);
+      await qwebrProcessRPackagesWithStatus(uniqueRPackageList, 'install');
 
       if (qwebrAutoloadRPackages) {
         // Load R packages one at a time (either silently or with a status update)
-        await qwebrProcessRPackagesWithStatus(uniqueRPackageList, 'load', qwebrShowStartupMessage);
+        await qwebrProcessRPackagesWithStatus(uniqueRPackageList, 'load');
       }
     }
   }

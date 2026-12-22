@@ -1,32 +1,13 @@
 // Define a global storage and retrieval solution ----
 
-// Store commands executed in R
+// Store commands executed in R, as { label, code, date }
 globalThis.qwebrRCommandHistory = [];
 
 // Function to retrieve the command history
 globalThis.qwebrFormatRHistory = function() {
-   return qwebrRCommandHistory.join("\n\n");
-}
-
-// Retrieve HTML Elements ----
-
-// Get the command modal
-const command_history_modal = document.getElementById("qwebr-history-modal");
-
-// Get the button that opens the command modal
-const command_history_btn = document.getElementById("qwebrRHistoryButton");
-
-// Get the <span> element that closes the command modal
-const command_history_close_span = document.getElementById("qwebr-command-history-close-btn");
-
-// Get the download button for r history information
-const command_history_download_btn = document.getElementById("qwebr-download-history-btn");
-
-// Plug in command history into modal/download button ----
-
-// Function to populate the modal with command history
-function populateCommandHistoryModal() {
-    document.getElementById("qwebr-command-history-contents").innerHTML = qwebrFormatRHistory() || "No commands have been executed yet.";
+   return qwebrRCommandHistory
+    .map(({ label, code, date }) => `# Ran code in ${label} at ${date.toLocaleString()} ----\n${code}`)
+    .join("\n\n");
 }
 
 // Function to format the current date and time to
@@ -83,28 +64,114 @@ function downloadRHistory() {
     document.body.removeChild(a);
 }
 
-// Register event handlers ----
+// The history window ----
 
-// When the user clicks the View R History button, open the command modal
-command_history_btn.onclick = function() {
-    populateCommandHistoryModal();
-    command_history_modal.style.display = "block";
-}
+// Monaco token types that get a colour, named after their first part.
+const qwebrColouredTokens = ['keyword', 'constant', 'string', 'comment', 'number', 'tag'];
 
-// When the user clicks on <span> (x), close the command modal
-command_history_close_span.onclick = function() {
-    command_history_modal.style.display = "none";
-}
-
-// When the user clicks anywhere outside of the command modal, close it
-window.onclick = function(event) {
-    if (event.target == command_history_modal) {
-        command_history_modal.style.display = "none";
+// Function to colour the R code in `pre` as the cell editors do. It only wraps
+// the text in spans, so it still copies exactly. Without Monaco the code stays plain.
+async function qwebrColourCode(pre, code) {
+    try {
+        await new Promise((resolve, reject) => require(['vs/editor/editor.main'], resolve, reject));
+        // `tokenize` needs the R grammar, which `colorize` waits for.
+        await monaco.editor.colorize('', 'r', {});
+        const lines = code.split('\n');
+        const parts = monaco.editor.tokenize(code, 'r').flatMap((tokens, n) => {
+            const spans = tokens.map(({ offset, type }, i) => {
+                const text = lines[n].slice(offset, tokens[i + 1]?.offset);
+                const kind = type.split('.')[0];
+                if (!qwebrColouredTokens.includes(kind)) return text;
+                const span = document.createElement('span');
+                span.className = `qwebr-code-${kind}`;
+                span.textContent = text;
+                return span;
+            });
+            return n ? ['\n', ...spans] : spans;
+        });
+        pre.replaceChildren(...parts);
+    } catch {
+        pre.textContent = code;
     }
 }
 
-// Add an onclick event listener to the download button so that
-// the user can download the R history as a text file
-command_history_download_btn.onclick = function() {
-    downloadRHistory();
-};
+// Function to show one run: the cell and time above its code
+function qwebrHistoryRun({ label, code, date }) {
+    const run = document.createElement('section');
+    run.className = 'qwebr-history-run';
+
+    const header = document.createElement('header');
+    const name = document.createElement('span');
+    name.className = 'qwebr-history-label';
+    name.textContent = label;
+    const time = document.createElement('time');
+    time.dateTime = date.toISOString();
+    time.title = date.toLocaleString();
+    time.textContent = date.toLocaleTimeString();
+    header.append(name, time);
+
+    const pre = document.createElement('pre');
+    pre.textContent = code;
+    qwebrColourCode(pre, code);
+
+    run.append(header, pre);
+    return run;
+}
+
+// Function to create a button for the bottom of the window
+function qwebrHistoryButton(className, text, onClick) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `btn ${className}`;
+    button.textContent = text;
+    button.addEventListener('click', onClick);
+    return button;
+}
+
+// Function to open the window with everything that has run so far
+globalThis.qwebrOpenHistory = function() {
+    let dialog = document.getElementById('qwebr-history-dialog');
+    if (!dialog) {
+        dialog = document.createElement('dialog');
+        dialog.id = 'qwebr-history-dialog';
+        dialog.className = 'qwebr-dialog';
+        dialog.setAttribute('aria-labelledby', 'qwebr-history-dialog-title');
+        document.body.appendChild(dialog);
+    }
+
+    const heading = document.createElement('h2');
+    heading.id = 'qwebr-history-dialog-title';
+    heading.textContent = 'R history';
+
+    const list = document.createElement('div');
+    list.className = 'qwebr-history-list';
+    list.append(...qwebrRCommandHistory.map(qwebrHistoryRun));
+    if (qwebrRCommandHistory.length) {
+        // Lets keyboard users scroll it.
+        list.tabIndex = 0;
+        list.setAttribute('role', 'region');
+        list.setAttribute('aria-labelledby', heading.id);
+    } else {
+        const empty = document.createElement('p');
+        empty.textContent = 'No code has been run yet.';
+        list.append(empty);
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'qwebr-dialog-actions';
+    const download = qwebrHistoryButton('btn-primary', 'Download .R', downloadRHistory);
+    download.disabled = !qwebrRCommandHistory.length;
+    const close = qwebrHistoryButton('btn-secondary', 'Close', () => {
+        if (typeof dialog.close === 'function') dialog.close();
+        else dialog.removeAttribute('open');
+    });
+    // Otherwise the list, which comes first, opens with a focus ring.
+    close.autofocus = true;
+    actions.append(download, close);
+
+    dialog.replaceChildren(heading, list, actions);
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+    // The latest run is what people usually come for.
+    list.scrollTop = list.scrollHeight;
+}
