@@ -92,7 +92,29 @@
     "href": "qwebr-release-notes.html#features",
     "title": "Release Notes",
     "section": "Features",
-    "text": "Features\n\nUpgraded the embedded version of webR from v0.6.0 to v0.6.1. (release notes)",
+    "text": "Features\n\nAdded “Run all cells” to the right margin and to Revealjs’ “Tools” menu. It runs every interactive cell in order and stops at the first error. The table of contents marks which sections are running, done or ended with an error.\nThe R history opens in a new window that highlights the code and shows when each cell ran.\nUpgraded the embedded version of webR from v0.6.0 to v0.6.1. (release notes)",
+    "crumbs": [
+      "Extra Information",
+      "Release Notes"
+    ]
+  },
+  {
+    "objectID": "qwebr-release-notes.html#changes",
+    "href": "qwebr-release-notes.html#changes",
+    "title": "Release Notes",
+    "section": "Changes",
+    "text": "Changes\n\nThe links in the right margin are now headed “R”, with a dot that shows whether webR is loading, ready or busy. It replaces the “WebR Status” line under the title, which stays on slides, on narrow screens and in documents that set show-startup-message: true.",
+    "crumbs": [
+      "Extra Information",
+      "Release Notes"
+    ]
+  },
+  {
+    "objectID": "qwebr-release-notes.html#bugfixes",
+    "href": "qwebr-release-notes.html#bugfixes",
+    "title": "Release Notes",
+    "section": "Bugfixes",
+    "text": "Bugfixes\n\nOutput is readable on pages whose only theme is a dark one, and the code cells turn dark along with the page.\nThe links in the right margin show up on pages with page-layout: full.",
     "crumbs": [
       "Extra Information",
       "Release Notes"
@@ -121,8 +143,8 @@
     ]
   },
   {
-    "objectID": "qwebr-release-notes.html#changes",
-    "href": "qwebr-release-notes.html#changes",
+    "objectID": "qwebr-release-notes.html#changes-1",
+    "href": "qwebr-release-notes.html#changes-1",
     "title": "Release Notes",
     "section": "Changes",
     "text": "Changes\n\nMoved the filter’s pure helper functions into a new qwebr-utils.lua file, installed alongside webr.lua.\nRemoved the global table.clone() function the filter used to define. Pandoc shares one Lua state across every filter in a render, so this was visible to any other filter running in the same document; it is now a local helper in qwebr-utils.lua. Filters that relied on quarto-webr providing table.clone() will need to define their own.",
@@ -132,8 +154,8 @@
     ]
   },
   {
-    "objectID": "qwebr-release-notes.html#bugfixes",
-    "href": "qwebr-release-notes.html#bugfixes",
+    "objectID": "qwebr-release-notes.html#bugfixes-1",
+    "href": "qwebr-release-notes.html#bugfixes-1",
     "title": "Release Notes",
     "section": "Bugfixes",
     "text": "Bugfixes\n\nPinned engine: knitr in the deployment templates and the documentation examples. Quarto 1.9.19 widened the scan it uses to work out which languages a document contains (quarto-cli#13838); from that release on, a document holding a {webr-r} cell but naming no engine resolved to jupyter and would not render without a Python installation. Nothing about the extension changed - if you hit this in your own document, adding engine: knitr to the header is the fix, as Your first webR-powered Quarto document has always described.\nCells whose code contains HTML such as &lt;/script&gt; load normally, and EPUB output keeps each cell’s code.\nchannel-type accepts its documented numeric values, and cell options keep apostrophes and quotes as written.",
@@ -165,8 +187,8 @@
     ]
   },
   {
-    "objectID": "qwebr-release-notes.html#changes-1",
-    "href": "qwebr-release-notes.html#changes-1",
+    "objectID": "qwebr-release-notes.html#changes-2",
+    "href": "qwebr-release-notes.html#changes-2",
     "title": "Release Notes",
     "section": "Changes",
     "text": "Changes\n\nUpgraded the embedded version of webR to v0.4.0. (#219)",
@@ -198,8 +220,8 @@
     ]
   },
   {
-    "objectID": "qwebr-release-notes.html#changes-2",
-    "href": "qwebr-release-notes.html#changes-2",
+    "objectID": "qwebr-release-notes.html#changes-3",
+    "href": "qwebr-release-notes.html#changes-3",
     "title": "Release Notes",
     "section": "Changes",
     "text": "Changes\n\nAdded a mouse over button to allow for downloading an image when generated. (#147)\nIncrease the minimum Quarto version requirement to 1.4.554. (#198).\nUpgraded to webR v0.3.2 (#187)\nAdded Lua type annotations and function documentation into the Quarto extensions’ Lua filter. (#190)\nAvoided distributing webr-serviceworker.js and webr-worker.js when channel-type is not service-worker. (#210)\nDynamically write webr-serviceworker.js and webr-worker.js files based on the version chosen (#212)\nUpdated the version of the FontAwesome from 6.5.1 to 6.5.2. (#191)",
@@ -253,8 +275,8 @@
     ]
   },
   {
-    "objectID": "qwebr-release-notes.html#changes-3",
-    "href": "qwebr-release-notes.html#changes-3",
+    "objectID": "qwebr-release-notes.html#changes-4",
+    "href": "qwebr-release-notes.html#changes-4",
     "title": "Release Notes",
     "section": "Changes",
     "text": "Changes\n\nUpgrade monaco-editor from 0.45.0 to 0.47.0 (#170)",
@@ -297,8 +319,8 @@
     ]
   },
   {
-    "objectID": "qwebr-release-notes.html#changes-4",
-    "href": "qwebr-release-notes.html#changes-4",
+    "objectID": "qwebr-release-notes.html#changes-5",
+    "href": "qwebr-release-notes.html#changes-5",
     "title": "Release Notes",
     "section": "Changes",
     "text": "Changes\n\nAdded new CSS IDs governing the webR initialization state. (#110)\nAdded shim that overrides install.packages() with webr::install() through webr::shim_install() this requires webR v0.2.2 to be in use. (#122)\nAdded the keyboard shortcut for Run Code – Shift + Enter – to mouseover text for the Run Code button. (#91)\nAllow {webr-r} code cell to propagate into Quarto markdown formats for hugo-md. (#150, h/t @ClaudiuPapasteri)\nUpdated the version of the MonacoEditor from 0.43.0 to 0.45.0. (#130)\nUpdated the version of the FontAwesome from 6.4.2 to 6.5.1. (#131)",
@@ -308,8 +330,8 @@
     ]
   },
   {
-    "objectID": "qwebr-release-notes.html#bugfixes-1",
-    "href": "qwebr-release-notes.html#bugfixes-1",
+    "objectID": "qwebr-release-notes.html#bugfixes-2",
+    "href": "qwebr-release-notes.html#bugfixes-2",
     "title": "Release Notes",
     "section": "Bugfixes",
     "text": "Bugfixes\n\nPrevented HTML output being shown as HTML by replacing HTML characters like &lt;, &gt;, &, etc., with their corresponding HTML entities. (#115, h/t @gvelasq)\nFixed display of text found after a code cell in RevealJS appearing off the page. (#102, #106)\nFixed setup and output contexts not syncing with values found in packages. (#114, #105, #88)\nFixed unexpected input error appearing spuriously on Windows machines by enforcing the end-of-line (EOL) character to be LF (\\n) and, thus preventing CRLF (\\r\\n) from entering the picture. (#94 huge thank you and h/t to @ute. Thanks also to @alexCardazzi for initial reporting).",
@@ -363,8 +385,8 @@
     ]
   },
   {
-    "objectID": "qwebr-release-notes.html#bugfixes-2",
-    "href": "qwebr-release-notes.html#bugfixes-2",
+    "objectID": "qwebr-release-notes.html#bugfixes-3",
+    "href": "qwebr-release-notes.html#bugfixes-3",
     "title": "Release Notes",
     "section": "Bugfixes",
     "text": "Bugfixes\n\nFix line breaks inside of code output area inside of RevealJS.\nFix height and presentation of the webR cell within RevealJS. (#98)\nFix code output class styling in RevealJS. (#100)",
@@ -396,8 +418,8 @@
     ]
   },
   {
-    "objectID": "qwebr-release-notes.html#bugfixes-3",
-    "href": "qwebr-release-notes.html#bugfixes-3",
+    "objectID": "qwebr-release-notes.html#bugfixes-4",
+    "href": "qwebr-release-notes.html#bugfixes-4",
     "title": "Release Notes",
     "section": "Bugfixes",
     "text": "Bugfixes\n\nFix placement of the “WebR Status” indicator when in the revealjs presentation format. (#84)",
@@ -440,8 +462,8 @@
     ]
   },
   {
-    "objectID": "qwebr-release-notes.html#bugfixes-4",
-    "href": "qwebr-release-notes.html#bugfixes-4",
+    "objectID": "qwebr-release-notes.html#bugfixes-5",
+    "href": "qwebr-release-notes.html#bugfixes-5",
     "title": "Release Notes",
     "section": "Bugfixes",
     "text": "Bugfixes\n\nFixed base-url to allow for a localized version of webR away. (#54)\nFixed document-level packages meta option not installing packages if the status bar was not present (#69)\nFixed service workers not being placed if user explicitly set channel-type: 'automatic' (#74)",
@@ -484,8 +506,8 @@
     ]
   },
   {
-    "objectID": "qwebr-release-notes.html#bugfixes-5",
-    "href": "qwebr-release-notes.html#bugfixes-5",
+    "objectID": "qwebr-release-notes.html#bugfixes-6",
+    "href": "qwebr-release-notes.html#bugfixes-6",
     "title": "Release Notes",
     "section": "Bugfixes",
     "text": "Bugfixes\n\nFixed space not being preserved (h/t @nguyenllpsych, #39)\nFixed webR not initializing if a document lacked a title (h/t @jimhester, #40)",
@@ -528,8 +550,8 @@
     ]
   },
   {
-    "objectID": "qwebr-release-notes.html#bugfixes-6",
-    "href": "qwebr-release-notes.html#bugfixes-6",
+    "objectID": "qwebr-release-notes.html#bugfixes-7",
+    "href": "qwebr-release-notes.html#bugfixes-7",
     "title": "Release Notes",
     "section": "Bugfixes",
     "text": "Bugfixes\n\nFixed webR status indicator appearing outside of the header. (#33)\nFixed button styling difference between standalone documents and website-based documents.",
@@ -572,8 +594,8 @@
     ]
   },
   {
-    "objectID": "qwebr-release-notes.html#bugfixes-7",
-    "href": "qwebr-release-notes.html#bugfixes-7",
+    "objectID": "qwebr-release-notes.html#bugfixes-8",
+    "href": "qwebr-release-notes.html#bugfixes-8",
     "title": "Release Notes",
     "section": "Bugfixes",
     "text": "Bugfixes\n\nFixed quarto-webr documents requiring a reload in Safari to see/interact with code cells (#21)\nFixed keyboard shortcuts not re-initializing correctly on multiple Monaco Editors by re-registering shortcuts on code cell focus (#28)",
@@ -1498,7 +1520,7 @@
     "href": "qwebr-meta-options.html#native-extension-options",
     "title": "Customization Options",
     "section": "Native Extension Options",
-    "text": "Native Extension Options\nThe extension also provides native options that affect its behavior:\n\nshow-startup-message\n\nDescription: Controls the display of the WebR initialization state in the document header.\nDefault Value: true\nDemo Document: Setting Options in Document Header\n\n\n\nshow-header-message\n\nDescription: Determines whether COOP and COEP headers are in use for faster page loads.\nDefault Value: false\nDemo Document: Setting Options in Document Header\n\n\n\ncell-options\n\nDescription: Modifies default cell options for {webr-r} cells.\nDefault Value: Please see Code Cell Options for individual cell option defaults.\nDemo Document: Set Global Cell Options\nExample:\n\nwebr:\n  cell-options:\n    autorun: true\n    fig-height: 400\n    fig-width: 300\nThis modifies the default cell options for autorun, fig-width, and fig-height for all cells in the document.\n\n\nrepos\n\nDescription: Specify the repository locations to search for R packages when trying to install them in array form. Regardless of values specified, we will always conclude by checking to see if the package is present in the main webR repository: https://repo.r-wasm.org/.\nDefault Value: ['https://repo.r-wasm.org/']\nDemo Document: Custom R WASM Package Repository\nExample: ['https://username.r-universe.dev', 'https://username.github.io/reponame'] will cause webR to first look for the package on r-universe.dev, then move to looking at the package on GitHub Pages, before finally landing on the official repository.\n\n\n\npackages\n\nDescription: Specifies R packages to install automatically when the document opens.\nDefault Value: []\nDemo Document: Setting Options in Document Header\nExample: ['ggplot2', 'dplyr'] will cause ggplot2 and dplyr to be installed.\n\n\n\nautoload-packages\n\nDescription: The autoload-packages option allows you to control whether R packages specified in the packages document option will be automatically loaded using library() calls when the document opens. By default, this option is set to true, meaning that packages listed in the packages option will be automatically loaded. If you set it to false, you will need to include a code cell with library(package) function calls for each package in packages.\nDefault Value: true\nDemo Document: Setting Options in Document Header",
+    "text": "Native Extension Options\nThe extension also provides native options that affect its behavior:\n\nshow-startup-message\n\nDescription: Controls the display of the webR initialization state in the document header. The dot next to “R” in the right margin says the same, so by default the header only shows it on slides and on screens too narrow for the margin.\nDefault Value: Not set. Use true to always show it and false to never show it.\nDemo Document: Setting Options in Document Header\n\n\n\nshow-header-message\n\nDescription: Determines whether COOP and COEP headers are in use for faster page loads.\nDefault Value: false\nDemo Document: Setting Options in Document Header\n\n\n\ncell-options\n\nDescription: Modifies default cell options for {webr-r} cells.\nDefault Value: Please see Code Cell Options for individual cell option defaults.\nDemo Document: Set Global Cell Options\nExample:\n\nwebr:\n  cell-options:\n    autorun: true\n    fig-height: 400\n    fig-width: 300\nThis modifies the default cell options for autorun, fig-width, and fig-height for all cells in the document.\n\n\nrepos\n\nDescription: Specify the repository locations to search for R packages when trying to install them in array form. Regardless of values specified, we will always conclude by checking to see if the package is present in the main webR repository: https://repo.r-wasm.org/.\nDefault Value: ['https://repo.r-wasm.org/']\nDemo Document: Custom R WASM Package Repository\nExample: ['https://username.r-universe.dev', 'https://username.github.io/reponame'] will cause webR to first look for the package on r-universe.dev, then move to looking at the package on GitHub Pages, before finally landing on the official repository.\n\n\n\npackages\n\nDescription: Specifies R packages to install automatically when the document opens.\nDefault Value: []\nDemo Document: Setting Options in Document Header\nExample: ['ggplot2', 'dplyr'] will cause ggplot2 and dplyr to be installed.\n\n\n\nautoload-packages\n\nDescription: The autoload-packages option allows you to control whether R packages specified in the packages document option will be automatically loaded using library() calls when the document opens. By default, this option is set to true, meaning that packages listed in the packages option will be automatically loaded. If you set it to false, you will need to include a code cell with library(package) function calls for each package in packages.\nDefault Value: true\nDemo Document: Setting Options in Document Header",
     "crumbs": [
       "Options Reference",
       "Document Options"
@@ -1520,7 +1542,7 @@
     "href": "qwebr-theming.html#css-class-and-id-identifiers",
     "title": "Theming Elements",
     "section": "CSS Class and ID Identifiers",
-    "text": "CSS Class and ID Identifiers\nTo effectively style web-based documents created with the extension, you’ll need to understand the unique id and class attributes associated with different content areas. There are two key areas to every Quarto document that uses the quarto-webr extension: header and code cells. The header is where status and debug information can be found whereas the code cell portion is where R code is actively run using webR.\nLet’s turn our attention to the document’s header. By default, the webR initialization state is displayed in the header. This can be turned off by setting the show-startup-message: false meta option..\n\nStatus Area: This represents the area we dynamic add to the document using JavaScript and stores the Status Title and Status Message\n\nid: #qwebr-status-message-area\n\nStatus Title: This element contains the header of the status text.\n\nid: #qwebr-status-message-title\n\nStatus Message: This element is updated with the document status updates.\n\nid: #qwebr-status-message-body\n\n\nWith this in mind, we next focus on improving how content is being displayed through code cells. There are two primary context types where code content is displayed to users:\n\nInteractive Area: This area encompasses the Code Editor, Code Output, and the Graph Output Area under the interactive context.\n\nid: #qwebr-interactive-area-{{ID}}\nclass: .qwebr-interactive-area\n\nNon-Interactive Area: This includes the Code Output and the Graph Output Area under the output context.\n\nid: #qwebr-noninteractive-area-{{ID}}\nclass: .qwebr-noninteractive-area\n\n\nWithin the interactive section, you’ll find elements that are displayed when users request results:\n\nRun Button: This button triggers the execution of your R code.\n\nid: #qwebr-button-run-{{ID}}\nclass: .qwebr-button-run\n\nConsole Area: This area contains the Code Editor and Code Output.\n\nid: #qwebr-console-area-{{ID}}\nclass: .qwebr-console-area\n\nCode Editor: You use this area to input and edit your R code.\n\nid: #qwebr-editor-{{ID}}\nclass: .qwebr-editor\n\n\nAcross both contexts, you’ll find shared output element classes and names:\n\nCode Output Area: This is where the results and output of your R code are displayed.\n\nid: #qwebr-output-code-area-{{ID}}\nclass: .qwebr-output-code-area\n\nCode Output Standard Output: Results from standard output (STDOUT) are stored here.\n\nid: #qwebr-output-code-stdout-{{ID}}\nclass: .qwebr-output-code-stdout\n\nCode Output Standard Error: Each line of results from standard error (STDERR) when running your code is stored here.\n\nid: #qwebr-output-code-stderr-{{ID}}\nclass: .qwebr-output-code-stderr\n\nGraph Output Area: Any graphical output of your R code is displayed in this area.\n\nid: #qwebr-output-graph-area-{{ID}}\nclass: .qwebr-output-graph-area\n\nBrowse Output Area: Any HTML widgets generated by your R code is displayed in this area.\n\nid: #qwebr-output-code-browse-{{ID}}\nclass: .qwebr-output-code-browse\n\n\nThe {ID} in these identifiers represents the instance of the element on the page, whether it’s the first, second, or nth occurrence. You can customize their appearance by targeting the specific id or class attributes in your document’s CSS, or you can include a separate CSS file to align with your design preferences.",
+    "text": "CSS Class and ID Identifiers\nTo effectively style web-based documents created with the extension, you’ll need to understand the unique id and class attributes associated with different content areas. There are two key areas to every Quarto document that uses the quarto-webr extension: header and code cells. The header is where status and debug information can be found whereas the code cell portion is where R code is actively run using webR.\nLet’s turn our attention to the document’s header. On slides and on narrow screens, the webR initialization state is displayed in the header. This can be changed with the show-startup-message meta option..\n\nStatus Area: This represents the area we dynamic add to the document using JavaScript and stores the Status Title and Status Message\n\nid: #qwebr-status-message-area\n\nStatus Title: This element contains the header of the status text.\n\nid: #qwebr-status-message-title\n\nStatus Message: This element is updated with the document status updates.\n\nid: #qwebr-status-message-body\n\n\nThe right margin holds links that act on the whole page. Your theme styles them like Quarto’s other links.\n\nR Links: The heading with the status dot, “Run all cells” and “View history”.\n\nclass: .qwebr-panel\n\nSection Marks: These show in the table of contents whether a section’s cells are running, done or ended with an error.\n\nclass: .qwebr-toc-mark\n\nHistory Window: The code that has run so far.\n\nid: #qwebr-history-dialog\n\n\nWith this in mind, we next focus on improving how content is being displayed through code cells. There are two primary context types where code content is displayed to users:\n\nInteractive Area: This area encompasses the Code Editor, Code Output, and the Graph Output Area under the interactive context.\n\nid: #qwebr-interactive-area-{{ID}}\nclass: .qwebr-interactive-area\n\nNon-Interactive Area: This includes the Code Output and the Graph Output Area under the output context.\n\nid: #qwebr-noninteractive-area-{{ID}}\nclass: .qwebr-noninteractive-area\n\n\nWithin the interactive section, you’ll find elements that are displayed when users request results:\n\nRun Button: This button triggers the execution of your R code.\n\nid: #qwebr-button-run-{{ID}}\nclass: .qwebr-button-run\n\nConsole Area: This area contains the Code Editor and Code Output.\n\nid: #qwebr-console-area-{{ID}}\nclass: .qwebr-console-area\n\nCode Editor: You use this area to input and edit your R code.\n\nid: #qwebr-editor-{{ID}}\nclass: .qwebr-editor\n\n\nAcross both contexts, you’ll find shared output element classes and names:\n\nCode Output Area: This is where the results and output of your R code are displayed.\n\nid: #qwebr-output-code-area-{{ID}}\nclass: .qwebr-output-code-area\n\nCode Output Standard Output: Results from standard output (STDOUT) are stored here.\n\nid: #qwebr-output-code-stdout-{{ID}}\nclass: .qwebr-output-code-stdout\n\nCode Output Standard Error: Each line of results from standard error (STDERR) when running your code is stored here.\n\nid: #qwebr-output-code-stderr-{{ID}}\nclass: .qwebr-output-code-stderr\n\nGraph Output Area: Any graphical output of your R code is displayed in this area.\n\nid: #qwebr-output-graph-area-{{ID}}\nclass: .qwebr-output-graph-area\n\nBrowse Output Area: Any HTML widgets generated by your R code is displayed in this area.\n\nid: #qwebr-output-code-browse-{{ID}}\nclass: .qwebr-output-code-browse\n\n\nThe {ID} in these identifiers represents the instance of the element on the page, whether it’s the first, second, or nth occurrence. You can customize their appearance by targeting the specific id or class attributes in your document’s CSS, or you can include a separate CSS file to align with your design preferences.",
     "crumbs": [
       "Deployment",
       "Theming Elements"

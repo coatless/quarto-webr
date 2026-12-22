@@ -40,11 +40,49 @@ ul.task-list li input[type="checkbox"] {
 <link href="index_files/libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="index_files/libs/bootstrap/bootstrap.min.js"></script>
 <link href="index_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="index_files/libs/bootstrap/bootstrap-43002380c1ab0959773ff275c485c642.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="index_files/libs/bootstrap/bootstrap-6e197c7fde22c42c850424992d4ffec7.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/monaco-editor@0.47.0/min/vs/editor/editor.main.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   
 <style type="text/css">
+/* Quarto toggles `quarto-dark` on the body, and our script adds `qwebr-dark` to
+   pages whose only theme is dark. */
+
+body {
+  --qwebr-border: #dee2e6;
+  --qwebr-header-bg: #f6f7f8;
+  --qwebr-text: #212529;
+  --qwebr-muted: #6c757d;
+  --qwebr-ready: #0d7a20;
+  --qwebr-error: #b3261e;
+  --qwebr-focus: #0d6efd;
+  /* The colors of Monaco's `vs` theme, and `vs-dark` below. */
+  --qwebr-code: #111111;
+  --qwebr-code-keyword: #0000ff;
+  --qwebr-code-constant: #dd0000;
+  --qwebr-code-string: #a31515;
+  --qwebr-code-comment: #008000;
+  --qwebr-code-number: #098658;
+  --qwebr-code-tag: #800000;
+}
+
+body:is(.quarto-dark, .qwebr-dark) {
+  --qwebr-border: #3d4247;
+  --qwebr-header-bg: #2b2f33;
+  --qwebr-text: #e9ecef;
+  --qwebr-muted: #adb5bd;
+  --qwebr-ready: #5cd17a;
+  --qwebr-error: #ff8a80;
+  --qwebr-focus: #6ea8fe;
+  --qwebr-code: #eeeeee;
+  --qwebr-code-keyword: #569cd6;
+  --qwebr-code-constant: #569cd6;
+  --qwebr-code-string: #ce9178;
+  --qwebr-code-comment: #608b4e;
+  --qwebr-code-number: #b5cea8;
+  --qwebr-code-tag: #569cd6;
+}
+
 .monaco-editor pre {
   background-color: unset !important;
 }
@@ -82,11 +120,11 @@ ul.task-list li input[type="checkbox"] {
   color: #0d9c29
 }
 
-body.quarto-light .qwebr-output-code-stdout {
+body:not(.quarto-dark, .qwebr-dark) .qwebr-output-code-stdout {
   color: #111;
 }
 
-body.quarto-dark .qwebr-output-code-stdout {
+body:is(.quarto-dark, .qwebr-dark) .qwebr-output-code-stdout {
   color: #EEE;
 }
 
@@ -94,20 +132,20 @@ body.quarto-dark .qwebr-output-code-stdout {
   color: #db4133;
 }
 
-body.quarto-light .qwebr-editor {
+body:not(.quarto-dark, .qwebr-dark) .qwebr-editor {
   border: 1px solid #EEEEEE;
 }
 
-body.quarto-light .qwebr-editor-toolbar {
+body:not(.quarto-dark, .qwebr-dark) .qwebr-editor-toolbar {
   background-color: #EEEEEE;
   padding: 0.2rem 0.5rem;
 }
 
-body.quarto-dark .qwebr-editor {
+body:is(.quarto-dark, .qwebr-dark) .qwebr-editor {
   border: 1px solid #111;
 }
 
-body.quarto-dark .qwebr-editor-toolbar {
+body:is(.quarto-dark, .qwebr-dark) .qwebr-editor-toolbar {
   background-color: #111;
   padding: 0.2rem 0.5rem;
 }
@@ -124,27 +162,27 @@ body.quarto-dark .qwebr-editor-toolbar {
   transition: color .15s ease-in-out,background-color .15s ease-in-out,border-color .15s ease-in-out,box-shadow .15s ease-in-out;
 }
 
-body.quarto-light .qwebr-button {
+body:not(.quarto-dark, .qwebr-dark) .qwebr-button {
   background-color: #EEEEEE;
   color: #000;
   border-color: #dee2e6;
   border: 1px solid rgba(0,0,0,0);
 }
 
-body.quarto-dark .qwebr-button {
+body:is(.quarto-dark, .qwebr-dark) .qwebr-button {
   background-color: #111;
   color: #EEE;
   border-color: #dee2e6;
   border: 1px solid rgba(0,0,0,0);
 }
 
-body.quarto-light .qwebr-button:hover {
+body:not(.quarto-dark, .qwebr-dark) .qwebr-button:hover {
   color: #000;
   background-color: #d9dce0;
   border-color: #c8ccd0;
 }
 
-body.quarto-dark .qwebr-button:hover {
+body:is(.quarto-dark, .qwebr-dark) .qwebr-button:hover {
   color: #d9dce0;
   background-color: #323232;
   border-color: #d9dce0;
@@ -164,65 +202,345 @@ body.quarto-dark .qwebr-button:hover {
 }
 
 /* Style the code highlight lines */
-body.quarto-light .qwebr-editor-highlight-line {
+body:not(.quarto-dark, .qwebr-dark) .qwebr-editor-highlight-line {
   background-color: lightblue;
 }
 
-body.quarto-dark .qwebr-editor-highlight-line {
+body:is(.quarto-dark, .qwebr-dark) .qwebr-editor-highlight-line {
   background-color: darkblue;
 }
 
-/* Style the modal pop-up */
+/* The history window */
 
-/* The Modal (background) */
-.qwebr-modal {
-  display: none; /* Hidden by default */
-  position: fixed; /* Stay in place */
-  z-index: 1; /* Sit on top */
-  left: 0;
-  top: 0;
-  width: 100%; /* Full width */
-  height: 100%; /* Full height */
-  overflow: auto; /* Enable scroll if needed */
-  background-color: rgb(0,0,0); /* Fallback color */
-  background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
-  padding-top: 60px;
+.qwebr-dialog {
+  width: min(48rem, 92vw);
+  max-height: 85vh;
+  color: var(--qwebr-text);
+  background-color: var(--bs-body-bg, #ffffff);
+  border: 1px solid var(--qwebr-border);
+  border-radius: 0.5rem;
+  padding: 0;
+  overflow: hidden;
 }
 
-/* Modal Content */
-.qwebr-modal-content {
-  background-color: #fefefe;
-  margin: 5% auto; /* 15% from the top and centered */
-  padding: 20px;
-  border: 1px solid #888;
-  width: 80%; /* Could be more or less, depending on screen size */
+/* The runs scroll between a fixed title and fixed buttons. */
+.qwebr-dialog[open] {
+  display: flex;
+  flex-direction: column;
 }
 
-.qwebr-modal-content-code {
-  max-height: 50vh;
-  min-height: 5vh;
-  overflow: scroll;
-  border: 1px solid #888;
+.qwebr-dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.45);
 }
 
-/* The Close Button */
-.qwebr-modal-close {
-  color: #aaa;
-  float: right;
-  font-size: 28px;
-  font-weight: bold;
+.qwebr-dialog h2 {
+  margin: 0;
+  padding: 1rem 1.25rem;
+  font-size: 1.2rem;
+  border-bottom: 1px solid var(--qwebr-border);
 }
 
-.qwebr-modal-close:hover,
-.qwebr-modal-close:focus {
-  color: black;
-  text-decoration: none;
+.qwebr-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  border-top: 1px solid var(--qwebr-border);
+}
+
+.qwebr-history-list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-height: 0;
+  padding: 1rem 1.25rem;
+  overflow-y: auto;
+}
+
+.qwebr-history-list:focus-visible {
+  outline: 2px solid var(--qwebr-focus);
+  outline-offset: -2px;
+}
+
+.qwebr-history-list > p {
+  margin: 0;
+  color: var(--qwebr-muted);
+}
+
+.qwebr-history-run {
+  flex: none;
+  border: 1px solid var(--qwebr-border);
+  border-radius: 0.375rem;
+  overflow: hidden;
+}
+
+.qwebr-history-run header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.85rem;
+  background-color: var(--qwebr-header-bg);
+  border-bottom: 1px solid var(--qwebr-border);
+}
+
+.qwebr-history-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.qwebr-history-run time {
+  flex: none;
+  color: var(--qwebr-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.qwebr-history-run pre {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  overflow-x: auto;
+  color: var(--qwebr-code);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  white-space: pre;
+  background: transparent;
+  border: none;
+}
+
+.qwebr-code-keyword {
+  color: var(--qwebr-code-keyword);
+}
+
+.qwebr-code-string {
+  color: var(--qwebr-code-string);
+}
+
+.qwebr-code-comment {
+  color: var(--qwebr-code-comment);
+}
+
+.qwebr-code-number {
+  color: var(--qwebr-code-number);
+}
+
+.qwebr-code-constant {
+  color: var(--qwebr-code-constant);
+}
+
+.qwebr-code-tag {
+  color: var(--qwebr-code-tag);
+}
+
+/* On slides the window sits outside `.reveal`, which is what sets the fonts
+   and styles the buttons there. */
+.reveal-viewport .qwebr-dialog {
+  font-family: var(--r-main-font, sans-serif);
+}
+
+.reveal-viewport .qwebr-dialog h2 {
+  font-family: var(--r-heading-font, inherit);
+}
+
+.reveal-viewport .qwebr-dialog pre {
+  font-family: var(--r-code-font, monospace);
+}
+
+.reveal-viewport .qwebr-dialog .btn {
+  padding: 0.375rem 0.75rem;
+  color: inherit;
+  font: inherit;
+  background-color: transparent;
+  border: 1px solid var(--qwebr-border);
+  border-radius: 0.25rem;
   cursor: pointer;
 }
 
-.qwebr-download-btn {
-  margin-top: 10px;
-  text-decoration: none !important;
+.reveal-viewport .qwebr-dialog .btn:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+/* The R links in the margin. Quarto and the theme style the heading and the
+   links, as they do for "Edit this page". The rest is what they don't know
+   about. */
+
+.qwebr-panel {
+  margin-top: 1rem;
+}
+
+.qwebr-panel > h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.qwebr-panel > h2 .qwebr-mark {
+  width: 0.55rem;
+  height: 0.55rem;
+}
+
+.qwebr-panel a[role="button"]:focus-visible,
+.qwebr-panel-status a:focus-visible {
+  outline: 2px solid var(--qwebr-focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Drawn smaller than the other icons. */
+.qwebr-panel .bi-play::before {
+  transform: scale(1.35);
+}
+
+.qwebr-panel-status {
+  margin-bottom: 0.2rem;
+  font-size: 0.8rem;
+  line-height: 1.1rem;
+  color: var(--qwebr-muted);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.qwebr-panel-status a {
+  padding: 0;
+  color: inherit;
+  font-weight: inherit;
+}
+
+.qwebr-panel-status a[href] {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+/* A dot for the page's state: still when idle, turning while busy. */
+.qwebr-mark,
+.qwebr-toc-mark {
+  display: inline-block;
+  flex: none;
+  box-sizing: border-box;
+  width: 0.65rem;
+  height: 0.65rem;
+  border: 2px solid var(--qwebr-muted);
+  border-radius: 50%;
+}
+
+/* Next to text of any size, down to a title slide's. */
+#qwebr-status-message-text .qwebr-mark {
+  width: 0.6em;
+  height: 0.6em;
+  margin-right: 0.15em;
+  border-width: 0.12em;
+  vertical-align: 0.05em;
+}
+
+.qwebr-toc-mark {
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-left: 0.4rem;
+}
+
+/* Finished sections are the ones that matter least. */
+.qwebr-toc-mark[data-phase="done"] {
+  width: 0.4rem;
+  height: 0.4rem;
+  vertical-align: 0.05rem;
+  opacity: 0.75;
+}
+
+[data-phase="ready"] > .qwebr-mark,
+.qwebr-toc-mark[data-phase="done"] {
+  background-color: var(--qwebr-ready);
+  border-color: var(--qwebr-ready);
+}
+
+[data-phase="starting"] > .qwebr-mark,
+[data-phase="running"] > .qwebr-mark,
+.qwebr-toc-mark[data-phase="running"] {
+  border-color: var(--qwebr-focus);
+  border-right-color: transparent;
+  animation: qwebr-spin 0.8s linear infinite;
+}
+
+[data-phase="failed"] > .qwebr-mark,
+.qwebr-toc-mark[data-phase="error"] {
+  background-color: var(--qwebr-error);
+  border-color: var(--qwebr-error);
+  border-radius: 2px;
+}
+
+@keyframes qwebr-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qwebr-mark,
+  .qwebr-toc-mark {
+    animation: none !important;
+  }
+}
+
+.qwebr-panel a[aria-disabled="true"] {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* Dashboards have no margin. There the links are a row above the cards. */
+.quarto-dashboard .qwebr-panel,
+.quarto-dashboard .qwebr-panel ul,
+.quarto-dashboard .qwebr-panel li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1rem;
+  margin: 0;
+  padding: 0;
+}
+
+.quarto-dashboard .qwebr-panel {
+  padding: 0.75rem 1rem 0;
+}
+
+.quarto-dashboard .qwebr-panel > h2 {
+  margin: 0;
+}
+
+.quarto-dashboard .qwebr-panel-status {
+  margin: 0;
+}
+
+/* Links from the panel land below a fixed navbar. */
+[id^="qwebr-insertion-location-"] {
+  scroll-margin-top: 5rem;
+}
+
+.qwebr-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The status under the title is for screens without a margin. On others it
+   stays for screen readers, which announce its changes. */
+@media (min-width: 768px) {
+  .qwebr-narrow-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media print {
+  .qwebr-panel {
+    display: none;
+  }
 }
 
 /* Styling to download image that is created */
@@ -272,11 +590,11 @@ figure:hover .qwebr-canvas-image-download-btn {
   display: contents;
 }
 
-body.reveal.quarto-light pre div code.qwebr-output-code-stdout {
+body.reveal:not(.quarto-dark, .qwebr-dark) pre div code.qwebr-output-code-stdout {
   color: #111;
 }
 
-body.reveal.quarto-dark pre div code.qwebr-output-code-stdout {
+body.reveal:is(.quarto-dark, .qwebr-dark) pre div code.qwebr-output-code-stdout {
   color: #EEEEEE;
 }
 
@@ -286,12 +604,12 @@ body.reveal.quarto-dark pre div code.qwebr-output-code-stdout {
 
 
 /* Create a border around console and output (does not effect graphs) */
-body.reveal.quarto-light div.qwebr-console-area {
+body.reveal:not(.quarto-dark, .qwebr-dark) div.qwebr-console-area {
   border: 1px solid #EEEEEE;
   box-shadow: 2px 2px 10px #EEEEEE;
 }
 
-body.reveal.quarto-dark div.qwebr-console-area {
+body.reveal:is(.quarto-dark, .qwebr-dark) div.qwebr-console-area {
   border: 1px solid #111;
   box-shadow: 2px 2px 10px #111;
 }
@@ -329,7 +647,7 @@ globalThis.qwebrSetupRPackages = !(qwebrInstallRPackagesList.indexOf("") !== -1)
 globalThis.qwebrAutoloadRPackages = true;
 
 // Display a startup message?
-globalThis.qwebrShowStartupMessage = true;
+globalThis.qwebrShowStartupMessage = null;
 globalThis.qwebrShowHeaderMessage = false;
 
 // Describe the webR settings that should be used
@@ -368,11 +686,20 @@ globalThis.qwebrUpdateStatusMessage = function(message) {
   });
 }
 
-// Function to update the status message
-globalThis.qwebrUpdateStatusHeader = function(message) {
-  qwebrStartupMessage.innerHTML = `
-    <i class="fa-solid fa-spinner fa-spin qwebr-icon-status-spinner"></i>
-    <span>${message}</span>`;
+// Function to update the status message. The phase, one of "starting", "ready"
+// and "failed", decides what the dot in front of it looks like.
+globalThis.qwebrUpdateStatusHeader = function(message, phase = "starting") {
+  const mark = document.createElement("span");
+  mark.className = "qwebr-mark";
+  mark.setAttribute("aria-hidden", "true");
+  qwebrStartupMessage.dataset.phase = phase;
+  qwebrStartupMessage.replaceChildren(mark, ` ${message}`);
+  globalThis.qwebrPanel?.progress(message, phase);
+}
+
+// Function to release the document status as ready
+globalThis.qwebrMarkReady = function() {
+  qwebrUpdateStatusHeader("Ready", "ready");
 }
 
 // Function to return true if element is found, false if not
@@ -385,29 +712,6 @@ globalThis.qwebrCheckHTMLElementExists = function(selector) {
 globalThis.qwebrIsRevealJS = function() {
   // If the '.reveal .slides' selector exists, RevealJS is likely present
   return qwebrCheckHTMLElementExists('.reveal .slides');
-}
-
-// Initialize the Quarto sidebar element
-function qwebrSetupQuartoSidebar() {
-  var newSideBarDiv = document.createElement('div');
-  newSideBarDiv.id = 'quarto-margin-sidebar';
-  newSideBarDiv.className = 'sidebar margin-sidebar';
-  newSideBarDiv.style.top = '0px';
-  newSideBarDiv.style.maxHeight = 'calc(0px + 100vh)';
-
-  return newSideBarDiv;
-}
-
-// Position the sidebar in the document
-function qwebrPlaceQuartoSidebar() {
-  // Get the reference to the element with id 'quarto-document-content'
-  var referenceNode = document.getElementById('quarto-document-content');
-
-  // Create the new div element
-  var newSideBarDiv = qwebrSetupQuartoSidebar();
-
-  // Insert the new div before the 'quarto-document-content' element
-  referenceNode.parentNode.insertBefore(newSideBarDiv, referenceNode);
 }
 
 function qwebrPlaceMessageContents(content, html_location = "title-block-header", revealjs_location = "title-slide") {
@@ -488,13 +792,19 @@ function qwebrOffScreenCanvasSupportWarningMessage() {
 
 // Function that attaches the document status message and diagnostics
 function displayStartupMessage(showStartupMessage, showHeaderMessage) {
-  if (!showStartupMessage) {
+  if (showStartupMessage === false) {
     return;
   }
 
   // Create the outermost div element for metadata
   const quartoTitleMeta = document.createElement("div");
   quartoTitleMeta.classList.add("quarto-title-meta");
+
+  // Unless the document asks for the message, it's for screens too narrow for
+  // the margin, which says the same. Slides have no margin.
+  if (showStartupMessage === null && !qwebrIsRevealJS()) {
+    quartoTitleMeta.classList.add("qwebr-narrow-only");
+  }
 
   // Create the first inner div element
   const firstInnerDiv = document.createElement("div");
@@ -504,7 +814,7 @@ function displayStartupMessage(showStartupMessage, showHeaderMessage) {
   const secondInnerDiv = document.createElement("div");
   secondInnerDiv.setAttribute("id", "qwebr-status-message-title");
   secondInnerDiv.classList.add("quarto-title-meta-heading");
-  secondInnerDiv.innerText = "WebR Status";
+  secondInnerDiv.textContent = "WebR Status";
 
   // Create another inner div for contents
   const secondInnerDivContents = document.createElement("div");
@@ -512,7 +822,7 @@ function displayStartupMessage(showStartupMessage, showHeaderMessage) {
   secondInnerDivContents.classList.add("quarto-title-meta-contents");
 
   // Describe the WebR state
-  qwebrStartupMessage.innerText = "🟡 Loading...";
+  qwebrUpdateStatusHeader("Loading webR…");
   qwebrStartupMessage.setAttribute("id", "qwebr-status-message-text");
   // Add `aria-live` to auto-announce the startup status to screen readers
   qwebrStartupMessage.setAttribute("aria-live", "assertive");
@@ -537,213 +847,20 @@ function displayStartupMessage(showStartupMessage, showHeaderMessage) {
   qwebrPlaceMessageContents(quartoTitleMeta); 
 }
 
-function qwebrAddCommandHistoryModal() {
-  // Create the modal div
-  var modalDiv = document.createElement('div');
-  modalDiv.id = 'qwebr-history-modal';
-  modalDiv.className = 'qwebr-modal';
-
-  // Create the modal content div
-  var modalContentDiv = document.createElement('div');
-  modalContentDiv.className = 'qwebr-modal-content';
-
-  // Create the span for closing the modal
-  var closeSpan = document.createElement('span');
-  closeSpan.id = 'qwebr-command-history-close-btn';
-  closeSpan.className = 'qwebr-modal-close';
-  closeSpan.innerHTML = '&times;';
-
-  // Create the h1 element for the modal
-  var modalH1 = document.createElement('h1');
-  modalH1.textContent = 'R History Command Contents';
-
-  // Create an anchor element for downloading the Rhistory file 
-  var downloadLink = document.createElement('a');
-  downloadLink.href = '#';
-  downloadLink.id = 'qwebr-download-history-btn';
-  downloadLink.className = 'qwebr-download-btn';
-
-  // Create an 'i' element for the icon
-  var icon = document.createElement('i');
-  icon.className = 'bi bi-file-code';
-
-  // Append the icon to the anchor element
-  downloadLink.appendChild(icon);
-
-  // Add the text 'Download R History' to the anchor element
-  downloadLink.appendChild(document.createTextNode(' Download R History File'));
-
-  // Create the pre for command history contents
-  var commandContentsPre = document.createElement('pre');
-  commandContentsPre.id = 'qwebr-command-history-contents';
-  commandContentsPre.className = 'qwebr-modal-content-code';
-
-  // Append the close span, h1, and history contents pre to the modal content div
-  modalContentDiv.appendChild(closeSpan);
-  modalContentDiv.appendChild(modalH1);
-  modalContentDiv.appendChild(downloadLink);
-  modalContentDiv.appendChild(commandContentsPre);
-
-  // Append the modal content div to the modal div
-  modalDiv.appendChild(modalContentDiv);
-
-  // Append the modal div to the body
-  document.body.appendChild(modalDiv);
-}
-
-function qwebrRegisterRevealJSCommandHistoryModal() {
-  // Select the <ul> element inside the <div> with data-panel="Custom0"
-  let ulElement = document.querySelector('div[data-panel="Custom0"] > ul.slide-menu-items');
-
-  // Find the last <li> element with class slide-tool-item
-  let lastItem = ulElement.querySelector('li.slide-tool-item:last-child');
-
-  // Calculate the next data-item value
-  let nextItemValue = 0;
-  if (lastItem) {
-      nextItemValue = parseInt(lastItem.dataset.item) + 1;
-  }
-
-  // Create a new <li> element
-  let newListItem = document.createElement('li');
-  newListItem.className = 'slide-tool-item';
-  newListItem.dataset.item = nextItemValue.toString(); // Set the next available data-item value
-
-  // Create the <a> element inside the <li>
-  let newLink = document.createElement('a');
-  newLink.href = '#';
-  newLink.id = 'qwebrRHistoryButton'; // Set the ID for the new link
-  
-  // Create the <kbd> element inside the <a>
-  let newKbd = document.createElement('kbd');
-  newKbd.textContent = ' '; // Set to empty as we are not registering a keyboard shortcut
-
-  // Create text node for the link text
-  let newText = document.createTextNode(' View R History');
-
-  // Append <kbd> and text node to <a>
-  newLink.appendChild(newKbd);
-  newLink.appendChild(newText);
-
-  // Append <a> to <li>
-  newListItem.appendChild(newLink);
-
-  // Append <li> to <ul>
-  ulElement.appendChild(newListItem);
-}
-
-// Handle setting up the R history modal
-function qwebrCodeLinks() {
-
-  if (qwebrIsRevealJS()) {
-    qwebrRegisterRevealJSCommandHistoryModal();
-    return;
-  }
-
-  // Create the container div
-  var containerDiv = document.createElement('div');
-  containerDiv.className = 'quarto-code-links';
-
-  // Create the h2 element
-  var h2 = document.createElement('h2');
-  h2.textContent = 'webR Code Links';
-
-  // Create the ul element
-  var ul = document.createElement('ul');
-
-  // Create the li element
-  var li = document.createElement('li');
-
-  // Create the a_history_btn element
-  var a_history_btn = document.createElement('a');
-  a_history_btn.href = 'javascript:void(0)';
-  a_history_btn.setAttribute('id', 'qwebrRHistoryButton');
-
-  // Create the i_history_btn element
-  var i_history_btn = document.createElement('i');
-  i_history_btn.className = 'bi bi-file-code';
-
-  // Create the text node for the link text
-  var text_history_btn = document.createTextNode('View R History');
-
-  // Append the icon element and link text to the a element
-  a_history_btn.appendChild(i_history_btn);
-  a_history_btn.appendChild(text_history_btn);
-
-  // Append the a element to the li element
-  li.appendChild(a_history_btn);
-
-  // Append the li element to the ul element
-  ul.appendChild(li);
-
-  // Append the h2 and ul elements to the container div
-  containerDiv.appendChild(h2);
-  containerDiv.appendChild(ul);
-
-  // Append the container div to the element with the ID 'quarto-margin-sidebar'
-  var sidebar = document.getElementById('quarto-margin-sidebar');
-    
-  // If the sidebar element is not found, create it
-  if(!sidebar) {
-    qwebrPlaceQuartoSidebar();
-  }
-  
-  // Re-select the sidebar element (if it was just created)
-  sidebar = document.getElementById('quarto-margin-sidebar');   
-
-
-  // If the sidebar element exists, append the container div to it
-  if(sidebar) {
-    // Append the container div to the sidebar
-    sidebar.appendChild(containerDiv);
-    // Force the sidebar to be clickable by removing the 'zindex-bottom' class
-    // added in pre-release: https://github.com/quarto-dev/quarto-cli/commit/f0c53a1ffcaa1de4eccbf07803b096898248adcc
-    sidebar.className = 'sidebar margin-sidebar';
-  } else {
-    // Get a debugger ...
-    console.warn('Element with ID "quarto-margin-sidebar" not found.');
-  }
-}
-
-// Call the function to append the code links for qwebR into the right sidebar
-qwebrCodeLinks();
-
-// Add the command history modal
-qwebrAddCommandHistoryModal();
-
 displayStartupMessage(qwebrShowStartupMessage, qwebrShowHeaderMessage);
 qwebrOffScreenCanvasSupportWarningMessage();
 </script>
 <script type="module">
 // Define a global storage and retrieval solution ----
 
-// Store commands executed in R
+// Store commands executed in R, as { label, code, date }
 globalThis.qwebrRCommandHistory = [];
 
 // Function to retrieve the command history
 globalThis.qwebrFormatRHistory = function() {
-   return qwebrRCommandHistory.join("\n\n");
-}
-
-// Retrieve HTML Elements ----
-
-// Get the command modal
-const command_history_modal = document.getElementById("qwebr-history-modal");
-
-// Get the button that opens the command modal
-const command_history_btn = document.getElementById("qwebrRHistoryButton");
-
-// Get the <span> element that closes the command modal
-const command_history_close_span = document.getElementById("qwebr-command-history-close-btn");
-
-// Get the download button for r history information
-const command_history_download_btn = document.getElementById("qwebr-download-history-btn");
-
-// Plug in command history into modal/download button ----
-
-// Function to populate the modal with command history
-function populateCommandHistoryModal() {
-    document.getElementById("qwebr-command-history-contents").innerHTML = qwebrFormatRHistory() || "No commands have been executed yet.";
+   return qwebrRCommandHistory
+    .map(({ label, code, date }) => `# Ran code in ${label} at ${date.toLocaleString()} ----\n${code}`)
+    .join("\n\n");
 }
 
 // Function to format the current date and time to
@@ -800,31 +917,422 @@ function downloadRHistory() {
     document.body.removeChild(a);
 }
 
-// Register event handlers ----
+// The history window ----
 
-// When the user clicks the View R History button, open the command modal
-command_history_btn.onclick = function() {
-    populateCommandHistoryModal();
-    command_history_modal.style.display = "block";
-}
+// Monaco token types that get a colour, named after their first part.
+const qwebrColouredTokens = ['keyword', 'constant', 'string', 'comment', 'number', 'tag'];
 
-// When the user clicks on <span> (x), close the command modal
-command_history_close_span.onclick = function() {
-    command_history_modal.style.display = "none";
-}
-
-// When the user clicks anywhere outside of the command modal, close it
-window.onclick = function(event) {
-    if (event.target == command_history_modal) {
-        command_history_modal.style.display = "none";
+// Function to colour the R code in `pre` as the cell editors do. It only wraps
+// the text in spans, so it still copies exactly. Without Monaco the code stays plain.
+async function qwebrColourCode(pre, code) {
+    try {
+        await new Promise((resolve, reject) => require(['vs/editor/editor.main'], resolve, reject));
+        // `tokenize` needs the R grammar, which `colorize` waits for.
+        await monaco.editor.colorize('', 'r', {});
+        const lines = code.split('\n');
+        const parts = monaco.editor.tokenize(code, 'r').flatMap((tokens, n) => {
+            const spans = tokens.map(({ offset, type }, i) => {
+                const text = lines[n].slice(offset, tokens[i + 1]?.offset);
+                const kind = type.split('.')[0];
+                if (!qwebrColouredTokens.includes(kind)) return text;
+                const span = document.createElement('span');
+                span.className = `qwebr-code-${kind}`;
+                span.textContent = text;
+                return span;
+            });
+            return n ? ['\n', ...spans] : spans;
+        });
+        pre.replaceChildren(...parts);
+    } catch {
+        pre.textContent = code;
     }
 }
 
-// Add an onclick event listener to the download button so that
-// the user can download the R history as a text file
-command_history_download_btn.onclick = function() {
-    downloadRHistory();
+// Function to show one run: the cell and time above its code
+function qwebrHistoryRun({ label, code, date }) {
+    const run = document.createElement('section');
+    run.className = 'qwebr-history-run';
+
+    const header = document.createElement('header');
+    const name = document.createElement('span');
+    name.className = 'qwebr-history-label';
+    name.textContent = label;
+    const time = document.createElement('time');
+    time.dateTime = date.toISOString();
+    time.title = date.toLocaleString();
+    time.textContent = date.toLocaleTimeString();
+    header.append(name, time);
+
+    const pre = document.createElement('pre');
+    pre.textContent = code;
+    qwebrColourCode(pre, code);
+
+    run.append(header, pre);
+    return run;
+}
+
+// Function to create a button for the bottom of the window
+function qwebrHistoryButton(className, text, onClick) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `btn ${className}`;
+    button.textContent = text;
+    button.addEventListener('click', onClick);
+    return button;
+}
+
+// Function to open the window with everything that has run so far
+globalThis.qwebrOpenHistory = function() {
+    let dialog = document.getElementById('qwebr-history-dialog');
+    if (!dialog) {
+        dialog = document.createElement('dialog');
+        dialog.id = 'qwebr-history-dialog';
+        dialog.className = 'qwebr-dialog';
+        dialog.setAttribute('aria-labelledby', 'qwebr-history-dialog-title');
+        document.body.appendChild(dialog);
+    }
+
+    const heading = document.createElement('h2');
+    heading.id = 'qwebr-history-dialog-title';
+    heading.textContent = 'R history';
+
+    const list = document.createElement('div');
+    list.className = 'qwebr-history-list';
+    list.append(...qwebrRCommandHistory.map(qwebrHistoryRun));
+    if (qwebrRCommandHistory.length) {
+        // Lets keyboard users scroll it.
+        list.tabIndex = 0;
+        list.setAttribute('role', 'region');
+        list.setAttribute('aria-labelledby', heading.id);
+    } else {
+        const empty = document.createElement('p');
+        empty.textContent = 'No code has been run yet.';
+        list.append(empty);
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'qwebr-dialog-actions';
+    const download = qwebrHistoryButton('btn-primary', 'Download .R', downloadRHistory);
+    download.disabled = !qwebrRCommandHistory.length;
+    const close = qwebrHistoryButton('btn-secondary', 'Close', () => {
+        if (typeof dialog.close === 'function') dialog.close();
+        else dialog.removeAttribute('open');
+    });
+    // Otherwise the list, which comes first, opens with a focus ring.
+    close.autofocus = true;
+    actions.append(download, close);
+
+    dialog.replaceChildren(heading, list, actions);
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+    // The latest run is what people usually come for.
+    list.scrollTop = list.scrollHeight;
+}
+
+</script>
+<script type="module">
+// The R links in the right margin: what R is doing across the whole page, and
+// the controls that act on all of it. Each section's cells are marked in the
+// table of contents. Slides get the controls in the tools menu.
+
+// Don't show the page as busy for cells that finish at once.
+globalThis.qwebrPanelDelay = 400;
+
+// Marks in the table of contents, most urgent first.
+const qwebrMarkTitles = {
+  running: 'Running',
+  queued: 'Queued',
+  error: 'Error',
+  done: 'Done',
 };
+
+// What to call a cell: its label, or "cell 3" if the author gave it none.
+const qwebrCellName = (cell) => (cell.options.label || `cell ${cell.id}`).replace(/^unnamed-chunk-(\d+)$/, 'cell $1');
+
+function qwebrElement(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+// An action that looks like the links Quarto puts in the margin.
+function qwebrActionLink(id, iconClass, label, title, onClick) {
+  const link = qwebrElement('a');
+  link.href = '#';
+  link.id = id;
+  link.title = title;
+  link.setAttribute('role', 'button');
+  const icon = qwebrElement('i', `bi ${iconClass}`);
+  icon.setAttribute('aria-hidden', 'true');
+  link.append(icon, label);
+  link.addEventListener('click', (event) => {
+    event.preventDefault();
+    onClick();
+  });
+  // Buttons answer to the space bar, which scrolls the page from a link.
+  link.addEventListener('keydown', (event) => {
+    if (event.key !== ' ') return;
+    event.preventDefault();
+    link.click();
+  });
+  return link;
+}
+
+// The right margin, which Quarto leaves out of pages that have nothing in it.
+function qwebrMarginSidebar() {
+  let sidebar = document.getElementById('quarto-margin-sidebar');
+  if (sidebar) {
+    // Quarto puts an empty sidebar underneath the text, where it can't be clicked:
+    // https://github.com/quarto-dev/quarto-cli/commit/f0c53a1ffcaa1de4eccbf07803b096898248adcc
+    sidebar.classList.remove('zindex-bottom');
+    return sidebar;
+  }
+  sidebar = qwebrElement('div', 'sidebar margin-sidebar');
+  sidebar.id = 'quarto-margin-sidebar';
+  sidebar.style.top = '0px';
+  sidebar.style.maxHeight = 'calc(0px + 100vh)';
+  const content = document.getElementById('quarto-document-content');
+  if (content) {
+    // A full-width page would run its text underneath the links, and Quarto
+    // folds the margin away as long as anything reaches into it.
+    for (const wide of document.querySelectorAll('main.column-page, #title-block-header .column-page')) {
+      wide.classList.replace('column-page', 'column-page-left');
+    }
+    content.before(sidebar);
+  } else {
+    document.body.appendChild(sidebar);
+  }
+  return sidebar;
+}
+
+function qwebrAddToRevealMenu(links) {
+  const list = document.querySelector('div[data-panel="Custom0"] > ul.slide-menu-items');
+  if (!list) return;
+  const last = list.querySelector('li.slide-tool-item:last-child');
+  let next = last ? parseInt(last.dataset.item, 10) + 1 : 0;
+  for (const link of links) {
+    const item = qwebrElement('li', 'slide-tool-item');
+    item.dataset.item = String(next++);
+    link.prepend(qwebrElement('kbd', '', ' '));
+    link.lastChild.before(' ');
+    item.append(link);
+    list.append(item);
+  }
+}
+
+class QwebrPanel {
+  constructor(cellDetails) {
+    // Setup and output cells run by themselves, so only interactive ones count.
+    this.cells = cellDetails
+      .filter((cell) => cell.options.context === 'interactive')
+      .map(({ id, code, options }) => ({ id, code, options, result: '', element: document.getElementById(`qwebr-insertion-location-${id}`) }));
+    this.running = null;
+    this.queue = [];
+    // The cell whose error ended the last Run all.
+    this.stoppedAt = null;
+    this.phase = 'starting';
+    this.message = 'Loading webR…';
+    this.busyTimer = null;
+    this.showBusy = false;
+    this.marks = new Map();
+  }
+
+  get busy() {
+    return this.running !== null || this.queue.length > 0;
+  }
+
+  mount() {
+    const history = (label) => qwebrActionLink('qwebrRHistoryButton', 'bi-clock-history', label, 'View R history', () => qwebrOpenHistory());
+    this.runLink = qwebrActionLink('qwebr-run-all', 'bi-play', 'Run all cells', 'Run every R cell in order', () => this.runAll());
+
+    if (qwebrIsRevealJS()) {
+      const links = [...(this.cells.length ? [this.runLink] : []), history('View R history')];
+      const Reveal = globalThis.Reveal;
+      if (Reveal && typeof Reveal.isReady === 'function' && !Reveal.isReady()) Reveal.on('ready', () => qwebrAddToRevealMenu(links));
+      else qwebrAddToRevealMenu(links);
+      return;
+    }
+
+    // Quarto's class for lists of links lets the page's theme style them.
+    const root = qwebrElement('div', 'quarto-code-links qwebr-panel');
+    root.setAttribute('role', 'group');
+    root.setAttribute('aria-label', 'R');
+    this.heading = qwebrElement('h2', '', 'R');
+    const mark = qwebrElement('span', 'qwebr-mark');
+    mark.setAttribute('aria-hidden', 'true');
+    this.heading.append(mark);
+
+    // One line that is always there, so the links below it stay put.
+    this.status = qwebrElement('div', 'qwebr-panel-status');
+    this.headline = qwebrElement('a');
+    this.gap = document.createTextNode('');
+    this.note = qwebrElement('span', 'qwebr-panel-note');
+    this.status.append(this.headline, this.gap, this.note);
+
+    const list = qwebrElement('ul');
+    for (const link of [...(this.cells.length ? [this.runLink] : []), history('View history')]) {
+      const item = qwebrElement('li');
+      item.append(link);
+      list.append(item);
+    }
+    root.append(this.heading, this.status, list);
+    qwebrMarginSidebar().append(root);
+
+    // Quarto folds and unfolds entries as the reader scrolls.
+    const contents = document.getElementById('TOC');
+    if (contents) {
+      new MutationObserver(() => this.markContents()).observe(contents, { attributes: true, attributeFilter: ['class'], subtree: true });
+    }
+    this.update();
+  }
+
+  /** Startup news: `phase` is starting, ready or failed. */
+  progress(message, phase) {
+    this.message = message;
+    this.phase = phase;
+    this.update();
+  }
+
+  started(id) {
+    this.stoppedAt = null;
+    this.running = this.cells.find((cell) => cell.id === id) ?? null;
+    this.update();
+  }
+
+  finished(id, error) {
+    const cell = this.cells.find((each) => each.id === id);
+    if (cell) cell.result = error ? 'error' : 'done';
+    if (this.running === cell) this.running = null;
+    this.update();
+  }
+
+  /** Run what is in each editor, in order, ending at the first error. */
+  async runAll() {
+    if (this.phase !== 'ready' || this.busy) return;
+    this.queue = [...this.cells];
+    while (this.queue.length) {
+      const cell = this.queue.shift();
+      const editor = globalThis.qwebrEditorInstances?.[cell.id];
+      let failed = true;
+      try {
+        failed = (await qwebrExecuteCode(editor ? editor.getValue() : cell.code, cell.id, cell.options)).error;
+      } finally {
+        // Also when webR itself fails, which throws.
+        if (failed) {
+          this.queue = [];
+          this.stoppedAt = cell;
+          this.update();
+        }
+      }
+    }
+  }
+
+  phaseOf(cell) {
+    if (cell === this.running) return 'running';
+    return this.queue.includes(cell) ? 'queued' : cell.result;
+  }
+
+  update() {
+    this.noticeBusy();
+    const blocked = this.phase !== 'ready' || this.busy;
+    if (blocked) this.runLink.setAttribute('aria-disabled', 'true');
+    else this.runLink.removeAttribute('aria-disabled');
+    if (!this.heading) return;
+
+    // While R starts, its own news comes first.
+    const cell = this.phase === 'ready' && this.showBusy ? this.running : null;
+    const phase = cell ? 'running' : this.phase;
+    this.heading.dataset.phase = phase;
+    this.heading.title = phase === 'ready' ? 'Ready' : '';
+    this.headline.textContent = cell ? `Running ${qwebrCellName(cell)}` : this.message;
+    if (cell) this.headline.href = `#${cell.element.id}`;
+    else this.headline.removeAttribute('href');
+    // While busy, the note finishes the sentence. Otherwise it stands alone.
+    this.gap.data = cell ? '' : ' ';
+    this.note.replaceChildren(...this.noteFor(cell));
+    // News takes the place of "Ready", which the dot says too.
+    this.headline.classList.toggle('qwebr-visually-hidden', phase === 'ready' && this.note.textContent !== '');
+    this.markContents();
+  }
+
+  noteFor(cell) {
+    if (cell) return this.queue.length ? [`, ${this.queue.length} waiting`] : [];
+    if (!this.stoppedAt || this.busy) return [];
+    const link = qwebrElement('a', '', qwebrCellName(this.stoppedAt));
+    link.href = `#${this.stoppedAt.element.id}`;
+    return ['Stopped at an error in ', link];
+  }
+
+  /** Show that R is busy only once it has been for a moment. */
+  noticeBusy() {
+    if (!this.busy) {
+      clearTimeout(this.busyTimer);
+      this.busyTimer = null;
+      this.showBusy = false;
+    } else if (!qwebrPanelDelay) {
+      this.showBusy = true;
+    } else if (!this.showBusy && this.busyTimer === null) {
+      this.busyTimer = setTimeout(() => {
+        this.busyTimer = null;
+        this.showBusy = true;
+        this.update();
+      }, qwebrPanelDelay);
+    }
+  }
+
+  /** The entry for the closest section around `cell` that the table of contents lists and shows. */
+  entryFor(cell) {
+    let section = cell.element?.closest('section[id]');
+    while (section) {
+      const entry = [...document.querySelectorAll('#TOC a')]
+        .find((link) => [link.getAttribute('href'), link.dataset.scrollTarget].includes(`#${section.id}`));
+      if (entry && !entry.closest('ul.collapse')) return entry;
+      section = section.parentElement?.closest('section[id]');
+    }
+    return null;
+  }
+
+  markContents() {
+    const phases = new Map();
+    for (const cell of this.cells) {
+      const entry = this.entryFor(cell);
+      if (entry) phases.set(entry, [...(phases.get(entry) || []), this.phaseOf(cell)]);
+    }
+    for (const [entry, mark] of this.marks) {
+      if (phases.has(entry)) continue;
+      mark.remove();
+      this.marks.delete(entry);
+    }
+    for (const [entry, list] of phases) {
+      const phase = Object.keys(qwebrMarkTitles)
+        .find((name) => (name === 'done' ? list.every((each) => each === 'done') : list.includes(name)));
+      let mark = this.marks.get(entry);
+      if (!phase) {
+        mark?.remove();
+        this.marks.delete(entry);
+        continue;
+      }
+      if (!mark) {
+        mark = qwebrElement('span', 'qwebr-toc-mark');
+        mark.setAttribute('role', 'img');
+        entry.append(mark);
+        this.marks.set(entry, mark);
+      }
+      mark.dataset.phase = phase;
+      mark.title = qwebrMarkTitles[phase];
+      mark.setAttribute('aria-label', qwebrMarkTitles[phase]);
+    }
+  }
+}
+
+globalThis.qwebrPanel = new QwebrPanel(qwebrCellDetails);
+qwebrPanel.mount();
+
+// The compute engine reports every run here.
+globalThis.qwebrCellStarted = (id) => qwebrPanel.started(id);
+globalThis.qwebrCellFinished = (id, error = false) => qwebrPanel.finished(id, error);
+
 </script>
 <script type="module">
 // Supported Evaluation Types for Context
@@ -1114,7 +1622,7 @@ async function qwebrLoadRPackage(packageName) {
 }
 
 // Generic function to process R packages
-async function qwebrProcessRPackagesWithStatus(packages, processType, displayStatusMessageUpdate = true) {
+async function qwebrProcessRPackagesWithStatus(packages, processType) {
   // Switch between contexts
   const messagePrefix = processType === 'install' ? 'Installing' : 'Loading';
 
@@ -1126,10 +1634,8 @@ async function qwebrProcessRPackagesWithStatus(packages, processType, displaySta
     const activePackage = packages[i];
     const formattedMessage = `${messagePrefix} package ${i + 1} out of ${packages.length}: ${activePackage}`;
 
-    // Display the update in header
-    if (displayStatusMessageUpdate) {
-      qwebrUpdateStatusHeader(formattedMessage);
-    }
+    // Display the update in the document status
+    qwebrUpdateStatusHeader(formattedMessage);
 
     // Display the update in non-active areas
     qwebrUpdateStatusMessage(formattedMessage);
@@ -1189,11 +1695,11 @@ globalThis.qwebrInstance = import(qwebrCustomizedWebROptions.baseURL + "webr.mjs
       const uniqueRPackageList = Array.from(new Set(qwebrInstallRPackagesList));
 
       // Install R packages one at a time (either silently or with a status update)
-      await qwebrProcessRPackagesWithStatus(uniqueRPackageList, 'install', qwebrShowStartupMessage);
+      await qwebrProcessRPackagesWithStatus(uniqueRPackageList, 'install');
 
       if (qwebrAutoloadRPackages) {
         // Load R packages one at a time (either silently or with a status update)
-        await qwebrProcessRPackagesWithStatus(uniqueRPackageList, 'load', qwebrShowStartupMessage);
+        await qwebrProcessRPackagesWithStatus(uniqueRPackageList, 'load');
       }
     }
   }
@@ -1232,9 +1738,7 @@ globalThis.qwebrPrefixComment = function(x, comment) {
 
 // Function to store the code in the history
 globalThis.qwebrLogCodeToHistory = function(codeToRun, options) {
-    qwebrRCommandHistory.push(
-        `# Ran code in ${options.label} at ${new Date().toLocaleString()} ----\n${codeToRun}`
-    );
+    qwebrRCommandHistory.push({ label: options.label, code: codeToRun, date: new Date() });
 };
 
 // Function to attach a download button onto the canvas
@@ -1375,6 +1879,11 @@ globalThis.qwebrComputeEngine = async function(
     const result = await mainWebRCodeShelter.captureR(
         `${codeToRun}`,
         captureOutputOptions
+    );
+
+    // An R error doesn't throw here. R only prints it.
+    const error = result.output.some(
+        evt => evt.type === "stderr" && /^Error(:| in )/.test(evt.data)
     );
 
     // -----
@@ -1541,9 +2050,12 @@ globalThis.qwebrComputeEngine = async function(
         // Clean up the remaining code
         mainWebRCodeShelter.purge();
     }
+
+    return { error };
 };
 
-// Function to execute the code (accepts code as an argument)
+// Function to execute the code (accepts code as an argument). Tells whether it
+// ended with an R error.
 globalThis.qwebrExecuteCode = async function (
     codeToRun,
     id,
@@ -1580,17 +2092,23 @@ globalThis.qwebrExecuteCode = async function (
     }
 
     // Evaluate the code and parse the output into the document
-    await qwebrComputeEngine(codeToRun, elements, options);
+    qwebrCellStarted(id);
+    let error = true;
+    try {
+        ({ error } = await qwebrComputeEngine(codeToRun, elements, options));
+    } finally {
+        // Switch to allowing execution of code
+        document.querySelectorAll(".qwebr-button-run").forEach((btn) => {
+            btn.disabled = false;
+        });
 
-    // Switch to allowing execution of code
-    document.querySelectorAll(".qwebr-button-run").forEach((btn) => {
-        btn.disabled = false;
-    });
-
-    if (options.context == EvalTypes.Interactive) {
-        // Revert to the initial code cell state
-        elements.runButton.innerHTML = '<i class="fa-solid fa-play qwebr-icon-run-code"></i> <span>Run Code</span>';
+        if (options.context == EvalTypes.Interactive) {
+            // Revert to the initial code cell state
+            elements.runButton.innerHTML = '<i class="fa-solid fa-play qwebr-icon-run-code"></i> <span>Run Code</span>';
+        }
+        qwebrCellFinished(id, error);
     }
+    return { error };
 }
 
 </script>
@@ -1614,48 +2132,42 @@ globalThis.qwebrExecuteCode = async function (
   });
 </script>
 <script type="module">
-// Function to update Monaco Editors when body class changes
-function updateMonacoEditorsOnBodyClassChange() {
-    // Select the body element
-    const body = document.querySelector('body');
-
-    // Options for the observer (which mutations to observe)
-    const observerOptions = {
-        attributes: true,  // Observe changes to attributes
-        attributeFilter: ['class'] // Only observe changes to the 'class' attribute
-    };
-
-    // Callback function to execute when mutations are observed
-    const bodyClassChangeCallback = function(mutationsList, observer) {
-        for(let mutation of mutationsList) {
-            if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
-                // Class attribute has changed
-                // Update all Monaco Editors on the page
-                updateMonacoEditorTheme();
-            }
-        }
-    };
-
-    // Create an observer instance linked to the callback function
-    const observer = new MutationObserver(bodyClassChangeCallback);
-
-    // Start observing the target node for configured mutations
-    observer.observe(body, observerOptions);
+// Function to tell whether a color, as the browser reports it, is a dark one
+function qwebrIsDarkColor(color) {
+    const [red, green, blue, alpha = 1] = (color.match(/[\d.]+/g) || []).map(Number);
+    return blue !== undefined && alpha > 0 && 0.299 * red + 0.587 * green + 0.114 * blue < 128;
 }
 
-// Function to update all instances of Monaco Editors on the page
-function updateMonacoEditorTheme() {
-    // Determine what VS Theme to use
-    const vsThemeToUse = document.body.classList.contains("quarto-dark") ? 'vs-dark' : 'vs' ;
+// Function to tell whether the page is dark. Quarto's label on the body only
+// counts when the page has a light/dark toggle: with a single theme it says
+// `quarto-light` regardless, so look at the page itself.
+function qwebrIsDark() {
+    if (document.body.classList.contains('quarto-dark')) return true;
+    if (document.querySelector('link.quarto-color-alternate')) return false;
+    return qwebrIsDarkColor(getComputedStyle(document.body).backgroundColor);
+}
 
-    // Iterate through all initialized Monaco Editors
-    qwebrEditorInstances.forEach( function(editorInstance) { 
-        editorInstance.updateOptions({ theme: vsThemeToUse }); 
+// Function to pick the Monaco Editor theme that matches the page
+globalThis.qwebrMonacoTheme = function() {
+    return qwebrIsDark() ? 'vs-dark' : 'vs';
+}
+
+// Function to tell our styles about a page whose only theme is dark, and to
+// update all Monaco Editors on the page when the body's classes change
+globalThis.qwebrWatchTheme = function() {
+    if (!document.body.classList.contains('quarto-dark') && qwebrIsDark()) {
+        document.body.classList.add('qwebr-dark');
+    }
+
+    const observer = new MutationObserver(() => {
+        const theme = qwebrMonacoTheme();
+        qwebrEditorInstances.forEach((editorInstance) => editorInstance.updateOptions({ theme }));
     });
+    observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
 }
 
-// Call the function to start observing changes to body class
-updateMonacoEditorsOnBodyClassChange();
+qwebrWatchTheme();
+
 </script>
 <script type="module">
 // Global array to store Monaco Editor instances
@@ -1686,7 +2198,7 @@ globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
     editor = monaco.editor.create(editorDiv, {
       value: initialCode,
       language: 'r',
-      theme: 'vs-light',
+      theme: qwebrMonacoTheme(),
       automaticLayout: true,           // Works wonderfully with RevealJS
       scrollBeyondLastLine: false,
       minimap: {
@@ -2433,10 +2945,8 @@ qwebrInstance.then(
       currentHiddenCell = currentHiddenCell + 1;
       const formattedMessage = `Evaluating hidden cell ${currentHiddenCell} out of ${nHiddenCells}`;
 
-      // Update the document status header
-      if (qwebrShowStartupMessage) {
-        qwebrUpdateStatusHeader(formattedMessage);
-      }
+      // Update the document status
+      qwebrUpdateStatusHeader(formattedMessage);
 
       // Display the update in non-active areas
       qwebrUpdateStatusMessage(formattedMessage);
@@ -2464,8 +2974,7 @@ qwebrInstance.then(
           // TODO: Make this more standardized.
           // At the moment, we're overriding the interactive status update by pretending its
           // output-like. 
-          const tempOptions = entry.options;
-          tempOptions["context"] = "output"
+          const tempOptions = { ...entry.options, context: "output" };
           // Run the code in a non-interactive state that is geared to displaying output
           await qwebrExecuteCode(`${cellCode}`, qwebrCounter, tempOptions);
           break;
@@ -2498,15 +3007,18 @@ qwebrInstance.then(
 ).then(
   () => {
     // Release document status as ready
+    qwebrMarkReady();
 
-    if (qwebrShowStartupMessage) {
-      qwebrStartupMessage.innerText = "🟢 Ready!"
-    }
-  
     qwebrSetInteractiveButtonState(
       `<i class="fa-solid fa-play qwebr-icon-run-code"></i> <span>Run Code</span>`, 
       true
     );  
+  }
+).catch(
+  (error) => {
+    qwebrUpdateStatusHeader("webR couldn't finish loading", "failed");
+    // Leave the reason in the browser's console
+    throw error;
   }
 );
 </script>
