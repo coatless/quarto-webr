@@ -57,6 +57,8 @@ describe('the R panel', () => {
     const panel = $('#quarto-margin-sidebar > #TOC + .quarto-code-links.qwebr-panel')
     expect([panel.getAttribute('role'), panel.getAttribute('aria-label')]).toEqual(['group', 'R'])
     expect(text('.qwebr-panel > h2')).toBe('R')
+    // Always there, so that news never moves the links below it.
+    expect(text('.qwebr-panel > h2 + .qwebr-panel-status')).toBe('Loading webR…')
     expect([...panel.querySelectorAll('ul a[role="button"]')].map((link) => link.textContent)).toEqual(['Run all cells', 'View history'])
   })
 
@@ -121,7 +123,7 @@ describe('the R panel', () => {
     $('#qwebr-run-all').click()
     await settle()
     expect(runs.map(({ code, id }) => [id, code])).toEqual([[1, 'code 1']])
-    expect(text('.qwebr-panel-status')).toBe('Running cell 1 2 cells waiting')
+    expect(text('.qwebr-panel-status')).toBe('Running cell 1, 2 waiting')
     expect($('.qwebr-panel-status a').getAttribute('href')).toBe('#qwebr-insertion-location-1')
     expect([mark('one'), mark('two')]).toEqual(['running', 'queued'])
     // A second press while R is busy does nothing.
@@ -129,7 +131,7 @@ describe('the R panel', () => {
     runs[0].end({})
     await settle()
     expect(runs.map(({ code, id }) => [id, code])).toEqual([[1, 'code 1'], [2, 'edited']])
-    expect(text('.qwebr-panel-status')).toBe('Running fit 1 cell waiting')
+    expect(text('.qwebr-panel-status')).toBe('Running fit, 1 waiting')
     runs[1].end({})
     await settle()
     runs[2].end({})
@@ -151,6 +153,7 @@ describe('the R panel', () => {
     await settle()
     expect(runs).toHaveLength(2)
     expect(text('.qwebr-panel-note')).toBe('Stopped at an error in fit')
+    expect($('.qwebr-panel-status > a').classList.contains('qwebr-visually-hidden'), 'the error takes the place of "Ready"').toBe(true)
     expect($('.qwebr-panel-note a').getAttribute('href')).toBe('#qwebr-insertion-location-2')
     expect([mark('one'), mark('two')]).toEqual(['error', undefined])
     // The note goes once the reader runs something else.
