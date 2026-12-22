@@ -153,4 +153,40 @@ describe('R cells', () => {
     await running
     expect(ctx.document.activeElement.id).toBe('qwebr-button-run-1')
   })
+
+  it('waits its turn when the keyboard starts a cell during another run', async () => {
+    const cell = load()
+    ctx.document.querySelector('main').insertAdjacentHTML('beforeend', '<div id="qwebr-insertion-location-2"></div>')
+    ctx.qwebrCreateHTMLElement({ ...cell, id: 2 })
+    const phases = () => [1, 2].map((id) => $(`#qwebr-interactive-area-${id}`).dataset.phase)
+    const ends = []
+    ctx.mainWebR = { init: async () => {}, flush: async () => [] }
+    ctx.mainWebRCodeShelter = { captureR: () => new Promise((resolve) => ends.push(() => resolve({ output: [], images: [] }))), purge() {} }
+
+    const runs = [1, 2, 1].map((id) => ctx.qwebrExecuteCode('x', id, cell.options))
+    await wait()
+    expect(phases(), 'a second run of a running cell changes nothing yet').toEqual(['running', 'queued'])
+    expect(ends).toHaveLength(1)
+    ends[0]()
+    await runs[0]
+    await wait()
+    expect(phases()).toEqual(['done', 'running'])
+    ends[1]()
+    await runs[1]
+    await wait()
+    expect(phases()).toEqual(['running', 'done'])
+    ends[2]()
+    expect(await runs[2]).toEqual({ error: false })
+    expect(phases()).toEqual(['done', 'done'])
+  })
+
+  it('runs the next cell even if webR fails on this one', async () => {
+    const cell = load()
+    ctx.mainWebR = { init: async () => {}, flush: async () => [] }
+    let calls = 0
+    ctx.mainWebRCodeShelter = { captureR: async () => { calls += 1; if (calls === 1) throw new Error('lost'); return { output: [], images: [] } }, purge() {} }
+    const [first, second] = [1, 1].map((id) => ctx.qwebrExecuteCode('x', id, cell.options))
+    await expect(first).rejects.toThrow('lost')
+    expect(await second).toEqual({ error: false })
+  })
 })

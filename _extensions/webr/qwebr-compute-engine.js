@@ -363,9 +363,30 @@ globalThis.qwebrComputeEngine = async function(
     return { error, ms };
 };
 
+// The runs that have not finished, and the last of them
+let qwebrUnfinishedRuns = 0;
+let qwebrLastRun = Promise.resolve();
+
 // Function to execute the code (accepts code as an argument). Tells whether it
-// ended with an R error.
-globalThis.qwebrExecuteCode = async function (
+// ended with an R error. R does one thing at a time, and the keyboard can start
+// a cell during another run, so this one may have to wait.
+globalThis.qwebrExecuteCode = async function (codeToRun, id, options = {}) {
+    const start = () => qwebrRunCode(codeToRun, id, options);
+    let run;
+    if (qwebrUnfinishedRuns++ === 0) {
+        run = start();
+    } else {
+        if (document.getElementById(`qwebr-interactive-area-${id}`)?.dataset.phase !== "running") {
+            qwebrShowCellPhase(id, "queued");
+        }
+        run = qwebrLastRun.then(start);
+    }
+    qwebrLastRun = run.catch(() => {}).then(() => { qwebrUnfinishedRuns--; });
+    return run;
+}
+
+// Function to execute the code once it is its turn
+async function qwebrRunCode(
     codeToRun,
     id,
     options = {}) {
