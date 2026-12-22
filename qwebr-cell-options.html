@@ -757,7 +757,7 @@ Note
 <tr class="odd">
 <td><code>warning</code></td>
 <td><code>true</code></td>
-<td>Preserve standard error output (<code>warning()</code>, <code>message()</code>, or <code>stop()</code>) in the output.</td>
+<td>Show warnings and messages (<code>warning()</code> and <code>message()</code>) in the output.</td>
 </tr>
 <tr class="even">
 <td><code>message</code></td>
@@ -776,7 +776,7 @@ Important
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>At the present time, we cannot differentiate between the type of condition being sent to standard error. Thus, if either <code>warning</code> or <code>message</code> is set to <code>false</code>, the output for both will be surpressed.</p>
+<p>R sends warnings and messages to the same place, so setting either <code>warning</code> or <code>message</code> to <code>false</code> hides both. Errors are always shown.</p>
 </div>
 </div>
 </section>
@@ -802,32 +802,38 @@ Important
 <td>Figure caption that should appear under the canvas</td>
 </tr>
 <tr class="even">
+<td><code>fig-alt</code></td>
+<td><code>""</code></td>
+<td>Description of the plot for people who use a screen reader. Without one, they hear the caption.</td>
+</tr>
+<tr class="odd">
 <td><code>dpi</code></td>
 <td><code>72</code></td>
 <td>Dots per inch to use in calculating pixel values for <code>fig-height</code> and <code>fig-width</code>, e.g.&nbsp;<code>dpi * inches = pixels</code>.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>fig-width</code></td>
 <td><code>7</code></td>
 <td>Width of the plot (in inches)</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>fig-height</code></td>
 <td><code>5</code></td>
 <td>Height of the plot (in inches)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>out-width</code></td>
 <td><code>700px</code></td>
 <td>Width of the plot in the output document, which can be different from its physical <code>fig-width</code> such as <code>"100%"</code> or <code>"250px"</code>.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>out-height</code></td>
 <td><code>""</code></td>
 <td>Height of the plot in the output document, similar to <code>out-width</code>.</td>
 </tr>
 </tbody>
 </table>
+<p>Point at a plot to download it as an image. The file is named after the cell’s <code>label</code>, such as <code>scatter-1.png</code>.</p>
 
 
 </section>

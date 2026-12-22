@@ -137,6 +137,15 @@ body {
   --qwebr-ready: #0d7a20;
   --qwebr-error: #b3261e;
   --qwebr-focus: #0d6efd;
+  --qwebr-stdout: #111111;
+  --qwebr-warning: #7a5200;
+  --qwebr-error-bg: #fdecea;
+  --qwebr-error-border: #f1aeb5;
+  --qwebr-button-bg: #ffffff;
+  --qwebr-button-border: #c9ced4;
+  --qwebr-button-hover: #d9dce0;
+  --qwebr-activity-bg: rgba(13, 110, 253, 0.06);
+  --qwebr-highlight-line: rgba(255, 213, 79, 0.35);
   /* The colors of Monaco's `vs` theme, and `vs-dark` below. */
   --qwebr-code: #111111;
   --qwebr-code-keyword: #0000ff;
@@ -155,6 +164,15 @@ body:is(.quarto-dark, .qwebr-dark) {
   --qwebr-ready: #5cd17a;
   --qwebr-error: #ff8a80;
   --qwebr-focus: #6ea8fe;
+  --qwebr-stdout: #eeeeee;
+  --qwebr-warning: #e5c07b;
+  --qwebr-error-bg: #3b1d1d;
+  --qwebr-error-border: #7a2e2e;
+  --qwebr-button-bg: #363b40;
+  --qwebr-button-border: #545b62;
+  --qwebr-button-hover: #3d4247;
+  --qwebr-activity-bg: rgba(110, 168, 254, 0.1);
+  --qwebr-highlight-line: rgba(255, 213, 79, 0.18);
   --qwebr-code: #eeeeee;
   --qwebr-code-keyword: #569cd6;
   --qwebr-code-constant: #569cd6;
@@ -168,127 +186,300 @@ body:is(.quarto-dark, .qwebr-dark) {
   background-color: unset !important;
 }
 
+/* One card: the buttons, the code, what the cell is doing, and its output. */
+.qwebr-interactive-area {
+  margin: 1rem 0;
+  border: 1px solid var(--qwebr-border);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
 .qwebr-editor-toolbar {
   width: 100%;
   display: flex;
   justify-content: space-between;
+  align-items: center;
   box-sizing: border-box;
+  gap: 0.5rem;
+  padding: 0.3rem 0.4rem;
+  background-color: var(--qwebr-header-bg);
+  border-bottom: 1px solid var(--qwebr-border);
 }
 
-.qwebr-editor-toolbar-left-buttons, .qwebr-editor-toolbar-right-buttons {
+.qwebr-editor-toolbar-left-buttons,
+.qwebr-editor-toolbar-right-buttons {
   display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
 }
 
-.qwebr-non-interactive-loading-container.qwebr-cell-needs-evaluation, .qwebr-non-interactive-loading-container.qwebr-cell-evaluated {
+.qwebr-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--qwebr-text);
+  background-color: transparent;
+  border: 1px solid transparent;
+  padding: 0.375rem 0.6rem;
+  font-size: 0.9rem;
+  border-radius: 0.25rem;
+  cursor: pointer;
+  transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out;
+}
+
+/* Room for the icon before its font has loaded. */
+.qwebr-button i {
+  min-width: 0.85em;
+  min-height: 1em;
+}
+
+.qwebr-button:hover {
+  background-color: var(--qwebr-button-hover);
+  border-color: var(--qwebr-border);
+}
+
+.qwebr-button:focus-visible,
+.qwebr-canvas-image-download-btn:focus-visible {
+  outline: 2px solid var(--qwebr-focus);
+  outline-offset: 2px;
+}
+
+.qwebr-button:disabled {
+  cursor: default;
+  opacity: 0.55;
+  background-color: transparent;
+  border-color: transparent;
+}
+
+.qwebr-button[hidden] {
+  display: none;
+}
+
+/* The button that does something to R looks pressable; the rest are quiet. */
+.qwebr-button-run {
+  background-color: var(--qwebr-button-bg);
+  border-color: var(--qwebr-button-border);
+}
+
+.qwebr-button-run:not(:disabled):hover {
+  border-color: var(--qwebr-muted);
+}
+
+.qwebr-button-run i {
+  font-size: 0.8em;
+}
+
+.qwebr-button-reset,
+.qwebr-button-copy {
+  color: var(--qwebr-muted);
+}
+
+.qwebr-cell-status,
+.qwebr-cell-loading {
+  color: var(--qwebr-muted);
+  font-size: 0.85rem;
+  margin-right: 0.25rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+.qwebr-cell-loading:empty {
+  display: none;
+}
+
+.qwebr-cell-status:empty {
+  margin-right: 0;
+}
+
+.qwebr-cell-status i {
+  margin-right: 0.35rem;
+}
+
+[data-phase="error"] .qwebr-cell-status {
+  color: var(--qwebr-error);
+}
+
+.qwebr-editor {
+  overflow: hidden;
+}
+
+.qwebr-editor .monaco-editor {
+  --vscode-editorLineNumber-foreground: var(--qwebr-muted);
+}
+
+.qwebr-editor-highlight-line {
+  background-color: var(--qwebr-highlight-line);
+}
+
+/* What the cell is doing, between its code and its output. */
+.qwebr-activity {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.3rem 0.4rem 0.3rem 0.85rem;
+  color: var(--qwebr-text);
+  font-size: 0.875rem;
+  background-color: var(--qwebr-activity-bg);
+  border-top: 1px solid var(--qwebr-border);
+}
+
+.qwebr-activity[hidden] {
+  display: none;
+}
+
+.qwebr-activity .qwebr-icon-spinner {
+  flex: none;
+  color: var(--qwebr-focus);
+}
+
+/* In line, but not working: a still ring. */
+[data-phase="queued"] .qwebr-activity .qwebr-icon-spinner {
+  animation: none;
+  border-right-color: currentColor;
+}
+
+.qwebr-activity-time {
+  color: var(--qwebr-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.qwebr-icon-spinner {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  vertical-align: -0.1em;
+  border: 0.15em solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  opacity: 0.7;
+  animation: qwebr-spin 0.8s linear infinite;
+}
+
+/* The output */
+
+.qwebr-output-code-area pre {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  overflow-x: auto;
+  color: var(--qwebr-stdout);
+  background: transparent;
+  border: none;
+}
+
+/* Help pages and files. Other output gets its size with its text. */
+.qwebr-output-code-pager {
+  font-size: 0.875em;
+}
+
+/* The theme's colors and padding for code in a sentence. */
+.qwebr-output-code-area pre code {
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+  background: transparent;
+}
+
+.qwebr-output-code-area pre .qwebr-output-code-message {
+  color: var(--qwebr-muted);
+}
+
+.qwebr-output-code-area pre .qwebr-output-code-warning {
+  color: var(--qwebr-warning);
+}
+
+.qwebr-output-error {
+  margin: 0.5rem 0;
+  background-color: var(--qwebr-error-bg);
+  border: 1px solid var(--qwebr-error-border);
+  border-radius: 0.375rem;
+}
+
+.qwebr-output-error pre {
+  color: var(--qwebr-error);
+}
+
+/* These are sentences, unlike the tables R prints. */
+.qwebr-output-code-area pre .qwebr-output-code-stderr {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* In a card, output starts where the code does. */
+.qwebr-interactive-area {
+  --qwebr-output-left: var(--qwebr-gutter, 2.6rem);
+}
+
+@media (max-width: 575.98px) {
+  .qwebr-interactive-area {
+    --qwebr-output-left: 0.75rem;
+  }
+}
+
+.qwebr-interactive-area .qwebr-output-code-area:not(:empty),
+.qwebr-interactive-area .qwebr-output-graph-area:not(:empty) {
+  border-top: 1px solid var(--qwebr-border);
+}
+
+.qwebr-interactive-area .qwebr-console-area:has(.qwebr-output-code-area:not(:empty)) + .qwebr-output-graph-area {
+  border-top: none;
+}
+
+.qwebr-interactive-area .qwebr-output-code-area pre {
+  padding-left: var(--qwebr-output-left);
+}
+
+/* Errors fill the card from edge to edge. */
+.qwebr-interactive-area .qwebr-output-error {
+  margin: 0;
+  border-width: 1px 0;
+  border-radius: 0;
+}
+
+.qwebr-interactive-area .qwebr-output-error:first-child {
+  border-top: none;
+}
+
+.qwebr-interactive-area .qwebr-console-area:has(+ .qwebr-output-graph-area:empty) .qwebr-output-error {
+  border-bottom: none;
+}
+
+/* Where the result of an output or setup cell will be */
+
+.qwebr-non-interactive-loading-container {
+  display: flex;
   justify-content: center;
-  display: flex;
-  background-color: rgba(250, 250, 250, 0.65);
-  border: 1px solid rgba(233, 236, 239, 0.65);
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  margin: 1rem 0;
+  color: var(--qwebr-muted);
+  background-color: var(--qwebr-header-bg);
+  border: 1px solid var(--qwebr-border);
   border-radius: 0.5rem;
-  margin-top: 15px;
-  margin-bottom: 15px;
+}
+
+.qwebr-non-interactive-loading-container > div {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.qwebr-status-text {
+  margin: 0;
 }
 
 .qwebr-r-project-logo {
   color: #2767B0; /* R Project's blue color */
+  font-size: 1.25rem;
 }
 
-.qwebr-icon-status-spinner {
-  color: #7894c4;
-}
-
-.qwebr-icon-run-code {
-  color: #0d9c29
-}
-
-body:not(.quarto-dark, .qwebr-dark) .qwebr-output-code-stdout {
-  color: #111;
-}
-
-body:is(.quarto-dark, .qwebr-dark) .qwebr-output-code-stdout {
-  color: #EEE;
-}
-
-.qwebr-output-code-stderr {
-  color: #db4133;
-}
-
-body:not(.quarto-dark, .qwebr-dark) .qwebr-editor {
-  border: 1px solid #EEEEEE;
-}
-
-body:not(.quarto-dark, .qwebr-dark) .qwebr-editor-toolbar {
-  background-color: #EEEEEE;
-  padding: 0.2rem 0.5rem;
-}
-
-body:is(.quarto-dark, .qwebr-dark) .qwebr-editor {
-  border: 1px solid #111;
-}
-
-body:is(.quarto-dark, .qwebr-dark) .qwebr-editor-toolbar {
-  background-color: #111;
-  padding: 0.2rem 0.5rem;
-}
-
-.qwebr-button {
-  display: inline-block;
-  font-weight: 400;
-  line-height: 1;
-  text-decoration: none;
-  text-align: center;
-  padding: 0.375rem 0.75rem;
-  font-size: .9rem;
-  border-radius: 0.25rem;
-  transition: color .15s ease-in-out,background-color .15s ease-in-out,border-color .15s ease-in-out,box-shadow .15s ease-in-out;
-}
-
-body:not(.quarto-dark, .qwebr-dark) .qwebr-button {
-  background-color: #EEEEEE;
-  color: #000;
-  border-color: #dee2e6;
-  border: 1px solid rgba(0,0,0,0);
-}
-
-body:is(.quarto-dark, .qwebr-dark) .qwebr-button {
-  background-color: #111;
-  color: #EEE;
-  border-color: #dee2e6;
-  border: 1px solid rgba(0,0,0,0);
-}
-
-body:not(.quarto-dark, .qwebr-dark) .qwebr-button:hover {
-  color: #000;
-  background-color: #d9dce0;
-  border-color: #c8ccd0;
-}
-
-body:is(.quarto-dark, .qwebr-dark) .qwebr-button:hover {
-  color: #d9dce0;
-  background-color: #323232;
-  border-color: #d9dce0;
-}
-
-.qwebr-button:disabled,.qwebr-button.disabled,fieldset:disabled .qwebr-button {
-  pointer-events: none;
-  opacity: .65
-}
-
-.qwebr-button-reset {
-  color: #696969; /*#4682b4;*/
-}
-
-.qwebr-button-copy {
-  color: #696969;
-}
-
-/* Style the code highlight lines */
-body:not(.quarto-dark, .qwebr-dark) .qwebr-editor-highlight-line {
-  background-color: lightblue;
-}
-
-body:is(.quarto-dark, .qwebr-dark) .qwebr-editor-highlight-line {
-  background-color: darkblue;
+body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
+  color: #7aa7e0;
 }
 
 /* The history window */
@@ -561,6 +752,17 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-editor-highlight-line {
   .qwebr-toc-mark {
     animation: none !important;
   }
+
+  .qwebr-icon-spinner {
+    animation: none;
+    border-right-color: currentColor;
+    opacity: 0.4;
+  }
+
+  .qwebr-button,
+  .qwebr-canvas-image-download-btn {
+    transition: none;
+  }
 }
 
 .qwebr-panel a[aria-disabled="true"] {
@@ -590,6 +792,12 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-editor-highlight-line {
 
 .quarto-dashboard .qwebr-panel-status {
   margin: 0;
+}
+
+/* Cells keep their height and the card scrolls. Otherwise a plot runs over the
+   next cell. */
+.quarto-dashboard [id^="qwebr-insertion-location-"] {
+  flex-shrink: 0;
 }
 
 /* Links from the panel land below a fixed navbar. */
@@ -624,28 +832,63 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-editor-highlight-line {
   }
 }
 
-/* Styling to download image that is created */
+/* Plots, each with a button that downloads it */
 
 .qwebr-canvas-image {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.5rem 0;
+}
+
+.qwebr-interactive-area .qwebr-canvas-image {
+  padding: 0.75rem 0.75rem 0.75rem var(--qwebr-output-left);
+}
+
+.qwebr-canvas-image-plot {
   position: relative;
-  display: inline-block;
-  margin: 10px;
+  max-width: 100%;
+}
+
+.qwebr-canvas-image-plot canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.qwebr-canvas-image figcaption {
+  margin: 0;
+  color: var(--qwebr-muted);
+  font-size: 0.9rem;
 }
 
 .qwebr-canvas-image-download-btn {
   position: absolute;
-  top: 10px;
-  right: 10px;
-  padding: 5px 10px;
-  background-color: #007BFF;
-  color: white;
-  border: none;
+  top: 0.4rem;
+  right: 0.4rem;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem;
+  color: var(--qwebr-text);
+  background-color: var(--qwebr-header-bg);
+  border: 1px solid var(--qwebr-border);
+  border-radius: 0.25rem;
   cursor: pointer;
-  display: none;
+  opacity: 0;
+  transition: opacity 0.15s ease-in-out;
 }
 
-figure:hover .qwebr-canvas-image-download-btn {
-  display: block;
+.qwebr-canvas-image-plot:hover .qwebr-canvas-image-download-btn,
+.qwebr-canvas-image-plot:focus-within .qwebr-canvas-image-download-btn {
+  opacity: 1;
+}
+
+/* Touch screens have no pointer to bring the button up. */
+@media (hover: none) {
+  .qwebr-canvas-image-download-btn {
+    opacity: 1;
+  }
 }
 
 /* Custom styling for RevealJS Presentations*/
@@ -656,51 +899,42 @@ figure:hover .qwebr-canvas-image-download-btn {
   box-shadow: none;
   max-width: 100%;
   max-height: 100%;
-  margin: 0;
+  margin: 0 0 0.4em;
   padding: 0;
 }
 
-/* Provide space to entries */
-.reveal div.qwebr-output-code-area pre div {
-  margin: 1px 2px 1px 10px;
+/* Sized like the code, which is half as large as the text on a slide. */
+.reveal .qwebr-button {
+  font-size: 0.5em;
+}
+
+.reveal .qwebr-cell-status,
+.reveal .qwebr-cell-loading,
+.reveal .qwebr-activity {
+  font-size: 0.45em;
+}
+
+.reveal .slide figure.qwebr-canvas-image > figcaption,
+.reveal .qwebr-non-interactive-loading-container,
+.reveal .qwebr-output-code-pager {
+  font-size: 0.5em;
+}
+
+.reveal .qwebr-output-code-area pre {
+  width: 100%;
+  box-shadow: none;
+  line-height: 1.4;
 }
 
 /* Collapse the inside code tags to avoid extra space between line outputs */
-.reveal pre div code.qwebr-output-code-stdout, .reveal pre div code.qwebr-output-code-stderr {
-  padding: 0;
+.reveal .qwebr-output-code-area pre code {
   display: contents;
 }
 
-body.reveal:not(.quarto-dark, .qwebr-dark) pre div code.qwebr-output-code-stdout {
-  color: #111;
-}
-
-body.reveal:is(.quarto-dark, .qwebr-dark) pre div code.qwebr-output-code-stdout {
-  color: #EEEEEE;
-}
-
-.reveal pre div code.qwebr-output-code-stderr {
-  color: #db4133;
-}
-
-
-/* Create a border around console and output (does not effect graphs) */
-body.reveal:not(.quarto-dark, .qwebr-dark) div.qwebr-console-area {
-  border: 1px solid #EEEEEE;
-  box-shadow: 2px 2px 10px #EEEEEE;
-}
-
-body.reveal:is(.quarto-dark, .qwebr-dark) div.qwebr-console-area {
-  border: 1px solid #111;
-  box-shadow: 2px 2px 10px #111;
-}
-
-
 /* Cap output height and allow text to scroll */
-/* TODO: Is there a better way to fit contents/max it parallel to the monaco editor size? */
-.reveal div.qwebr-output-code-area pre {
+.reveal .qwebr-output-code-area pre {
   max-height: 400px;
-  overflow: scroll;
+  overflow: auto;
 }
 
 iframe.qwebr-output-code-browse {
@@ -740,7 +974,7 @@ globalThis.qwebrCustomizedWebROptions = {
 };
 
 // Store cell data
-globalThis.qwebrCellDetails = [{"code":"fit = lm(mpg ~ am, data = mtcars)\nsummary(fit)","id":1,"options":{"autorun":"true","classes":"","comment":"","context":"interactive","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","fig-cap":"","fig-height":5,"fig-width":7,"label":"unnamed-chunk-1","message":"true","out-height":"","out-width":"100%","output":"true","read-only":"true","results":"markup","warning":"true"}},{"code":"plot(fit)","id":2,"options":{"autorun":"true","classes":"","comment":"","context":"interactive","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","fig-cap":"","fig-height":5,"fig-width":7,"label":"unnamed-chunk-2","message":"true","out-height":"","out-width":"100%","output":"true","read-only":"false","results":"markup","warning":"true"}}];
+globalThis.qwebrCellDetails = [{"code":"fit = lm(mpg ~ am, data = mtcars)\nsummary(fit)","id":1,"options":{"autorun":"true","classes":"","comment":"","context":"interactive","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"label":"unnamed-chunk-1","message":"true","out-height":"","out-width":"100%","output":"true","read-only":"true","results":"markup","warning":"true"}},{"code":"plot(fit)","id":2,"options":{"autorun":"true","classes":"","comment":"","context":"interactive","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"label":"unnamed-chunk-2","message":"true","out-height":"","out-width":"100%","output":"true","read-only":"false","results":"markup","warning":"true"}}];
 
 </script>
 <script type="module">
@@ -752,11 +986,13 @@ globalThis.qwebrOffScreenCanvasSupport = function() {
   return typeof OffscreenCanvas !== 'undefined'
 }
 
-// Function to set the button text
-globalThis.qwebrSetInteractiveButtonState = function(buttonText, enableCodeButton = true) {
+// Function to let cells run, or to say next to their buttons why they can't yet
+globalThis.qwebrSetInteractiveButtonState = function(message, enableCodeButton = true) {
   document.querySelectorAll(".qwebr-button-run").forEach((btn) => {
-    btn.innerHTML = buttonText;
     btn.disabled = !enableCodeButton;
+  });
+  document.querySelectorAll(".qwebr-cell-loading").forEach((elem) => {
+    elem.textContent = message;
   });
 }
 
@@ -1278,13 +1514,15 @@ class QwebrPanel {
   started(id) {
     this.stoppedAt = null;
     this.running = this.cells.find((cell) => cell.id === id) ?? null;
+    qwebrShowCellPhase(id, 'running');
     this.update();
   }
 
-  finished(id, error) {
+  finished(id, error, ms) {
     const cell = this.cells.find((each) => each.id === id);
     if (cell) cell.result = error ? 'error' : 'done';
     if (this.running === cell) this.running = null;
+    qwebrShowCellPhase(id, error ? 'error' : 'done', ms);
     this.update();
   }
 
@@ -1292,6 +1530,7 @@ class QwebrPanel {
   async runAll() {
     if (this.phase !== 'ready' || this.busy) return;
     this.queue = [...this.cells];
+    for (const cell of this.queue) qwebrShowCellPhase(cell.id, 'queued');
     while (this.queue.length) {
       const cell = this.queue.shift();
       const editor = globalThis.qwebrEditorInstances?.[cell.id];
@@ -1301,6 +1540,7 @@ class QwebrPanel {
       } finally {
         // Also when webR itself fails, which throws.
         if (failed) {
+          for (const other of this.queue) qwebrShowCellPhase(other.id, 'skipped');
           this.queue = [];
           this.stoppedAt = cell;
           this.update();
@@ -1412,7 +1652,7 @@ qwebrPanel.mount();
 
 // The compute engine reports every run here.
 globalThis.qwebrCellStarted = (id) => qwebrPanel.started(id);
-globalThis.qwebrCellFinished = (id, error = false) => qwebrPanel.finished(id, error);
+globalThis.qwebrCellFinished = (id, error = false, ms = 0) => qwebrPanel.finished(id, error, ms);
 
 </script>
 <script type="module">
@@ -1451,6 +1691,84 @@ globalThis.qwebrScaledFontSize = function(div, qwebrOptions) {
   return scaledFontSize;
 }
 
+
+// Function to describe how long something took: "12 ms", "3.4 s", "2 min 5 s"
+globalThis.qwebrFormatDuration = function(ms) {
+  if (Math.round(ms) < 100) return `${Math.round(ms)} ms`;
+  if (Math.round(ms / 100) < 600) return `${(ms / 1000).toFixed(1)} s`;
+  const seconds = Math.round(ms / 1000);
+  return `${Math.floor(seconds / 60)} min ${seconds % 60} s`;
+}
+
+// Cells quicker than this never show that they were busy.
+globalThis.qwebrActivityDelay = 400;
+
+// The timers of each busy cell, by its id
+const qwebrActivityTimers = new Map();
+
+// Function to show what an interactive cell is doing. While it is "queued" or
+// "running", a line under the code says so. After that, a note in the toolbar
+// says how it went: "done", "error", or "skipped" if it never got its turn.
+globalThis.qwebrShowCellPhase = function(id, phase, ms = 0) {
+  const cell = document.getElementById(`qwebr-interactive-area-${id}`);
+  if (!cell) return;
+  cell.dataset.phase = phase;
+
+  const activity = cell.querySelector('.qwebr-activity');
+  const time = cell.querySelector('.qwebr-activity-time');
+  const status = cell.querySelector('.qwebr-cell-status');
+  const timers = qwebrActivityTimers.get(id) ?? {};
+  clearInterval(timers.tick);
+  status.replaceChildren();
+  time.textContent = '';
+
+  if (phase === 'queued' || phase === 'running') {
+    cell.querySelector('.qwebr-activity-message').textContent = phase === 'queued' ? 'Queued' : 'Running';
+    timers.show ??= setTimeout(() => { activity.hidden = false; }, qwebrActivityDelay);
+    if (phase === 'running') {
+      const start = Date.now();
+      timers.tick = setInterval(() => {
+        const seconds = Math.floor((Date.now() - start) / 1000);
+        if (seconds >= 1) time.textContent = `${seconds} s`;
+      }, 250);
+    }
+    qwebrActivityTimers.set(id, timers);
+    return;
+  }
+
+  clearTimeout(timers.show);
+  qwebrActivityTimers.delete(id);
+  activity.hidden = true;
+  if (phase === 'done') {
+    const prefix = document.createElement('span');
+    prefix.className = 'qwebr-visually-hidden';
+    prefix.textContent = 'Done in ';
+    status.append(qwebrIcon('fa-solid fa-check'), prefix, qwebrFormatDuration(ms));
+  } else if (phase === 'error') {
+    status.append(qwebrIcon('fa-solid fa-xmark'), 'Error');
+  } else if (phase === 'skipped') {
+    status.append('Not run');
+  }
+}
+
+// Function to create an icon, which screen readers skip
+globalThis.qwebrIcon = function(className) {
+  const icon = document.createElement('i');
+  icon.className = className;
+  icon.setAttribute('aria-hidden', 'true');
+  return icon;
+}
+
+// Function to create a toolbar button
+function qwebrToolbarButton(name, qwebrCounter, title, ...contents) {
+  const button = document.createElement('button');
+  button.className = `qwebr-button qwebr-button-${name}`;
+  button.type = 'button';
+  button.id = `qwebr-button-${name}-${qwebrCounter}`;
+  button.title = title;
+  button.append(...contents);
+  return button;
+}
 
 // Function that dispatches the creation request
 globalThis.qwebrCreateHTMLElement = function (
@@ -1515,37 +1833,35 @@ globalThis.qwebrCreateInteractiveElement = function (qwebrCounter, qwebrOptions)
   var rightButtonsDiv = document.createElement('div');
   rightButtonsDiv.className = 'qwebr-editor-toolbar-right-buttons';
 
-  // Create Run Code button
-  var runCodeButton = document.createElement('button');
-  runCodeButton.className = 'btn btn-default qwebr-button qwebr-button-run';
+  // Create Run button
+  var runCodeButton = qwebrToolbarButton('run', qwebrCounter, 'Run code (Shift + Enter)', qwebrIcon('fa-solid fa-play'), 'Run');
   runCodeButton.disabled = true;
-  runCodeButton.type = 'button';
-  runCodeButton.id = 'qwebr-button-run-' + qwebrCounter;
-  runCodeButton.textContent = '🟡 Loading webR...';
-  runCodeButton.title = `Run code (Shift + Enter)`;
 
   // Append buttons to the leftButtonsDiv
   leftButtonsDiv.appendChild(runCodeButton);
 
-  // Create Reset button
-  var resetButton = document.createElement('button');
-  resetButton.className = 'btn btn-light btn-xs qwebr-button qwebr-button-reset';
-  resetButton.type = 'button';
-  resetButton.id = 'qwebr-button-reset-' + qwebrCounter;
-  resetButton.title = 'Start over';
-  resetButton.innerHTML = '<i class="fa-solid fa-arrows-rotate"></i>';
+  // Say why the cell can't run yet
+  var loadingSpan = document.createElement('span');
+  loadingSpan.className = 'qwebr-cell-loading';
+  loadingSpan.textContent = 'Loading webR…';
+
+  // Say how the last run went
+  var statusSpan = document.createElement('span');
+  statusSpan.id = 'qwebr-cell-status-' + qwebrCounter;
+  statusSpan.className = 'qwebr-cell-status';
+  statusSpan.setAttribute('aria-live', 'polite');
+
+  // Create Reset button, which shows once the code has changed
+  var resetButton = qwebrToolbarButton('reset', qwebrCounter, 'Go back to the original code', qwebrIcon('fa-solid fa-rotate-left'), 'Reset');
+  resetButton.setAttribute('aria-label', 'Reset code');
+  resetButton.hidden = true;
 
   // Create Copy button
-  var copyButton = document.createElement('button');
-  copyButton.className = 'btn btn-light btn-xs qwebr-button qwebr-button-copy';
-  copyButton.type = 'button';
-  copyButton.id = 'qwebr-button-copy-' + qwebrCounter;
-  copyButton.title = 'Copy code';
-  copyButton.innerHTML = '<i class="fa-regular fa-copy"></i>';
+  var copyButton = qwebrToolbarButton('copy', qwebrCounter, 'Copy code', qwebrIcon('fa-regular fa-copy'));
+  copyButton.setAttribute('aria-label', 'Copy code');
 
-  // Append buttons to the rightButtonsDiv
-  rightButtonsDiv.appendChild(resetButton);
-  rightButtonsDiv.appendChild(copyButton);
+  // Append notes and buttons to the rightButtonsDiv
+  rightButtonsDiv.append(loadingSpan, statusSpan, resetButton, copyButton);
 
   // Create console area div
   var consoleAreaDiv = document.createElement('div');
@@ -1557,16 +1873,26 @@ globalThis.qwebrCreateInteractiveElement = function (qwebrCounter, qwebrOptions)
   editorDiv.id = 'qwebr-editor-' + qwebrCounter;
   editorDiv.className = 'qwebr-editor';
 
+  // Create the line that says what a busy cell is doing
+  var activityDiv = document.createElement('div');
+  activityDiv.className = 'qwebr-activity';
+  activityDiv.hidden = true;
+  var spinnerSpan = document.createElement('span');
+  spinnerSpan.className = 'qwebr-icon-spinner';
+  spinnerSpan.setAttribute('aria-hidden', 'true');
+  var messageSpan = document.createElement('span');
+  messageSpan.className = 'qwebr-activity-message';
+  messageSpan.setAttribute('aria-live', 'polite');
+  // Apart from the message, so screen readers don't read out every second
+  var timeSpan = document.createElement('span');
+  timeSpan.className = 'qwebr-activity-time';
+  activityDiv.append(spinnerSpan, messageSpan, ' ', timeSpan);
+
   // Create output code area div
   var outputCodeAreaDiv = document.createElement('div');
   outputCodeAreaDiv.id = 'qwebr-output-code-area-' + qwebrCounter;
   outputCodeAreaDiv.className = 'qwebr-output-code-area';
-  outputCodeAreaDiv.setAttribute('aria-live', 'assertive');
-
-  // Create pre element inside output code area
-  var preElement = document.createElement('pre');
-  preElement.style.visibility = 'hidden';
-  outputCodeAreaDiv.appendChild(preElement);
+  outputCodeAreaDiv.setAttribute('aria-live', 'polite');
 
   // Create output graph area div
   var outputGraphAreaDiv = document.createElement('div');
@@ -1580,6 +1906,7 @@ globalThis.qwebrCreateInteractiveElement = function (qwebrCounter, qwebrOptions)
   // Append all elements to the main div
   mainDiv.appendChild(toolbarDiv);
   consoleAreaDiv.appendChild(editorDiv);
+  consoleAreaDiv.appendChild(activityDiv);
   consoleAreaDiv.appendChild(outputCodeAreaDiv);
   mainDiv.appendChild(consoleAreaDiv);
   mainDiv.appendChild(outputGraphAreaDiv);
@@ -1609,12 +1936,7 @@ globalThis.qwebrCreateNonInteractiveOutputElement = function(qwebrCounter, qwebr
   var outputCodeAreaDiv = document.createElement('div');
   outputCodeAreaDiv.id = 'qwebr-output-code-area-' + qwebrCounter;
   outputCodeAreaDiv.className = 'qwebr-output-code-area';
-  outputCodeAreaDiv.setAttribute('aria-live', 'assertive');
-
-  // Create pre element inside output code area
-  var preElement = document.createElement('pre');
-  preElement.style.visibility = 'hidden';
-  outputCodeAreaDiv.appendChild(preElement);
+  outputCodeAreaDiv.setAttribute('aria-live', 'polite');
 
   // Create output graph area div
   var outputGraphAreaDiv = document.createElement('div');
@@ -1665,17 +1987,18 @@ globalThis.createLoadingContainer = function(qwebrCounter) {
 
   // Create an R project logo to indicate its a code space
   const rProjectIcon = document.createElement('i');
-  rProjectIcon.className = 'fa-brands fa-r-project fa-3x qwebr-r-project-logo';
+  rProjectIcon.className = 'fa-brands fa-r-project qwebr-r-project-logo';
 
-  // Setup a loading icon from font awesome
-  const spinnerIcon = document.createElement('i');
-  spinnerIcon.className = 'fa-solid fa-spinner fa-spin fa-1x qwebr-icon-status-spinner';
+  // Setup a loading icon
+  const spinnerIcon = document.createElement('span');
+  spinnerIcon.className = 'qwebr-icon-spinner';
+  spinnerIcon.setAttribute('aria-hidden', 'true');
 
   // Add a section for status text
   const statusText = document.createElement('p');
   statusText.id = `qwebr-status-text-${qwebrCounter}`;
   statusText.className = `qwebr-status-text qwebr-cell-needs-evaluation`;
-  statusText.innerText = 'Loading webR...';
+  statusText.textContent = 'Loading webR…';
 
   // Incorporate an inner container
   const innerContainer = document.createElement('div');
@@ -1708,7 +2031,7 @@ async function qwebrProcessRPackagesWithStatus(packages, processType) {
   const messagePrefix = processType === 'install' ? 'Installing' : 'Loading';
 
   // Modify button state
-  qwebrSetInteractiveButtonState(`🟡 ${messagePrefix} package ...`, false);
+  qwebrSetInteractiveButtonState(`${messagePrefix} packages…`, false);
 
   // Iterate over packages
   for (let i = 0; i < packages.length; i++) {
@@ -1822,26 +2145,80 @@ globalThis.qwebrLogCodeToHistory = function(codeToRun, options) {
     qwebrRCommandHistory.push({ label: options.label, code: codeToRun, date: new Date() });
 };
 
-// Function to attach a download button onto the canvas
-// allowing the user to download the image.
-function qwebrImageCanvasDownloadButton(canvas, canvasContainer) {
+// Function to sort R's output lines into "stdout", "message", "warning" and
+// "error". R prints all but the first kind to the same place.
+globalThis.qwebrSortOutput = function(events) {
+    let warning = "";
+    const lines = events
+        .filter(({ type }) => type === "stdout" || type === "stderr")
+        .map(({ type, data }) => {
+            if (type === "stdout") {
+                warning = "";
+                return { type, data, kind: "stdout" };
+            }
+            if (/^Warning messages?:/.test(data)) {
+                // R held these back until the code ended, so only they follow.
+                warning = "rest";
+            } else if (/^Warning(:| in )/.test(data)) {
+                warning = "indented";
+            } else if (warning === "indented" && !/^\s/.test(data)) {
+                warning = "";
+            }
+            return { type, data, kind: warning ? "warning" : "message" };
+        });
 
-    // Create the download button
-    const downloadButton = document.createElement('button');
-    downloadButton.className = 'qwebr-canvas-image-download-btn';
-    downloadButton.textContent = 'Download Image';
-    canvasContainer.appendChild(downloadButton);
+    // An error ends the code, so nothing else is printed after it.
+    const end = lines.findLastIndex(({ type }) => type === "stdout") + 1;
+    const start = lines.findIndex(({ data }, n) => n >= end && /^Error(:| in )/.test(data));
+    if (start !== -1) lines.slice(start).forEach((line) => { line.kind = "error"; });
+    return lines;
+};
 
-    // Trigger a download of the image when the button is clicked
-    downloadButton.addEventListener('click', function() {
-        const image = canvas.toDataURL('image/png');
-        const link = document.createElement('a');
-        link.href = image;
-        link.download = 'qwebr-canvas-image.png';
-        link.click();
-    });
+// Function to show lines of output, without a gap if there are none
+function qwebrOutputBlock(html, fontSize) {
+    const pre = document.createElement("pre");
+    const div = document.createElement("div");
+    div.innerHTML = html;
+    pre.style.fontSize = `${fontSize}px`;
+    pre.appendChild(div);
+    return pre;
 }
 
+const qwebrDownloadIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/><path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708z"/></svg>`;
+
+// Function to show one plot with a button that downloads it
+function qwebrPlot(img, index, options, defaultWidth) {
+    const label = options["label"] || "plot";
+    const plot = document.createElement("div");
+    plot.className = "qwebr-canvas-image-plot";
+    plot.style.width = options["out-width"] || defaultWidth;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = img.width;
+    canvas.height = img.height;
+    if (options["out-height"]) {
+        canvas.style.height = options["out-height"];
+    }
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", options["fig-alt"] || options["fig-cap"] || `Plot ${index} from ${label}`);
+    canvas.getContext("2d").drawImage(img, 0, 0, img.width, img.height);
+
+    const downloadButton = document.createElement("button");
+    downloadButton.type = "button";
+    downloadButton.className = "qwebr-canvas-image-download-btn";
+    downloadButton.title = "Download image";
+    downloadButton.setAttribute("aria-label", "Download image");
+    downloadButton.innerHTML = qwebrDownloadIcon;
+    downloadButton.addEventListener("click", () => {
+        const link = document.createElement("a");
+        link.href = canvas.toDataURL("image/png");
+        link.download = `${label}-${index}.png`;
+        link.click();
+    });
+
+    plot.append(canvas, downloadButton);
+    return plot;
+}
 
 // Function to parse the pager results
 globalThis.qwebrParseTypePager = async function (msg) {
@@ -1957,15 +2334,16 @@ globalThis.qwebrComputeEngine = async function(
     // Setup a webR canvas by making a namespace call into the {webr} package
     // Evaluate the R code
     // Remove the active canvas silently
+    const start = performance.now();
     const result = await mainWebRCodeShelter.captureR(
         `${codeToRun}`,
         captureOutputOptions
     );
+    const ms = performance.now() - start;
 
     // An R error doesn't throw here. R only prints it.
-    const error = result.output.some(
-        evt => evt.type === "stderr" && /^Error(:| in )/.test(evt.data)
-    );
+    const lines = qwebrSortOutput(result.output);
+    const error = lines.some(({ kind }) => kind === "error");
 
     // -----
 
@@ -1977,19 +2355,18 @@ globalThis.qwebrComputeEngine = async function(
             break processResultOutput;
         }
 
-        // Merge output streams of STDOUT and STDErr (messages and errors are combined.)
-        // Require both `warning` and `message` to be true to display `STDErr`.
-        const out = result.output
-        .filter(
-            evt => evt.type === "stdout" ||
-            ( evt.type === "stderr" && (options.warning === "true" && options.message === "true"))
-        )
-        .map((evt, index) => {
-            const className = `qwebr-output-code-${evt.type}`;
-            const outputResult = qwebrPrefixComment(processOutput(evt.data), options.comment);
-            return `<code id="${className}-editor-${elements.id}-result-${index + 1}" class="${className}">${outputResult}</code>`;
-        })
-        .join("\n");
+        // Require both `warning` and `message` to be true to display either.
+        // Errors always show: code that fails in silence helps nobody.
+        const showConditions = options.warning === "true" && options.message === "true";
+        const toHTML = ({ type, data, kind }, index) => {
+            const className = `qwebr-output-code-${type}`;
+            const kindClass = type === "stderr" ? ` qwebr-output-code-${kind}` : "";
+            const outputResult = qwebrPrefixComment(processOutput(data), options.comment);
+            return `<code id="${className}-editor-${elements.id}-result-${index + 1}" class="${className}${kindClass}">${outputResult}</code>`;
+        };
+        const shown = lines.filter(({ kind }) => kind === "stdout" || kind === "error" || showConditions);
+        const out = shown.filter(({ kind }) => kind !== "error").map(toHTML).join("\n");
+        const errorOut = shown.filter(({ kind }) => kind === "error").map(toHTML).join("\n");
 
 
         // Clean the state
@@ -2027,26 +2404,20 @@ globalThis.qwebrComputeEngine = async function(
         elements.outputCodeDiv.innerHTML = "";
         elements.outputGraphDiv.innerHTML = "";
 
-        // Design an output object for messages
-        const pre = document.createElement("pre");
+        // Match the size of Quarto's own code blocks, or that of the editor on slides
+        const fontSize = qwebrScaledFontSize(elements.outputCodeDiv, options)
+            * (document.body.classList.contains("reveal") ? 1 : 0.875);
+
         if (/\S/.test(out)) {
-            // Display results as HTML elements to retain output styling
-            const div = document.createElement("div");
-            div.innerHTML = out;
-
-            // Calculate a scaled font-size value
-            const scaledFontSize = qwebrScaledFontSize(
-                elements.outputCodeDiv, options);
-
-            // Override output code cell size
-            pre.style.fontSize = `${scaledFontSize}px`;
-            pre.appendChild(div);
-        } else {
-            // If nothing is present, hide the element.
-            pre.style.visibility = "hidden";
+            elements.outputCodeDiv.appendChild(qwebrOutputBlock(out, fontSize));
         }
 
-        elements.outputCodeDiv.appendChild(pre);
+        if (errorOut) {
+            const errorDiv = document.createElement("div");
+            errorDiv.className = "qwebr-output-error";
+            errorDiv.appendChild(qwebrOutputBlock(errorOut, fontSize));
+            elements.outputCodeDiv.appendChild(errorDiv);
+        }
 
         // Determine if we have graphs to display
         if (result.images.length > 0) {
@@ -2056,41 +2427,14 @@ globalThis.qwebrComputeEngine = async function(
             figureElement.className = "qwebr-canvas-image";
 
             // Place each rendered graphic onto a canvas element
-            result.images.forEach((img) => {
-
-                // Construct canvas for object
-                const canvas = document.createElement("canvas");
-
-                // Add an image download button
-                qwebrImageCanvasDownloadButton(canvas, figureElement);
-
-                // Set canvas size to image
-                canvas.width = img.width;
-                canvas.height = img.height;
-
-                // Apply output truncations
-                canvas.style.width = options["out-width"] ? options["out-width"] : `${fig_width}px`;
-                if (options["out-height"]) {
-                    canvas.style.height = options["out-height"];
-                }
-
-                // Apply styling
-                canvas.style.display = "block";
-                canvas.style.margin = "auto";
-
-                // Draw image onto Canvas
-                const ctx = canvas.getContext("2d");
-                ctx.drawImage(img, 0, 0, img.width, img.height);
-
-                // Append canvas to figure output area
-                figureElement.appendChild(canvas);
-
+            result.images.forEach((img, index) => {
+                figureElement.appendChild(qwebrPlot(img, index + 1, options, `${fig_width}px`));
             });
 
             if (options['fig-cap']) {
                 // Create figcaption element
                 const figcaptionElement = document.createElement('figcaption');
-                figcaptionElement.innerText = options['fig-cap'];
+                figcaptionElement.textContent = options['fig-cap'];
                 // Append figcaption to figure
                 figureElement.appendChild(figcaptionElement);
             }
@@ -2132,12 +2476,33 @@ globalThis.qwebrComputeEngine = async function(
         mainWebRCodeShelter.purge();
     }
 
-    return { error };
+    return { error, ms };
 };
 
+// The runs that have not finished, and the last of them
+let qwebrUnfinishedRuns = 0;
+let qwebrLastRun = Promise.resolve();
+
 // Function to execute the code (accepts code as an argument). Tells whether it
-// ended with an R error.
-globalThis.qwebrExecuteCode = async function (
+// ended with an R error. R does one thing at a time, and the keyboard can start
+// a cell during another run, so this one may have to wait.
+globalThis.qwebrExecuteCode = async function (codeToRun, id, options = {}) {
+    const start = () => qwebrRunCode(codeToRun, id, options);
+    let run;
+    if (qwebrUnfinishedRuns++ === 0) {
+        run = start();
+    } else {
+        if (document.getElementById(`qwebr-interactive-area-${id}`)?.dataset.phase !== "running") {
+            qwebrShowCellPhase(id, "queued");
+        }
+        run = qwebrLastRun.then(start);
+    }
+    qwebrLastRun = run.catch(() => {}).then(() => { qwebrUnfinishedRuns--; });
+    return run;
+}
+
+// Function to execute the code once it is its turn
+async function qwebrRunCode(
     codeToRun,
     id,
     options = {}) {
@@ -2162,32 +2527,28 @@ globalThis.qwebrExecuteCode = async function (
         id: id,
     }
 
+    // A disabled button loses the keyboard
+    const hadFocus = elements.runButton !== null && document.activeElement === elements.runButton;
+
     // Disallowing execution of other code cells
     document.querySelectorAll(".qwebr-button-run").forEach((btn) => {
         btn.disabled = true;
     });
 
-    if (options.context == EvalTypes.Interactive) {
-        // Emphasize the active code cell
-        elements.runButton.innerHTML = '<i class="fa-solid fa-spinner fa-spin qwebr-icon-status-spinner"></i> <span>Run Code</span>';
-    }
-
     // Evaluate the code and parse the output into the document
     qwebrCellStarted(id);
-    let error = true;
+    let error = true, ms = 0;
     try {
-        ({ error } = await qwebrComputeEngine(codeToRun, elements, options));
+        ({ error, ms } = await qwebrComputeEngine(codeToRun, elements, options));
     } finally {
         // Switch to allowing execution of code
         document.querySelectorAll(".qwebr-button-run").forEach((btn) => {
             btn.disabled = false;
         });
-
-        if (options.context == EvalTypes.Interactive) {
-            // Revert to the initial code cell state
-            elements.runButton.innerHTML = '<i class="fa-solid fa-play qwebr-icon-run-code"></i> <span>Run Code</span>';
+        if (hadFocus && document.activeElement === document.body) {
+            elements.runButton.focus({ preventScroll: true });
         }
-        qwebrCellFinished(id, error);
+        qwebrCellFinished(id, error, ms);
     }
     return { error };
 }
@@ -2697,6 +3058,14 @@ globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
       fontSize: qwebrScaledFontSize(editorDiv, qwebrOptions),         
       renderLineHighlight: "none",      // Disable current line highlighting
       hideCursorInOverviewRuler: true,  // Remove cursor indictor in right hand side scroll bar
+      overviewRulerLanes: 0,
+      overviewRulerBorder: false,
+      padding: { top: 8, bottom: 8 },
+      glyphMargin: false,               // Short cells need no room for markers and folding
+      folding: false,
+      lineNumbersMinChars: 3,
+      lineDecorationsWidth: 12,
+      scrollbar: { alwaysConsumeMouseWheel: false }, // Let the page scroll with the pointer over a cell
       readOnly: qwebrOptions['read-only'] ?? false,
       quickSuggestions: qwebrOptions['editor-quick-suggestions'] ?? false,
       wordWrap: (qwebrOptions['editor-word-wrap'] == 'true' ? "on" : "off")
@@ -2863,6 +3232,21 @@ globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
     // Manually re-update height to account for the content we inserted into the call
     updateHeight();
 
+    // Line up the output with the code, wherever the line numbers push it
+    const updateGutter = () => {
+      editorDiv.closest('.qwebr-interactive-area')
+        ?.style.setProperty('--qwebr-gutter', `${editor.getLayoutInfo().contentLeft}px`);
+    };
+    editor.onDidLayoutChange(updateGutter);
+    updateGutter();
+
+    // Offer to reset the code once there is something to go back to. Running
+    // the last line adds an empty one below it, which is not an edit.
+    const originalCode = initialCode.replace(/\r\n/g, '\n').trimEnd();
+    editor.onDidChangeModelContent(() => {
+      resetButton.hidden = editor.getValue().trimEnd() === originalCode;
+    });
+
     // Store the editor instance in the global dictionary
     qwebrEditorInstances[editor.__qwebrCounter] = editor;
 
@@ -2873,16 +3257,21 @@ globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
     qwebrExecuteCode(editor.getValue(), editor.__qwebrCounter, editor.__qwebrOptions);
   };
 
-  // Add a click event listener to the reset button
+  // Add a click event listener to the copy button
+  let copyTimer;
   copyButton.onclick = function () {
     // Retrieve current code data
     const data = editor.getValue();
     
-    // Write code data onto the clipboard.
-    navigator.clipboard.writeText(data || "");
+    // Write code data onto the clipboard, and show for a moment that it worked.
+    navigator.clipboard?.writeText(data || "").then(() => {
+      copyButton.replaceChildren(qwebrIcon('fa-solid fa-check'));
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => copyButton.replaceChildren(qwebrIcon('fa-regular fa-copy')), 2000);
+    }, () => {});
   };
   
-  // Add a click event listener to the copy button
+  // Add a click event listener to the reset button
   resetButton.onclick = function () {
     editor.setValue(editor.__qwebrinitialCode);
   };
@@ -3553,7 +3942,7 @@ qwebrInstance.then(
 
 
     // Modify button state
-    qwebrSetInteractiveButtonState(`🟡 Running hidden code cells ...`, false);
+    qwebrSetInteractiveButtonState("Running hidden cells…", false);
 
     // Begin processing non-interactive sections
     // Due to the iteration policy, we must use a for() loop.
@@ -3629,14 +4018,12 @@ qwebrInstance.then(
     // Release document status as ready
     qwebrMarkReady();
 
-    qwebrSetInteractiveButtonState(
-      `<i class="fa-solid fa-play qwebr-icon-run-code"></i> <span>Run Code</span>`, 
-      true
-    );  
+    qwebrSetInteractiveButtonState("");
   }
 ).catch(
   (error) => {
     qwebrUpdateStatusHeader("webR couldn't finish loading", "failed");
+    qwebrSetInteractiveButtonState("webR couldn't finish loading", false);
     // Leave the reason in the browser's console
     throw error;
   }
