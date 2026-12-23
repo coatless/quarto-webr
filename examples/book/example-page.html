@@ -48,7 +48,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-953cbbf9eb6b304aa6f5ef369840a512.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-eab3c115cb955a37a7a6a68dbc0838e2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -681,8 +681,8 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   border-radius: 50%;
 }
 
-/* Next to text of any size, down to a title slide's. */
-#qwebr-status-message-text .qwebr-mark {
+/* Next to text of any size. */
+#qwebr-status-message-area .qwebr-mark {
   width: 0.6em;
   height: 0.6em;
   margin-right: 0.15em;
@@ -751,6 +751,7 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   }
 
   .qwebr-button,
+  .qwebr-toast,
   .qwebr-canvas-image-download-btn {
     transition: none;
   }
@@ -818,6 +819,7 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
 }
 
 @media print {
+  .qwebr-toast,
   .qwebr-panel {
     display: none;
   }
@@ -885,6 +887,112 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
 /* Custom styling for RevealJS Presentations*/
 
 /* Reset the style of the interactive area */
+/* The corner for what R is doing while it starts, on every slide. It keeps
+   its size, like the footer, and stays clear of the slide number and the logo
+   below it. quarto-pyodide has the same rules, as either can come first. */
+.quarto-startup-messages {
+  position: fixed;
+  right: 1rem;
+  bottom: 3rem;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  /* Always as wide, so it stays put when the words change. */
+  width: min(20rem, calc(100vw - 2rem));
+}
+
+/* These arrows take up the same corner. */
+.reveal:has(> .controls[data-controls-layout="bottom-right"]) .quarto-startup-messages {
+  bottom: 8.5rem;
+}
+
+.qwebr-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem 0.6rem 0.8rem 1rem;
+  color: var(--qwebr-text);
+  font-size: 1rem;
+  line-height: 1.5;
+  text-align: left;
+  background-color: var(--r-background-color, #ffffff);
+  border: 1px solid var(--qwebr-border);
+  border-radius: 0.6rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 8px 24px rgba(0, 0, 0, 0.14);
+  transition: opacity 0.25s, transform 0.25s, display 0.25s allow-discrete;
+}
+
+.qwebr-toast[hidden] {
+  display: none;
+  opacity: 0;
+  transform: translateY(0.5rem);
+}
+
+.qwebr-toast > div {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Everything below the headline starts where its words do. */
+.reveal .qwebr-toast p {
+  margin: 0.15rem 0 0 calc(11px + 0.6rem);
+  color: var(--qwebr-muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.reveal .qwebr-toast p[data-phase] {
+  display: flex;
+  gap: 0.6rem;
+  margin: 0;
+  color: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.qwebr-toast .qwebr-mark {
+  margin-top: 0.45rem;
+}
+
+.qwebr-toast button {
+  color: var(--qwebr-muted);
+  font: inherit;
+  background: none;
+  border: none;
+  border-radius: 0.3rem;
+  cursor: pointer;
+}
+
+.qwebr-toast > button {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.qwebr-toast > button:hover {
+  color: var(--qwebr-text);
+  background-color: var(--qwebr-button-hover);
+}
+
+.qwebr-toast-hint button {
+  padding: 0;
+  color: var(--r-link-color, var(--qwebr-focus));
+}
+
+.qwebr-toast-hint button:hover {
+  text-decoration: underline;
+}
+
+.qwebr-toast button:focus-visible {
+  outline: 2px solid var(--qwebr-focus);
+}
+
 .reveal div.qwebr-interactive-area {
   display: block;
   box-shadow: none;
@@ -981,6 +1089,12 @@ globalThis.qwebrCellDetails = [{"code":"within(mtcars, {\n    mtcars[order(cyl, 
 // Declare startupMessageQWebR globally
 globalThis.qwebrStartupMessage = document.createElement("p");
 
+// The message in the corner of the slides, if the document has any
+let qwebrToast = null;
+
+// Long enough to read that R is ready, and where the tools are
+const qwebrToastDuration = 6000;
+
 // Verify if OffScreenCanvas is supported
 globalThis.qwebrOffScreenCanvasSupport = function() {
   return typeof OffscreenCanvas !== 'undefined'
@@ -1009,8 +1123,10 @@ globalThis.qwebrUpdateStatusHeader = function(message, phase = "starting") {
   const mark = document.createElement("span");
   mark.className = "qwebr-mark";
   mark.setAttribute("aria-hidden", "true");
+  const [headline, detail] = qwebrToast ? qwebrToastText(message, phase) : [message];
   qwebrStartupMessage.dataset.phase = phase;
-  qwebrStartupMessage.replaceChildren(mark, ` ${message}`);
+  qwebrStartupMessage.replaceChildren(mark, ` ${headline}`);
+  qwebrToast?.update(phase, detail);
   globalThis.qwebrPanel?.progress(message, phase);
 }
 
@@ -1029,6 +1145,108 @@ globalThis.qwebrCheckHTMLElementExists = function(selector) {
 globalThis.qwebrIsRevealJS = function() {
   // If the '.reveal .slides' selector exists, RevealJS is likely present
   return qwebrCheckHTMLElementExists('.reveal .slides');
+}
+
+// Function to split a status message into a headline and what goes below it
+function qwebrToastText(message, phase) {
+  if (phase === "ready") return ["R is ready", ""];
+  if (phase === "failed") return [message, "Reload the page to try again."];
+  const [headline, detail = ""] = message.split(": ");
+  return [headline, detail];
+}
+
+function qwebrToastButton(label, onClick) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = label;
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+// The message in the corner of a deck, whichever slide is showing. It leaves
+// once R is ready.
+class QwebrToast {
+  constructor(deck, lines) {
+    this.timer = null;
+    this.starting = false;
+    this.hint = null;
+    this.root = document.createElement("div");
+    this.root.className = "qwebr-toast";
+
+    this.detail = document.createElement("p");
+    this.detail.setAttribute("aria-live", "polite");
+    this.detail.hidden = true;
+
+    this.body = document.createElement("div");
+    const [headline, ...rest] = lines;
+    this.body.append(headline, this.detail, ...rest);
+
+    const closer = qwebrToastButton("×", () => this.hide());
+    closer.setAttribute("aria-label", "Close");
+
+    // Slides move on at the space bar, and would leave the button unpressed.
+    this.root.addEventListener("keydown", (event) => {
+      if (event.key === " " || event.key === "Enter") event.stopPropagation();
+    });
+
+    this.root.append(this.body, closer);
+
+    // The corner is shared with quarto-pyodide, which adds its own message.
+    let corner = deck.querySelector(":scope > .quarto-startup-messages");
+    if (!corner) {
+      corner = document.createElement("div");
+      corner.className = "quarto-startup-messages";
+      deck.append(corner);
+    }
+    corner.append(this.root);
+  }
+
+  addHint(openTools) {
+    this.hint = document.createElement("p");
+    this.hint.className = "qwebr-toast-hint";
+    const link = qwebrToastButton("menu under Tools", () => {
+      this.hide();
+      openTools();
+    });
+    this.hint.append("Find history and restart in the ", link, ".");
+    this.body.append(this.hint);
+  }
+
+  // Once closed, it stays away until R starts anew or can't start.
+  update(phase, detail) {
+    clearTimeout(this.timer);
+    this.detail.textContent = detail;
+    this.detail.hidden = !detail;
+    const starting = phase === "starting";
+    const failed = phase === "failed";
+    if (failed || (starting && !this.starting)) {
+      // The reader has seen it, or has something more important to read.
+      if (failed || this.root.hidden) this.hint?.remove();
+      this.root.hidden = false;
+    }
+    this.starting = starting;
+    if (phase === "ready") this.leave();
+  }
+
+  // Go away in a moment, but not from under the reader's pointer.
+  leave() {
+    this.timer = setTimeout(() => {
+      if (this.root.matches(":hover, :focus-within")) this.leave();
+      else this.hide();
+    }, qwebrToastDuration);
+  }
+
+  hide() {
+    clearTimeout(this.timer);
+    this.root.hidden = true;
+    // Otherwise the next key would still be for its button.
+    if (this.root.contains(document.activeElement)) document.activeElement.blur();
+  }
+}
+
+// Function for the panel to say that the deck's menu has tools for R
+globalThis.qwebrOfferTools = function(openTools) {
+  qwebrToast?.addHint(openTools);
 }
 
 function qwebrPlaceMessageContents(content, html_location = "title-block-header", revealjs_location = "title-slide") {
@@ -1113,13 +1331,33 @@ function displayStartupMessage(showStartupMessage, showHeaderMessage) {
     return;
   }
 
+  qwebrStartupMessage.setAttribute("id", "qwebr-status-message-text");
+  // Add `aria-live` to auto-announce the startup status to screen readers
+  qwebrStartupMessage.setAttribute("aria-live", "assertive");
+  const lines = [qwebrStartupMessage];
+
+  // Add a status indicator for COOP and COEP Headers if needed
+  if (showHeaderMessage) {
+    const crossOriginMessage = document.createElement("p");
+    crossOriginMessage.innerText = `${crossOriginIsolated ? '🟢' : '🟡'} COOP & COEP Headers`;
+    crossOriginMessage.setAttribute("id", "qwebr-coop-coep-header");
+    lines.push(crossOriginMessage);
+  }
+
+  // Slides show it in the corner, whichever slide the reader is on
+  if (qwebrIsRevealJS()) {
+    qwebrToast = new QwebrToast(document.querySelector(".reveal"), lines);
+    qwebrUpdateStatusHeader("Loading webR…");
+    return;
+  }
+
   // Create the outermost div element for metadata
   const quartoTitleMeta = document.createElement("div");
   quartoTitleMeta.classList.add("quarto-title-meta");
 
   // Unless the document asks for the message, it's for screens too narrow for
-  // the margin, which says the same. Slides have no margin.
-  if (showStartupMessage === null && !qwebrIsRevealJS()) {
+  // the margin, which says the same.
+  if (showStartupMessage === null) {
     quartoTitleMeta.classList.add("qwebr-narrow-only");
   }
 
@@ -1140,20 +1378,7 @@ function displayStartupMessage(showStartupMessage, showHeaderMessage) {
 
   // Describe the WebR state
   qwebrUpdateStatusHeader("Loading webR…");
-  qwebrStartupMessage.setAttribute("id", "qwebr-status-message-text");
-  // Add `aria-live` to auto-announce the startup status to screen readers
-  qwebrStartupMessage.setAttribute("aria-live", "assertive");
-
-  // Append the startup message to the contents
-  secondInnerDivContents.appendChild(qwebrStartupMessage);
-
-  // Add a status indicator for COOP and COEP Headers if needed
-  if (showHeaderMessage) {
-    const crossOriginMessage = document.createElement("p");
-    crossOriginMessage.innerText = `${crossOriginIsolated ? '🟢' : '🟡'} COOP & COEP Headers`;
-    crossOriginMessage.setAttribute("id", "qwebr-coop-coep-header");
-    secondInnerDivContents.appendChild(crossOriginMessage);
-  }
+  secondInnerDivContents.append(...lines);
 
   // Combine the inner divs and contents
   firstInnerDiv.appendChild(secondInnerDiv);
@@ -1441,6 +1666,13 @@ function qwebrAddToRevealMenu(links) {
     item.append(link);
     list.append(item);
   }
+
+  // The message that R is starting leads here. The tools of the deck come first.
+  const panel = list.parentElement;
+  qwebrOfferTools(() => {
+    globalThis.Reveal?.getPlugin?.('menu')?.openPanel?.(null, panel.dataset.panel);
+    panel.scrollTop += links[0].getBoundingClientRect().top - panel.getBoundingClientRect().top;
+  });
 }
 
 class QwebrPanel {

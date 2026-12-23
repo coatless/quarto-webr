@@ -84,9 +84,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-294c318918178e6644cc5b7826cf49fd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-67de81e92973872f83744183e72ec281.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-294c318918178e6644cc5b7826cf49fd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-eda6d349c1577040fd99b649042f7ccb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-9e64b39255f63df88307ea218a11abe6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-eda6d349c1577040fd99b649042f7ccb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -714,6 +714,7 @@ Note
 <li>The R history opens in a new window that highlights the code and shows when each cell ran.</li>
 <li>Cells say when they are running or queued, and afterwards how long they took or that they ended with an error.</li>
 <li>Every plot has its own download button, which also works on phones and with the keyboard. The file is named after the cell’s label.</li>
+<li>Slides say in the bottom right corner what webR is doing while it starts, whichever slide is showing. The message leads to the history and the restart in the “Tools” menu. Decks that also use <a href="https://github.com/coatless-quarto/pyodide">quarto-pyodide</a> show both messages, one above the other.</li>
 <li>Added the <code>fig-alt</code> cell option, which describes a plot to people who use a screen reader.</li>
 <li>Upgraded the embedded version of webR from v0.6.0 to v0.6.1. (<a href="https://github.com/r-wasm/webr/releases/tag/v0.6.1">release notes</a>)</li>
 </ul>
@@ -721,7 +722,7 @@ Note
 <section id="changes" class="level2">
 <h2 class="anchored" data-anchor-id="changes">Changes</h2>
 <ul>
-<li>The links in the right margin are now headed “R”, with a dot that shows whether webR is loading, ready or busy. It replaces the “WebR Status” line under the title, which stays on slides, on narrow screens and in documents that set <code>show-startup-message: true</code>.</li>
+<li>The links in the right margin are now headed “R”, with a dot that shows whether webR is loading, ready or busy. It replaces the “WebR Status” line under the title, which stays on narrow screens and in documents that set <code>show-startup-message: true</code>.</li>
 <li>Interactive cells have a new look: one frame around the code and its output, which starts where the code does. “Run Code” is now “Run”, and “Start over” is now “Reset” and only shows once the code has changed.</li>
 <li>Errors have a box of their own and show even if a cell sets <code>warning: false</code> or <code>message: false</code>. Messages and warnings are no longer red.</li>
 </ul>
