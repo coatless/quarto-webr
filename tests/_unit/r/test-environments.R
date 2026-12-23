@@ -1,9 +1,6 @@
 # Run code in an environment of that name, and forget all variables after the test
 in_place <- function(name, code, inherit = TRUE, frame = parent.frame()) {
-  withr::defer({
-    rm(list = ls(.qwebr$environments), envir = .qwebr$environments)
-    rm(list = ls(globalenv()), envir = globalenv())
-  }, frame)
+  forget_later(frame)
   listen(.qwebr$run(code, name, inherit))$lines
 }
 

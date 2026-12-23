@@ -1,4 +1,5 @@
 source(test_path("../../../_extensions/webr/qwebr-runtime.R"))
+source(test_path("../../../_extensions/webr/qwebr-exercises.R"))
 
 # Outside of webR, count the pages of whatever device is open.
 pages <- new.env()
@@ -7,6 +8,15 @@ for (hook in c("before.plot.new", "before.grid.newpage")) {
   setHook(hook, function(...) if (is.null(par("page")) || par("page")) pages$count <- pages$count + 1)
 }
 .qwebr$count_plots <- function() pages$count
+
+# Forget all variables after the test
+forget_later <- function(frame = parent.frame()) {
+  withr::defer({
+    rm(list = ls(.qwebr$environments), envir = .qwebr$environments)
+    rm(list = ls(globalenv()), envir = globalenv())
+    .qwebr$replaced <- list()
+  }, frame)
+}
 
 # Everything R prints while it evaluates `work`, in order, and the value of that
 listen <- function(work) {

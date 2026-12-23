@@ -41,6 +41,13 @@ globalThis.qwebrPlaceOf = function({ envir = "", inherit = "true" }) {
     return [envir, inherit !== "false"];
 }
 
+// Function to write the call that runs the code of a cell. An exercise starts
+// over each time, unless only a part of its code is to run.
+function qwebrRunCall(code, options, { part = false }) {
+    if (options.exercise !== "true") return qwebrCallR("run", code, ...qwebrPlaceOf(options));
+    return qwebrCallR("attempt", code, options.label, ...qwebrPlaceOf(options), part);
+}
+
 // webR hands over plots, help pages and widgets apart from the text. So R leaves
 // a mark in its output where one belongs, see `with_marks()` in qwebr-runtime.R.
 // For plots, it tells how many there are so far.
@@ -250,7 +257,7 @@ globalThis.qwebrComputeEngine = async function(
         run.evaluating = true;
         try {
             result = await mainWebRCodeShelter.captureR(
-                qwebrCallR("run", `${codeToRun}`, ...qwebrPlaceOf(options)),
+                qwebrRunCall(`${codeToRun}`, options, run),
                 captureOutputOptions
             );
         } catch (error) {
@@ -481,12 +488,13 @@ function qwebrEnqueue(run) {
 globalThis.qwebrRunHidden = (task) => qwebrEnqueue({ id: null, start: task });
 
 // Function to execute the code (accepts code as an argument) once it is its
-// turn. Tells whether it ended with an R error, and whether it was stopped.
-globalThis.qwebrExecuteCode = async function (codeToRun, id, options = {}) {
+// turn. Tells whether it ended with an R error, and whether it was stopped. Say so
+// if it is only a `part` of the cell's code.
+globalThis.qwebrExecuteCode = async function (codeToRun, id, options = {}, { part = false } = {}) {
     if (document.getElementById(`qwebr-interactive-area-${id}`)?.dataset.phase !== "running") {
         qwebrShowCellPhase(id, "queued");
     }
-    return qwebrEnqueue({ id, start: (run) => qwebrRunCode(codeToRun, id, options, run) });
+    return qwebrEnqueue({ id, part, start: (run) => qwebrRunCode(codeToRun, id, options, run) });
 }
 
 // Function to take runs out of the queue

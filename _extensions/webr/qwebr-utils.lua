@@ -20,6 +20,7 @@ local M = {}
 ---@field autorun string `true` or `false`; empty until `resolveCellDefaults` fills it in
 ---@field envir string The environment that keeps the cell's variables; empty or `global` for the shared one
 ---@field inherit string `false` if that environment can't read the shared variables
+---@field exercise string `true` or `false`; empty until webr.lua finds out
 ---@field ["read-only"] string
 ---@field classes string
 ---@field dpi integer|string
@@ -109,6 +110,20 @@ function M.escapeForInlineScript(json)
   return (json:gsub("<", "\\u003c"))
 end
 
+--- Make code safe to place between HTML tags.
+---@param text string
+---@return string
+function M.escapeForHtml(text)
+  return (text:gsub("[&<>]", { ["&"] = "&amp;", ["<"] = "&lt;", [">"] = "&gt;" }))
+end
+
+--- Escape text for an HTML attribute in double quotes.
+---@param text string
+---@return string
+function M.escapeForAttribute(text)
+  return (M.escapeForHtml(text):gsub('"', "&quot;"))
+end
+
 --- Remove lines with only whitespace until the first non-whitespace character.
 ---@param codeLines string[] Modified in place
 ---@return string[]
@@ -117,6 +132,13 @@ function M.removeEmptyLinesUntilContent(codeLines)
     table.remove(codeLines, 1)
   end
   return codeLines
+end
+
+--- Join lines of code without the empty ones at the end.
+---@param codeLines string[]
+---@return string
+function M.joinCode(codeLines)
+  return (table.concat(codeLines, "\n"):gsub("%s+$", ""))
 end
 
 --- Build a fresh table of cell-option defaults.
@@ -134,6 +156,7 @@ function M.buildDefaultCellOptions(isRevealJS)
     ["label"] = "",
     ["envir"] = "",
     ["inherit"] = "true",
+    ["exercise"] = "",
     ["autorun"] = "",
     ["read-only"] = "false",
     ["classes"] = "",
@@ -196,7 +219,7 @@ function M.mergeCellOptions(defaults, localOptions)
 end
 
 --- Fill in the defaults that depend on the cell: its label, whether it runs on
---- its own, and an environment of its own if it starts clean.
+--- its own, and an environment of its own if it is an exercise or starts clean.
 ---@param options QwebrCellOptions
 ---@param counter integer
 ---@return QwebrCellOptions
@@ -208,7 +231,8 @@ function M.resolveCellDefaults(options, counter)
   if M.isVariableEmpty(resolved["autorun"]) then
     resolved["autorun"] = resolved["context"] == "interactive" and "false" or "true"
   end
-  if resolved["inherit"] == "false" and M.isVariableEmpty(resolved["envir"]) then
+  local alone = resolved["exercise"] == "true" or resolved["inherit"] == "false"
+  if alone and M.isVariableEmpty(resolved["envir"]) then
     resolved["envir"] = resolved["label"]
   end
   return resolved
@@ -237,6 +261,60 @@ function M.extractCodeBlockOptions(block, defaults)
   local restructuredCodeCell = M.removeEmptyLinesUntilContent(newCodeLines)
 
   return restructuredCodeCell, cellOptions
+end
+
+--- What a label such as `ex01-hint`, `ex01-hint-2` or `ex01-solution` belongs to.
+---@param label string
+---@param exercises table<string, boolean> The labels of the page's exercises
+---@return { exercise: string, kind: string, number: string }? help Nil unless it names an exercise
+function M.helpFor(label, exercises)
+  for _, pattern in ipairs({ "^(.+)%-(hint)$", "^(.+)%-(hint)%-(%d+)$", "^(.+)%-(solution)$" }) do
+    local exercise, kind, number = label:match(pattern)
+    if exercise and exercises[exercise] then
+      return { exercise = exercise, kind = kind, number = number or "" }
+    end
+  end
+  return nil
+end
+
+--- Whether a cell may be an exercise: readers run it, and the author doesn't say no.
+---@param options QwebrCellOptions
+---@return boolean
+local function mayBeExercise(options)
+  return options["context"] == "interactive" and options["exercise"] ~= "false"
+end
+
+--- The labels of the page's exercises: cells that say so, and cells that a hint or
+--- a solution is named after.
+---@param cells QwebrCellOptions[] The options of every cell
+---@param ids string[] The ids of every div
+---@return table<string, boolean>
+function M.findExercises(cells, ids)
+  local candidates, exercises = {}, {}
+  for _, options in ipairs(cells) do
+    if mayBeExercise(options) then
+      candidates[options["label"]] = true
+      if options["exercise"] == "true" then
+        exercises[options["label"]] = true
+      end
+    end
+  end
+  local names = { table.unpack(ids) }
+  for _, options in ipairs(cells) do names[#names + 1] = options["label"] end
+  for _, name in ipairs(names) do
+    local help = M.helpFor(name, candidates)
+    if help then exercises[help.exercise] = true end
+  end
+  return exercises
+end
+
+--- Whether a cell is one of the page's exercises.
+---@param options QwebrCellOptions
+---@param exercises table<string, boolean> What `findExercises` found
+---@return boolean
+function M.isExercise(options, exercises)
+  if not mayBeExercise(options) then return false end
+  return options["exercise"] == "true" or (options["label"] ~= "" and exercises[options["label"]] == true)
 end
 
 --- Whether the page is rendered with its resources inside it. Only the record

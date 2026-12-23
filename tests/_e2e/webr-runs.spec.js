@@ -12,6 +12,7 @@ test.beforeAll(async () => {
   renderFixture('output-order')
   renderFixture('variables')
   renderFixture('environments')
+  renderFixture('exercise')
   renderFixture('slides', 'revealjs')
   renderFixture('dashboard', 'dashboard')
   const started = await startServer(path.resolve('tests/_fixtures'))
@@ -248,4 +249,28 @@ test('cells keep their variables to those that name the same environment', async
   await expect(page.getByRole('dialog', { name: 'R variables' }).locator('tbody tr')).toHaveText([
     'global', 'xnumeric1', 'exercise-1', 'openingnumeric10', 'show_itfunction()', 'xnumeric11',
   ])
+})
+
+test('an exercise has hints and a solution, and starts over with every run', async ({ page }) => {
+  await page.goto(`${baseURL}/exercise.html`)
+  const cell = page.locator('#qwebr-interactive-area-2')
+  const run = async (id) => {
+    await page.locator(`#qwebr-button-run-${id}`).click()
+    await expect(page.locator(`#qwebr-cell-status-${id}`)).toHaveText(/^Done/)
+  }
+  await expect(page.locator('.qwebr-help-source')).toHaveCount(0)
+  await cell.getByRole('button', { name: 'Hint', exact: true }).click()
+  await expect(cell.getByRole('group', { name: 'Hint 1 of 2' })).toContainText('Which function adds up a vector?')
+  await cell.getByRole('button', { name: 'Next hint' }).click()
+  await expect(cell.getByRole('group', { name: 'Hint 2 of 2' })).toContainText('total <- sum(...)')
+  await cell.getByRole('button', { name: 'Hide hint' }).click()
+  await cell.getByRole('button', { name: 'Solution' }).click()
+  await expect(cell.getByRole('group', { name: 'Solution' })).toContainText('total <- sum(c(prices, 8))')
+
+  await expect(page.locator('#qwebr-button-run-1')).toBeEnabled({ timeout: 120000 })
+  await run(1)
+  for (let i = 0; i < 2; i += 1) {
+    await run(2)
+    await expect(page.locator('#qwebr-output-code-area-2')).toHaveText('[1] 3 5 8')
+  }
 })

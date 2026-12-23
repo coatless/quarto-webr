@@ -1,0 +1,80 @@
+---
+title: Exercise
+format: html
+engine: markdown
+filters:
+  - webr
+---
+
+```{webr-r}
+prices <- c(3, 5)
+```
+
+```{webr-r}
+#| label: ex01
+total <- 0
+prices <- c(prices, 8)
+prices
+```
+
+```{webr-r}
+#| label: ex01-hint-2
+total <- sum(...)
+```
+
+::: {#ex01-hint-1}
+Which **function** adds up a vector?
+:::
+
+```{webr-r}
+#| label: ex01-solution
+total <- sum(c(prices, 8))
+total
+```
+
+```{webr-r}
+#| label: shared
+#| exercise: true
+#| envir: global
+1 + 1
+```
+
+```{webr-r}
+#| label: other-hint
+"just a cell"
+```
+
+::: {#other-solution}
+Just a div.
+:::
+
+```{webr-r}
+#| label: ex02
+one <- function() 2
+one()
+```
+
+::: {#ex02-solution}
+Define it:
+
+```r
+one <- function() 1
+```
+
+Then call it:
+
+```r
+one()
+```
+:::
+
+```{webr-r}
+#| label: plot
+#| exercise: false
+"no exercise"
+```
+
+```{webr-r}
+#| label: plot-hint
+"just a cell"
+```

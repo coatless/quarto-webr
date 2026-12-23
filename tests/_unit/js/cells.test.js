@@ -100,6 +100,17 @@ describe('R cells', () => {
     expect(list.hidden).toBe(false)
   })
 
+  it('starts an exercise over, unless only a part of its code runs', async () => {
+    const cell = load({ label: 'ex01', envir: 'shop' })
+    cell.options.exercise = 'true'
+    const calls = []
+    ctx.mainWebR = { init: async () => {}, flush: async () => [] }
+    ctx.mainWebRCodeShelter = { captureR: async (code) => { calls.push(code); return { output: [], images: [] } }, purge() {} }
+    await ctx.qwebrExecuteCode('x <- 1', 1, cell.options)
+    await ctx.qwebrExecuteCode('x', 1, cell.options, { part: true })
+    expect(calls).toEqual(['.qwebr$attempt("x <- 1", "ex01", "shop", TRUE, FALSE)', '.qwebr$attempt("x", "ex01", "shop", TRUE, TRUE)'])
+  })
+
   it('names no environment if the variables are shared', async () => {
     const cell = load({ envir: 'global' })
     expect($('.qwebr-button-envir')).toBe(null)

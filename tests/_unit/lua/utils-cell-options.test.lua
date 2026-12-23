@@ -64,6 +64,8 @@ tap.eq(resolve({ autorun = "true" })["autorun"], "true", "defaults: the author's
 tap.eq(resolve({})["envir"], "", "defaults: cells share their variables")
 tap.eq(resolve({ label = "clean", inherit = "false" })["envir"], "clean", "defaults: a clean cell has an environment of its own")
 tap.eq(resolve({ inherit = "false", envir = "shop" })["envir"], "shop", "defaults: clean cells can share one")
+tap.eq(resolve({ label = "ex01", exercise = "true" })["envir"], "ex01", "defaults: an exercise has an environment of its own")
+tap.eq(resolve({ label = "ex01", exercise = "true", envir = "global" })["envir"], "global", "defaults: unless it shares one")
 
 -- extractCodeBlockOptions
 local code, options = utils.extractCodeBlockOptions(

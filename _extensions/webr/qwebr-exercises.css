@@ -1,0 +1,108 @@
+/* Styles for pages with exercises. They follow qwebr-styling.css, which defines
+   the colours. */
+
+.qwebr-button-help {
+  color: var(--qwebr-muted);
+  white-space: nowrap;
+}
+
+.qwebr-button-help[aria-expanded="true"] {
+  color: var(--qwebr-text);
+}
+
+/* On phones the buttons of an exercise need a line of their own. */
+.qwebr-editor-toolbar:has(.qwebr-button-help),
+.qwebr-editor-toolbar:has(.qwebr-button-help) .qwebr-editor-toolbar-right-buttons {
+  flex-wrap: wrap;
+  row-gap: 0.2rem;
+}
+
+.qwebr-editor-toolbar:has(.qwebr-button-help) .qwebr-editor-toolbar-right-buttons {
+  justify-content: flex-end;
+  margin-left: auto;
+}
+
+/* The hints and the solution of an exercise, under its code. */
+.qwebr-help-part {
+  padding: 0.65rem 0.85rem 0.75rem;
+  color: var(--qwebr-text);
+  font-size: 0.9rem;
+  background-color: var(--qwebr-activity-bg);
+  border-top: 1px solid var(--qwebr-border);
+}
+
+.qwebr-help-part[hidden],
+.qwebr-help-body[hidden] {
+  display: none;
+}
+
+.qwebr-help .qwebr-help-title {
+  display: flex;
+  align-items: center;
+  margin: 0 0 0.3rem;
+  color: var(--qwebr-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.qwebr-help-title span {
+  margin-right: auto;
+}
+
+/* Hints of different heights leave these in place, as they are above them. */
+.qwebr-help-title .qwebr-button-step {
+  margin: -0.25rem 0;
+  padding: 0.3rem 0.5rem;
+  font-size: inherit;
+}
+
+.qwebr-button-step:last-child {
+  margin-right: -0.5rem;
+}
+
+.qwebr-button-step[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.45;
+  background-color: transparent;
+  border-color: transparent;
+}
+
+.qwebr-help-body > :last-child,
+.qwebr-help-body > :last-child > :last-child {
+  margin-bottom: 0;
+}
+
+/* Code in a hint reads as part of it, without a box in the box. */
+.qwebr-help div.sourceCode,
+.qwebr-help pre.sourceCode,
+.qwebr-help code.sourceCode {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: none;
+}
+
+.qwebr-help :is(.code-copy-outer-scaffold, div.sourceCode) + * {
+  margin-top: 0.75rem;
+}
+
+/* They wait in the page until the exercise is there. */
+@media (scripting: enabled) {
+  .qwebr-help-source {
+    display: none;
+  }
+}
+
+.reveal .qwebr-help-part {
+  font-size: 0.5em;
+}
+
+.reveal .qwebr-help-part .qwebr-button {
+  font-size: inherit;
+}
+
+.reveal .qwebr-help-part pre.sourceCode {
+  width: 100%;
+  font-size: 1em;
+  box-shadow: none;
+}

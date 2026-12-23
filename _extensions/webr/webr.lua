@@ -106,6 +106,11 @@ local qwebrCapturedCodeBlocks = {}
 
 local utils = require("qwebr-utils")
 
+--- The labels of the page's exercises. Hints and solutions can come before their
+--- exercise, so a first pass over the page finds them.
+---@type table<string, boolean>
+local exercises = {}
+
 --- Initialize a table that contains the default cell-level options
 --- Mutable: document metadata (webr.cell-options) overwrites entries in place.
 local qwebRDefaultCellOptions = utils.buildDefaultCellOptions(quarto.doc.is_format("revealjs"))
@@ -362,7 +367,7 @@ local htmlTags = {
   js = { opening = "<script type=\"module\">\n", closing = "\n</script>" },
   css = { opening = "<style type=\"text/css\">\n", closing = "\n</style>" },
   -- Not for the browser to run, but for the page to hand to R
-  r = { opening = "<script type=\"text/x-r\" id=\"qwebr-runtime\">\n", closing = "\n</script>" }
+  r = { opening = "<script type=\"text/x-r\" class=\"qwebr-r-source\">\n", closing = "\n</script>" }
 }
 
 ---- Custom functions to include values into Quarto
@@ -447,6 +452,13 @@ local function ensureWebRSetup()
   -- Insert the R code that the page calls
   includeFileInHTMLTag("in-header", "qwebr-runtime.R", "r")
 
+  -- Insert what only exercises need
+  if next(exercises) then
+    includeFileInHTMLTag("in-header", "qwebr-exercises.R", "r")
+    includeFileInHTMLTag("in-header", "qwebr-exercises.css", "css")
+    includeFileInHTMLTag("in-header", "qwebr-exercises.js", "js")
+  end
+
   -- Insert JS routine to bring webR online
   includeFileInHTMLTag("in-header", "qwebr-document-engine-initialization.js", "js")
 
@@ -493,38 +505,68 @@ local function qwebrJSCellInsertionCode(counter)
   return insertionLocation .. noscriptWarning
 end 
 
+--- Whether the block is a webR cell that the document can run
+---@param el pandoc.CodeBlock
+---@return boolean
+local function isWebRCell(el)
+  if not (el.attr and utils.isWebRFormat(quarto.doc.is_format)) then
+    return false
+  end
+  -- The original compute cell type is `{webr}`, which knitr turns into `webr`, as
+  -- it dislikes custom engines. The newer `{webr-r}` lets a cell run in the editor
+  -- views of VS Code and RStudio, c.f.
+  -- https://github.com/quarto-dev/quarto-cli/discussions/4761#discussioncomment-5336636
+  local classes = el.attr.classes
+  return classes:includes("{webr}") or classes:includes("webr") or classes:includes("{webr-r}")
+end
+
+--- Find the exercises on the page, before anything on it changes.
+---@param doc pandoc.Pandoc
+local function findExercises(doc)
+  local cells, ids = {}, {}
+  doc:walk({
+    CodeBlock = function(el)
+      if not isWebRCell(el) then return end
+      local _, options = utils.extractCodeBlockOptions(el, qwebRDefaultCellOptions)
+      cells[#cells + 1] = options
+    end,
+    Div = function(el) ids[#ids + 1] = el.identifier end,
+  })
+  exercises = utils.findExercises(cells, ids)
+end
+
+--- Close up a hint or a solution until the page moves it into its exercise.
+---@param help { exercise: string, kind: string, number: string }
+---@param content pandoc.Block
+---@return pandoc.Block[]
+local function helpBlocks(help, content)
+  local open = string.format(
+    '<details class="qwebr-help-source" data-exercise="%s" data-kind="%s" data-number="%s"><summary>%s</summary>',
+    utils.escapeForAttribute(help.exercise), help.kind, help.number, help.kind == "hint" and "Hint" or "Solution")
+  return { pandoc.RawBlock("html", open), content, pandoc.RawBlock("html", "</details>") }
+end
+
+--- A hint or a solution in prose: `::: {#ex01-hint}`
+---@param el pandoc.Div
+---@return pandoc.Block[]?
+local function enableHelpDiv(el)
+  local help = utils.helpFor(el.identifier, exercises)
+  return help and helpBlocks(help, el)
+end
+
 --- Replace the code cell with a webR-powered cell
 ---@param el pandoc.CodeBlock
----@return pandoc.Block
+---@return pandoc.Block|pandoc.Block[]
 local function enableWebRCodeCell(el)
-      
-  -- Let's see what's going on here:
-  -- quarto.log.output(el)
-  
-  -- Should display the following elements:
-  -- https://pandoc.org/lua-filters.html#type-codeblock
-  
-  -- Verify the element has attributes and the document can run webR cells
-  if not (el.attr and utils.isWebRFormat(quarto.doc.is_format)) then
+  if not isWebRCell(el) then
     return el
   end
 
-  -- Check to see if any form of the {webr} tag is present 
-
-  -- Look for the original compute cell type `{webr}` 
-  -- If the compute engine is:
-  -- - jupyter: this appears as `{webr}` 
-  -- - knitr: this appears as `webr`
-  --  since the later dislikes custom engines
-  local originalEngine = el.attr.classes:includes("{webr}") or el.attr.classes:includes("webr")
-
-  -- Check for the new engine syntax that allows for the cell to be 
-  -- evaluated in VS Code or RStudio editor views, c.f.
-  -- https://github.com/quarto-dev/quarto-cli/discussions/4761#discussioncomment-5336636
-  local newEngine = el.attr.classes:includes("{webr-r}")
-  
-  if not (originalEngine or newEngine) then
-    return el
+  -- Convert webr-specific option commands into attributes
+  local cellCode, cellOptions = utils.extractCodeBlockOptions(el, qwebRDefaultCellOptions)
+  local help = utils.helpFor(cellOptions["label"], exercises)
+  if help then
+    return helpBlocks(help, pandoc.CodeBlock(utils.joinCode(cellCode), { class = "r" }))
   end
 
   -- We detected a webR cell
@@ -534,9 +576,7 @@ local function enableWebRCodeCell(el)
   -- unique code cells
   qwebrCounter = qwebrCounter + 1
 
-  -- Convert webr-specific option commands into attributes
-  local cellCode, cellOptions = utils.extractCodeBlockOptions(el, qwebRDefaultCellOptions)
-
+  cellOptions["exercise"] = tostring(utils.isExercise(cellOptions, exercises))
   cellOptions = utils.resolveCellDefaults(cellOptions, qwebrCounter)
   if cellOptions["inherit"] == "false" and cellOptions["envir"] == "global" then
     quarto.log.warning("The cell `" .. cellOptions["label"] .. "` can't have both `inherit: false` and `envir: global`. Leave out one of them.")
@@ -576,7 +616,11 @@ return {
     Meta = setWebRInitializationOptions
   }, 
   {
-    CodeBlock = enableWebRCodeCell
+    Pandoc = findExercises
+  },
+  {
+    CodeBlock = enableWebRCodeCell,
+    Div = enableHelpDiv
   }, 
   {
     Pandoc = stitchDocument
