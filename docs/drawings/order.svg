@@ -1,0 +1,63 @@
+<svg id="drawing-order" xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 768 371" role="img" aria-label="When each part of a page runs. By themselves and one after the other: R loads, the packages install, then the cells with context: setup, context: output and autorun: true run in the order of the page. After that come cells that readers run: first the ones for which they pressed Run earlier, which waited. The setup of an exercise runs right before the exercise.">
+  <style>
+    #drawing-order { --text: var(--qwebr-text, #212529); --muted: var(--qwebr-muted, #6c757d); --border: var(--qwebr-border, #dee2e6); --toolbar-bg: var(--qwebr-header-bg, #f6f7f8); --button-bg: var(--qwebr-button-bg, #ffffff); --button-border: var(--qwebr-button-border, #c9ced4); --logo: var(--qwebr-logo, #276dc3); }
+    .quarto-dark #drawing-order { --text: var(--qwebr-text, #e9ecef); --muted: var(--qwebr-muted, #adb5bd); --border: var(--qwebr-border, #3d4247); --toolbar-bg: var(--qwebr-header-bg, #2b2f33); --button-bg: var(--qwebr-button-bg, #363b40); --button-border: var(--qwebr-button-border, #545b62); --logo: var(--qwebr-logo, #6ea3dc); }
+    #drawing-order { display:block; width:100%; min-width:31rem; height:auto; margin:1rem 0; font-family:var(--bs-body-font-family,system-ui,sans-serif); font-size:13.5px }
+    #drawing-order text { fill:var(--text); white-space:pre }
+    #drawing-order .muted { fill:var(--muted) }
+    #drawing-order .mono { font-family:var(--bs-font-monospace,ui-monospace,Menlo,Consolas,monospace); font-size:13px }
+    #drawing-order .small { font-size:12px }
+    #drawing-order .head2 { font-weight:600 }
+    #drawing-order .frame { fill:none; stroke:var(--border) }
+    #drawing-order .bar { fill:var(--toolbar-bg) }
+    #drawing-order .button { fill:var(--button-bg); stroke:var(--button-border) }
+    #drawing-order .icon { fill:var(--text) }
+    #drawing-order .icon.muted { fill:var(--muted) }
+    #drawing-order .note text { fill:var(--logo) }
+    #drawing-order .key { font-weight:600 }
+    #drawing-order .lead { fill:none; stroke:var(--logo); stroke-width:1.25 }
+    #drawing-order .dot { fill:var(--logo) }
+    #drawing-order .ring { fill:var(--logo); fill-opacity:.1; stroke:var(--logo); stroke-width:1.5; opacity:0; transition:opacity .15s }
+    #drawing-order .note { transition:opacity .15s }
+    #drawing-order .note:hover .ring { opacity:1 }
+    #drawing-order:has(.note:hover) .note:not(:hover) { opacity:.25 }
+  </style>
+  <rect x="246" y="8" width="302" height="355" rx="6" class="bar"/>
+  <text x="258" y="26" class="head2">Runs by itself</text>
+  <text x="560" y="26" class="head2">Runs when readers press Run</text>
+  <path d="M0 34.5H760" class="frame"/>
+  <text x="0" y="54.5" class="key">Loading R</text>
+  <text x="0" y="71.5" class="small muted">Starts when the page opens</text>
+  <path d="M0 81.5H760" class="frame"/>
+  <text x="0" y="101.5" class="mono key">packages</text>
+  <text x="0" y="118.5" class="small muted">Installs what the option lists</text>
+  <path d="M0 128.5H760" class="frame"/>
+  <text x="0" y="148.5" class="mono key">context: setup</text>
+  <text x="0" y="165.5" class="small muted">Shows nothing</text>
+  <path d="M0 175.5H760" class="frame"/>
+  <text x="0" y="195.5" class="mono key">context: output</text>
+  <text x="0" y="212.5" class="small muted">Shows only the result</text>
+  <path d="M0 222.5H760" class="frame"/>
+  <text x="0" y="242.5" class="mono key">autorun: true</text>
+  <text x="0" y="259.5" class="small muted">Shows the code and the result</text>
+  <path d="M0 269.5H760" class="frame"/>
+  <text x="0" y="289.5" class="key">A cell without options</text>
+  <text x="0" y="306.5" class="small muted">Shows the code, runs on request</text>
+  <path d="M0 316.5H760" class="frame"/>
+  <text x="0" y="336.5" class="mono key">ex01-setup</text>
+  <text x="0" y="353.5" class="small muted">Shows nothing, runs with its exercise</text>
+  <path d="M548.5 34V363" class="frame"/>
+  <rect x="254" y="48.5" width="90" height="18" rx="4" class="dot"/>
+  <rect x="344" y="95.5" width="54" height="18" rx="4" class="dot"/>
+  <rect x="398" y="142.5" width="40" height="18" rx="4" class="dot"/>
+  <rect x="438" y="189.5" width="44" height="18" rx="4" class="dot"/>
+  <rect x="482" y="236.5" width="58" height="18" rx="4" class="dot"/>
+  <rect x="556" y="283.5" width="58" height="18" rx="4" class="dot" fill-opacity=".45"/>
+  <rect x="650" y="330.5" width="28" height="18" rx="4" class="dot"/>
+  <rect x="680" y="330.5" width="58" height="18" rx="4" class="dot" fill-opacity=".45"/>
+  <rect x="622.5" y="329" width="21" height="21" rx="4" class="button"/><g transform="translate(626 332) scale(0.938)" class="icon"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"/></g>
+  <g class="note"><rect x="251" y="45.5" width="96" height="24" rx="5" class="ring"/><text x="356" y="62"><tspan class="key">Faster</tspan> on the next visit</text></g>
+  <g class="note"><rect x="395" y="139.5" width="148" height="118" rx="5" class="ring"/><path d="M556 142.5h6v112h-6" class="lead"/><text x="572" y="194.5"><tspan class="key">In the order of the page</tspan>,</text><text x="572" y="212.5">from top to bottom</text></g>
+  <g class="note"><rect x="279" y="272.5" width="338" height="40" rx="5" class="ring"/><path d="M308 292.5H553" class="lead" stroke-dasharray="4 4"/><text x="316" y="285.5"><tspan class="key">Pressed early</tspan>, the cell waits its turn</text></g>
+  <rect x="282.5" y="282" width="21" height="21" rx="4" class="button"/><g transform="translate(286 285) scale(0.938)" class="icon"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"/></g>
+</svg>
