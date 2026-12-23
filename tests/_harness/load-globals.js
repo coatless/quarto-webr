@@ -9,10 +9,10 @@ import { JSDOM } from 'jsdom'
  * context so tests can reach the functions it defined. Give a list of scripts
  * to load them in page order, and `globals` for what they expect to find.
  */
-export function loadBrowserScript(relativePaths, bodyHtml = '', globals = {}) {
+export function loadBrowserScript(relativePaths, bodyHtml = '', globals = {}, { url = 'https://example.test/' } = {}) {
   const dom = new JSDOM(`<!doctype html><html><body>${bodyHtml}</body></html>`, {
     runScripts: 'outside-only',
-    url: 'https://example.test/',
+    url,
   })
   const context = Object.assign(dom.getInternalVMContext(), globals)
 

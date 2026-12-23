@@ -180,7 +180,7 @@ jobs:
         if: steps.check-update.outputs.needs_update == 'true'
         run: |
           npm ci
-          npx playwright install --with-deps chromium
+          npx playwright install --with-deps chromium firefox webkit
 
       - name: Lua unit tests
         if: steps.check-update.outputs.needs_update == 'true'

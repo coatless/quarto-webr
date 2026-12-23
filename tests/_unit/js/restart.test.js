@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
+import vm from 'node:vm'
 import { loadBrowserScript } from '../../_harness/load-globals.js'
 
 // jsdom's contexts can't import modules, so the script gets webR handed to it.
@@ -11,7 +12,7 @@ describe('restarting R', () => {
   const messages = []
   const wait = () => new Promise((resolve) => setTimeout(resolve))
 
-  const load = ({ packages = [''], isolationWorker = null } = {}) => {
+  const load = ({ packages = [''], isolationWorker = null, url } = {}) => {
     instances = []
     messages.length = 0
     ctx = loadBrowserScript(['qwebr-compute-engine.js'], '<script type="text/x-r" class="qwebr-r-source">runtime</script><script type="text/x-r" class="qwebr-r-source">more of it</script>', {
@@ -29,7 +30,7 @@ describe('restarting R', () => {
       qwebrLogRestart: () => messages.push('noted in the history'),
       qwebrPanel: { restarting: () => messages.push('marks cleared') },
       qwebrClearRunNumbers: () => messages.push('numbers cleared'),
-    })
+    }, { url })
     ctx.webRModule = Promise.resolve({
       WebR: class {
         constructor() { this.code = []; this.closed = false; this.Shelter = class {}; instances.push(this) }
@@ -96,6 +97,80 @@ describe('restarting R', () => {
     expect(await ctx.qwebrRestart()).toBe(false)
     expect(messages.at(-1)).toEqual(["R couldn't restart", 'failed'])
     expect(await ctx.qwebrRestarting).toBe(false)
+  })
+
+  describe('on a page opened from disk', () => {
+    let workers
+    /** Start a webR that makes its worker the way the real one does. */
+    const startFrom = async (url) => {
+      load({ url })
+      workers = []
+      ctx.Worker = class { constructor(address) { workers.push(address) } }
+      ctx.Blob = class { constructor(parts) { this.source = parts.join('') } }
+      ctx.URL.createObjectURL = ({ source }) => source
+      const { WebR } = await ctx.webRModule
+      ctx.Base = WebR
+      ctx.webRModule = Promise.resolve({
+        WebR: ctx.eval(`(class extends Base {
+          constructor({ baseURL }) {
+            super()
+            const page = new URL(location.href), script = new URL(baseURL, location.origin)
+            if (page.host === script.host && page.protocol === script.protocol) new Worker(baseURL + 'webr-worker.js')
+          }
+        })`),
+      })
+      begin()
+      await ctx.qwebrInstance
+    }
+
+    it('starts webR although the page has no origin', async () => {
+      await startFrom('file:///Users/reader/homework.html')
+      expect(instances).toHaveLength(1)
+      expect(workers).toHaveLength(1)
+      expect(workers[0]).toMatch(/importScripts\("https:\/\/webr\.test\/webr-worker\.js"\);$/)
+      // Only webR sees the page like that.
+      expect(new ctx.URL('a.html', 'https://example.test/').href).toBe('https://example.test/a.html')
+      ctx.eval('new Worker("other.js")')
+      expect(workers[1]).toBe('other.js')
+    })
+
+    it('leaves webR alone everywhere else', async () => {
+      await startFrom('https://example.test/')
+      expect(instances).toHaveLength(1)
+      expect(workers).toEqual([])
+    })
+
+    /** A worker in which files can be read, or can't, as in Safari. */
+    const runWorker = (readable) => {
+      const reads = []
+      const scope = vm.createContext({
+        Blob: class {
+          constructor(parts) { this.size = Buffer.concat(parts.map((part) => Buffer.from(part))).length }
+          slice(start, end) { return Object.assign(new scope.Blob([]), { size: end - start }) }
+        },
+        FileReaderSync: class {
+          readAsArrayBuffer(blob) { reads.push(blob); if (!readable) throw new Error('NotReadableError'); return 'from the browser' }
+        },
+        importScripts() {},
+      })
+      scope.self = scope
+      vm.runInContext(workers[0], scope)
+      const read = (code) => vm.runInContext(`(() => { const blob = new Blob([new Uint8Array([1, 2, 3, 4, 5]).buffer]); const data = new FileReaderSync().readAsArrayBuffer(${code}); return typeof data === 'string' ? data : [...new Uint8Array(data)] })()`, scope)
+      return { read, reads }
+    }
+
+    it("reads R's packages in Safari, whose workers can't read files there", async () => {
+      await startFrom('file:///Users/reader/homework.html')
+      const { read } = runWorker(false)
+      expect([...read('blob')]).toEqual([1, 2, 3, 4, 5])
+      expect([...read('blob.slice(1, 5).slice(1, 3)')]).toEqual([3, 4])
+      expect(() => read("new Blob(['text'])")).toThrow('NotReadableError')
+    })
+
+    it('leaves the reading to the browser if it can', async () => {
+      await startFrom('file:///Users/reader/homework.html')
+      expect(runWorker(true).read('blob')).toBe('from the browser')
+    })
   })
 
   describe('with a download that takes long', () => {
