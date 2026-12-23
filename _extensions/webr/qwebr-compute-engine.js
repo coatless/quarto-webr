@@ -70,18 +70,37 @@ function qwebrSplitMarks(events) {
     });
 }
 
+// What R writes after a question, see `ask()` in qwebr-runtime.R
+const qwebrAskMark = "\u0002qwebr:ask:1\u0003";
+
+// Function to put each answer next to its question. R prints it on the line below.
+function qwebrJoinAnswers(events) {
+    const joined = [];
+    for (const event of events) {
+        const last = joined.at(-1);
+        if (event.type === "stdout" && event.data.endsWith(qwebrAskMark)) {
+            joined.push({ ...event, data: event.data.slice(0, -qwebrAskMark.length), asks: true });
+        } else if (event.type === "stdout" && last?.asks && last.answer === undefined) {
+            last.answer = event.data;
+        } else {
+            joined.push(event);
+        }
+    }
+    return joined;
+}
+
 // Function to sort R's output lines into "stdout", "message", "warning" and
 // "error". R prints all but the first kind to the same place.
 globalThis.qwebrSortOutput = function(events) {
     let warning = "";
-    const lines = qwebrSplitMarks(events)
+    const lines = qwebrSplitMarks(qwebrJoinAnswers(events))
         .filter(({ type }) => type === "stdout" || type === "stderr" || type === "mark")
         .map((event) => {
             const { type, data } = event;
             if (type === "mark") return event;
             if (type === "stdout") {
                 warning = "";
-                return { type, data, kind: "stdout" };
+                return { ...event, kind: "stdout" };
             }
             if (/^Warning messages?:/.test(data)) {
                 // R held these back until the code ended, so only they follow.
@@ -100,6 +119,29 @@ globalThis.qwebrSortOutput = function(events) {
     if (start !== -1) lines.slice(start).filter(({ type }) => type !== "mark").forEach((line) => { line.kind = "error"; });
     return lines;
 };
+
+// Function to pick the lines of output to show. Both `warning` and `message` have to
+// be true to display either. Errors always show: code that fails in silence helps
+// nobody.
+function qwebrShownLines(lines, options) {
+    const showConditions = options.warning === "true" && options.message === "true";
+    return lines.filter(({ type, kind }) => type !== "stderr" || kind === "error" || showConditions);
+}
+
+// Function to write one line of output as HTML
+function qwebrLineToHTML({ type, data, kind, answer }, index, id, options) {
+    const showMarkup = options.results === "markup" && options.output !== "asis";
+    const process = showMarkup ? qwebrEscapeHTMLCharacters : qwebrIdentity;
+    const className = `qwebr-output-code-${type}`;
+    const kindClass = type === "stderr" ? ` qwebr-output-code-${kind}` : "";
+    const given = answer === undefined ? "" : `<span class="qwebr-output-answer">${qwebrEscapeHTMLCharacters(answer)}</span>`;
+    return `<code id="${className}-editor-${id}-result-${index + 1}" class="${className}${kindClass}">${qwebrPrefixComment(process(data), options.comment)}${given}</code>`;
+}
+
+// Function to match the size of Quarto's own code blocks, or that of the editor on slides
+function qwebrOutputFontSize(area, options) {
+    return qwebrScaledFontSize(area, options) * (document.body.classList.contains("reveal") ? 1 : 0.875);
+}
 
 // Function to show lines of output, without a gap if there are none
 function qwebrOutputBlock(html, fontSize) {
@@ -210,16 +252,6 @@ globalThis.qwebrComputeEngine = async function(
     // 4. We disable the current device's image creation.
     // 5. Piece-wise parse the results into the different output areas
 
-    // Handle how output is processed
-    let showMarkup = options.results === "markup" && options.output !== "asis";
-    let processOutput;
-
-    if (showMarkup) {
-        processOutput = qwebrEscapeHTMLCharacters;
-    } else {
-        processOutput = qwebrIdentity;
-    }
-
     // ----
     // Convert from Inches to Pixels by using DPI (dots per inch)
     // for bitmap devices (dpi * inches = pixels)
@@ -283,7 +315,7 @@ globalThis.qwebrComputeEngine = async function(
             stopped ||= await result.result.toBoolean();
         }
     }
-    const ms = end - start;
+    const ms = end - start - (run.waited ?? 0);
     if (stopped) verdict = null;
 
     // An R error doesn't throw here. R only prints it.
@@ -300,16 +332,7 @@ globalThis.qwebrComputeEngine = async function(
             break processResultOutput;
         }
 
-        // Require both `warning` and `message` to be true to display either.
-        // Errors always show: code that fails in silence helps nobody.
-        const showConditions = options.warning === "true" && options.message === "true";
-        const toHTML = ({ type, data, kind }, index) => {
-            const className = `qwebr-output-code-${type}`;
-            const kindClass = type === "stderr" ? ` qwebr-output-code-${kind}` : "";
-            const outputResult = qwebrPrefixComment(processOutput(data), options.comment);
-            return `<code id="${className}-editor-${elements.id}-result-${index + 1}" class="${className}${kindClass}">${outputResult}</code>`;
-        };
-        const shown = lines.filter(({ type, kind }) => type !== "stderr" || kind === "error" || showConditions);
+        const shown = qwebrShownLines(lines, options);
 
         // Read the help pages and widgets, in the order R showed them
         const messages = await mainWebR.flush();
@@ -320,9 +343,7 @@ globalThis.qwebrComputeEngine = async function(
         elements.outputCodeDiv.replaceChildren();
         elements.outputGraphDiv.replaceChildren();
 
-        // Match the size of Quarto's own code blocks, or that of the editor on slides
-        const fontSize = qwebrScaledFontSize(elements.outputCodeDiv, options)
-            * (document.body.classList.contains("reveal") ? 1 : 0.875);
+        const fontSize = qwebrOutputFontSize(elements.outputCodeDiv, options);
 
         // Everything up to the first plot goes to the code area, and the rest to
         // the graph area, where text has code areas of its own.
@@ -406,7 +427,7 @@ globalThis.qwebrComputeEngine = async function(
             if (textKind && kind !== textKind) endText();
             textKind = kind;
             figure = null;
-            text.push(toHTML(line, index));
+            text.push(qwebrLineToHTML(line, index, elements.id, options));
         });
         endText();
 
@@ -440,6 +461,83 @@ async function qwebrClearInterrupt() {
     const nothing = mainWebR.evalRVoid("NULL").catch(() => {});
     await Promise.race([nothing, new Promise((resolve) => setTimeout(resolve, 250))]);
 }
+
+// Function to build the line in which a reader answers a question of R's
+function qwebrAnswerForm(id, question, onAnswer) {
+    const line = document.createElement("div");
+    line.className = "qwebr-output-input";
+    const form = document.createElement("form");
+    const label = document.createElement("label");
+    const box = document.createElement("input");
+    box.type = "text";
+    box.id = `qwebr-output-input-${id}`;
+    box.autocomplete = "off";
+    box.spellcheck = false;
+    box.setAttribute("autocapitalize", "off");
+    if (!question.trim()) box.setAttribute("aria-label", "Input for R");
+    label.htmlFor = box.id;
+    label.textContent = question;
+    const button = document.createElement("button");
+    button.type = "submit";
+    button.textContent = "Enter";
+    const field = document.createElement("div");
+    field.className = "qwebr-output-input-field";
+    field.append(box, button);
+    form.append(label, field);
+    form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        onAnswer(box.value);
+    });
+    line.append(form);
+    return { line, box };
+}
+
+// Function that R calls to ask the reader a question, and then waits for. The output
+// so far comes as lines, with the type of each. The answer starts with an "a". No
+// answer at all stops the code, and "nobody" means that there is no cell to ask in.
+globalThis.qwebrAsk = function (question, types, text) {
+    const run = qwebrActiveRun;
+    const cell = run && run.id !== null && document.getElementById(`qwebr-interactive-area-${run.id}`);
+    if (!cell) return "nobody";
+    if (run.asked !== undefined) return "";
+
+    const data = text.split("\n");
+    const lines = qwebrSortOutput(types ? types.split("\n").map((type, index) => ({ type, data: data[index] })) : []);
+    // Text that waited for the rest of its line is part of the question.
+    const asked = lines.at(-1)?.asks ? lines.pop().data : question;
+    const area = document.getElementById(`qwebr-output-code-area-${run.id}`);
+    const html = qwebrShownLines(lines, run.options)
+        .filter(({ type }) => type !== "mark")
+        .map((line, index) => qwebrLineToHTML(line, index, run.id, run.options)).join("\n");
+    const fontSize = qwebrOutputFontSize(area, run.options);
+
+    return new Promise((resolve) => {
+        const start = performance.now();
+        run.answer = (given) => {
+            run.answer = null;
+            run.waited = (run.waited ?? 0) + performance.now() - start;
+            // The box takes the keyboard with it when it goes.
+            run.keepFocus ||= line.contains(document.activeElement);
+            line.replaceChildren(asked);
+            qwebrCellWaiting(run.id, false);
+            resolve(given === null ? "" : `a${given}`);
+        };
+        const { line, box } = qwebrAnswerForm(run.id, asked, (given) => run.answer?.(given));
+        line.style.fontSize = `${fontSize}px`;
+        document.getElementById(`qwebr-output-graph-area-${run.id}`).replaceChildren();
+        area.replaceChildren(...(html ? [qwebrOutputBlock(html, fontSize)] : []), line);
+        qwebrCellWaiting(run.id, true);
+
+        // Go to the box, unless the reader is busy elsewhere on the page.
+        const active = document.activeElement;
+        if (active && !active.contains(cell) && !cell.contains(active)) return;
+        box.focus({ preventScroll: true });
+        // The question can be below the fold, under a long cell. Slides stay put:
+        // scrolling inside one shifts the whole deck.
+        const { top, bottom } = cell.getBoundingClientRect();
+        if (bottom > 0 && top < window.innerHeight && !cell.closest(".reveal")) line.scrollIntoView?.({ block: "nearest" });
+    });
+};
 
 // Function to say in a cell's output why there isn't more of it
 function qwebrNotice(text) {
@@ -524,6 +622,12 @@ function qwebrWithdraw(runs) {
 function qwebrStopActiveRun() {
     const run = qwebrActiveRun;
     if (!run?.restart || run.ended) return;
+    // R waits for the reader, so it hears of this at once.
+    if (run.answer) {
+        run.asked = Date.now();
+        run.answer(null);
+        return;
+    }
     // The second click of a double click doesn't count.
     if (run.asked !== undefined && Date.now() - run.asked < 500) return;
     if (!qwebrCanInterrupt() || run.asked !== undefined) {
@@ -572,6 +676,8 @@ async function qwebrRunCode(
         };
     }
 
+    run.options = options;
+
     // Next, we access the compute areas values
     const elements = {
         runButton: document.getElementById(`qwebr-button-run-${id}`),
@@ -613,7 +719,7 @@ async function qwebrRunCode(
             restarted
         ]));
     } finally {
-        hadFocus ||= stopButton !== null && document.activeElement === stopButton;
+        hadFocus ||= run.keepFocus || (stopButton !== null && document.activeElement === stopButton);
         // Switch to allowing execution of code, unless R has to come back first
         if (!globalThis.qwebrRestarting) {
             qwebrRunButtons().forEach((btn) => {

@@ -186,7 +186,7 @@ In a nutshell, the "service-worker" option is a powerful choice for communicatio
 
 Now, let's delve into the `"post-message"` option. This sets up a communication channel using something called [Post Message](https://developer.mozilla.org/en-US/docs/Web/API/Worker/postMessage). It's a good choice when you can't use cross-isolation or service workers. This option is simpler to set up and works in more places, like RStudio's preview pane or the built-in browser in VSCode.
 
-However, there are some trade-offs. While it's easier to get started, certain R features that need to pause and wait for input (like `readline()`, `menu()`, `browser()`, etc.) won't work as expected. Instead, they'll return empty values like `""` or `c('', '')`. Also, you won't have the option to stop or interrupt long-running R code. In those cases, you'll need to refresh the page to regain control.
+However, there are some trade-offs. While it's easier to get started, R can't pause and wait for input. `readline()` returns an empty text there, and `menu()` ends with an error. Also, you won't have the option to stop or interrupt long-running R code. In those cases, you'll need to refresh the page to regain control.
 
 Feel free to experiment with the `"post-message"` interface in this webR code cell:
 

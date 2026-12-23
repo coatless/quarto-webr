@@ -74,7 +74,9 @@ local({
     last_attempt <<- NULL
     if (!check) return(run(code, envir, inherit, start))
     with_copy(function(heard) run(code, envir, inherit, start, done = function(last) {
-      about <- list(code = code, env = env, inherit = inherit, before = before, seed = seed, label = label, setup = setup)
+      # Run the code before asking what came of it
+      force(last)
+      about <- list(code = code, env = env, inherit = inherit, before = before, seed = seed, label = label, setup = setup, answers = asking$answers)
       last_attempt <<- c(last, printed = heard(), about)
     }))
   }
@@ -274,7 +276,7 @@ local({
     heard <- function() {
       text <- rawToChar(rawConnectionValue(con))
       Encoding(text) <- "UTF-8"
-      text
+      gsub(paste0(ask_mark, "\n"), "", text, fixed = TRUE)
     }
     work(heard)
   }
@@ -294,24 +296,29 @@ local({
     env
   }
 
-  # Function to run code of the author's without a trace on the page
-  out_of_sight <- function(code, env, inherit) {
+  # Function to run code of the author's without a trace on the page. If it asks
+  # questions, it gets these `answers`.
+  out_of_sight <- function(code, env, inherit, answers = character()) {
+    before <- asking
     device <- grDevices::dev.cur()
     grDevices::pdf(NULL)
     on.exit({
       grDevices::dev.off()
       if (device > 1) grDevices::dev.set(device)
+      asking <<- before
     })
     with_copy(split = FALSE, function(heard) {
+      asking <<- list(depth = sink.number(), answers = character(), replay = answers)
       last <- suppressWarnings(suppressMessages(evaluate(parse(text = code, keep.source = FALSE), env, inherit)))
       c(last, printed = heard())
     })
   }
 
-  # Function to run code of the author's with the random numbers that the reader's got
+  # Function to run code of the author's with the random numbers and the answers that
+  # the reader's got
   replay <- function(code, env, inherit) {
     assign(".Random.seed", last_attempt$seed, globalenv())
-    out_of_sight(code, env, inherit)
+    out_of_sight(code, env, inherit, last_attempt$answers)
   }
 
   # Function to find the variable that the last assignment in the code changes. It

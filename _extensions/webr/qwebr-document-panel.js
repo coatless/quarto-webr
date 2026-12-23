@@ -8,6 +8,7 @@ globalThis.qwebrPanelDelay = 400;
 // What one cell is enough for to mark its section in the table of contents, most
 // urgent first.
 const qwebrMarkTitles = {
+  waiting: 'Waiting for your answer',
   running: 'Running',
   queued: 'Queued',
   error: 'Error',
@@ -115,6 +116,8 @@ class QwebrPanel {
       .filter((cell) => cell.options.context === 'interactive')
       .map(({ id, code, options, solution, checks }) => ({ id, code, options, checkable: (solution ?? checks) !== undefined, result: '', verdict: null, element: document.getElementById(`qwebr-insertion-location-${id}`) }));
     this.running = null;
+    // Whether the running cell waits for an answer
+    this.waiting = false;
     this.queue = [];
     // The cell whose error ended the last Run all.
     this.stoppedAt = null;
@@ -207,7 +210,15 @@ class QwebrPanel {
     this.update();
   }
 
+  /** R asks the reader a question in this cell, or has got the answer. */
+  asks(id, waiting) {
+    this.waiting = waiting;
+    qwebrShowCellPhase(id, waiting ? 'waiting' : 'running');
+    this.update();
+  }
+
   finished(id, error, ms, stopped = false, verdict = null) {
+    this.waiting = false;
     const cell = this.cells.find((each) => each.id === id);
     const phase = error ? 'error' : stopped ? 'stopped' : 'done';
     if (cell) Object.assign(cell, { result: phase, verdict });
@@ -263,7 +274,7 @@ class QwebrPanel {
   }
 
   phaseOf(cell) {
-    if (cell === this.running) return 'running';
+    if (cell === this.running) return this.waiting ? 'waiting' : 'running';
     return this.queue.includes(cell) ? 'queued' : cell.result;
   }
 
@@ -297,10 +308,11 @@ class QwebrPanel {
 
     // While R starts, its own news comes first.
     const cell = this.phase === 'ready' && this.showBusy ? this.running : null;
-    const phase = cell ? 'running' : this.phase;
+    const phase = cell ? this.phaseOf(cell) : this.phase;
     this.heading.dataset.phase = phase;
     this.heading.title = phase === 'ready' ? 'Ready' : '';
-    this.headline.textContent = cell ? `Running ${qwebrCellName(cell.options.label, cell.id)}` : this.message;
+    const name = cell && qwebrCellName(cell.options.label, cell.id);
+    this.headline.textContent = !cell ? this.message : this.waiting ? `${name.replace(/^cell /, 'Cell ')} needs an answer` : `Running ${name}`;
     if (cell) this.headline.href = `#${cell.element.id}`;
     else this.headline.removeAttribute('href');
     // While busy, the note finishes the sentence. Otherwise it stands alone.
@@ -325,7 +337,7 @@ class QwebrPanel {
       clearTimeout(this.busyTimer);
       this.busyTimer = null;
       this.showBusy = false;
-    } else if (!qwebrPanelDelay) {
+    } else if (!qwebrPanelDelay || this.waiting) {
       this.showBusy = true;
     } else if (!this.showBusy && this.busyTimer === null) {
       this.busyTimer = setTimeout(() => {
@@ -383,4 +395,5 @@ qwebrPanel.mount();
 
 // The compute engine reports every run here.
 globalThis.qwebrCellStarted = (id) => qwebrPanel.started(id);
+globalThis.qwebrCellWaiting = (id, waiting) => qwebrPanel.asks(id, waiting);
 globalThis.qwebrCellFinished = (id, error = false, ms = 0, stopped = false, verdict = null) => qwebrPanel.finished(id, error, ms, stopped, verdict);
