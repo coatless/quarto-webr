@@ -140,7 +140,8 @@
   }
 
   /** Let readers find out whether their answer is correct. */
-  globalThis.qwebrAddCheck = function (cell, { id, code, options, solution, checks, mistakes = [] }) {
+  globalThis.qwebrAddCheck = function (cell, cellData) {
+    const { id, options, solution, checks, mistakes = [] } = cellData;
     if (solution === undefined && checks === undefined) return;
     const button = element('button', 'qwebr-button qwebr-button-check');
     button.type = 'button';
@@ -151,8 +152,7 @@
     icon.setAttribute('aria-hidden', 'true');
     button.append(icon, element('span', '', 'Check'));
     button.addEventListener('click', () => {
-      const editor = globalThis.qwebrEditorInstances?.[id];
-      qwebrExecuteCode(editor ? editor.getValue() : code, id, options, { check: true });
+      qwebrExecuteCode(qwebrCodeOf(cellData), id, options, { check: true });
     });
     cell.querySelector('.qwebr-button-run').after(button);
 

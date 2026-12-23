@@ -24,6 +24,7 @@ local M = {}
 ---@field check string `false` if readers can't check their answer
 ---@field ["builds-on"] string The label of the cell that the exercise starts from
 ---@field ["read-only"] string
+---@field ["save-edits"] string `false` if the reader's browser doesn't keep their edits
 ---@field classes string
 ---@field dpi integer|string
 ---@field ["fig-cap"] string
@@ -163,6 +164,7 @@ function M.buildDefaultCellOptions(isRevealJS)
     ["builds-on"] = "",
     ["autorun"] = "",
     ["read-only"] = "false",
+    ["save-edits"] = "true",
     ["classes"] = "",
     ["dpi"] = 72,
     ["fig-cap"] = "",

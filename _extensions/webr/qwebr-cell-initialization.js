@@ -44,7 +44,7 @@ qwebrInstance.then(
 
       // Extract details on the active cell
       const evalType = entry.options.context;
-      const cellCode = entry.code;
+      const cellCode = qwebrCodeOf(entry);
       const qwebrCounter = entry.id;
 
       if (['output', 'setup'].includes(evalType)) {
