@@ -44,16 +44,18 @@ describe('R cells', () => {
 
   afterEach(() => vi.useRealTimers())
 
-  it('says why it cannot run yet, and offers no Reset for untouched code', () => {
+  it('can run once the page knows that it stays, unless R cannot start', () => {
     load()
     expect(text('.qwebr-button-run')).toBe('Run')
     expect($('.qwebr-button-run').disabled).toBe(true)
-    expect(text('.qwebr-cell-loading')).toBe('Loading webR…')
-    ctx.qwebrSetInteractiveButtonState('Installing packages…', false)
-    expect(text('.qwebr-cell-loading')).toBe('Installing packages…')
     ctx.qwebrSetInteractiveButtonState('')
-    expect(text('.qwebr-cell-loading')).toBe('')
-    expect($('.qwebr-button-run').disabled).toBe(false)
+    expect([$('.qwebr-button-run').disabled, text('.qwebr-cell-loading')]).toEqual([false, ''])
+    ctx.qwebrSetInteractiveButtonState("R couldn't restart", false)
+    expect([$('.qwebr-button-run').disabled, text('.qwebr-cell-loading')]).toEqual([true, "R couldn't restart"])
+  })
+
+  it('offers no Reset for untouched code', () => {
+    load()
     expect($('.qwebr-button-reset').hidden).toBe(true)
     expect([...ctx.document.querySelectorAll('.qwebr-editor-toolbar button')].map((button) => button.getAttribute('aria-label') || button.textContent.trim())).toEqual(['Run', 'Reset code', 'Copy code'])
     expect(text('.qwebr-activity .qwebr-button-stop')).toBe('Stop')
@@ -135,7 +137,8 @@ describe('R cells', () => {
       ctx.qwebrSetInteractiveButtonState('')
       asked = []
       finished = []
-      ctx.qwebrCellFinished = (...args) => finished.push(args)
+      const finish = ctx.qwebrCellFinished
+      ctx.qwebrCellFinished = (...args) => { finished.push(args); finish(...args) }
       ctx.mainWebR = { init: async () => {}, flush: async () => [] }
       ctx.mainWebRCodeShelter = {
         captureR: async (code) => { asked.push(code); return { output, images: [] } },
@@ -190,6 +193,7 @@ describe('R cells', () => {
 
   it('shows what it is doing under the code, with the time, and how it went', async () => {
     load()
+    ctx.qwebrMarkReady()
     vi.useFakeTimers({ toFake: ['Date'], now: 0 })
     expect($('.qwebr-activity').hidden).toBe(true)
     ctx.qwebrShowCellPhase(1, 'queued')

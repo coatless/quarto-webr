@@ -53,9 +53,6 @@ function qwebrRunCall(code, options, { id, part = false, check = false }) {
     return qwebrCallR("attempt", code, options.label, ...qwebrPlaceOf(options), part, check, qwebrSetupOf(id), ...dfPrint);
 }
 
-// The buttons that run code
-globalThis.qwebrRunButtons = () => document.querySelectorAll(".qwebr-button-run, .qwebr-button-check");
-
 // webR hands over plots, help pages and widgets apart from the text, and so do we with
 // data frames that show as tables. So R leaves a mark in its output where one
 // belongs, see `with_marks()` in qwebr-runtime.R. For plots and tables, it tells how
@@ -575,7 +572,11 @@ const qwebrWaiting = [];
 let qwebrActiveRun = null;
 let qwebrIsWorking = false;
 
-// Function to do everything that waits, in order
+// Function to list the cells whose code waits for its turn, by their ids
+globalThis.qwebrWaitingCells = () => qwebrWaiting.map(({ id }) => id);
+
+// Function to do everything that waits, in order. What the page runs by itself
+// when it starts comes before anything that its reader runs.
 async function qwebrWork() {
     if (qwebrIsWorking) return;
     qwebrIsWorking = true;
@@ -586,9 +587,10 @@ async function qwebrWork() {
                 qwebrWithdraw([...qwebrWaiting]);
                 break;
             }
-            const run = qwebrWaiting.shift();
-            // Taken out of the queue in the meantime
-            if (!run) break;
+            const next = qwebrWaiting.findIndex((run) => run.startup || globalThis.qwebrStarted !== false);
+            // Taken out of the queue in the meantime, or too early
+            if (next === -1) break;
+            const [run] = qwebrWaiting.splice(next, 1);
             qwebrActiveRun = run;
             await run.start(run).then(run.resolve, run.reject);
             qwebrActiveRun = null;
@@ -599,6 +601,12 @@ async function qwebrWork() {
     } finally {
         qwebrIsWorking = false;
     }
+}
+
+// Function to go on with what the reader runs, once the page is done with its own code
+globalThis.qwebrBegin = function () {
+    globalThis.qwebrStarted = true;
+    qwebrWork();
 }
 
 // Whether a cell is running
@@ -612,16 +620,20 @@ function qwebrEnqueue(run) {
 }
 
 // Function to run a task without a cell to show for it, once it is its turn
-globalThis.qwebrRunHidden = (task) => qwebrEnqueue({ id: null, start: task });
+globalThis.qwebrRunHidden = (task, { startup = false } = {}) => qwebrEnqueue({ id: null, startup, start: task });
 
 // Function to execute the code (accepts code as an argument) once it is its
 // turn. Tells whether it ended with an R error, and whether it was stopped. Say so
-// if it is only a `part` of the cell's code, or if it is an answer to `check`.
-globalThis.qwebrExecuteCode = async function (codeToRun, id, options = {}, { part = false, check = false } = {}) {
-    if (document.getElementById(`qwebr-interactive-area-${id}`)?.dataset.phase !== "running") {
-        qwebrShowCellPhase(id, "queued");
-    }
-    return qwebrEnqueue({ id, part, check, start: (run) => qwebrRunCode(codeToRun, id, options, run) });
+// if it is only a `part` of the cell's code, if it is an answer to `check`, or if
+// the page runs it by itself at its `startup`.
+globalThis.qwebrExecuteCode = async function (codeToRun, id, options = {}, { part = false, check = false, startup = false } = {}) {
+    const cell = document.getElementById(`qwebr-interactive-area-${id}`);
+    // A disabled button loses the keyboard, which it gets back in the end.
+    const pressed = [`qwebr-button-run-${id}`, `qwebr-button-check-${id}`].includes(document.activeElement?.id) ? document.activeElement : null;
+    if (!["running", "waiting"].includes(cell?.dataset.phase)) qwebrShowCellPhase(id, "queued");
+    const done = qwebrEnqueue({ id, part, check, startup, pressed, start: (run) => qwebrRunCode(codeToRun, id, options, run) });
+    qwebrPanel.update();
+    return done;
 }
 
 // Function to take runs out of the queue
@@ -631,8 +643,9 @@ function qwebrWithdraw(runs) {
         if (place === -1) continue;
         qwebrWaiting.splice(place, 1);
         if (qwebrActiveRun?.id !== run.id) qwebrShowCellPhase(run.id, "skipped");
-        run.resolve({ error: false, stopped: true });
+        run.resolve({ error: false, stopped: true, withdrawn: true });
     }
+    qwebrPanel.update();
 }
 
 // Function to end the run in progress. Code that R can't leave, such as one
@@ -704,15 +717,9 @@ async function qwebrRunCode(
         id: id,
     }
 
-    // A disabled button loses the keyboard, and so does Stop once it is gone.
+    // Stop loses the keyboard as well, once it is gone.
     const stopButton = document.getElementById(`qwebr-button-stop-${id}`);
-    const pressed = [...qwebrRunButtons()].find((button) => button === document.activeElement && [`qwebr-button-run-${id}`, `qwebr-button-check-${id}`].includes(button.id));
-    let hadFocus = pressed !== undefined;
-
-    // Disallowing execution of other code cells
-    qwebrRunButtons().forEach((btn) => {
-        btn.disabled = true;
-    });
+    let hadFocus = run.pressed !== null;
 
     // Evaluate the code and parse the output into the document
     const entry = qwebrLogRun(options, codeToRun, { id, number: qwebrNumberRun(id) });
@@ -738,17 +745,11 @@ async function qwebrRunCode(
         ]));
     } finally {
         hadFocus ||= run.keepFocus || (stopButton !== null && document.activeElement === stopButton);
-        // Switch to allowing execution of code, unless R has to come back first
-        if (!globalThis.qwebrRestarting) {
-            qwebrRunButtons().forEach((btn) => {
-                btn.disabled = false;
-            });
-        }
         qwebrFinishRun(entry, { error, stopped, ms });
         qwebrCellFinished(id, error, ms, stopped, verdict);
         if (verdict) qwebrShowVerdict(id, verdict);
         if (hadFocus && [document.body, stopButton].includes(document.activeElement)) {
-            (pressed ?? elements.runButton).focus({ preventScroll: true });
+            (run.pressed ?? elements.runButton).focus({ preventScroll: true });
         }
     }
     return { error, stopped };

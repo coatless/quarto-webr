@@ -147,7 +147,6 @@
     button.type = 'button';
     button.id = `qwebr-button-check-${id}`;
     button.title = 'Run the code and check the answer';
-    button.disabled = true;
     const icon = element('i', 'fa-regular fa-circle-check');
     icon.setAttribute('aria-hidden', 'true');
     button.append(icon, element('span', '', 'Check'));

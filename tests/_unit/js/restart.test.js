@@ -23,7 +23,7 @@ describe('restarting R', () => {
       qwebrAutoloadRPackages: false,
       qwebrUpdateStatusHeader: (message, phase = 'starting') => messages.push([message, phase]),
       qwebrUpdateStatusMessage: () => {},
-      qwebrSetInteractiveButtonState: () => {},
+      qwebrSetInteractiveButtonState: (...state) => { ctx.buttons = state },
       qwebrMarkReady: () => messages.push(['Ready', 'ready']),
       qwebrLogRun: () => {},
       qwebrLogRestart: () => messages.push('noted in the history'),
@@ -72,6 +72,8 @@ describe('restarting R', () => {
     begin()
     await wait()
     expect(instances).toHaveLength(times)
+    // A reload would lose what the reader has started until then.
+    expect(ctx.buttons).toEqual(reloads ? undefined : [''])
   })
 
   it('restarts once for two requests at the same time', async () => {
@@ -92,7 +94,7 @@ describe('restarting R', () => {
     ctx.qwebrStarted = true
     ctx.broken = true
     expect(await ctx.qwebrRestart()).toBe(false)
-    expect(messages.at(-1)).toEqual(["webR couldn't restart", 'failed'])
+    expect(messages.at(-1)).toEqual(["R couldn't restart", 'failed'])
     expect(await ctx.qwebrRestarting).toBe(false)
   })
 
@@ -119,7 +121,7 @@ describe('restarting R', () => {
       expect(instances.map((webR) => webR.closed)).toEqual([true, false])
       expect(ctx.mainWebR).toBe(instances[1])
       expect(ctx.asked[0]).toEqual(['https://webr.test/R.wasm', 'no-store'])
-      expect(messages[0]).toEqual(['Still loading webR: The connection seems slow', 'starting'])
+      expect(messages[0]).toEqual(['Still loading R. The connection seems slow.', 'starting'])
     })
 
     it('leaves a slow connection the time it needs', async () => {
@@ -135,7 +137,7 @@ describe('restarting R', () => {
     it('says what the reader can do once starting again did not help', async () => {
       await slowly((nth) => (nth < 3 ? forever : after(200)))
       expect(instances.map((webR) => webR.closed)).toEqual([true, true, false])
-      expect(messages.at(-1)).toEqual(['Still loading webR: Reload the page to try again', 'starting'])
+      expect(messages.at(-1)).toEqual(['Still loading R. Reload the page to try again.', 'starting'])
     })
 
     it('reports a webR that cannot start at all', async () => {

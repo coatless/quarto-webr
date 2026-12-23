@@ -118,18 +118,27 @@ class QwebrPanel {
     this.running = null;
     // Whether the running cell waits for an answer
     this.waiting = false;
+    // What Run all has yet to run
     this.queue = [];
+    // The cells that run by themselves when the page starts, as long as they haven't
+    this.first = [];
     // The cell whose error ended the last Run all.
     this.stoppedAt = null;
     this.phase = 'starting';
-    this.message = 'Loading webR…';
+    this.message = 'Loading R…';
     this.busyTimer = null;
     this.showBusy = false;
     this.marks = new Map();
   }
 
+  /** The cells that wait for their turn. */
+  get inLine() {
+    const ids = globalThis.qwebrWaitingCells?.() ?? [];
+    return this.cells.filter((cell) => cell !== this.running && (this.queue.includes(cell) || this.first.includes(cell) || ids.includes(cell.id)));
+  }
+
   get busy() {
-    return this.running !== null || this.queue.length > 0;
+    return this.running !== null || this.inLine.length > 0;
   }
 
   mount() {
@@ -194,11 +203,26 @@ class QwebrPanel {
     this.update();
   }
 
+  /** Put the cells in line that run by themselves. */
+  lineUp() {
+    this.first = this.cells.filter(({ options }) => options.autorun === 'true');
+    for (const { id } of this.first) qwebrShowCellPhase(id, 'queued');
+    this.update();
+  }
+
+  /** It is such a cell's turn. Tells whether the reader still wants it to run. */
+  isNext(id) {
+    const waits = this.first.some((cell) => cell.id === id);
+    this.first = this.first.filter((cell) => cell.id !== id);
+    return waits;
+  }
+
   /** Startup news: `phase` is starting, ready or failed. */
   progress(message, phase) {
     this.message = message;
     this.phase = phase;
     this.update();
+    globalThis.qwebrUpdateCells?.();
     if (phase === 'ready') qwebrVariables.emit('ready');
     if (phase === 'failed') qwebrVariables.emit('fatal');
   }
@@ -235,34 +259,36 @@ class QwebrPanel {
     qwebrVariables.emit('restarting');
   }
 
-  /** Take a cell out of Run all. Tells whether it was waiting there. */
+  /** Take a cell out of the line, unless R's own has it. Tells whether it was waiting here. */
   withdraw(id) {
-    const cell = this.queue.find((each) => each.id === id);
+    const cell = [...this.queue, ...this.first].find((each) => each.id === id);
     if (!cell) return false;
     this.queue = this.queue.filter((each) => each !== cell);
+    this.first = this.first.filter((each) => each !== cell);
     qwebrShowCellPhase(id, 'skipped');
     this.update();
     return true;
   }
 
   stopAll() {
-    for (const cell of [...this.queue]) this.withdraw(cell.id);
+    for (const cell of [...this.queue, ...this.first]) this.withdraw(cell.id);
     qwebrStopAll();
   }
 
   /** Run what is in each editor, in order, ending at the first that fails or is stopped. */
   async runAll() {
-    if (this.phase !== 'ready' || this.busy) return;
+    if (this.phase === 'failed' || this.busy) return;
     this.queue = [...this.cells];
     for (const cell of this.queue) qwebrShowCellPhase(cell.id, 'queued');
     while (this.queue.length) {
       const cell = this.queue.shift();
-      let error = true, stopped = false;
+      let error = true, stopped = false, withdrawn = false;
       try {
-        ({ error, stopped } = await qwebrExecuteCode(qwebrCodeOf(cell), cell.id, cell.options));
+        ({ error, stopped, withdrawn = false } = await qwebrExecuteCode(qwebrCodeOf(cell), cell.id, cell.options));
       } finally {
         // Also when webR itself fails, which throws.
-        if (error || stopped) {
+        // Taking one cell out of the line doesn't end the rest.
+        if (error || (stopped && !withdrawn)) {
           for (const other of this.queue) qwebrShowCellPhase(other.id, 'skipped');
           this.queue = [];
           if (error) this.stoppedAt = cell;
@@ -274,7 +300,7 @@ class QwebrPanel {
 
   phaseOf(cell) {
     if (cell === this.running) return this.waiting ? 'waiting' : 'running';
-    return this.queue.includes(cell) ? 'queued' : cell.result;
+    return this.inLine.includes(cell) ? 'queued' : cell.result;
   }
 
   /** What a cell adds to the mark of its section. */
@@ -288,7 +314,7 @@ class QwebrPanel {
 
   update() {
     this.noticeBusy();
-    const blocked = this.phase !== 'ready' || this.busy;
+    const blocked = this.phase === 'failed' || this.busy;
     const stops = this.busy && this.showBusy;
     this.runLink.toggleAttribute('data-stops', stops);
     qwebrDisable(this.runLink, blocked && !stops);
@@ -323,7 +349,9 @@ class QwebrPanel {
   }
 
   noteFor(cell) {
-    if (cell) return this.queue.length ? [`, ${this.queue.length} waiting`] : [];
+    const waiting = this.inLine.length;
+    if (cell) return waiting ? [`, ${waiting} waiting`] : [];
+    if (waiting && this.showBusy) return [`${waiting} waiting`];
     if (!this.stoppedAt || this.busy) return [];
     const link = qwebrElement('a', '', qwebrCellName(this.stoppedAt.options.label, this.stoppedAt.id));
     link.href = `#${this.stoppedAt.element.id}`;

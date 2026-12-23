@@ -227,14 +227,15 @@ globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
 
   // Add a click event listener to the run button
   runButton.onclick = function () {
-    qwebrExecuteCode(editor.getValue(), editor.__qwebrCounter, editor.__qwebrOptions);
+    // The editor may not have loaded yet.
+    qwebrExecuteCode(qwebrCodeOf(cellData), qwebrCounter, qwebrOptions);
   };
 
   // Add a click event listener to the copy button
   let copyTimer;
   copyButton.onclick = function () {
     // Retrieve current code data
-    const data = editor.getValue();
+    const data = qwebrCodeOf(cellData);
     
     // Write code data onto the clipboard, and show for a moment that it worked.
     navigator.clipboard?.writeText(data || "").then(() => {

@@ -50,6 +50,28 @@ const qwebrActivityMessages = { queued: 'Queued', running: 'Running', waiting: '
 // The timers of each busy cell, by its id
 const qwebrActivityTimers = new Map();
 
+// Function to say under the code what a cell is doing. Until R has loaded, that is
+// what the page is doing about it.
+function qwebrDescribeActivity(cell) {
+  const { phase } = cell.dataset;
+  const message = cell.querySelector('.qwebr-activity-message');
+  if (phase !== 'queued' || qwebrPanel.phase !== 'starting') {
+    message.textContent = qwebrActivityMessages[phase];
+    return;
+  }
+  const next = document.createElement('small');
+  next.textContent = 'Runs when ready.';
+  message.replaceChildren(qwebrPanel.message, ' ', next);
+}
+
+// Function to pass on the news from R's start to the cells
+globalThis.qwebrUpdateCells = function() {
+  document.querySelectorAll('.qwebr-interactive-area').forEach((cell) => {
+    qwebrUpdateRunButtons(cell);
+    if (cell.dataset.phase === 'queued') qwebrDescribeActivity(cell);
+  });
+}
+
 // Function to show what an interactive cell is doing. While it is "queued", "running"
 // or "waiting" for an answer, a line under the code says so. After that, a note in the toolbar
 // says how it went: "done", "error", "stopped", or "skipped" if it never got
@@ -58,6 +80,7 @@ globalThis.qwebrShowCellPhase = function(id, phase, ms = 0) {
   const cell = document.getElementById(`qwebr-interactive-area-${id}`);
   if (!cell) return;
   cell.dataset.phase = phase;
+  qwebrUpdateRunButtons(cell);
 
   const activity = cell.querySelector('.qwebr-activity');
   const time = cell.querySelector('.qwebr-activity-time');
@@ -68,7 +91,7 @@ globalThis.qwebrShowCellPhase = function(id, phase, ms = 0) {
   time.textContent = '';
 
   if (phase in qwebrActivityMessages) {
-    cell.querySelector('.qwebr-activity-message').textContent = qwebrActivityMessages[phase];
+    qwebrDescribeActivity(cell);
     cell.querySelector('.qwebr-button-stop').title = qwebrStopTitle(phase);
     timers.show ??= setTimeout(() => { activity.hidden = false; }, phase === 'waiting' ? 0 : qwebrActivityDelay);
     if (phase === 'waiting') {
@@ -89,6 +112,10 @@ globalThis.qwebrShowCellPhase = function(id, phase, ms = 0) {
 
   clearTimeout(timers.show);
   qwebrActivityTimers.delete(id);
+  // Stop goes away, so the keyboard moves on to Run.
+  if (phase === 'skipped' && activity.contains(document.activeElement)) {
+    cell.querySelector('.qwebr-button-run').focus({ preventScroll: true });
+  }
   activity.hidden = true;
   qwebrFillStatus(status, phase, ms);
 }
@@ -280,6 +307,7 @@ globalThis.qwebrCreateHTMLElement = function (
         qwebrAddHelp(qwebrElement, qwebrCounter, cellData.options.label);
         qwebrAddCheck(qwebrElement, cellData);
       }
+      qwebrUpdateRunButtons(qwebrElement);
       break;
     case EvalTypes.Output: 
       qwebrElement = qwebrCreateNonInteractiveOutputElement(qwebrCounter, cellData.options);
@@ -332,16 +360,14 @@ globalThis.qwebrCreateInteractiveElement = function (qwebrCounter, qwebrOptions)
 
   // Create Run button
   var runCodeButton = qwebrToolbarButton('run', qwebrCounter, 'Run code (Shift + Enter)', qwebrIcon('fa-solid fa-play'), 'Run');
-  runCodeButton.disabled = true;
 
   // Number the last run
   var runNumberSpan = document.createElement('span');
   runNumberSpan.className = 'qwebr-run-number';
 
-  // Say why the cell can't run yet
+  // Say why the cell can't run, if R couldn't start
   var loadingSpan = document.createElement('span');
   loadingSpan.className = 'qwebr-cell-loading';
-  loadingSpan.textContent = 'Loading webR…';
 
   // Say how the last run went
   var statusSpan = document.createElement('span');
@@ -504,7 +530,7 @@ globalThis.createLoadingContainer = function(qwebrCounter) {
   const statusText = document.createElement('p');
   statusText.id = `qwebr-status-text-${qwebrCounter}`;
   statusText.className = `qwebr-status-text qwebr-cell-needs-evaluation`;
-  statusText.textContent = 'Loading webR…';
+  statusText.textContent = 'Loading R…';
 
   // Incorporate an inner container
   const innerContainer = document.createElement('div');
