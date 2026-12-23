@@ -20,7 +20,8 @@ Features listed under the `-dev` version have not yet been solidified and may ch
 - Added a Stop button to running cells, and "Stop all cells" and "Restart" to the right margin and Revealjs' "Tools" menu. Stop interrupts R, keeps your variables and shows what the cell printed and plotted so far. Where the browser doesn't allow that, it restarts R and runs the setup cells again.
 - R can be interrupted on hosts such as GitHub Pages too, without any setup. The first page with R cells that a reader opens reloads once for this. The new `cross-origin-isolation` document option turns it off, or on for pages with embedded videos or comments.
 - The R history opens in a new window that highlights the code and shows when each cell ran.
-- Cells say when they are running or queued, and afterwards how long they took or that they ended with an error.
+- Cells say when they are running or queued. Afterwards they show next to "Run" how long they took or that they ended with an error, and a number such as `[3]` for the third run since R started.
+- On pages that also use [quarto-pyodide](https://github.com/coatless-quarto/pyodide), each cell shows the logo of its language.
 - Every plot has its own download button, which also works on phones and with the keyboard. The file is named after the cell's label.
 - Slides say in the bottom right corner what webR is doing while it starts, whichever slide is showing. The message leads to the history and the restart in the "Tools" menu. Decks that also use [quarto-pyodide](https://github.com/coatless-quarto/pyodide) show both messages, one above the other.
 - Added the `fig-alt` cell option, which describes a plot to people who use a screen reader.

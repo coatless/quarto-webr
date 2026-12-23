@@ -54,6 +54,32 @@ describe('R cells', () => {
     expect(text('.qwebr-activity .qwebr-button-stop')).toBe('Stop')
   })
 
+  it('numbers its runs next to Run, starting again after a restart', async () => {
+    const cell = load()
+    const number = () => text('.qwebr-button-run + .qwebr-run-number')
+    expect(number()).toBe('')
+    await run(cell)
+    await run(cell)
+    expect(number()).toBe('Run [2]')
+    expect($('.qwebr-run-number').title).toBe('Run 2 since R started')
+    expect(text('.qwebr-editor-toolbar-left-buttons')).toMatch(/^Run\s*Run \[2\]\s*Done in /)
+    ctx.qwebrClearRunNumbers()
+    expect([number(), $('.qwebr-run-number').title]).toEqual(['', ''])
+    await run(cell)
+    expect(number()).toBe('Run [1]')
+  })
+
+  it('says that it is R only on pages that have Python cells too', () => {
+    load()
+    expect($('.qwebr-language')).toBe(null)
+    ctx.document.body.insertAdjacentHTML('beforeend', '<div id="qwebr-insertion-location-2"></div><div id="qpyodide-insertion-location-1"></div>')
+    ctx.qwebrCreateHTMLElement({ id: 2, code: '1', options: { context: 'interactive', label: 'b' } })
+    const logo = $('#qwebr-interactive-area-2 .qwebr-language')
+    expect([logo.title, logo.getAttribute('role'), logo.getAttribute('aria-label')]).toEqual(['R', 'img', 'R'])
+    expect(logo.querySelector('i').className).toBe('fa-brands fa-r-project')
+    expect($('#qwebr-interactive-area-2 .qwebr-language + .qwebr-button-run')).not.toBe(null)
+  })
+
   it('shows what it is doing under the code, with the time, and how it went', async () => {
     load()
     vi.useFakeTimers({ toFake: ['Date'], now: 0 })

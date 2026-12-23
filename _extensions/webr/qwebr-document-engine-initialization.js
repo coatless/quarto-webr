@@ -127,6 +127,7 @@ globalThis.qwebrRestart = function() {
     qwebrUpdateStatusHeader("Restarting R…");
     qwebrSetInteractiveButtonState("Restarting R…", false);
     qwebrPanel.restarting();
+    qwebrClearRunNumbers();
     try {
       mainWebR.close();
       await qwebrStartWebR();

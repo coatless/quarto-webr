@@ -6,6 +6,7 @@ body {
   --qwebr-header-bg: #f6f7f8;
   --qwebr-text: #212529;
   --qwebr-muted: #6c757d;
+  --qwebr-logo: #276dc3;
   --qwebr-ready: #0d7a20;
   --qwebr-error: #b3261e;
   --qwebr-stop: #b3261e;
@@ -36,6 +37,7 @@ body:is(.quarto-dark, .qwebr-dark),
   --qwebr-header-bg: #2b2f33;
   --qwebr-text: #e9ecef;
   --qwebr-muted: #adb5bd;
+  --qwebr-logo: #6ea3dc;
   --qwebr-ready: #5cd17a;
   --qwebr-error: #ff8a80;
   --qwebr-stop: #ff8a80;
@@ -164,11 +166,30 @@ body:is(.quarto-dark, .qwebr-dark),
   color: var(--qwebr-muted);
 }
 
+/* Above the line numbers, so that Run starts where the code does. */
+.qwebr-language {
+  flex: none;
+  box-sizing: border-box;
+  width: calc(var(--qwebr-gutter, 2.6rem) - 0.65rem);
+  padding-right: calc(12px - 0.25rem);
+  color: var(--qwebr-logo);
+  font-size: 1.05rem;
+  line-height: 1;
+  text-align: right;
+}
+
+.qwebr-run-number {
+  margin-left: 0.35rem;
+  color: var(--qwebr-muted);
+  font-family: var(--bs-font-monospace, monospace);
+  font-size: 0.8rem;
+}
+
 .qwebr-cell-status,
 .qwebr-cell-loading {
   color: var(--qwebr-muted);
   font-size: 0.85rem;
-  margin-right: 0.25rem;
+  margin-left: 0.35rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -179,10 +200,6 @@ body:is(.quarto-dark, .qwebr-dark),
 .qwebr-cell-loading:empty,
 .qwebr-cell-loading:not(:empty) + .qwebr-cell-status {
   display: none;
-}
-
-.qwebr-cell-status:empty {
-  margin-right: 0;
 }
 
 .qwebr-cell-status i {
@@ -965,6 +982,8 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   font-size: inherit;
 }
 
+.reveal .qwebr-language,
+.reveal .qwebr-run-number,
 .reveal .qwebr-cell-status,
 .reveal .qwebr-cell-loading,
 .reveal .qwebr-activity {

@@ -97,6 +97,45 @@ globalThis.qwebrShowCellPhase = function(id, phase, ms = 0) {
   }
 }
 
+// How many runs of interactive cells there have been since R started
+let qwebrRunCount = 0;
+
+// Function to number a run of an interactive cell, as Jupyter does. Returns
+// the number, or null for other cells.
+globalThis.qwebrNumberRun = function(id) {
+  const runNumber = document.querySelector(`#qwebr-interactive-area-${id} .qwebr-run-number`);
+  if (!runNumber) return null;
+  qwebrRunCount += 1;
+  const prefix = document.createElement('span');
+  prefix.className = 'qwebr-visually-hidden';
+  prefix.textContent = 'Run ';
+  runNumber.title = `Run ${qwebrRunCount} since R started`;
+  runNumber.replaceChildren(prefix, `[${qwebrRunCount}]`);
+  return qwebrRunCount;
+}
+
+// Function to start counting anew. A restart clears the variables that the
+// numbered runs left behind.
+globalThis.qwebrClearRunNumbers = function() {
+  qwebrRunCount = 0;
+  document.querySelectorAll('.qwebr-run-number').forEach((runNumber) => {
+    runNumber.replaceChildren();
+    runNumber.title = '';
+  });
+}
+
+// Function to tell R and Python cells apart, on pages that have both
+function qwebrLanguageLogo() {
+  if (!document.querySelector('[id^="qpyodide-insertion-location-"]')) return [];
+  const logo = document.createElement('span');
+  logo.className = 'qwebr-language';
+  logo.title = 'R';
+  logo.setAttribute('role', 'img');
+  logo.setAttribute('aria-label', 'R');
+  logo.append(qwebrIcon('fa-brands fa-r-project'));
+  return [logo];
+}
+
 // Function to say what Stop would do
 function qwebrStopTitle(phase) {
   if (phase === 'queued') return 'Take this cell out of the queue';
@@ -189,8 +228,9 @@ globalThis.qwebrCreateInteractiveElement = function (qwebrCounter, qwebrOptions)
   var runCodeButton = qwebrToolbarButton('run', qwebrCounter, 'Run code (Shift + Enter)', qwebrIcon('fa-solid fa-play'), 'Run');
   runCodeButton.disabled = true;
 
-  // Append buttons to the leftButtonsDiv
-  leftButtonsDiv.appendChild(runCodeButton);
+  // Number the last run
+  var runNumberSpan = document.createElement('span');
+  runNumberSpan.className = 'qwebr-run-number';
 
   // Say why the cell can't run yet
   var loadingSpan = document.createElement('span');
@@ -212,8 +252,9 @@ globalThis.qwebrCreateInteractiveElement = function (qwebrCounter, qwebrOptions)
   var copyButton = qwebrToolbarButton('copy', qwebrCounter, 'Copy code', qwebrIcon('fa-regular fa-copy'));
   copyButton.setAttribute('aria-label', 'Copy code');
 
-  // Append notes and buttons to the rightButtonsDiv
-  rightButtonsDiv.append(loadingSpan, statusSpan, resetButton, copyButton);
+  // Keep everything about running on the left, and about the code on the right
+  leftButtonsDiv.append(...qwebrLanguageLogo(), runCodeButton, runNumberSpan, loadingSpan, statusSpan);
+  rightButtonsDiv.append(resetButton, copyButton);
 
   // Create console area div
   var consoleAreaDiv = document.createElement('div');
