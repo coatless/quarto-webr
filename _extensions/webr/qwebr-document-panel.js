@@ -13,6 +13,10 @@ const qwebrMarkTitles = {
   error: 'Error',
 };
 
+// Bootstrap's icons match the other links in the margin, but slides lack them.
+const qwebrMarginIcons = { run: 'bi bi-play', stop: 'bi bi-stop-fill', history: 'bi bi-clock-history', restart: 'bi bi-arrow-clockwise' };
+const qwebrSlideIcons = { run: 'fa-solid fa-play', stop: 'fa-solid fa-stop', history: 'fa-solid fa-clock-rotate-left', restart: 'fa-solid fa-rotate-right' };
+
 // What to call a cell: its label, or "cell 3" if the author gave it none.
 const qwebrCellName = (cell) => (cell.options.label || `cell ${cell.id}`).replace(/^unnamed-chunk-(\d+)$/, 'cell $1');
 
@@ -30,7 +34,7 @@ function qwebrActionLink(id, iconClass, label, title, onClick) {
   link.id = id;
   link.title = title;
   link.setAttribute('role', 'button');
-  const icon = qwebrElement('i', `bi ${iconClass}`);
+  const icon = qwebrElement('i', iconClass);
   icon.setAttribute('aria-hidden', 'true');
   link.append(icon, label);
   link.addEventListener('click', (event) => {
@@ -78,16 +82,23 @@ function qwebrMarginSidebar() {
   return sidebar;
 }
 
-function qwebrAddToRevealMenu(links) {
+function qwebrAddToRevealMenu(status, links) {
   const list = document.querySelector('div[data-panel="Custom0"] > ul.slide-menu-items');
   if (!list) return;
   const last = list.querySelector('li.slide-tool-item:last-child');
   let next = last ? parseInt(last.dataset.item, 10) + 1 : 0;
+  const menu = () => globalThis.Reveal?.getPlugin?.('menu');
+  const heading = qwebrElement('li', 'qwebr-menu-status');
+  heading.append(...status);
+  list.append(heading);
   for (const link of links) {
     const item = qwebrElement('li', 'slide-tool-item');
     item.dataset.item = String(next++);
-    link.prepend(qwebrElement('kbd', '', ' '));
-    link.lastChild.before(' ');
+    // The box that shows the shortcut of the other tools.
+    const box = qwebrElement('kbd');
+    box.append(link.querySelector('i'));
+    link.prepend(box, ' ');
+    link.addEventListener('click', () => menu()?.closeMenu?.());
     item.append(link);
     list.append(item);
   }
@@ -95,8 +106,8 @@ function qwebrAddToRevealMenu(links) {
   // The message that R is starting leads here. The tools of the deck come first.
   const panel = list.parentElement;
   qwebrOfferTools(() => {
-    globalThis.Reveal?.getPlugin?.('menu')?.openPanel?.(null, panel.dataset.panel);
-    panel.scrollTop += links[0].getBoundingClientRect().top - panel.getBoundingClientRect().top;
+    menu()?.openPanel?.(null, panel.dataset.panel);
+    panel.scrollTop += heading.getBoundingClientRect().top - panel.getBoundingClientRect().top;
   });
 }
 
@@ -122,22 +133,37 @@ class QwebrPanel {
   }
 
   mount() {
-    const history = (label) => qwebrActionLink('qwebrRHistoryButton', 'bi-clock-history', label, 'View R history', () => qwebrOpenHistory());
-    const restart = (label) => qwebrActionLink('qwebr-restart', 'bi-arrow-clockwise', label, 'Restart R (clears variables)', () => {
+    const slides = qwebrIsRevealJS();
+    this.icons = slides ? qwebrSlideIcons : qwebrMarginIcons;
+    const history = qwebrActionLink('qwebrRHistoryButton', this.icons.history, 'View history', 'View R history', () => qwebrOpenHistory());
+    this.restartLink = qwebrActionLink('qwebr-restart', this.icons.restart, 'Restart', 'Restart R (clears variables)', () => {
       if (this.phase === 'ready') qwebrRestartR();
     });
-    this.runLink = qwebrActionLink('qwebr-run-all', 'bi-play', 'Run all cells', 'Run every R cell in order', () => {
+    this.runLink = qwebrActionLink('qwebr-run-all', this.icons.run, 'Run all cells', 'Run every R cell in order', () => {
       // On slides the menu numbers its items, so this one does both.
       if (!this.stopLink && this.runLink.hasAttribute('data-stops')) this.stopAll();
       else this.runAll();
     });
 
-    if (qwebrIsRevealJS()) {
-      this.restartLink = restart('Restart R');
-      const links = [...(this.cells.length ? [this.runLink] : []), history('View R history'), this.restartLink];
+    this.heading = qwebrElement(slides ? 'span' : 'h2', '', 'R');
+    const mark = qwebrElement('span', 'qwebr-mark');
+    mark.setAttribute('aria-hidden', 'true');
+    this.heading.append(mark);
+
+    // One line that is always there, so the links below it stay put.
+    this.status = qwebrElement(slides ? 'span' : 'div', 'qwebr-panel-status');
+    this.headline = qwebrElement('a');
+    this.gap = document.createTextNode('');
+    this.note = qwebrElement('span', 'qwebr-panel-note');
+    this.status.append(this.headline, this.gap, this.note);
+
+    if (slides) {
+      const links = [...(this.cells.length ? [this.runLink] : []), history, this.restartLink];
+      const addToMenu = () => qwebrAddToRevealMenu([this.heading, ' ', this.status], links);
       const Reveal = globalThis.Reveal;
-      if (Reveal && typeof Reveal.isReady === 'function' && !Reveal.isReady()) Reveal.on('ready', () => qwebrAddToRevealMenu(links));
-      else qwebrAddToRevealMenu(links);
+      if (Reveal && typeof Reveal.isReady === 'function' && !Reveal.isReady()) Reveal.on('ready', addToMenu);
+      else addToMenu();
+      this.update();
       return;
     }
 
@@ -145,24 +171,11 @@ class QwebrPanel {
     const root = qwebrElement('div', 'quarto-code-links qwebr-panel');
     root.setAttribute('role', 'group');
     root.setAttribute('aria-label', 'R');
-    this.heading = qwebrElement('h2', '', 'R');
-    const mark = qwebrElement('span', 'qwebr-mark');
-    mark.setAttribute('aria-hidden', 'true');
-    this.heading.append(mark);
 
-    // One line that is always there, so the links below it stay put.
-    this.status = qwebrElement('div', 'qwebr-panel-status');
-    this.headline = qwebrElement('a');
-    this.gap = document.createTextNode('');
-    this.note = qwebrElement('span', 'qwebr-panel-note');
-    this.status.append(this.headline, this.gap, this.note);
-
-    this.stopLink = qwebrActionLink('qwebr-stop-all', 'bi-stop-fill', 'Stop all cells', 'Stop the running cell and empty the queue', () => this.stopAll());
+    this.stopLink = qwebrActionLink('qwebr-stop-all', this.icons.stop, 'Stop all cells', 'Stop the running cell and empty the queue', () => this.stopAll());
     this.stopLink.hidden = true;
-    this.restartLink = restart('Restart');
-
     const list = qwebrElement('ul');
-    for (const links of [...(this.cells.length ? [[this.runLink, this.stopLink]] : []), [history('View history')], [this.restartLink]]) {
+    for (const links of [...(this.cells.length ? [[this.runLink, this.stopLink]] : []), [history], [this.restartLink]]) {
       const item = qwebrElement('li');
       item.append(...links);
       list.append(item);
@@ -257,17 +270,17 @@ class QwebrPanel {
     this.runLink.toggleAttribute('data-stops', stops);
     qwebrDisable(this.runLink, blocked && !stops);
     qwebrDisable(this.restartLink, this.phase !== 'ready');
-    if (!this.heading) {
-      this.runLink.querySelector('i').className = `bi ${stops ? 'bi-stop-fill' : 'bi-play'}`;
+    if (this.stopLink) {
+      // One replaces the other, so the reader's focus moves along with it.
+      const [shown, gone] = stops ? [this.stopLink, this.runLink] : [this.runLink, this.stopLink];
+      const hadFocus = document.activeElement === gone;
+      shown.hidden = false;
+      gone.hidden = true;
+      if (hadFocus) shown.focus({ preventScroll: true });
+    } else {
+      this.runLink.querySelector('i').className = stops ? this.icons.stop : this.icons.run;
       this.runLink.lastChild.data = stops ? 'Stop all cells' : 'Run all cells';
-      return;
     }
-    // One replaces the other, so the reader's focus moves along with it.
-    const [shown, gone] = stops ? [this.stopLink, this.runLink] : [this.runLink, this.stopLink];
-    const hadFocus = document.activeElement === gone;
-    shown.hidden = false;
-    gone.hidden = true;
-    if (hadFocus) shown.focus({ preventScroll: true });
 
     // While R starts, its own news comes first.
     const cell = this.phase === 'ready' && this.showBusy ? this.running : null;
