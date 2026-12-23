@@ -126,6 +126,7 @@ class QwebrPanel {
     const slides = qwebrIsRevealJS();
     this.icons = slides ? qwebrSlideIcons : qwebrMarginIcons;
     this.variables = new QwebrVariablesWindow(qwebrVariables);
+    this.variables.environments = [...new Set(qwebrCellDetails.map(({ options }) => options.envir).filter((envir) => envir && envir !== 'global'))];
     const variables = qwebrActionLink('qwebr-view-variables', this.icons.variables, 'View variables', 'View R variables', () => this.variables.open());
     const history = qwebrActionLink('qwebrRHistoryButton', this.icons.history, 'View history', 'View R history', () => qwebrOpenHistory());
     this.restartLink = qwebrActionLink('qwebr-restart', this.icons.restart, 'Restart', 'Restart R (clears variables)', () => {

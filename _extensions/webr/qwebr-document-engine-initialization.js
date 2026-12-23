@@ -174,7 +174,7 @@ const qwebrFinishedSetup = new Set();
 // Function to run a setup cell, with all of its output thrown away
 globalThis.qwebrRunSetupCell = async function(entry) {
   qwebrLogRun(entry.options, entry.code);
-  await mainWebR.evalRVoid(`${entry.code}`);
+  await mainWebR.evalRVoid(qwebrCallR('set_up', `${entry.code}`, ...qwebrPlaceOf(entry.options)));
   qwebrFinishedSetup.add(entry);
 }
 

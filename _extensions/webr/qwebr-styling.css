@@ -162,8 +162,30 @@ body:is(.quarto-dark, .qwebr-dark),
 }
 
 .qwebr-button-reset,
-.qwebr-button-copy {
+.qwebr-button-copy,
+.qwebr-button-envir {
   color: var(--qwebr-muted);
+}
+
+/* Authors choose the name, so it can be long. */
+.qwebr-button-envir {
+  min-width: 0;
+}
+
+/* While its variables show right below it. */
+.qwebr-button-envir[aria-expanded="true"] {
+  color: var(--qwebr-text);
+  background-color: var(--qwebr-button-hover);
+}
+
+.qwebr-button-envir span {
+  max-width: 10rem;
+  /* Room for the letters that reach below the line. */
+  margin: -0.2em 0;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Above the line numbers, so that Run starts where the code does. */
@@ -756,6 +778,86 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
 
 .qwebr-table-position {
   margin-right: 0.25rem;
+}
+
+/* The variables of a cell's environment, between its buttons and its code. */
+.qwebr-cell-variables {
+  display: flex;
+  flex-direction: column;
+  max-height: min(18rem, 45vh);
+  color: var(--qwebr-text);
+  font-size: 0.875rem;
+  border-bottom: 1px solid var(--qwebr-border);
+}
+
+.qwebr-cell-variables[hidden] {
+  display: none;
+}
+
+/* Names start where the code does. */
+.qwebr-cell-variables .qwebr-variables-list {
+  --qwebr-list-left: var(--qwebr-gutter, 2.6rem);
+  --qwebr-list-right: 0.85rem;
+  font-size: inherit;
+}
+
+.qwebr-cell-variables .qwebr-variables-list:has(.qwebr-table) {
+  --qwebr-list-left: 0.85rem;
+}
+
+.qwebr-cell-variables p {
+  padding-top: 0.45rem;
+  padding-bottom: 0.45rem;
+}
+
+.qwebr-cell-variables p + p {
+  padding-top: 0;
+}
+
+.qwebr-cell-variables table + p {
+  border-top: 1px solid var(--qwebr-border);
+}
+
+.qwebr-variables-shared :is(button, span) {
+  font-family: var(--bs-font-monospace, var(--r-code-font, monospace));
+}
+
+/* The name of an open table, with the way back next to the line numbers. */
+.qwebr-cell-variables-header {
+  display: grid;
+  flex: none;
+  grid-template-columns: var(--qwebr-gutter, 2.6rem) 1fr;
+  align-items: center;
+  padding: 0.1rem 0;
+  border-bottom: 1px solid var(--qwebr-border);
+}
+
+.qwebr-cell-variables-header .qwebr-button {
+  justify-self: center;
+}
+
+.qwebr-cell-variables-title {
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.qwebr-cell-variables-title small {
+  margin-left: 0.25rem;
+  color: var(--qwebr-muted);
+  font-size: inherit;
+  font-weight: 400;
+}
+
+.qwebr-cell-variables .qwebr-table-pages {
+  flex: none;
+  margin: 0;
+  font-size: inherit;
+}
+
+.qwebr-cell-variables .qwebr-table-pages:not(:empty) {
+  padding: 0.1rem 0.85rem;
+  border-top: 1px solid var(--qwebr-border);
 }
 
 /* What the last run created or changed. */

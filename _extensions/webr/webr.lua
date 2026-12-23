@@ -537,17 +537,9 @@ local function enableWebRCodeCell(el)
   -- Convert webr-specific option commands into attributes
   local cellCode, cellOptions = utils.extractCodeBlockOptions(el, qwebRDefaultCellOptions)
 
-  -- Ensure we have a label representation
-  if cellOptions["label"] == '' then
-    cellOptions["label"] = "unnamed-chunk-" .. qwebrCounter
-  end
-  -- Set autorun to false if interactive
-  if cellOptions["autorun"] == "" then
-    if cellOptions["context"] == "interactive" then
-      cellOptions["autorun"] = "false"
-    else
-      cellOptions["autorun"] = "true"
-    end
+  cellOptions = utils.resolveCellDefaults(cellOptions, qwebrCounter)
+  if cellOptions["inherit"] == "false" and cellOptions["envir"] == "global" then
+    quarto.log.warning("The cell `" .. cellOptions["label"] .. "` can't have both `inherit: false` and `envir: global`. Leave out one of them.")
   end
 
   -- Store the cell in the global table, with the codeblock text excluding

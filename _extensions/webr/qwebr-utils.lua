@@ -17,7 +17,9 @@ local M = {}
 ---@field output string
 ---@field comment string
 ---@field label string
----@field autorun string `true` or `false`; empty until webr.lua resolves it
+---@field autorun string `true` or `false`; empty until `resolveCellDefaults` fills it in
+---@field envir string The environment that keeps the cell's variables; empty or `global` for the shared one
+---@field inherit string `false` if that environment can't read the shared variables
 ---@field ["read-only"] string
 ---@field classes string
 ---@field dpi integer|string
@@ -130,6 +132,8 @@ function M.buildDefaultCellOptions(isRevealJS)
     ["output"] = "true",
     ["comment"] = "",
     ["label"] = "",
+    ["envir"] = "",
+    ["inherit"] = "true",
     ["autorun"] = "",
     ["read-only"] = "false",
     ["classes"] = "",
@@ -189,6 +193,25 @@ function M.mergeCellOptions(defaults, localOptions)
     mergedOptions[key] = value
   end
   return mergedOptions
+end
+
+--- Fill in the defaults that depend on the cell: its label, whether it runs on
+--- its own, and an environment of its own if it starts clean.
+---@param options QwebrCellOptions
+---@param counter integer
+---@return QwebrCellOptions
+function M.resolveCellDefaults(options, counter)
+  local resolved = M.shallowcopy(options)
+  if M.isVariableEmpty(resolved["label"]) then
+    resolved["label"] = "unnamed-chunk-" .. counter
+  end
+  if M.isVariableEmpty(resolved["autorun"]) then
+    resolved["autorun"] = resolved["context"] == "interactive" and "false" or "true"
+  end
+  if resolved["inherit"] == "false" and M.isVariableEmpty(resolved["envir"]) then
+    resolved["envir"] = resolved["label"]
+  end
+  return resolved
 end
 
 --- Extract Quarto code cell options from the block's text.

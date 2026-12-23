@@ -11,6 +11,7 @@ test.beforeAll(async () => {
   renderFixture('run-all')
   renderFixture('output-order')
   renderFixture('variables')
+  renderFixture('environments')
   renderFixture('slides', 'revealjs')
   renderFixture('dashboard', 'dashboard')
   const started = await startServer(path.resolve('tests/_fixtures'))
@@ -216,4 +217,35 @@ test('the variables follow the cells, and data frames open', async ({ page }) =>
   await expect(rows.last()).toHaveText('pricesnumeric6, 10.5, 16')
   await page.keyboard.press('Escape')
   await expect(page.locator('.qwebr-dialog')).toHaveCount(0)
+})
+
+test('cells keep their variables to those that name the same environment', async ({ page }) => {
+  await page.goto(`${baseURL}/environments.html`)
+  const run = async (id) => {
+    await page.locator(`#qwebr-button-run-${id}`).click()
+    await expect(page.locator(`#qwebr-cell-status-${id}`)).toHaveText(/^(Done|Error)/)
+  }
+  const cell = (id) => page.locator(`#qwebr-interactive-area-${id}`)
+  const list = (id) => cell(id).getByRole('group', { name: 'Variables in ' })
+  const output = (id) => page.locator(`#qwebr-output-code-area-${id}`)
+  await expect(page.locator('#qwebr-button-run-2')).toBeEnabled({ timeout: 120000 })
+  await expect(page.locator('.qwebr-button-envir')).toHaveText(['exercise-1', 'exercise-1', 'clean'])
+  await cell(4).getByRole('button', { name: 'Environment exercise-1' }).click()
+  await expect(list(4).locator('tbody tr')).toHaveText(['openingnumeric10'])
+  await run(2)
+  await expect(list(4)).toContainText('Also available: x')
+  await run(3)
+  await expect(list(4).locator('tbody tr')).toHaveText(['openingnumeric10', 'show_itfunction()', 'xnumeric11'])
+  await expect(list(4)).not.toContainText('Also available')
+  await run(4)
+  await expect(output(4)).toHaveText('[1] 11')
+  await run(5)
+  await expect(output(5)).toHaveText('[1] 1 0')
+  await run(6)
+  await expect(output(6)).toContainText("object 'x' not found")
+
+  await page.getByRole('button', { name: 'View variables' }).click()
+  await expect(page.getByRole('dialog', { name: 'R variables' }).locator('tbody tr')).toHaveText([
+    'global', 'xnumeric1', 'exercise-1', 'openingnumeric10', 'show_itfunction()', 'xnumeric11',
+  ])
 })

@@ -69,6 +69,15 @@ For details regarding run options, please see [Hiding and Executing Code](qwebr-
 | `label`   | `''`          | Unique label for code cell. Useful for debugging. |
 | `classes` | `''`          | Classes to apply to cell container                |
 
+## Variables
+
+[Environments](qwebr-code-cell-demos.qmd#environments) has examples of both.
+
+| Option    | Default Value | Description                                       |
+|-----------|---------------|---------------------------------------------------|
+| `envir`   | `global`      | The environment the cell keeps its variables in. Cells with the same name share one, and can read the variables of `global`. |
+| `inherit` | `true`        | Whether that environment can read the variables of `global`. With `false`, a cell without an `envir` gets one named after its label. |
+
 ## Cell Output
 
 | Option    | Default Value | Description                                                                                                                                                                                                                                |

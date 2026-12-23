@@ -349,6 +349,59 @@ In most browsers Stop interrupts R and keeps your variables. In Safari it restar
 
 "View variables" in the right margin opens a window that lists everything the cells have defined so far, with its type and a short value. Data frames and matrices show their size, functions how to call them, and models the call that made them. Click a data frame or matrix to look through its rows. The list follows along while cells run, and briefly marks what changed.
 
+## Environments
+
+All cells share their variables unless you say otherwise. Give cells an `envir` to keep what they define to themselves, for example so that two examples can both use a variable called `total`. Cells that name the same environment share it.
+
+This cell has no `envir`, so every other cell can use `prices`.
+
+```{webr-r}
+prices <- c(3, 5, 8)
+total <- sum(prices)
+total
+```
+
+This one can read `prices`, but its `total` is its own.
+
+````markdown
+```{{webr-r}}
+#| envir: discount
+total <- sum(prices) * 0.9
+total
+```
+````
+
+```{webr-r}
+#| envir: discount
+total <- sum(prices) * 0.9
+total
+```
+
+Back outside, `total` is what it was.
+
+```{webr-r}
+total
+```
+
+The name shows above the code. Click it to list the variables of that environment inside the cell, followed by the shared ones that its code can use as well. The list stays open while you run cells and marks what each run changed. "View variables" lists the variables of the whole page, each environment under its name.
+
+With `inherit: false`, a cell can't read the shared variables. This one only knows what it creates itself and the packages that are loaded, so `prices` is missing.
+
+````markdown
+```{{webr-r}}
+#| inherit: false
+prices
+```
+````
+
+```{webr-r}
+#| label: clean
+#| inherit: false
+prices
+```
+
+Without an `envir`, the environment is named after the cell's label.
+
 ## Looking Back at Your Runs
 
 "View history" in the right margin opens a window with the code of every run and the time it ran. You can download it all as a `.R` file.

@@ -167,6 +167,19 @@ function qwebrToolbarButton(name, qwebrCounter, title, ...contents) {
   return button;
 }
 
+// Function to name the environment that keeps the cell's variables, if they aren't
+// shared by all. The name opens a list of them.
+function qwebrEnvironmentTag(qwebrCounter, { envir, inherit }) {
+  if (!envir || envir === 'global') return {};
+  const name = document.createElement('span');
+  name.textContent = envir;
+  const title = `This cell keeps its variables in the environment “${envir}”. Click to view them.`;
+  const tag = qwebrToolbarButton('envir', qwebrCounter, title, qwebrIcon('fa-solid fa-table'), name);
+  tag.setAttribute('aria-label', `Environment ${envir}`);
+  const variables = new QwebrCellVariables(qwebrVariables, { id: `qwebr-variables-${qwebrCounter}`, envir, tag, inherit: inherit !== 'false' });
+  return { tag, variables };
+}
+
 // Function that dispatches the creation request
 globalThis.qwebrCreateHTMLElement = function (
   cellData
@@ -260,7 +273,8 @@ globalThis.qwebrCreateInteractiveElement = function (qwebrCounter, qwebrOptions)
 
   // Keep everything about running on the left, and about the code on the right
   leftButtonsDiv.append(...qwebrLanguageLogo(), runCodeButton, runNumberSpan, loadingSpan, statusSpan);
-  rightButtonsDiv.append(resetButton, copyButton);
+  const { tag, variables } = qwebrEnvironmentTag(qwebrCounter, qwebrOptions);
+  rightButtonsDiv.append(...(tag ? [tag] : []), resetButton, copyButton);
 
   // Create console area div
   var consoleAreaDiv = document.createElement('div');
@@ -309,6 +323,7 @@ globalThis.qwebrCreateInteractiveElement = function (qwebrCounter, qwebrOptions)
 
   // Append all elements to the main div
   mainDiv.appendChild(toolbarDiv);
+  if (variables) mainDiv.appendChild(variables.root);
   consoleAreaDiv.appendChild(editorDiv);
   consoleAreaDiv.appendChild(activityDiv);
   consoleAreaDiv.appendChild(outputCodeAreaDiv);

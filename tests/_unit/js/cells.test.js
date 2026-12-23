@@ -84,6 +84,29 @@ describe('R cells', () => {
     expect($('#qwebr-interactive-area-2 .qwebr-language + .qwebr-button-run')).not.toBe(null)
   })
 
+  it('runs in its environment, and lists its variables under the name', async () => {
+    const cell = load({ envir: 'ex01', inherit: 'false' })
+    const calls = []
+    await run(cell)
+    ctx.mainWebRCodeShelter = { captureR: async (code) => { calls.push(code); return { output: [], images: [] } }, purge() {} }
+    await ctx.qwebrExecuteCode('x', 1, cell.options)
+    expect(calls).toEqual(['.qwebr$run("x", "ex01", FALSE)'])
+    const tag = $('.qwebr-button-envir')
+    expect([tag.textContent, tag.getAttribute('aria-label')]).toEqual(['ex01', 'Environment ex01'])
+    expect(tag.nextElementSibling.className).toContain('qwebr-button-reset')
+    const list = $('.qwebr-editor-toolbar + .qwebr-cell-variables')
+    expect(list.hidden).toBe(true)
+    tag.click()
+    expect(list.hidden).toBe(false)
+  })
+
+  it('names no environment if the variables are shared', async () => {
+    const cell = load({ envir: 'global' })
+    expect($('.qwebr-button-envir')).toBe(null)
+    expect($('.qwebr-cell-variables')).toBe(null)
+    await run(cell)
+  })
+
   it('shows what it is doing under the code, with the time, and how it went', async () => {
     load()
     vi.useFakeTimers({ toFake: ['Date'], now: 0 })

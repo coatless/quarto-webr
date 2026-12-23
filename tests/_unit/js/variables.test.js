@@ -256,7 +256,7 @@ describe('asking R for its variables', () => {
   let heard
 
   beforeEach(() => {
-    ctx = loadBrowserScript(['qwebr-document-dialog.js', 'qwebr-document-variables.js'])
+    ctx = loadBrowserScript(['qwebr-document-dialog.js', 'qwebr-document-variables.js', 'qwebr-compute-engine.js'])
     source = ctx.qwebrVariables
     calls = []
     heard = []
@@ -275,9 +275,9 @@ describe('asking R for its variables', () => {
     source.requestVariables()
     source.requestVariables()
     expect(calls).toMatchObject([{ code: '.qwebr$variables()', as: 'string[]' }])
-    calls[0].resolve(['a', 'numeric', '1', '', 'cars', 'data.frame', '50 rows × 2 columns', 'table'])
+    calls[0].resolve(['a', 'numeric', '1', '', '', 'cars', 'data.frame', '50 rows × 2 columns', 'table', 'ex01'])
     await settle()
-    expect(heard).toEqual([[{ name: 'a', type: 'numeric', value: '1' }, { name: 'cars', type: 'data.frame', value: '50 rows × 2 columns', table: true }]])
+    expect(heard).toEqual([[{ name: 'a', type: 'numeric', value: '1' }, { name: 'cars', type: 'data.frame', value: '50 rows × 2 columns', table: true, envir: 'ex01' }]])
     source.requestVariables()
     expect(calls).toHaveLength(2)
   })
@@ -285,7 +285,7 @@ describe('asking R for its variables', () => {
   it('gets the rows of a table, column by column', async () => {
     source.emit('ready')
     source.requestTable({ view: 7, name: 'a "b"', start: 100 })
-    expect(calls[0].code).toBe('.qwebr$table_part("a \\"b\\"", 100)')
+    expect(calls[0].code).toBe('.qwebr$table_part("a \\"b\\"", 100, "")')
     calls[0].resolve(['data.frame', '102 rows × 2 columns', '102', '2', '100', '2', '2', 'n', 't', 'numeric', 'character', '101', '102', '1', '2', 'x', 'y'])
     await settle()
     expect(heard).toEqual([{ view: 7, name: 'a "b"', table: {
@@ -309,5 +309,103 @@ describe('asking R for its variables', () => {
     source.emit('ready')
     source.requestVariables()
     expect(calls).toHaveLength(2)
+  })
+})
+
+describe('the variables inside a cell', () => {
+  const EMPTY = 'No variables yet. Run code that creates some.'
+  const table = (name, envir) => ({ name, type: 'data.frame', value: '3 rows × 2 columns', table: true, ...(envir ? { envir } : {}) })
+  const part = {
+    type: 'data.frame', size: '3 rows × 2 columns', rows: 1, columns: 1, width: 1, start: 0, count: 1, names: ['n'], types: ['numeric'], labels: ['1'], cells: ['1'],
+  }
+  let ctx
+  let engine
+  let tag
+  let view
+
+  beforeEach(() => {
+    ctx = loadBrowserScript(['qwebr-document-dialog.js', 'qwebr-document-variables.js'], '<button id="tag">ex01</button>')
+    engine = makeEngine()
+    tag = ctx.document.getElementById('tag')
+    view = new ctx.QwebrCellVariables(engine, { id: 'v1', envir: 'ex01', tag })
+    tag.after(view.root)
+    tag.focus()
+    tag.click()
+  })
+
+  const rows = () => [...view.root.querySelectorAll('tbody tr')].map((row) => [...row.children].map((cell) => cell.textContent))
+  const lines = () => [...view.root.querySelectorAll('p')].map((line) => line.textContent)
+  const button = (label) => view.root.querySelector(`button[aria-label="${label}"]`)
+  const press = (key, target = ctx.document.activeElement) => target.dispatchEvent(new ctx.KeyboardEvent('keydown', { key, bubbles: true }))
+
+  it('open and close with the name of the environment', () => {
+    expect(view.root.hidden).toBe(false)
+    expect(view.root.getAttribute('aria-label')).toBe('Variables in ex01')
+    expect(tag.getAttribute('aria-expanded')).toBe('true')
+    expect(tag.getAttribute('aria-controls')).toBe('v1')
+    expect(ctx.document.activeElement, 'the reader stays where they are').toBe(tag)
+    expect(engine.requests).toBe(1)
+    tag.click()
+    expect(view.root.hidden).toBe(true)
+    expect(tag.getAttribute('aria-expanded')).toBe('false')
+    engine.emit('ran')
+    expect(engine.requests, 'closed').toBe(1)
+  })
+
+  it('are those of that environment, then the names it can also use', () => {
+    engine.emit('variables', [table('prices'), int('total', 1), int('x', 1), { ...int('x', 5), envir: 'ex01' }, { ...int('y', 6), envir: 'ex02' }])
+    expect(rows()).toEqual([['x', 'numeric', '5']])
+    expect(lines()).toEqual(['Also available: prices, total'])
+    engine.emit('variables', [{ ...int('x', 5), envir: 'ex01' }])
+    expect(lines()).toEqual([])
+    view.inherit = false
+    engine.emit('variables', [int('total', 1), { ...int('x', 5), envir: 'ex01' }])
+    expect(lines(), 'a clean environment can use no others').toEqual([])
+  })
+
+  it('say so when there are none yet', () => {
+    engine.emit('variables', [])
+    expect(lines()).toEqual([EMPTY])
+    engine.emit('variables', [int('total', 1)])
+    expect(lines()).toEqual([EMPTY, 'Also available: total'])
+    expect(rows()).toEqual([])
+    engine.emit('restarting')
+    expect(lines()).toEqual(['R is starting.'])
+  })
+
+  it('open tables in the same place, their own and the shared ones', () => {
+    engine.emit('variables', [table('prices'), table('fruit', 'ex01')])
+    button('View fruit').focus()
+    button('View fruit').click()
+    expect(engine.tables).toEqual([{ view: view.id, envir: 'ex01', name: 'fruit', start: 0 }])
+    engine.emit('table', { view: view.id, envir: 'ex01', name: 'fruit', table: part })
+    expect(view.root.querySelector('.qwebr-cell-variables-title').textContent).toBe('fruit data.frame, 3 rows × 2 columns')
+    expect(ctx.document.activeElement).toBe(button('Back to the variables'))
+    press('Escape')
+    expect(view.root.querySelector('.qwebr-cell-variables-title')).toBe(null)
+    expect(ctx.document.activeElement).toBe(button('View fruit'))
+    button('View prices').click()
+    expect(engine.tables.at(-1)).toEqual({ view: view.id, envir: undefined, name: 'prices', start: 0 })
+  })
+
+  it('leave the tables of other lists alone', () => {
+    const other = new ctx.QwebrVariablesWindow(engine)
+    other.open()
+    engine.emit('variables', [table('fruit', 'ex01')])
+    for (const each of [button('View fruit'), other.list.querySelector('button')]) each.click()
+    engine.emit('table', { view: view.id, envir: 'ex01', name: 'fruit', table: part })
+    expect(view.root.querySelector('.qwebr-table')).not.toBe(null)
+    expect(other.list.querySelector('.qwebr-table')).toBe(null)
+  })
+
+  it('keep their keys from the slides, and close on Escape', () => {
+    const keys = []
+    ctx.document.addEventListener('keydown', ({ key }) => keys.push(key))
+    view.list.focus()
+    press('ArrowRight')
+    press('Escape')
+    expect(keys).toEqual([])
+    expect(view.root.hidden).toBe(true)
+    expect(ctx.document.activeElement).toBe(tag)
   })
 })
