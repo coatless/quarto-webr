@@ -30,7 +30,7 @@ describe('the R panel', () => {
   const links = () => [...$('.qwebr-panel').querySelectorAll('ul a[role="button"]')].filter((link) => !link.hidden).map((link) => link.textContent)
 
   const load = (body = PAGE, globals = {}) => {
-    const scripts = ['qwebr-document-status.js', 'qwebr-cell-elements.js', 'qwebr-document-panel.js']
+    const scripts = ['qwebr-document-status.js', 'qwebr-document-history.js', 'qwebr-cell-elements.js', 'qwebr-document-panel.js']
     ctx = loadBrowserScript(scripts, `${body}<script id="qwebr-monaco-editor-init" type="module"></script>`, {
       OffscreenCanvas: class {},
       qwebrShowStartupMessage: null,

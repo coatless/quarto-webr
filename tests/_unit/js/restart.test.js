@@ -25,7 +25,8 @@ describe('restarting R', () => {
       qwebrUpdateStatusMessage: () => {},
       qwebrSetInteractiveButtonState: () => {},
       qwebrMarkReady: () => messages.push(['Ready', 'ready']),
-      qwebrLogCodeToHistory: () => {},
+      qwebrLogRun: () => {},
+      qwebrLogRestart: () => messages.push('noted in the history'),
       qwebrPanel: { restarting: () => messages.push('marks cleared') },
       qwebrClearRunNumbers: () => messages.push('numbers cleared'),
     })
@@ -57,7 +58,7 @@ describe('restarting R', () => {
     expect(ctx.mainWebR).toBe(instances[1])
     expect(instances[1].code.slice(-3)).toEqual(["webr::install('dplyr');", 'a <- 1', 'b <- 2'])
     expect(messages[0]).toEqual(['Restarting R…', 'starting'])
-    expect(messages).toEqual(expect.arrayContaining(['marks cleared', 'numbers cleared']))
+    expect(messages).toEqual(expect.arrayContaining(['marks cleared', 'numbers cleared', 'noted in the history']))
     expect(messages.at(-1)).toEqual(['Ready', 'ready'])
     expect(ctx.qwebrRestarting).toBe(null)
     // Not once more for every restart.

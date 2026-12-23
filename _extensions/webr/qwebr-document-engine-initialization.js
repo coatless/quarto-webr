@@ -108,7 +108,7 @@ const qwebrFinishedSetup = new Set();
 
 // Function to run a setup cell, with all of its output thrown away
 globalThis.qwebrRunSetupCell = async function(entry) {
-  qwebrLogCodeToHistory(entry.code, entry.options);
+  qwebrLogRun(entry.options, entry.code);
   await mainWebR.evalRVoid(`${entry.code}`);
   qwebrFinishedSetup.add(entry);
 }
@@ -128,6 +128,7 @@ globalThis.qwebrRestart = function() {
     qwebrSetInteractiveButtonState("Restarting R…", false);
     qwebrPanel.restarting();
     qwebrClearRunNumbers();
+    qwebrLogRestart();
     try {
       mainWebR.close();
       await qwebrStartWebR();

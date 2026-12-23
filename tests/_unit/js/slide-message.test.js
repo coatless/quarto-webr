@@ -14,7 +14,7 @@ describe('what R is doing, on slides', () => {
   const hint = () => toast().querySelector('.qwebr-toast-hint')
 
   const load = (body = DECK, globals = {}) => {
-    ctx = loadBrowserScript(['qwebr-document-status.js', 'qwebr-document-panel.js'], body, {
+    ctx = loadBrowserScript(['qwebr-document-status.js', 'qwebr-document-history.js', 'qwebr-document-panel.js'], body, {
       OffscreenCanvas: class {},
       qwebrShowStartupMessage: null,
       qwebrShowHeaderMessage: false,

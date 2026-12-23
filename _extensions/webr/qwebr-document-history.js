@@ -1,12 +1,58 @@
 // Define a global storage and retrieval solution ----
 
-// Store commands executed in R, as { label, code, date }
+// Everything that has run in R, as { label, code, date, number, context, target,
+// result }, with { restart, date } where R was restarted. `target` is the id
+// of the cell on the page, and `result` stays empty until the run is over.
 globalThis.qwebrRCommandHistory = [];
 
-// Function to retrieve the command history
+// Setup and output cells run by themselves, which the numbers leave out.
+const qwebrUnnumbered = { setup: 'Setup', output: 'Output' };
+
+// Function to name a cell: its label, or "cell 3" if the author gave it none
+globalThis.qwebrCellName = function(label, id = '') {
+    return (label || `cell ${id}`).replace(/^unnamed-chunk-(\d+)$/, 'cell $1');
+}
+
+// Function to add an entry, also to the window if that is open
+function qwebrAddToHistory(entry) {
+    qwebrRCommandHistory.push(entry);
+    if (qwebrHistoryList?.isConnected && qwebrHistoryList.closest('[open]')) qwebrShowEntry(entry);
+    return entry;
+}
+
+// Function to note a run that has just started. Returns its entry.
+globalThis.qwebrLogRun = function(options, code, { id = null, number = null, date = new Date() } = {}) {
+    return qwebrAddToHistory({
+        label: options.label, code, date, number,
+        context: options.context,
+        target: id === null ? null : `qwebr-insertion-location-${id}`,
+        result: null,
+    });
+}
+
+// Function to note how a run went once it is over
+globalThis.qwebrFinishRun = function(entry, result) {
+    entry.result = result;
+    if (entry.element) qwebrShowResult(entry);
+}
+
+// Function to note that the variables are gone, and that the numbers start again
+globalThis.qwebrLogRestart = function(date = new Date()) {
+    const last = qwebrRCommandHistory.at(-1);
+    if (last && !last.restart) qwebrAddToHistory({ restart: true, date });
+}
+
+// Function to retrieve the command history. RStudio shows each line that ends
+// with "----" in the outline of a script.
 globalThis.qwebrFormatRHistory = function() {
    return qwebrRCommandHistory
-    .map(({ label, code, date }) => `# Ran code in ${label} at ${date.toLocaleString()} ----\n${code}`)
+    .map(({ restart, label, code, date, number, context, result }) => {
+        const at = date.toLocaleString();
+        if (restart) return `# R restarted, ${at} ----`;
+        const kind = number ? `Run ${number}` : qwebrUnnumbered[context] ?? 'Run';
+        const end = result?.stopped ? ', stopped' : result?.error ? ', ended with an error' : '';
+        return `# ${kind}: ${qwebrCellName(label)}, ${at}${end} ----\n${code}`;
+    })
     .join("\n\n");
 }
 
@@ -95,27 +141,99 @@ async function qwebrColourCode(pre, code) {
     }
 }
 
-// Function to show one run: the cell and time above its code
-function qwebrHistoryRun({ label, code, date }) {
-    const run = document.createElement('section');
-    run.className = 'qwebr-history-run';
+// The entries in the window, from the first time it opens
+let qwebrHistoryList = null;
 
-    const header = document.createElement('header');
-    const name = document.createElement('span');
-    name.className = 'qwebr-history-label';
-    name.textContent = label;
-    const time = document.createElement('time');
+// Function to create an element with text or other elements in it
+globalThis.qwebrElement = function(tag, className, ...contents) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    element.append(...contents);
+    return element;
+}
+
+function qwebrTimeElement(date) {
+    const time = qwebrElement('time', '', date.toLocaleTimeString());
     time.dateTime = date.toISOString();
     time.title = date.toLocaleString();
-    time.textContent = date.toLocaleTimeString();
-    header.append(name, time);
+    return time;
+}
 
-    const pre = document.createElement('pre');
-    pre.textContent = code;
+// Function to create a button that copies the code of a run
+function qwebrCopyRunButton({ number, code }) {
+    const button = qwebrElement('button', 'qwebr-button qwebr-button-copy', qwebrIcon('fa-regular fa-copy'));
+    button.type = 'button';
+    button.title = 'Copy code';
+    button.setAttribute('aria-label', number ? `Copy the code of run ${number}` : 'Copy code');
+    let timer = null;
+    button.addEventListener('click', () => {
+        navigator.clipboard?.writeText(code).then(() => {
+            button.replaceChildren(qwebrIcon('fa-solid fa-check'));
+            clearTimeout(timer);
+            timer = setTimeout(() => button.replaceChildren(qwebrIcon('fa-regular fa-copy')), 2000);
+        }, () => {});
+    });
+    return button;
+}
+
+// Function to say in the window how a run went. Hidden cells leave it out.
+function qwebrShowResult({ element, number, result }) {
+    const status = element.querySelector('.qwebr-cell-status');
+    const phase = !result ? 'running' : result.stopped ? 'stopped' : result.error ? 'error' : 'done';
+    element.dataset.phase = phase;
+    if (result) qwebrFillStatus(status, phase, result.ms);
+    else if (number) status.textContent = 'Running';
+}
+
+// Function to show one entry: what ran and how it went, above its code
+function qwebrEntryElement(entry) {
+    const { restart, label, code, date, number, context, target } = entry;
+    if (restart) return qwebrElement('div', 'qwebr-history-restart', 'R restarted ', qwebrTimeElement(date));
+
+    const kind = qwebrElement('span', 'qwebr-run-number');
+    if (number) kind.append(qwebrElement('span', 'qwebr-visually-hidden', 'Run '), `[${number}]`);
+    else {
+        kind.classList.add('qwebr-history-context');
+        kind.append(qwebrUnnumbered[context] ?? '');
+    }
+
+    const name = qwebrElement('span', 'qwebr-history-label');
+    if (target && document.getElementById(target)) {
+        const link = qwebrElement('a', '', qwebrCellName(label));
+        link.href = `#${target}`;
+        link.title = 'Go to this cell';
+        link.addEventListener('click', () => qwebrCloseHistory());
+        name.append(link);
+    } else {
+        name.append(qwebrCellName(label));
+    }
+
+    const pre = qwebrElement('pre', '', code);
     qwebrColourCode(pre, code);
+    entry.element = qwebrElement('section', 'qwebr-history-run',
+        qwebrElement('header', '', kind, name, qwebrElement('span', 'qwebr-cell-status'), qwebrTimeElement(date), qwebrCopyRunButton(entry)),
+        pre
+    );
+    qwebrShowResult(entry);
+    return entry.element;
+}
 
-    run.append(header, pre);
-    return run;
+// Function to add an entry to the open window
+function qwebrShowEntry(entry) {
+    const list = qwebrHistoryList;
+    const atEnd = list.scrollHeight - list.scrollTop - list.clientHeight < 40;
+    list.append(qwebrEntryElement(entry));
+    // Keep following the latest run, unless the reader has scrolled up.
+    if (atEnd) list.scrollTop = list.scrollHeight;
+    const count = qwebrRCommandHistory.filter(({ restart }) => !restart).length;
+    document.getElementById('qwebr-history-dialog-title')
+        .replaceChildren('R history ', qwebrElement('small', '', count === 1 ? '1 run' : `${count} runs`));
+}
+
+function qwebrCloseHistory() {
+    const dialog = document.getElementById('qwebr-history-dialog');
+    if (typeof dialog.close === 'function') dialog.close();
+    else dialog.removeAttribute('open');
 }
 
 // Function to create a button for the bottom of the window
@@ -145,7 +263,6 @@ globalThis.qwebrOpenHistory = function() {
 
     const list = document.createElement('div');
     list.className = 'qwebr-history-list';
-    list.append(...qwebrRCommandHistory.map(qwebrHistoryRun));
     if (qwebrRCommandHistory.length) {
         // Lets keyboard users scroll it.
         list.tabIndex = 0;
@@ -161,15 +278,14 @@ globalThis.qwebrOpenHistory = function() {
     actions.className = 'qwebr-dialog-actions';
     const download = qwebrHistoryButton('btn-primary', 'Download .R', downloadRHistory);
     download.disabled = !qwebrRCommandHistory.length;
-    const close = qwebrHistoryButton('btn-secondary', 'Close', () => {
-        if (typeof dialog.close === 'function') dialog.close();
-        else dialog.removeAttribute('open');
-    });
+    const close = qwebrHistoryButton('btn-secondary', 'Close', qwebrCloseHistory);
     // Otherwise the list, which comes first, opens with a focus ring.
     close.autofocus = true;
     actions.append(download, close);
 
     dialog.replaceChildren(heading, list, actions);
+    qwebrHistoryList = list;
+    qwebrRCommandHistory.forEach(qwebrShowEntry);
     if (typeof dialog.showModal === 'function') dialog.showModal();
     else dialog.setAttribute('open', '');
     // The latest run is what people usually come for.
