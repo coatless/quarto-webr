@@ -25,8 +25,8 @@ globalThis.qwebrPrefixComment = function(x, comment) {
 };
 
 // webR hands over plots, help pages and widgets apart from the text. So R leaves
-// a mark in its output where one belongs, see `qwebrRunnable()`. For plots, it
-// tells how many there are so far.
+// a mark in its output where one belongs, see `with_marks()` in qwebr-runtime.R.
+// For plots, it tells how many there are so far.
 const qwebrMark = /\u0002qwebr:(plot|pager|viewer):(\d+)\u0003/;
 
 // Function to make a line of their own out of the marks in the output
@@ -201,7 +201,7 @@ globalThis.qwebrComputeEngine = async function(
 
     // Configure capture output
     let captureOutputOptions = {
-        withAutoprint: false, // done in `qwebrRunnable()`
+        withAutoprint: false, // done in `.qwebr$run()`
         captureStreams: true,
         captureConditions: false,
         // env: webR.objs.emptyEnv, // maintain a global environment for webR v0.2.0
@@ -233,7 +233,7 @@ globalThis.qwebrComputeEngine = async function(
         run.evaluating = true;
         try {
             result = await mainWebRCodeShelter.captureR(
-                qwebrRunnable(codeToRun),
+                `.qwebr$run(${JSON.stringify(`${codeToRun}`)})`,
                 captureOutputOptions
             );
         } catch (error) {
@@ -398,41 +398,6 @@ globalThis.qwebrComputeEngine = async function(
 
     return { error: error && !stopped, stopped, ms };
 };
-
-// Function to wrap code for a run. An interrupt then ends it without taking along
-// what it has printed and plotted, and the value tells whether that happened. And
-// R marks in its output where plots, help pages and widgets belong. Inside is the
-// call webR itself makes to print each result.
-function qwebrRunnable(code) {
-    return `(function() {
-      con <- getConnection(sink.number("message"))
-      before <- length(webr::canvas_cache())
-      mark <- function(what, count) {
-        try(cat("\\002qwebr:", what, ":", count, "\\003\\n", sep = "", file = con), silent = TRUE)
-      }
-
-      new_page <- function(...) mark("plot", length(webr::canvas_cache()) - before)
-      for (hook in c("plot.new", "grid.newpage")) setHook(hook, new_page)
-      on.exit(for (hook in c("plot.new", "grid.newpage")) {
-        setHook(hook, Filter(function(f) !identical(f, new_page), getHook(hook)), "replace")
-      })
-
-      shows <- lapply(c(pager = "pager", viewer = "viewer"), function(what) {
-        show <- getOption(what)
-        if (is.function(show)) function(...) { mark(what, 1); show(...) }
-      })
-      shows <- Filter(is.function, shows)
-      old <- options(shows)
-      on.exit(for (what in names(shows)) {
-        if (identical(getOption(what), shows[[what]])) options(old[what])
-      }, add = TRUE)
-
-      tryCatch({
-        withAutoprint(parse(text = ${JSON.stringify(`${code}`)}), local = globalenv(), echo = FALSE, evaluated = TRUE)
-        FALSE
-      }, interrupt = function(cnd) TRUE)
-    })()`;
-}
 
 // Function to use up an interrupt that reached R after the code had ended. R
 // would drop the next thing it is asked to do, and never answer.

@@ -84,7 +84,7 @@ local autoloadRPackages = "true"
 ---@alias IncludeLocation 'in-header'|'before-body'|'after-body'
 
 --- The kind of HTML element that wraps included content
----@alias HtmlTag 'js'|'css'
+---@alias HtmlTag 'js'|'css'|'r'
 
 --- One webR cell, as the page's scripts receive it
 ---@class QwebrCellData
@@ -360,7 +360,9 @@ end
 ---@type table<HtmlTag, { opening: string, closing: string }>
 local htmlTags = {
   js = { opening = "<script type=\"module\">\n", closing = "\n</script>" },
-  css = { opening = "<style type=\"text/css\">\n", closing = "\n</style>" }
+  css = { opening = "<style type=\"text/css\">\n", closing = "\n</style>" },
+  -- Not for the browser to run, but for the page to hand to R
+  r = { opening = "<script type=\"text/x-r\" id=\"qwebr-runtime\">\n", closing = "\n</script>" }
 }
 
 ---- Custom functions to include values into Quarto
@@ -435,6 +437,9 @@ local function ensureWebRSetup()
 
   -- Insert the routine that lets R be interrupted on any host
   includeFileInHTMLTag("in-header", "qwebr-isolation.js", "js")
+
+  -- Insert the R code that the page calls
+  includeFileInHTMLTag("in-header", "qwebr-runtime.R", "r")
 
   -- Insert JS routine to bring webR online
   includeFileInHTMLTag("in-header", "qwebr-document-engine-initialization.js", "js")

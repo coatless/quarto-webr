@@ -14,7 +14,7 @@ describe('restarting R', () => {
   const load = ({ packages = [''], isolationWorker = null } = {}) => {
     instances = []
     messages.length = 0
-    ctx = loadBrowserScript([], '', {
+    ctx = loadBrowserScript([], '<script type="text/x-r" id="qwebr-runtime">runtime</script>', {
       qwebrCustomizedWebROptions: { baseURL: 'https://webr.test/' },
       qwebrPackageRepoURLS: [''],
       qwebrIsolationWorker: isolationWorker,

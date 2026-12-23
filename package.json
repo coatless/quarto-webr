@@ -5,6 +5,7 @@
   "scripts": {
     "test": "npm run test:lua && npm run test:fast",
     "test:lua": "quarto pandoc lua tests/_harness/run-lua-tests.lua",
+    "test:r": "Rscript -e \"testthat::test_dir('tests/_unit/r')\"",
     "test:fast": "vitest run",
     "test:e2e": "playwright test"
   },
