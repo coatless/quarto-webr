@@ -544,6 +544,7 @@ gtag('config', 'G-S8CXP9TZG0', { 'anonymize_ip': true});
   <ul class="collapse">
   <li><a href="#show-startup-message" id="toc-show-startup-message" class="nav-link" data-scroll-target="#show-startup-message"><code>show-startup-message</code></a></li>
   <li><a href="#show-header-message" id="toc-show-header-message" class="nav-link" data-scroll-target="#show-header-message"><code>show-header-message</code></a></li>
+  <li><a href="#cross-origin-isolation" id="toc-cross-origin-isolation" class="nav-link" data-scroll-target="#cross-origin-isolation"><code>cross-origin-isolation</code></a></li>
   <li><a href="#cell-options" id="toc-cell-options" class="nav-link" data-scroll-target="#cell-options"><code>cell-options</code></a></li>
   <li><a href="#repos" id="toc-repos" class="nav-link" data-scroll-target="#repos"><code>repos</code></a></li>
   <li><a href="#packages" id="toc-packages" class="nav-link" data-scroll-target="#packages"><code>packages</code></a></li>
@@ -690,7 +691,7 @@ Note
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>We recommend using the <code>"post-message"</code> channel when <a href="https://pages.github.com/">GitHub Pages</a> or <a href="https://quartopub.com/">Quarto Pub</a> serve the webR-enabled document. Note that this option prevents the interruption of running R code and the use of nested R REPLs (<code>readline()</code>, <code>menu()</code>, <code>browser()</code>, etc.). For more details, please see <a href="./qwebr-communication-channels.html#sec-post-message">Communication Channels</a></p>
+<p>The default suits every host, including <a href="https://pages.github.com/">GitHub Pages</a> and <a href="https://quartopub.com/">Quarto Pub</a>. The <code>"post-message"</code> channel prevents the interruption of running R code and the use of nested R REPLs (<code>readline()</code>, <code>menu()</code>, <code>browser()</code>, etc.), and turns off <a href="#cross-origin-isolation"><code>cross-origin-isolation</code></a>. For more details, please see <a href="./qwebr-communication-channels.html#sec-post-message">Communication Channels</a></p>
 </div>
 </div>
 </section>
@@ -721,6 +722,16 @@ Note
 <li><strong>Default Value</strong>: <code>false</code></li>
 <li><strong>Demo Document</strong>: <a href="./demos/qwebr-setting-options-in-document-yaml.html">Setting Options in Document Header</a></li>
 </ul>
+</section>
+<section id="cross-origin-isolation" class="level3">
+<h3 class="anchored" data-anchor-id="cross-origin-isolation"><code>cross-origin-isolation</code></h3>
+<ul>
+<li><strong>Description</strong>: Lets the Stop button interrupt R and keep your variables. Browsers only allow that on <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/crossOriginIsolated">cross-origin isolated</a> pages, which normally takes two response headers from your host. GitHub Pages and many others can’t send them, so quarto-webr adds them in the reader’s browser instead. Where that isn’t possible, Stop restarts R.</li>
+<li><strong>Default Value</strong>: <code>auto</code></li>
+<li><strong>Possible Values</strong>: <code>auto</code> isolates the page unless that would break something on it. Isolation stops embedded pages such as videos, comments and annotations from loading, so pages that have them are left alone. <code>true</code> isolates the page even then, and <code>false</code> never does.</li>
+</ul>
+<p>Rendering puts a small file, <code>qwebr-isolation-worker.js</code>, at the root of your website, or next to a document that isn’t part of one. Publish it along with your pages. The browser runs it as a service worker that adds the headers to pages with R cells. The first time a reader opens such a page on your site, it reloads once right away.</p>
+<p>Stop still restarts R in Safari, which ignores these headers, in documents with <code>embed-resources: true</code>, on pages opened from disk and on sites that have a service worker of their own. Set <a href="#show-header-message"><code>show-header-message</code></a> to see which case applies to a page.</p>
 </section>
 <section id="cell-options" class="level3">
 <h3 class="anchored" data-anchor-id="cell-options"><code>cell-options</code></h3>
