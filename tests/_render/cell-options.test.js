@@ -80,6 +80,7 @@ describe('cell options: built-in defaults', () => {
       envir: '',
       inherit: 'true',
       exercise: 'false', // derived: nothing on the page is named after it
+      check: 'true',
       warning: 'true',
       message: 'true',
       results: 'markup',

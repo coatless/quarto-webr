@@ -98,4 +98,63 @@ describe('exercises', () => {
     expect(cell.element.querySelector('.qwebr-help')).toBe(null)
     expect(cell.element.querySelectorAll('button')).toHaveLength(2)
   })
+
+  describe('checking the answer', () => {
+    let runs
+    const $ = (selector) => ctx.document.querySelector(selector)
+    const verdict = () => $('.qwebr-verdict')
+
+    const loadCheck = (data) => {
+      ctx = loadBrowserScript(['qwebr-exercises.js'], '<div id="cell"><button class="qwebr-button-run"></button><span></span><div class="qwebr-output-graph-area"></div></div>')
+      runs = []
+      ctx.qwebrExecuteCode = (...args) => runs.push(args)
+      ctx.qwebrEditorInstances = []
+      ctx.qwebrAddCheck($('#cell'), { id: 3, code: 'total', options: { label: 'ex01' }, ...data })
+    }
+    const say = (result) => { ctx.qwebrShowVerdict(3, result); return [verdict().hidden, verdict().dataset.verdict, verdict().textContent] }
+
+    it('has a button next to Run that runs what is in the editor against the solution', () => {
+      loadCheck({ solution: '6' })
+      const check = $('.qwebr-button-run + .qwebr-button-check')
+      expect([check.textContent, check.disabled]).toEqual(['Check', true])
+      check.disabled = false
+      check.click()
+      ctx.qwebrEditorInstances[3] = { getValue: () => 'edited' }
+      check.click()
+      expect(runs).toEqual(['total', 'edited'].map((code) => [code, 3, { label: 'ex01' }, { check: true }]))
+    })
+
+    it('says how it went under the output', () => {
+      loadCheck({ solution: '6' })
+      expect($('.qwebr-output-graph-area').nextElementSibling).toBe(verdict())
+      expect(verdict().hidden).toBe(true)
+      expect(say({ correct: true, message: '' })).toEqual([false, 'correct', 'Correct!'])
+      expect(say({ correct: false, message: "Your code doesn't define `a<b>`." })).toEqual([false, 'wrong', "Not yet. Your code doesn't define a<b>."])
+      expect(verdict().querySelector('code').textContent, 'code looks like code').toBe('a<b>')
+      expect(say({ correct: null, message: 'No idea.' })).toEqual([false, 'unknown', 'No idea.'])
+      expect(say(null)[0]).toBe(true)
+    })
+
+    it('has the words of the author for a common mistake', () => {
+      loadCheck({ solution: '6', mistakes: [{ code: '1', message: 'One.' }, { code: '2', message: 'Use <strong>both</strong> <code>a&lt;b&gt;</code>.' }] })
+      expect(say({ correct: false, message: '', mistake: 1 })).toEqual([false, 'wrong', 'Not yet. Use both a<b>.'])
+      expect(verdict().querySelector('p > strong + strong').textContent).toBe('both')
+    })
+
+    it('tells the author, not the reader, when the solution fails', () => {
+      loadCheck({ solution: 'stop("oops")' })
+      const warnings = []
+      ctx.window.console.warn = (...args) => warnings.push(args.join(' '))
+      expect(say({ correct: null, message: 'No idea.', detail: 'oops' })[2]).toBe('No idea.')
+      expect(warnings).toEqual([expect.stringMatching(/ex01[^]*oops/)])
+    })
+
+    it('is there for a check of the author too, but not without either', () => {
+      loadCheck({ checks: 'result == 6' })
+      expect($('.qwebr-button-check')).not.toBe(null)
+      loadCheck({})
+      expect([$('.qwebr-button-check'), verdict()]).toEqual([null, null])
+      ctx.qwebrShowVerdict(3, null)
+    })
+  })
 })

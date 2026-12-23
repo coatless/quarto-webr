@@ -274,3 +274,27 @@ test('an exercise has hints and a solution, and starts over with every run', asy
     await expect(page.locator('#qwebr-output-code-area-2')).toHaveText('[1] 3 5 8')
   }
 })
+
+test('Check compares an answer with the solution', async ({ page }) => {
+  await page.goto(`${baseURL}/exercise.html`)
+  await expect(page.locator('#qwebr-button-run-1')).toBeEnabled({ timeout: 120000 })
+  await page.locator('#qwebr-button-run-1').click()
+  await expect(page.locator('#qwebr-cell-status-1')).toHaveText(/^Done/)
+  const check = async (id, code, verdict) => {
+    const cell = page.locator(`#qwebr-interactive-area-${id}`)
+    await page.evaluate(([n, text]) => qwebrEditorInstances[n].setValue(text), [id, code])
+    await cell.getByRole('button', { name: 'Check' }).click()
+    await expect(cell.locator('.qwebr-verdict')).toHaveText(verdict)
+  }
+  await check(2, 'prices', 'Not yet. Your answer has 2 values, but it should have 1 value.')
+  await check(2, 'total <- 0; for (p in c(prices, 8)) total <- total + p; plot(prices); total', 'Correct!')
+  await expect(page.locator('#qwebr-interactive-area-2 .qwebr-canvas-image-plot')).toHaveCount(1)
+  await check(2, '0', 'Not yet. That is nothing: add up prices.')
+  await check(5, 'one <- function() { plot(1); 1 }; one()', 'Correct!')
+  await check(8, 'twice <- function(x) x', 'Not yet. Try twice(2).')
+  await check(8, 'twice <- function(x) x + x', 'Correct!')
+  // A solution that takes back what the reader sees would be worse than none.
+  await page.locator('#qwebr-button-run-1').click()
+  await expect(page.locator('#qwebr-output-code-area-1')).toHaveText('')
+  await expect(page.locator('#qwebr-button-check-9')).toHaveCount(0)
+})

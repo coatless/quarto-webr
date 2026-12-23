@@ -11,7 +11,14 @@ const qwebrMarkTitles = {
   running: 'Running',
   queued: 'Queued',
   error: 'Error',
+  wrong: 'Not correct yet',
 };
+
+// Function to say what is left to do in a section, whose mark is a ring until then
+function qwebrWhyUnfinished(marks) {
+  if (!marks.some(Boolean)) return 'Not run yet';
+  return marks.every((mark) => mark === 'unchecked' || mark === 'done') ? 'Not checked yet' : 'Not finished';
+}
 
 // Bootstrap's icons match the other links in the margin, but slides lack them.
 const qwebrMarginIcons = { run: 'bi bi-play', stop: 'bi bi-stop-fill', variables: 'bi bi-table', history: 'bi bi-clock-history', restart: 'bi bi-arrow-clockwise' };
@@ -106,7 +113,7 @@ class QwebrPanel {
     // Setup and output cells run by themselves, so only interactive ones count.
     this.cells = cellDetails
       .filter((cell) => cell.options.context === 'interactive')
-      .map(({ id, code, options }) => ({ id, code, options, result: '', element: document.getElementById(`qwebr-insertion-location-${id}`) }));
+      .map(({ id, code, options, solution, checks }) => ({ id, code, options, checkable: (solution ?? checks) !== undefined, result: '', verdict: null, element: document.getElementById(`qwebr-insertion-location-${id}`) }));
     this.running = null;
     this.queue = [];
     // The cell whose error ended the last Run all.
@@ -200,10 +207,10 @@ class QwebrPanel {
     this.update();
   }
 
-  finished(id, error, ms, stopped = false) {
+  finished(id, error, ms, stopped = false, verdict = null) {
     const cell = this.cells.find((each) => each.id === id);
     const phase = error ? 'error' : stopped ? 'stopped' : 'done';
-    if (cell) cell.result = phase;
+    if (cell) Object.assign(cell, { result: phase, verdict });
     if (this.running === cell) this.running = null;
     qwebrShowCellPhase(id, phase, ms);
     this.update();
@@ -258,6 +265,15 @@ class QwebrPanel {
   phaseOf(cell) {
     if (cell === this.running) return 'running';
     return this.queue.includes(cell) ? 'queued' : cell.result;
+  }
+
+  /** What a cell adds to the mark of its section. */
+  markOf(cell) {
+    const phase = this.phaseOf(cell);
+    if (phase !== 'done' || !cell.checkable) return phase;
+    // That the code of an exercise ran says nothing about the answer.
+    if (!cell.verdict) return 'unchecked';
+    return cell.verdict.correct === false ? 'wrong' : 'done';
   }
 
   update() {
@@ -336,7 +352,7 @@ class QwebrPanel {
     const phases = new Map();
     for (const cell of this.cells) {
       const entry = this.entryFor(cell);
-      if (entry) phases.set(entry, [...(phases.get(entry) || []), this.phaseOf(cell)]);
+      if (entry) phases.set(entry, [...(phases.get(entry) || []), this.markOf(cell)]);
     }
     for (const [entry, mark] of this.marks) {
       if (phases.has(entry)) continue;
@@ -347,7 +363,7 @@ class QwebrPanel {
       const active = Object.keys(qwebrMarkTitles).find((name) => list.includes(name));
       const finished = list.every((each) => each === 'done');
       const phase = active ?? (finished ? 'done' : 'idle');
-      const title = qwebrMarkTitles[active] ?? (finished ? 'Done' : list.some(Boolean) ? 'Not finished' : 'Not run yet');
+      const title = qwebrMarkTitles[active] ?? (finished ? 'Done' : qwebrWhyUnfinished(list));
       let mark = this.marks.get(entry);
       if (!mark) {
         mark = qwebrElement('span', 'qwebr-toc-mark');
@@ -367,4 +383,4 @@ qwebrPanel.mount();
 
 // The compute engine reports every run here.
 globalThis.qwebrCellStarted = (id) => qwebrPanel.started(id);
-globalThis.qwebrCellFinished = (id, error = false, ms = 0, stopped = false) => qwebrPanel.finished(id, error, ms, stopped);
+globalThis.qwebrCellFinished = (id, error = false, ms = 0, stopped = false, verdict = null) => qwebrPanel.finished(id, error, ms, stopped, verdict);

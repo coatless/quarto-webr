@@ -68,6 +68,7 @@ describe('exercises', () => {
     expect(cells.map(({ id, options }) => [id, options.label, options.exercise, options.envir])).toEqual([
       [1, 'unnamed-chunk-1', 'false', ''], [2, 'ex01', 'true', 'ex01'], [3, 'shared', 'true', 'global'], [4, 'other-hint', 'false', ''],
       [5, 'ex02', 'true', 'ex02'], [6, 'plot', 'false', ''], [7, 'plot-hint', 'false', ''],
+      [8, 'ex03', 'true', 'ex03'], [9, 'ex04', 'true', 'ex04'],
     ])
   })
 
@@ -81,10 +82,26 @@ describe('exercises', () => {
       ['ex01', 'hint', '1', 'Hint', undefined],
       ['ex01', 'solution', '', 'Solution', undefined],
       ['ex02', 'solution', '', 'Solution', undefined],
+      ['ex04', 'solution', '', 'Solution', undefined],
     ])
     expect(sources.eq(0).find('code.sourceCode.r').text().trim()).toBe('total <- sum(...)')
     expect(sources.eq(1).find('strong').text()).toBe('function')
     expect(sources.text()).not.toContain('#|')
+  })
+
+  it('hands a check the code of the solution, unless readers are not to check', () => {
+    expect(cells.map(({ solution }) => solution)).toEqual([
+      undefined, 'total <- sum(c(prices, 8))\ntotal', undefined, undefined, 'one <- function() 1\n\none()', undefined, undefined, undefined, undefined,
+    ])
+  })
+
+  it("keeps the author's own check and common mistakes off the page", () => {
+    expect(cells.map(({ checks }) => checks).filter(Boolean)).toEqual(['stopifnot("Try `twice(2)`." = twice(2) == 4)'])
+    expect(cells.map(({ mistakes }) => mistakes).filter(Boolean)).toEqual([[
+      { code: '0', message: 'That is <strong>nothing</strong>: add up <code>prices</code>.' },
+      { code: 'length(prices)', message: 'That is how many there are, not their “sum”.' },
+    ]])
+    expect($('main').text()).not.toMatch(/stopifnot|That is/)
   })
 
   it('leaves names that belong to no exercise as they are', () => {

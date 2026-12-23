@@ -33,6 +33,18 @@ total
 ```
 
 ```{webr-r}
+#| label: ex01-mistake-2
+#| message: "That is how many there are, not their \"sum\"."
+length(prices)
+```
+
+```{webr-r}
+#| label: ex01-mistake-1
+#| message: "That is **nothing**: add up `prices`."
+0
+```
+
+```{webr-r}
 #| label: shared
 #| exercise: true
 #| envir: global
@@ -77,4 +89,25 @@ one()
 ```{webr-r}
 #| label: plot-hint
 "just a cell"
+```
+
+```{webr-r}
+#| label: ex03
+twice <- function(x) x
+```
+
+```{webr-r}
+#| label: ex03-check
+stopifnot("Try `twice(2)`." = twice(2) == 4)
+```
+
+```{webr-r}
+#| label: ex04
+#| check: false
+1
+```
+
+```{webr-r}
+#| label: ex04-solution
+2
 ```

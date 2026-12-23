@@ -238,6 +238,22 @@ describe('the R panel', () => {
     await settle()
   })
 
+  it('an exercise with a Check button is done once its answer is right', () => {
+    load(PAGE, { qwebrCellDetails: [{ ...cell(1), solution: '6' }, cell(2)] })
+    const after = (id, ...verdict) => {
+      ctx.qwebrCellStarted(id)
+      ctx.qwebrCellFinished(id, false, 0, false, ...verdict)
+      const { dataset, title } = $('#TOC .qwebr-toc-mark')
+      return [dataset.phase, title]
+    }
+    expect(after(1)).toEqual(['idle', 'Not finished'])
+    expect(after(2)).toEqual(['idle', 'Not checked yet'])
+    expect(after(1, { correct: false })).toEqual(['wrong', 'Not correct yet'])
+    expect(after(1), 'running it says nothing about the answer').toEqual(['idle', 'Not checked yet'])
+    expect(after(1, { correct: true })).toEqual(['done', 'Done'])
+    expect(after(1, { correct: null }), 'nobody can tell').toEqual(['done', 'Done'])
+  })
+
   it('Restart waits until R is ready, and clears the marks of what R forgets', () => {
     load()
     fakeEngine()
