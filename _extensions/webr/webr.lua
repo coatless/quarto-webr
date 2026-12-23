@@ -676,10 +676,28 @@ local function stitchDocument(doc)
   end
 
   -- Hand each exercise what it starts from, and what its answer is checked with
+  local starts, problems = {}, {}
+  for _, cell in ipairs(qwebrCapturedCodeBlocks) do
+    local label, exercise = cell.options["label"], cell.options["exercise"] == "true"
+    starts[label] = starts[label] or {
+      code = cell.code,
+      exercise = exercise,
+      setup = exercise and setups[label] or nil,
+      solution = solutions[label],
+      buildsOn = exercise and cell.options["builds-on"] or nil,
+    }
+  end
   for _, cell in ipairs(qwebrCapturedCodeBlocks) do
     local options = cell.options
-    local setup = options["exercise"] == "true" and setups[options["label"]]
-    if setup then cell.setup = { { label = options["label"] .. "-setup", code = setup } } end
+    if options["exercise"] == "true" then
+      local pieces, problem = utils.startOf(options["label"], starts)
+      if #pieces > 0 then cell.setup = pieces end
+      -- Every exercise further down the chain has the same one.
+      if problem and not problems[problem] then
+        quarto.log.warning(problem)
+        problems[problem] = true
+      end
+    end
     if options["exercise"] == "true" and options["check"] ~= "false" then
       cell.checks = checks[options["label"]]
       if not cell.checks then cell.solution = solutions[options["label"]] end

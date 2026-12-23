@@ -81,6 +81,7 @@ describe('cell options: built-in defaults', () => {
       inherit: 'true',
       exercise: 'false', // derived: nothing on the page is named after it
       check: 'true',
+      'builds-on': '',
       warning: 'true',
       message: 'true',
       results: 'markup',
