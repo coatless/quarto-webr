@@ -422,15 +422,35 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   flex-direction: column;
 }
 
+.qwebr-dialog:focus {
+  outline: none;
+}
+
 .qwebr-dialog::backdrop {
   background-color: rgba(0, 0, 0, 0.45);
 }
 
-.qwebr-dialog h2 {
-  margin: 0;
+.qwebr-dialog > header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.35rem;
   padding: 1rem 1.25rem;
-  font-size: 1.2rem;
   border-bottom: 1px solid var(--qwebr-border);
+}
+
+/* The button comes on top of the space that is there without one. */
+.qwebr-dialog > header .qwebr-button {
+  margin: -0.4rem 0 -0.4rem -0.6rem;
+}
+
+.qwebr-dialog h2 {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  font-size: 1.2rem;
+  overflow-wrap: anywhere;
+  border: none;
 }
 
 .qwebr-dialog h2 small {
@@ -442,6 +462,8 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
 
 .qwebr-dialog-actions {
   display: flex;
+  flex: none;
+  align-items: center;
   justify-content: flex-end;
   gap: 0.5rem;
   padding: 0.75rem 1.25rem;
@@ -611,6 +633,213 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   cursor: default;
 }
 
+/* The variables window */
+
+.qwebr-variables-list {
+  /* In line with the title above and the buttons below. */
+  --qwebr-list-left: 1.25rem;
+  --qwebr-list-right: 1.25rem;
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  font-size: 0.875rem;
+}
+
+.qwebr-variables-list:focus-visible {
+  outline: 2px solid var(--qwebr-focus);
+  outline-offset: -2px;
+}
+
+.qwebr-variables-list p {
+  min-height: 1.5em;
+  margin: 0;
+  padding: 1rem var(--qwebr-list-right) 1rem var(--qwebr-list-left);
+  color: var(--qwebr-muted);
+}
+
+.qwebr-variables-table {
+  width: 100%;
+  margin: 0;
+  color: inherit;
+  font-size: inherit;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.qwebr-variables-list .qwebr-variables-table :is(th, td) {
+  padding: 0.3rem 0.4rem;
+  overflow: hidden;
+  font-weight: 400;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: none;
+  border-bottom: 1px solid var(--qwebr-border);
+}
+
+.qwebr-variables-table col:first-child {
+  width: 32%;
+}
+
+.qwebr-variables-table col:nth-child(2) {
+  width: 23%;
+}
+
+.qwebr-variables-table tr:last-child > :is(td, th[scope="row"]) {
+  border-bottom: none;
+}
+
+.qwebr-variables-table thead th,
+.qwebr-variables-table td:nth-child(2) {
+  color: var(--qwebr-muted);
+}
+
+.qwebr-variables-table :is(th[scope="row"], td:last-child) {
+  font-family: var(--bs-font-monospace, var(--r-code-font, monospace));
+}
+
+.qwebr-variables-table th[scope="rowgroup"] {
+  width: auto;
+  padding-top: 0.5rem;
+  font-weight: 600;
+  background-color: var(--qwebr-header-bg);
+}
+
+.qwebr-variables-list :is(th, td):first-child {
+  padding-left: var(--qwebr-list-left);
+}
+
+.qwebr-variables-list :is(th, td):last-child {
+  padding-right: var(--qwebr-list-right);
+}
+
+/* Tables open in the place of the list. */
+.qwebr-variables-link {
+  cursor: pointer;
+}
+
+.qwebr-variables-link:hover {
+  background-color: var(--qwebr-header-bg);
+}
+
+.qwebr-variables-list button {
+  max-width: 100%;
+  padding: 0;
+  overflow: hidden;
+  color: var(--bs-link-color, var(--r-link-color, #0d6efd));
+  font: inherit;
+  text-overflow: ellipsis;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.qwebr-variables-link:hover button,
+.qwebr-variables-list button:hover {
+  text-decoration: underline;
+}
+
+.qwebr-variables-list button:focus-visible {
+  outline: 2px solid var(--qwebr-focus);
+  outline-offset: -2px;
+}
+
+/* Next to the button that closes the window. */
+.qwebr-table-pages {
+  display: flex;
+  align-items: center;
+  margin-right: auto;
+  color: var(--qwebr-muted);
+  font-size: 0.875rem;
+}
+
+.qwebr-table-position {
+  margin-right: 0.25rem;
+}
+
+/* What the last run created or changed. */
+.qwebr-changed {
+  animation: qwebr-changed 2s ease-out;
+}
+
+@keyframes qwebr-changed {
+  from {
+    background-color: var(--qwebr-highlight-line);
+  }
+}
+
+/* One that was opened from the list of variables keeps its titles in view, which
+   needs borders of their own. */
+.qwebr-table table {
+  width: 100%;
+  margin: 0;
+  color: inherit;
+  font-size: 0.915em;
+  font-variant-numeric: tabular-nums;
+  border: none;
+  border-spacing: 0;
+  border-collapse: separate;
+}
+
+.qwebr-variables-list .qwebr-table :is(th, td) {
+  padding: 0.25rem 0.6rem;
+  text-align: right;
+  white-space: nowrap;
+  border: none;
+  border-bottom: 1px solid var(--qwebr-border);
+}
+
+/* Takes up the room that a narrow table leaves, to keep its columns together. */
+.qwebr-table tr::after {
+  display: table-cell;
+  width: 100%;
+  border-bottom: 1px solid var(--qwebr-border);
+  content: "";
+}
+
+.qwebr-table thead tr::after {
+  background-color: var(--qwebr-header-bg);
+}
+
+.qwebr-variables-list .qwebr-table tbody tr:last-child > *,
+.qwebr-table tbody tr:last-child::after {
+  border-bottom: none;
+}
+
+.qwebr-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.qwebr-table thead th {
+  vertical-align: bottom;
+  background-color: var(--qwebr-header-bg);
+}
+
+.qwebr-table thead small {
+  display: block;
+  color: var(--qwebr-muted);
+  font-size: 0.875em;
+  font-weight: 400;
+}
+
+.qwebr-table tbody th {
+  color: var(--qwebr-muted);
+  font-weight: 400;
+}
+
+.qwebr-table-labeled th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+
+.qwebr-table-labeled tbody th {
+  background-color: var(--bs-body-bg, #ffffff);
+}
+
 /* The R links in the margin. Quarto and the theme style the heading and the
    links, as they do for "Edit this page". The rest is what they don't know
    about. */
@@ -738,7 +967,8 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
 
 @media (prefers-reduced-motion: reduce) {
   .qwebr-mark,
-  .qwebr-toc-mark {
+  .qwebr-toc-mark,
+  .qwebr-changed {
     animation: none !important;
   }
 

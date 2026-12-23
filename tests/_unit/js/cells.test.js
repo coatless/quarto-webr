@@ -10,7 +10,7 @@ describe('R cells', () => {
   const wait = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms))
 
   const load = (options = {}) => {
-    const scripts = ['qwebr-document-status.js', 'qwebr-document-history.js', 'qwebr-cell-elements.js', 'qwebr-document-panel.js', 'qwebr-compute-engine.js']
+    const scripts = ['qwebr-document-status.js', 'qwebr-document-dialog.js', 'qwebr-document-variables.js', 'qwebr-document-history.js', 'qwebr-cell-elements.js', 'qwebr-document-panel.js', 'qwebr-compute-engine.js']
     const cell = { id: 1, code: 'x', options: { ...OPTIONS, ...options } }
     ctx = loadBrowserScript(scripts, '<header id="title-block-header"></header><main id="quarto-document-content"><div id="qwebr-insertion-location-1"></div></main>', {
       OffscreenCanvas: class {},

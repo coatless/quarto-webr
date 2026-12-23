@@ -1,0 +1,21 @@
+---
+title: Variables
+format: html
+engine: markdown
+filters:
+  - webr
+---
+
+```{webr-r}
+#| label: make
+cars <- mtcars[rep(1:32, 8), 1:3]
+fit <- lm(mpg ~ cyl, data = cars)
+greet <- function(name, loud = FALSE) paste("Hi", name)
+prices <- c(3, 5.25, 8)
+```
+
+```{webr-r}
+#| label: change
+prices <- prices * 2
+cars <- cars[1:2, ]
+```

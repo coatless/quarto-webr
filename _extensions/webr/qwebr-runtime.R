@@ -53,5 +53,160 @@ attach(list(.qwebr = local({
     }, interrupt = function(cnd) TRUE))
   }
 
+  # Variables ----------------------------------------------------------------
+
+  # How many values the list shows of a variable, and how much of their text
+  most_values <- 6
+  most_text <- 80
+  most_width <- 120
+
+  # Function to put text on one line of at most `width` characters
+  shorten <- function(text, width) {
+    text <- gsub("[[:space:]]+", " ", paste(text, collapse = " "))
+    if (nchar(text) > width) paste0(substr(text, 1, width - 3), "...") else text
+  }
+
+  # Function to name the type of a value
+  type_of <- function(value) {
+    type <- class(value)[1]
+    if (type == "tbl_df") "tibble" else type
+  }
+
+  # Function to tell values that are worth listing one by one
+  is_plain <- function(value) {
+    is.atomic(value) || inherits(value, "POSIXt") || (is.list(value) && !is.object(value))
+  }
+
+  # Function to show the elements of a vector or list, each as short text
+  show_each <- function(value) {
+    if (is.factor(value)) return(as.character(value))
+    vapply(seq_along(value), function(i) {
+      if (is.list(value) && !inherits(value, "POSIXt")) return(show_nested(value[[i]]))
+      one <- value[i]
+      if (!is.character(one) || is.object(one) || is.na(one)) return(format(one)[1])
+      if (nchar(one) >= most_text) one <- paste0(substr(one, 1, most_text - 4), "...")
+      encodeString(one, quote = "\"")
+    }, "")
+  }
+
+  # Function to show a value inside a list. Large ones only say what they are.
+  show_nested <- function(value) {
+    if (is.null(value)) return("NULL")
+    few <- is.atomic(value) && is.null(dim(value)) && length(value) %in% 1:3
+    if (!few) return(paste0("<", type_of(value), ">"))
+    shown <- show_each(value)
+    if (length(shown) == 1) shown else paste0("c(", paste(shown, collapse = ", "), ")")
+  }
+
+  # Function to show a vector or list by its first elements
+  show_values <- function(value) {
+    count <- length(value)
+    if (is.null(value)) return("")
+    if (!count) return("empty")
+    first <- value[seq_len(min(count, most_values))]
+    shown <- show_each(first)
+    named <- !is.null(names(first)) & nzchar(as.character(names(first)))
+    if (length(named)) shown <- paste0(ifelse(named, paste(names(first), "= "), ""), shown)
+    text <- paste(shown, collapse = ", ")
+    if (count <= most_values) return(text)
+    paste0(count, if (is.list(value)) " items: " else " values: ", text, ", ...")
+  }
+
+  # Function to show the size of a table, matrix or array
+  show_size <- function(size) {
+    if (length(size) != 2) return(paste(size, collapse = " \u00d7 "))
+    paste(size, paste0(c("row", "column"), ifelse(size == 1, "", "s")), collapse = " \u00d7 ")
+  }
+
+  # Function to show with which arguments to call a function
+  show_arguments <- function(f) {
+    lines <- deparse(args(f))
+    sub("^function ", "", trimws(shorten(lines[-length(lines)], Inf)))
+  }
+
+  # Function to show a value of any kind on one line
+  show_value <- function(value) {
+    if (is.function(value)) return(show_arguments(value))
+    if (is.language(value)) return(deparse(value))
+    if (length(dim(value)) > 1) return(show_size(dim(value)))
+    if (is_plain(value)) return(show_values(value))
+    # Most models keep the call that made them.
+    call <- if (is.list(value)) unclass(value)[["call"]]
+    if (is.call(call)) deparse(call) else ""
+  }
+
+  # Function to describe a value by its type and a short version of it
+  describe <- function(value) {
+    text <- tryCatch(show_value(value), error = function(cnd) "")
+    c(type = type_of(value), value = shorten(text, most_width))
+  }
+
+  # Function to list what the cells have defined. For each variable there are
+  # its name, type and value, and "table" if the page can open it.
+  variables <- function() {
+    env <- globalenv()
+    names <- ls(env)
+    names <- names[order(tolower(names), names)]
+    as.character(unlist(lapply(names, function(name) {
+      # Looking at one of these would run code.
+      if (bindingIsActive(as.name(name), env)) return(c(name, "active binding", "", ""))
+      tryCatch(suppressWarnings({
+        value <- get(name, env)
+        c(name, describe(value), if (is_table(value)) "table" else "")
+      }), error = function(cnd) c(name, "", "", ""))
+    })))
+  }
+
+  # Tables -------------------------------------------------------------------
+
+  # How much of a table the page gets at a time
+  table_rows <- 100
+  table_columns <- 100
+  table_text <- 200
+
+  # Function to tell which values the page can show as a table
+  is_table <- function(value) is.data.frame(value) || (is.matrix(value) && !is.list(value))
+
+  # Function to show the cells of a column as text, numbers with the same decimals
+  show_column <- function(column) {
+    text <- if (is.list(column)) {
+      vapply(column, show_nested, "")
+    } else if (is.character(column) || is.factor(column)) {
+      as.character(column)
+    } else {
+      trimws(format(column))
+    }
+    text <- ifelse(is.na(text), "NA", text)
+    ifelse(nchar(text) > table_text, paste0(substr(text, 1, table_text - 3), "..."), text)
+  }
+
+  # Function to get the part of a table that has the row `start`, counted from 0.
+  # First come its type, size, rows, columns, first row, and how many rows and
+  # columns follow. Then the names and types of these columns, the names of the
+  # rows and the cells, column by column. Nothing if the table is gone.
+  table_part <- function(name, start = 0) {
+    env <- globalenv()
+    value <- if (name %in% ls(env, all.names = TRUE) && !bindingIsActive(as.name(name), env)) get(name, env)
+    if (!is_table(value)) return(character())
+
+    size <- dim(value)
+    start <- min(max(start, 0), max(size[1] - 1, 0)) %/% table_rows * table_rows
+    rows <- start + seq_len(min(table_rows, size[1] - start))
+    # By column, as each kind of data frame has its own idea of `[`
+    columns <- lapply(seq_len(min(table_columns, size[2])), function(i) {
+      column <- if (is.data.frame(value)) .subset2(value, i) else value[, i]
+      if (length(dim(column)) > 1) rep(list(column), length(rows)) else column[rows]
+    })
+    names <- colnames(value)[seq_along(columns)]
+    if (is.null(names)) names <- as.character(seq_along(columns))
+    labels <- if (is.data.frame(value)) row.names(value) else rownames(value)
+    labels <- if (is.null(labels)) as.character(rows) else labels[rows]
+
+    as.character(c(
+      type_of(value), show_size(size), size, start, length(rows), length(columns),
+      names, vapply(columns, type_of, ""), labels, unlist(lapply(columns, show_column))
+    ))
+  }
+
   environment()
 }, envir = new.env(parent = baseenv()))), name = "tools:quarto-webr", warn.conflicts = FALSE)

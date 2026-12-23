@@ -10,6 +10,7 @@ test.beforeAll(async () => {
   renderFixture('basic-cell')
   renderFixture('run-all')
   renderFixture('output-order')
+  renderFixture('variables')
   renderFixture('slides', 'revealjs')
   renderFixture('dashboard', 'dashboard')
   const started = await startServer(path.resolve('tests/_fixtures'))
@@ -184,4 +185,35 @@ test('a stuck download of webR is started again', async ({ browser }) => {
   await page.locator('#qwebr-button-run-1').click()
   await expect(page.locator('#qwebr-output-code-area-1')).toContainText('[1] 2')
   await page.close()
+})
+
+test('the variables follow the cells, and data frames open', async ({ page }) => {
+  await page.goto(`${baseURL}/variables.html`)
+  const run = async (id) => {
+    await page.locator(`#qwebr-button-run-${id}`).click()
+    await expect(page.locator(`#qwebr-cell-status-${id}`)).toHaveText(/^Done/)
+  }
+  await expect(page.locator('#qwebr-button-run-1')).toBeEnabled({ timeout: 120000 })
+  await run(1)
+  await page.getByRole('button', { name: 'View variables' }).click()
+  const dialog = page.getByRole('dialog', { name: 'R variables' })
+  const rows = dialog.locator('tbody tr')
+  await expect(rows).toHaveText([
+    /^carsdata\.frame256 rows × 3 columns$/, /^fitlmlm\(formula = mpg ~ cyl, data = cars\)$/, /^greetfunction\(name, loud = FALSE\)$/, /^pricesnumeric3, 5\.25, 8$/,
+  ])
+
+  await dialog.getByRole('button', { name: 'View cars' }).click()
+  const table = page.getByRole('dialog', { name: /^cars data\.frame, 256 rows/ })
+  await expect(table.locator('thead th')).toHaveText(['', 'mpgnumeric', 'cylnumeric', 'dispnumeric'])
+  await expect(table.locator('tbody tr').first()).toHaveText('Mazda RX421.06160.0')
+  await table.getByRole('button', { name: 'Next rows' }).click()
+  await expect(table.locator('.qwebr-table-position')).toHaveText('Rows 101 to 200 of 256')
+
+  // The page behind the window still works, here through its own code.
+  await page.evaluate(() => document.querySelector('#qwebr-button-run-2').click())
+  await expect(page.locator('.qwebr-dialog h2')).toHaveText('cars data.frame, 2 rows × 3 columns')
+  await page.keyboard.press('Escape')
+  await expect(rows.last()).toHaveText('pricesnumeric6, 10.5, 16')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.qwebr-dialog')).toHaveCount(0)
 })

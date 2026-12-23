@@ -14,7 +14,7 @@ describe('what R is doing, on slides', () => {
   const hint = () => toast().querySelector('.qwebr-toast-hint')
 
   const load = (body = DECK, globals = {}) => {
-    ctx = loadBrowserScript(['qwebr-document-status.js', 'qwebr-document-history.js', 'qwebr-document-panel.js'], body, {
+    ctx = loadBrowserScript(['qwebr-document-status.js', 'qwebr-document-dialog.js', 'qwebr-document-variables.js', 'qwebr-document-history.js', 'qwebr-document-panel.js'], body, {
       OffscreenCanvas: class {},
       qwebrShowStartupMessage: null,
       qwebrShowHeaderMessage: false,
@@ -85,7 +85,7 @@ describe('what R is doing, on slides', () => {
   it('says where the tools are, and opens the menu there', () => {
     const openPanel = vi.fn()
     load(DECK, { Reveal: { isReady: () => true, getPlugin: () => ({ openPanel }) } })
-    expect(hint().textContent).toBe('Find history and restart in the menu under Tools.')
+    expect(hint().textContent).toBe('Find variables, history and restart in the menu under Tools.')
     hint().querySelector('button').click()
     expect(openPanel).toHaveBeenCalledWith(null, 'Custom0')
     expect(toast().hidden).toBe(true)

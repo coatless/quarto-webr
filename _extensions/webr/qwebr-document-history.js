@@ -202,7 +202,7 @@ function qwebrEntryElement(entry) {
         const link = qwebrElement('a', '', qwebrCellName(label));
         link.href = `#${target}`;
         link.title = 'Go to this cell';
-        link.addEventListener('click', () => qwebrCloseHistory());
+        link.addEventListener('click', () => qwebrHistoryDialog.close());
         name.append(link);
     } else {
         name.append(qwebrCellName(label));
@@ -226,68 +226,38 @@ function qwebrShowEntry(entry) {
     // Keep following the latest run, unless the reader has scrolled up.
     if (atEnd) list.scrollTop = list.scrollHeight;
     const count = qwebrRCommandHistory.filter(({ restart }) => !restart).length;
-    document.getElementById('qwebr-history-dialog-title')
-        .replaceChildren('R history ', qwebrElement('small', '', count === 1 ? '1 run' : `${count} runs`));
+    qwebrHistoryDialog.heading.replaceChildren('R history ', qwebrElement('small', '', count === 1 ? '1 run' : `${count} runs`));
 }
 
-function qwebrCloseHistory() {
-    const dialog = document.getElementById('qwebr-history-dialog');
-    if (typeof dialog.close === 'function') dialog.close();
-    else dialog.removeAttribute('open');
-}
-
-// Function to create a button for the bottom of the window
-function qwebrHistoryButton(className, text, onClick) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = `btn ${className}`;
-    button.textContent = text;
-    button.addEventListener('click', onClick);
-    return button;
-}
+// The window, from the first time it opens
+let qwebrHistoryDialog = null;
 
 // Function to open the window with everything that has run so far
 globalThis.qwebrOpenHistory = function() {
-    let dialog = document.getElementById('qwebr-history-dialog');
-    if (!dialog) {
-        dialog = document.createElement('dialog');
-        dialog.id = 'qwebr-history-dialog';
-        dialog.className = 'qwebr-dialog';
-        dialog.setAttribute('aria-labelledby', 'qwebr-history-dialog-title');
-        document.body.appendChild(dialog);
-    }
-
-    const heading = document.createElement('h2');
-    heading.id = 'qwebr-history-dialog-title';
+    qwebrHistoryDialog ??= new QwebrDialog('qwebr-history-dialog', 'R history');
+    const { element, header, actions, closer, heading } = qwebrHistoryDialog;
     heading.textContent = 'R history';
 
-    const list = document.createElement('div');
-    list.className = 'qwebr-history-list';
+    const list = qwebrElement('div', 'qwebr-history-list');
     if (qwebrRCommandHistory.length) {
         // Lets keyboard users scroll it.
         list.tabIndex = 0;
         list.setAttribute('role', 'region');
         list.setAttribute('aria-labelledby', heading.id);
     } else {
-        const empty = document.createElement('p');
-        empty.textContent = 'No code has been run yet.';
-        list.append(empty);
+        list.append(qwebrElement('p', '', 'No code has been run yet.'));
     }
 
-    const actions = document.createElement('div');
-    actions.className = 'qwebr-dialog-actions';
-    const download = qwebrHistoryButton('btn-primary', 'Download .R', downloadRHistory);
+    const download = qwebrElement('button', 'btn btn-primary', 'Download .R');
+    download.type = 'button';
+    download.addEventListener('click', downloadRHistory);
     download.disabled = !qwebrRCommandHistory.length;
-    const close = qwebrHistoryButton('btn-secondary', 'Close', qwebrCloseHistory);
-    // Otherwise the list, which comes first, opens with a focus ring.
-    close.autofocus = true;
-    actions.append(download, close);
+    actions.replaceChildren(download, closer);
 
-    dialog.replaceChildren(heading, list, actions);
+    element.replaceChildren(header, list, actions);
     qwebrHistoryList = list;
     qwebrRCommandHistory.forEach(qwebrShowEntry);
-    if (typeof dialog.showModal === 'function') dialog.showModal();
-    else dialog.setAttribute('open', '');
+    qwebrHistoryDialog.open();
     // The latest run is what people usually come for.
     list.scrollTop = list.scrollHeight;
 }

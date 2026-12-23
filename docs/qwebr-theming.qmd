@@ -33,12 +33,14 @@ Let's turn our attention to the document's header. On narrow screens, the webR i
 
 The right margin holds links that act on the whole page. Your theme styles them like Quarto's other links.
 
-- **R Links**: The heading with the status dot, "Run all cells" and "View history".
+- **R Links**: The heading with the status dot, "Run all cells", "View variables" and "View history".
   - `class`: `.qwebr-panel`
 - **Section Marks**: These show in the table of contents whether a section's cells are yet to run, running, done or ended with an error.
   - `class`: `.qwebr-toc-mark`
 - **History Window**: The code that has run so far.
   - `id`: `#qwebr-history-dialog`
+- **Variables Window**: What the code has defined, or the rows of one data frame.
+  - `id`: `#qwebr-variables`
 
 With this in mind, we next focus on improving how content is being displayed through **code cells**. There are two primary context types where code content is displayed to users:
 
