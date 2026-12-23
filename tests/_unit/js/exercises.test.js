@@ -105,7 +105,7 @@ describe('exercises', () => {
     const verdict = () => $('.qwebr-verdict')
 
     const loadCheck = (data) => {
-      ctx = loadBrowserScript(['qwebr-exercises.js'], '<div id="cell"><button class="qwebr-button-run"></button><span></span><div class="qwebr-output-graph-area"></div></div>')
+      ctx = loadBrowserScript(['qwebr-cell-elements.js', 'qwebr-exercises.js'], '<div id="cell"><button class="qwebr-button-run"></button><span></span><div class="qwebr-output-graph-area"></div></div>')
       runs = []
       ctx.qwebrExecuteCode = (...args) => runs.push(args)
       ctx.qwebrEditorInstances = []

@@ -24,7 +24,7 @@ globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
   let editor;
   require(['vs/editor/editor.main'], function () {
     editor = monaco.editor.create(editorDiv, {
-      value: initialCode,
+      value: qwebrCodeOf(cellData),
       language: 'r',
       theme: qwebrMonacoTheme(),
       automaticLayout: true,           // Works wonderfully with RevealJS
@@ -217,15 +217,11 @@ globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
     editor.onDidLayoutChange(updateGutter);
     updateGutter();
 
-    // Offer to reset the code once there is something to go back to. Running
-    // the last line adds an empty one below it, which is not an edit.
-    const originalCode = initialCode.replace(/\r\n/g, '\n').trimEnd();
-    editor.onDidChangeModelContent(() => {
-      resetButton.hidden = editor.getValue().trimEnd() === originalCode;
-    });
-
     // Store the editor instance in the global dictionary
     qwebrEditorInstances[editor.__qwebrCounter] = editor;
+
+    // Offer to reset the code once there is something to go back to, and keep edits
+    editor.onDidChangeModelContent(() => qwebrFollowEdits(cellData));
 
   });
 

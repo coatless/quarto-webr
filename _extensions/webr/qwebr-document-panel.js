@@ -257,10 +257,9 @@ class QwebrPanel {
     for (const cell of this.queue) qwebrShowCellPhase(cell.id, 'queued');
     while (this.queue.length) {
       const cell = this.queue.shift();
-      const editor = globalThis.qwebrEditorInstances?.[cell.id];
       let error = true, stopped = false;
       try {
-        ({ error, stopped } = await qwebrExecuteCode(editor ? editor.getValue() : cell.code, cell.id, cell.options));
+        ({ error, stopped } = await qwebrExecuteCode(qwebrCodeOf(cell), cell.id, cell.options));
       } finally {
         // Also when webR itself fails, which throws.
         if (error || stopped) {

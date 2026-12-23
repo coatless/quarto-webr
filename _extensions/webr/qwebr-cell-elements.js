@@ -175,6 +175,65 @@ function qwebrToolbarButton(name, qwebrCounter, title, ...contents) {
   return button;
 }
 
+// What a cell says as long as it shows what its reader wrote on an earlier visit
+const qwebrRestoredNote = 'Showing your saved edits';
+
+// Function to get the place where a reader's browser keeps their edits to a cell, by
+// page and label
+function qwebrSavedEditKey({ id, options }) {
+  const page = location.pathname.replace(/\/index\.html$/, '/');
+  return `quarto-webr:${page}:${options.label || `cell-${id}`}`;
+}
+
+// Function to tell whether the reader's edits to a cell are kept
+function qwebrSavesEdits({ options }) {
+  return options.context === EvalTypes.Interactive && options['save-edits'] !== 'false' && String(options['read-only']) !== 'true';
+}
+
+// Function to compare code. Running the last line adds an empty one below it, which is
+// not an edit.
+function qwebrIsSameCode(one, other) {
+  const plain = (code) => code.replace(/\r\n/g, '\n').trimEnd();
+  return plain(one) === plain(other);
+}
+
+// Function to get the edits that the reader's browser has kept, or null. The author's
+// code is kept along with them: once that changes, the edits don't fit anymore.
+function qwebrSavedEdit(cellData) {
+  if (!qwebrSavesEdits(cellData)) return null;
+  try {
+    const saved = JSON.parse(localStorage.getItem(qwebrSavedEditKey(cellData)));
+    return saved && saved.original === cellData.code && typeof saved.code === 'string' ? saved.code : null;
+  } catch {
+    return null;
+  }
+}
+
+// Function to get the code that a cell shows
+globalThis.qwebrCodeOf = function(cellData) {
+  const editor = globalThis.qwebrEditorInstances?.[cellData.id];
+  return editor ? editor.getValue() : qwebrSavedEdit(cellData) ?? cellData.code;
+}
+
+// Function to keep track of what the reader makes of a cell's code: whether there is
+// something to go back to, and what to show on the next visit
+globalThis.qwebrFollowEdits = function(cellData) {
+  const cell = document.getElementById(`qwebr-interactive-area-${cellData.id}`);
+  const status = cell.querySelector('.qwebr-cell-status');
+  const code = qwebrCodeOf(cellData);
+  const original = qwebrIsSameCode(code, cellData.code);
+  cell.querySelector('.qwebr-button-reset').hidden = original;
+  if (original && status.textContent === qwebrRestoredNote) status.textContent = '';
+  if (!qwebrSavesEdits(cellData)) return;
+  try {
+    const key = qwebrSavedEditKey(cellData);
+    if (original) localStorage.removeItem(key);
+    else localStorage.setItem(key, JSON.stringify({ original: cellData.code, code }));
+  } catch {
+    // Browsers can block or fill up their storage. Then there is nothing next time.
+  }
+}
+
 // Function to get the code that an exercise starts from, which runs out of sight
 globalThis.qwebrSetupOf = function(id) {
   const cell = qwebrCellDetails.find((each) => each.id === id);
@@ -231,6 +290,11 @@ globalThis.qwebrCreateHTMLElement = function (
     default: 
       qwebrElement = document.createElement('div');
       qwebrElement.textContent = 'Error creating `quarto-webr` element';
+  }
+
+  if (qwebrSavedEdit(cellData) !== null) {
+    qwebrElement.querySelector('.qwebr-cell-status').textContent = qwebrRestoredNote;
+    qwebrElement.querySelector('.qwebr-button-reset').hidden = false;
   }
 
   // Insert the dynamically generated object at the document location.

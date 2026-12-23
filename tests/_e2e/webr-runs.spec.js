@@ -275,6 +275,26 @@ test('an exercise has hints and a solution, and starts over with every run', asy
   }
 })
 
+test('edits survive a reload until Reset', async ({ page }) => {
+  const cell = page.locator('#qwebr-interactive-area-1')
+  const visit = async () => {
+    await page.goto(`${baseURL}/exercise.html`)
+    await expect(cell.locator('.view-line').first()).toBeVisible()
+  }
+  await visit()
+  await cell.locator('.view-line').first().click()
+  await page.keyboard.press('ControlOrMeta+A')
+  await page.keyboard.type('prices <- 40')
+  await visit()
+  await expect(cell.locator('.qwebr-cell-status')).toHaveText('Showing your saved edits')
+  await expect(cell.locator('.view-line')).toHaveText('prices <- 40')
+  await cell.getByRole('button', { name: 'Reset code' }).click()
+  await expect(cell.locator('.qwebr-cell-status')).toHaveText('')
+  await visit()
+  await expect(cell.locator('.view-line').first()).not.toHaveText('prices <- 40')
+  await expect(cell.getByRole('button', { name: 'Reset code' })).toBeHidden()
+})
+
 test('Check compares an answer with the solution', async ({ page }) => {
   await page.goto(`${baseURL}/exercise.html`)
   await expect(page.locator('#qwebr-button-run-1')).toBeEnabled({ timeout: 120000 })
