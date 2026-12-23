@@ -61,13 +61,15 @@ attach(list(.qwebr = local({
   # Cells --------------------------------------------------------------------
 
   # Function to do what R does at its prompt: evaluate each expression in turn and
-  # print what it gives, unless that is invisible or nothing is to `show`
+  # print what it gives, unless that is invisible or nothing is to `show`. Returns
+  # the last value and whether it is visible.
   evaluate <- function(exprs, envir, inherit = TRUE, show = TRUE) {
+    shown <- list(value = NULL, visible = FALSE)
     # The name `ei` shows in warnings, where readers of R's own know it from.
     for (ei in exprs) {
       # Packages are attached right behind the shared variables. So what comes
       # next to an environment that can't see those may change on the way.
-      if (!identical(envir, globalenv())) {
+      if (!identical(envir, globalenv()) && !is.na(inherit)) {
         parent.env(envir) <- if (inherit) globalenv() else parent.env(globalenv())
       }
       shown <- withVisible(eval(ei, envir))
@@ -76,19 +78,22 @@ attach(list(.qwebr = local({
       call <- if (isS4(shown$value)) quote(methods::show(value)) else quote(base::print(value))
       eval(call, list(value = shown$value), envir)
     }
+    invisible(shown)
   }
 
   # Function to run the code of a setup cell
   set_up <- function(code, envir = "", inherit = TRUE) {
     evaluate(parse(text = code), environment_for(envir), inherit, show = FALSE)
+    invisible()
   }
 
   # Function to run the code of a cell and tell whether it was interrupted. That
   # way, an interrupt doesn't take along what the code has printed and plotted.
   # An environment of its own reads the shared one, unless it doesn't `inherit`.
-  run <- function(code, envir = "", inherit = TRUE) {
+  # Code that gets to its end leaves its last value to `done`.
+  run <- function(code, envir = "", inherit = TRUE, done = identity) {
     with_marks(tryCatch({
-      evaluate(parse(text = code), environment_for(envir), inherit)
+      done(evaluate(parse(text = code), environment_for(envir), inherit))
       FALSE
     }, interrupt = function(cnd) TRUE))
   }

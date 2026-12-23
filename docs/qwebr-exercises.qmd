@@ -11,17 +11,19 @@ filters:
   - webr
 ---
 
-An exercise is a code cell with help attached: hints that show one at a time, and a solution. Give the cell a `label`. Everything that belongs to it carries that label plus an ending, as in the R package [learnr](https://rstudio.github.io/learnr/), and that is what makes the cell an exercise.
+An exercise is a code cell with help attached: hints that show one at a time, and a solution to check the answer against. Give the cell a `label`. Everything that belongs to it carries that label plus an ending, as in the R package [learnr](https://rstudio.github.io/learnr/), and that is what makes the cell an exercise.
 
 | Label | What it is |
 |---|---|
 | `ex01` | The exercise. Any label will do. |
 | `ex01-hint` | A hint. For several, number them: `ex01-hint-1`, `ex01-hint-2` and so on. |
 | `ex01-solution` | The solution. |
+| `ex01-mistake` | A common wrong answer, and what to tell readers who give it. For several, number them like hints. |
+| `ex01-check` | Your own code to check the answer. It never shows on the page. |
 
 They can stand anywhere in the document. The page shows them only when a reader asks.
 
-For an exercise without a hint or a solution, set `exercise: true` on the cell. If a cell shouldn't be an exercise although another one is named like its help, such as `plot` and `plot-hint`, set `exercise: false` on it.
+For an exercise without a hint, a solution, a mistake or a check, set `exercise: true` on the cell. If a cell shouldn't be an exercise although another one is named like its help, such as `plot` and `plot-check`, set `exercise: false` on it.
 
 ## An Example
 
@@ -48,6 +50,19 @@ total <- sum(...)
 prices <- c(3, 5, 8)
 total <- sum(prices)
 total
+```
+
+```{webr-r}
+#| label: ex01-mistake-1
+#| message: "`total` is still 0. Add up the prices first."
+0
+```
+
+```{webr-r}
+#| label: ex01-mistake-2
+#| message: "That is **how many** prices there are. You need their sum."
+prices <- c(3, 5, 8)
+length(prices)
 ```
 
 This is how it is written:
@@ -134,11 +149,103 @@ Two functions do most of the work:
 :::
 ````
 
+## Checking Answers
+
+An exercise with a solution has a "Check" button. It runs the reader's code, then runs the solution out of sight, and compares what comes out. How readers get there doesn't matter: in the first exercise above, a loop is as correct as `sum()`.
+
+What counts is what the solution ends with.
+
+| The solution | What is compared |
+|---|---|
+| ends with a value, such as `total` | The value on the last line. |
+| prints something, as with `cat()` | The printed text. |
+| ends with an assignment, such as `total <- 16` | The variable of that name. |
+
+Numbers may differ by rounding errors. Tables are compared column by column, whichever package made them, and names count only if the solution's value has some. If the answer is wrong, the page says how it differs where it can, such as a vector that is too short, without giving the answer away. Random numbers match, as the solution draws the same ones as the reader's code.
+
+A few answers can't be compared, such as plots, or functions that are never called. The page then asks readers to compare with the solution themselves. To check a function, call it on the last line of the solution, as the second exercise above does, or [write a check](#your-own-checks).
+
+The table of contents keeps score. An exercise gets a green dot when its answer is correct and an amber diamond when it is wrong.
+
+To leave the button out, give the exercise the option `check: false`.
+
+### Common Mistakes
+
+If you know what readers tend to get wrong, you can say more than "Not yet." Add the wrong answer in a cell with the ending `-mistake`, and put what readers should know in its `message`, which can use Markdown. The first exercise above has two. Press "Check" before you change anything, then try `length(prices)`.
+
+````markdown
+```{{webr-r}}
+#| label: ex01-mistake-1
+#| message: "`total` is still 0. Add up the prices first."
+0
+```
+
+```{{webr-r}}
+#| label: ex01-mistake-2
+#| message: "That is **how many** prices there are. You need their sum."
+prices <- c(3, 5, 8)
+length(prices)
+```
+````
+
+Write a mistake like a solution, as complete code. If an answer is wrong, it is compared with each mistake in turn, by the same rules as with the solution, and the first match shows its message. Other wrong answers get the usual one.
+
+### Your Own Checks
+
+To decide yourself what is correct, add a cell with the ending `-check`. It runs out of sight after the reader's code and can use everything that code has defined. It replaces the comparison with the solution. Try to leave out the second `if` of the function below.
+
+```{webr-r}
+#| label: ex03
+clamp <- function(x, low, high) {
+  if (x < low) return(low)
+  if (x > high) return(high)
+  x
+}
+```
+
+```{webr-r}
+#| label: ex03-check
+stopifnot(
+  "Values below `low` should become `low`." = clamp(-1, 0, 10) == 0,
+  "Values above `high` should become `high`." = clamp(99, 0, 10) == 10,
+  "Values in between should stay as they are." = clamp(5, 0, 10) == 5
+)
+```
+
+A `stopifnot()` or `stop()` shows its message. If the check gets to its end, the answer is correct, unless it ends with `FALSE`.
+
+````markdown
+```{{webr-r}}
+#| label: ex03-check
+stopifnot(
+  "Values below `low` should become `low`." = clamp(-1, 0, 10) == 0,
+  "Values above `high` should become `high`." = clamp(99, 0, 10) == 10,
+  "Values in between should stay as they are." = clamp(5, 0, 10) == 5
+)
+```
+````
+
+A check knows three more names. Those of learnr and quarto-live, which start with a dot, work as well.
+
+| Name | What it holds |
+|---|---|
+| `result` | The value on the last line of the reader's code. |
+| `output` | The text that the code has printed. |
+| `user_code` | The code itself. |
+
+For a message with a correct answer, end the check with a list, as in [quarto-live](https://r-wasm.github.io/quarto-live/):
+
+```r
+list(correct = result == 16, message = "The prices add up to 16.")
+```
+
+If a check itself stops with an error, the page says so, and the details are in the browser's console.
+
 ## Variables
 
 Each exercise has an [environment](qwebr-code-cell-demos.qmd#environments) of its own, named after its label. Two exercises can both use `total` without getting in each other's way, and both can read what ordinary cells define. Readers can click that name above the code to see what their code has created and what else it can use.
 
-Every run starts over, so what the reader's earlier tries have left is gone. Only a single line or a selection, which {{< kbd mac=Command-Return win=Ctrl-Enter linux=Ctrl-Enter >}} runs, goes on where the last run ended.
+Every run and every check starts over, so what the reader's earlier tries have left is gone. Only a single line or a selection, which {{< kbd mac=Command-Return win=Ctrl-Enter linux=Ctrl-Enter >}} runs, goes on where the last run ended.
 
 | Option | Reads what ordinary cells define | Changes it |
 |---|---|---|
@@ -148,5 +255,5 @@ Every run starts over, so what the reader's earlier tries have left is gone. Onl
 | `inherit: false` | No | No |
 
 ::: {.callout-note}
-Hints and solutions are part of the page, so a curious reader can find them in its source. In formats without interactive cells, such as PDF, they show as ordinary code and text.
+Hints, solutions, mistakes and checks are part of the page, so a curious reader can find them in its source. In formats without interactive cells, such as PDF, they show as ordinary code and text.
 :::

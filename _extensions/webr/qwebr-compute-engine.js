@@ -26,6 +26,8 @@ globalThis.qwebrPrefixComment = function(x, comment) {
 
 // Function to write a value as R code. Its strings know the escapes of JSON.
 function qwebrValueInR(value) {
+    if (value === undefined || value === null) return "NULL";
+    if (Array.isArray(value)) return `list(${value.map(qwebrValueInR).join(", ")})`;
     if (typeof value === "boolean") return value ? "TRUE" : "FALSE";
     return JSON.stringify(value);
 }
@@ -42,11 +44,15 @@ globalThis.qwebrPlaceOf = function({ envir = "", inherit = "true" }) {
 }
 
 // Function to write the call that runs the code of a cell. An exercise starts
-// over each time, unless only a part of its code is to run.
-function qwebrRunCall(code, options, { part = false }) {
+// over each time, unless only a part of its code is to run. R remembers what a
+// `check` needs.
+function qwebrRunCall(code, options, { part = false, check = false }) {
     if (options.exercise !== "true") return qwebrCallR("run", code, ...qwebrPlaceOf(options));
-    return qwebrCallR("attempt", code, options.label, ...qwebrPlaceOf(options), part);
+    return qwebrCallR("attempt", code, options.label, ...qwebrPlaceOf(options), part, check);
 }
+
+// The buttons that run code
+globalThis.qwebrRunButtons = () => document.querySelectorAll(".qwebr-button-run, .qwebr-button-check");
 
 // webR hands over plots, help pages and widgets apart from the text. So R leaves
 // a mark in its output where one belongs, see `with_marks()` in qwebr-runtime.R.
@@ -251,6 +257,8 @@ globalThis.qwebrComputeEngine = async function(
     // Evaluate the R code
     // Remove the active canvas silently
     const start = performance.now();
+    let end = start;
+    let verdict = null;
     let result = { output: [], images: [] };
     let stopped = run.asked !== undefined;
     if (!stopped) {
@@ -260,6 +268,8 @@ globalThis.qwebrComputeEngine = async function(
                 qwebrRunCall(`${codeToRun}`, options, run),
                 captureOutputOptions
             );
+            end = performance.now();
+            if (run.check && run.asked === undefined) verdict = await qwebrJudge(elements.id);
         } catch (error) {
             // Interrupted just outside the reader's code
             if (run.asked === undefined) throw error;
@@ -273,7 +283,8 @@ globalThis.qwebrComputeEngine = async function(
             stopped ||= await result.result.toBoolean();
         }
     }
-    const ms = performance.now() - start;
+    const ms = end - start;
+    if (stopped) verdict = null;
 
     // An R error doesn't throw here. R only prints it.
     const lines = qwebrSortOutput(result.output);
@@ -420,7 +431,7 @@ globalThis.qwebrComputeEngine = async function(
         mainWebRCodeShelter.purge();
     }
 
-    return { error: error && !stopped, stopped, ms };
+    return { error: error && !stopped, stopped, ms, verdict };
 };
 
 // Function to use up an interrupt that reached R after the code had ended. R
@@ -489,12 +500,12 @@ globalThis.qwebrRunHidden = (task) => qwebrEnqueue({ id: null, start: task });
 
 // Function to execute the code (accepts code as an argument) once it is its
 // turn. Tells whether it ended with an R error, and whether it was stopped. Say so
-// if it is only a `part` of the cell's code.
-globalThis.qwebrExecuteCode = async function (codeToRun, id, options = {}, { part = false } = {}) {
+// if it is only a `part` of the cell's code, or if it is an answer to `check`.
+globalThis.qwebrExecuteCode = async function (codeToRun, id, options = {}, { part = false, check = false } = {}) {
     if (document.getElementById(`qwebr-interactive-area-${id}`)?.dataset.phase !== "running") {
         qwebrShowCellPhase(id, "queued");
     }
-    return qwebrEnqueue({ id, part, start: (run) => qwebrRunCode(codeToRun, id, options, run) });
+    return qwebrEnqueue({ id, part, check, start: (run) => qwebrRunCode(codeToRun, id, options, run) });
 }
 
 // Function to take runs out of the queue
@@ -571,16 +582,18 @@ async function qwebrRunCode(
 
     // A disabled button loses the keyboard, and so does Stop once it is gone.
     const stopButton = document.getElementById(`qwebr-button-stop-${id}`);
-    let hadFocus = elements.runButton !== null && document.activeElement === elements.runButton;
+    const pressed = [...qwebrRunButtons()].find((button) => button === document.activeElement && [`qwebr-button-run-${id}`, `qwebr-button-check-${id}`].includes(button.id));
+    let hadFocus = pressed !== undefined;
 
     // Disallowing execution of other code cells
-    document.querySelectorAll(".qwebr-button-run").forEach((btn) => {
+    qwebrRunButtons().forEach((btn) => {
         btn.disabled = true;
     });
 
     // Evaluate the code and parse the output into the document
     const entry = qwebrLogRun(options, codeToRun, { id, number: qwebrNumberRun(id) });
     qwebrCellStarted(id);
+    globalThis.qwebrShowVerdict?.(id, null);
     // A webR that gets replaced never answers, so the restart ends the run.
     const restarted = new Promise((resolve) => {
         run.restart = () => {
@@ -593,9 +606,9 @@ async function qwebrRunCode(
             resolve({ error: false, stopped: true, ms: 0 });
         };
     });
-    let error = true, stopped = false, ms = 0;
+    let error = true, stopped = false, ms = 0, verdict = null;
     try {
-        ({ error, stopped, ms } = await Promise.race([
+        ({ error, stopped, ms, verdict = null } = await Promise.race([
             qwebrComputeEngine(codeToRun, elements, options, run),
             restarted
         ]));
@@ -603,14 +616,15 @@ async function qwebrRunCode(
         hadFocus ||= stopButton !== null && document.activeElement === stopButton;
         // Switch to allowing execution of code, unless R has to come back first
         if (!globalThis.qwebrRestarting) {
-            document.querySelectorAll(".qwebr-button-run").forEach((btn) => {
+            qwebrRunButtons().forEach((btn) => {
                 btn.disabled = false;
             });
         }
         qwebrFinishRun(entry, { error, stopped, ms });
-        qwebrCellFinished(id, error, ms, stopped);
+        qwebrCellFinished(id, error, ms, stopped, verdict);
+        if (verdict) qwebrShowVerdict(id, verdict);
         if (hadFocus && [document.body, stopButton].includes(document.activeElement)) {
-            elements.runButton.focus({ preventScroll: true });
+            (pressed ?? elements.runButton).focus({ preventScroll: true });
         }
     }
     return { error, stopped };

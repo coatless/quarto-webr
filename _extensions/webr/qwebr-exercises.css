@@ -1,6 +1,16 @@
 /* Styles for pages with exercises. They follow qwebr-styling.css, which defines
    the colours. */
 
+/* Pressable, like Run. */
+.qwebr-button-check {
+  background-color: var(--qwebr-button-bg);
+  border-color: var(--qwebr-button-border);
+}
+
+.qwebr-button-check:not(:disabled):hover {
+  border-color: var(--qwebr-muted);
+}
+
 .qwebr-button-help {
   color: var(--qwebr-muted);
   white-space: nowrap;
@@ -86,6 +96,40 @@
   margin-top: 0.75rem;
 }
 
+/* How the answer to an exercise compares with its solution. */
+.qwebr-verdict {
+  --qwebr-verdict: var(--qwebr-muted);
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0.55rem 0.85rem;
+  color: var(--qwebr-text);
+  font-size: 0.9rem;
+  background-color: color-mix(in srgb, var(--qwebr-verdict) 9%, transparent);
+  border-top: 1px solid var(--qwebr-border);
+}
+
+.qwebr-verdict[hidden] {
+  display: none;
+}
+
+.qwebr-verdict[data-verdict="correct"] {
+  --qwebr-verdict: var(--qwebr-ready);
+}
+
+.qwebr-verdict[data-verdict="wrong"] {
+  --qwebr-verdict: var(--qwebr-caution);
+}
+
+.qwebr-verdict > p {
+  margin: 0;
+}
+
+.qwebr-verdict > i,
+.qwebr-verdict > p > strong:first-child {
+  color: var(--qwebr-verdict);
+}
+
 /* They wait in the page until the exercise is there. */
 @media (scripting: enabled) {
   .qwebr-help-source {
@@ -93,7 +137,8 @@
   }
 }
 
-.reveal .qwebr-help-part {
+.reveal .qwebr-help-part,
+.reveal .qwebr-verdict {
   font-size: 0.5em;
 }
 

@@ -198,6 +198,11 @@ globalThis.qwebrCreateHTMLElement = function (
   switch ( evalType ) {
     case EvalTypes.Interactive:
       qwebrElement = qwebrCreateInteractiveElement(qwebrCounter, cellData.options);
+      // Only pages with exercises have these functions.
+      if (cellData.options.exercise === 'true') {
+        qwebrAddHelp(qwebrElement, qwebrCounter, cellData.options.label);
+        qwebrAddCheck(qwebrElement, cellData);
+      }
       break;
     case EvalTypes.Output: 
       qwebrElement = qwebrCreateNonInteractiveOutputElement(qwebrCounter, cellData.options);
@@ -329,9 +334,6 @@ globalThis.qwebrCreateInteractiveElement = function (qwebrCounter, qwebrOptions)
   consoleAreaDiv.appendChild(outputCodeAreaDiv);
   mainDiv.appendChild(consoleAreaDiv);
   mainDiv.appendChild(outputGraphAreaDiv);
-
-  // Only pages with exercises have this function.
-  if (qwebrOptions.exercise === 'true') qwebrAddHelp(mainDiv, qwebrCounter, qwebrOptions.label);
 
   return mainDiv;
 }

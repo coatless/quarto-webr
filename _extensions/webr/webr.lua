@@ -111,6 +111,15 @@ local utils = require("qwebr-utils")
 ---@type table<string, boolean>
 local exercises = {}
 
+--- What answers are checked with, by the label of the exercise: the code of its
+--- solution, the author's own code, and common wrong answers
+---@type table<string, string>
+local solutions = {}
+---@type table<string, string>
+local checks = {}
+---@type table<string, { number: integer, code: string, message: string }[]>
+local mistakes = {}
+
 --- Initialize a table that contains the default cell-level options
 --- Mutable: document metadata (webr.cell-options) overwrites entries in place.
 local qwebRDefaultCellOptions = utils.buildDefaultCellOptions(quarto.doc.is_format("revealjs"))
@@ -551,7 +560,50 @@ end
 ---@return pandoc.Block[]?
 local function enableHelpDiv(el)
   local help = utils.helpFor(el.identifier, exercises)
-  return help and helpBlocks(help, el)
+  if not help or (help.kind ~= "hint" and help.kind ~= "solution") then return nil end
+  if help.kind == "solution" then
+    -- The R code in it, which can come in pieces with text in between
+    local pieces = {}
+    el:walk({ CodeBlock = function(block)
+      if block.classes:includes("r") then pieces[#pieces + 1] = block.text end
+    end })
+    if #pieces > 0 then solutions[help.exercise] = table.concat(pieces, "\n\n") end
+  end
+  return helpBlocks(help, el)
+end
+
+--- Note a common mistake. Its message is Markdown.
+---@param help { exercise: string, kind: string, number: string }
+---@param code string
+---@param options QwebrCellOptions
+local function collectMistake(help, code, options)
+  local message = options["message"]
+  -- Other cells use this option to show or hide what R's `message()` says.
+  if message == "true" or message == "false" then message = "" end
+  local blocks = pandoc.read(message, "markdown").blocks
+  if #blocks == 0 then
+    quarto.log.warning("The cell `" .. options["label"] .. "` needs a `message` for readers who make this mistake.")
+    return
+  end
+  local known = mistakes[help.exercise] or {}
+  mistakes[help.exercise] = known
+  known[#known + 1] = {
+    number = tonumber(help.number) or 0,
+    code = code,
+    message = pandoc.write(pandoc.Pandoc({ pandoc.Plain(pandoc.utils.blocks_to_inlines(blocks)) }), "html"),
+  }
+end
+
+--- The mistakes for one exercise, in the order of their numbers
+---@param label string
+---@return { code: string, message: string }[]?
+local function mistakesFor(label)
+  local known = mistakes[label]
+  if not known then return nil end
+  table.sort(known, function(a, b) return a.number < b.number end)
+  local sorted = {}
+  for i, mistake in ipairs(known) do sorted[i] = { code = mistake.code, message = mistake.message } end
+  return sorted
 end
 
 --- Replace the code cell with a webR-powered cell
@@ -566,7 +618,17 @@ local function enableWebRCodeCell(el)
   local cellCode, cellOptions = utils.extractCodeBlockOptions(el, qwebRDefaultCellOptions)
   local help = utils.helpFor(cellOptions["label"], exercises)
   if help then
-    return helpBlocks(help, pandoc.CodeBlock(utils.joinCode(cellCode), { class = "r" }))
+    local text = utils.joinCode(cellCode)
+    if help.kind == "check" then
+      checks[help.exercise] = text
+      return {}
+    end
+    if help.kind == "mistake" then
+      collectMistake(help, text, cellOptions)
+      return {}
+    end
+    if help.kind == "solution" then solutions[help.exercise] = text end
+    return helpBlocks(help, pandoc.CodeBlock(text, { class = "r" }))
   end
 
   -- We detected a webR cell
@@ -603,6 +665,17 @@ local function stitchDocument(doc)
   -- Do not attach webR as the page lacks any active webR cells
   if missingWebRCell then 
     return doc
+  end
+
+  -- Hand each exercise what its answer is checked with
+  for _, cell in ipairs(qwebrCapturedCodeBlocks) do
+    local options = cell.options
+    if options["exercise"] == "true" and options["check"] ~= "false" then
+      cell.checks = checks[options["label"]]
+      if not cell.checks then cell.solution = solutions[options["label"]] end
+      -- An answer is only a mistake once the solution says that it is wrong.
+      if cell.solution then cell.mistakes = mistakesFor(options["label"]) end
+    end
   end
 
   -- Make sure we've initialized the code block

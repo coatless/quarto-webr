@@ -21,6 +21,7 @@ local M = {}
 ---@field envir string The environment that keeps the cell's variables; empty or `global` for the shared one
 ---@field inherit string `false` if that environment can't read the shared variables
 ---@field exercise string `true` or `false`; empty until webr.lua finds out
+---@field check string `false` if readers can't check their answer
 ---@field ["read-only"] string
 ---@field classes string
 ---@field dpi integer|string
@@ -157,6 +158,7 @@ function M.buildDefaultCellOptions(isRevealJS)
     ["envir"] = "",
     ["inherit"] = "true",
     ["exercise"] = "",
+    ["check"] = "true",
     ["autorun"] = "",
     ["read-only"] = "false",
     ["classes"] = "",
@@ -211,7 +213,13 @@ function M.mergeCellOptions(defaults, localOptions)
   local mergedOptions = M.shallowcopy(defaults)
   for key, value in pairs(localOptions) do
     if type(value) == "string" then
-      value = value:match('^"(.*)"$') or value:match("^'(.*)'$") or value
+      local double, single = value:match('^"(.*)"$'), value:match("^'(.*)'$")
+      -- As in YAML, `\"` is a quote inside double quotes and `''` one inside single quotes.
+      if double then
+        value = double:gsub('\\(["\\])', "%1")
+      elseif single then
+        value = single:gsub("''", "'")
+      end
     end
     mergedOptions[key] = value
   end
@@ -263,12 +271,17 @@ function M.extractCodeBlockOptions(block, defaults)
   return restructuredCodeCell, cellOptions
 end
 
---- What a label such as `ex01-hint`, `ex01-hint-2` or `ex01-solution` belongs to.
+--- What a label such as `ex01-hint`, `ex01-hint-2`, `ex01-solution`, `ex01-check` or
+--- `ex01-mistake` belongs to.
 ---@param label string
 ---@param exercises table<string, boolean> The labels of the page's exercises
 ---@return { exercise: string, kind: string, number: string }? help Nil unless it names an exercise
 function M.helpFor(label, exercises)
-  for _, pattern in ipairs({ "^(.+)%-(hint)$", "^(.+)%-(hint)%-(%d+)$", "^(.+)%-(solution)$" }) do
+  local patterns = {
+    "^(.+)%-(hint)$", "^(.+)%-(hint)%-(%d+)$", "^(.+)%-(solution)$", "^(.+)%-(check)$",
+    "^(.+)%-(mistake)$", "^(.+)%-(mistake)%-(%d+)$",
+  }
+  for _, pattern in ipairs(patterns) do
     local exercise, kind, number = label:match(pattern)
     if exercise and exercises[exercise] then
       return { exercise = exercise, kind = kind, number = number or "" }
@@ -284,8 +297,8 @@ local function mayBeExercise(options)
   return options["context"] == "interactive" and options["exercise"] ~= "false"
 end
 
---- The labels of the page's exercises: cells that say so, and cells that a hint or
---- a solution is named after.
+--- The labels of the page's exercises: cells that say so, and cells that a hint, a
+--- solution, a check or a mistake is named after.
 ---@param cells QwebrCellOptions[] The options of every cell
 ---@param ids string[] The ids of every div
 ---@return table<string, boolean>

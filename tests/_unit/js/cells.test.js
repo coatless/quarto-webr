@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
+import { readFileSync } from 'node:fs'
 import { loadBrowserScript } from '../../_harness/load-globals.js'
 
 const OPTIONS = { context: 'interactive', label: 'fit', results: 'markup', output: 'true', warning: 'true', message: 'true', comment: '', 'fig-width': 7, 'fig-height': 5, dpi: 72, 'out-width': '700px' }
@@ -108,7 +109,65 @@ describe('R cells', () => {
     ctx.mainWebRCodeShelter = { captureR: async (code) => { calls.push(code); return { output: [], images: [] } }, purge() {} }
     await ctx.qwebrExecuteCode('x <- 1', 1, cell.options)
     await ctx.qwebrExecuteCode('x', 1, cell.options, { part: true })
-    expect(calls).toEqual(['.qwebr$attempt("x <- 1", "ex01", "shop", TRUE, FALSE)', '.qwebr$attempt("x", "ex01", "shop", TRUE, TRUE)'])
+    expect(calls).toEqual(['.qwebr$attempt("x <- 1", "ex01", "shop", TRUE, FALSE, FALSE)', '.qwebr$attempt("x", "ex01", "shop", TRUE, TRUE, FALSE)'])
+  })
+
+  describe('an exercise with a solution', () => {
+    let cell, asked, answer, finished
+    const verdict = () => $('.qwebr-verdict').textContent
+    const setup = async (output = []) => {
+      load()
+      ctx.eval(readFileSync('_extensions/webr/qwebr-exercises.js', 'utf8'))
+      cell = { id: 1, code: 'x', options: { ...OPTIONS, label: 'ex01', envir: 'ex01', exercise: 'true' }, solution: '"6"', mistakes: [{ code: '0', message: '<em>Zero.</em>' }] }
+      $('#qwebr-insertion-location-1').replaceChildren()
+      ctx.qwebrCreateHTMLElement(cell)
+      ctx.qwebrSetInteractiveButtonState('')
+      asked = []
+      finished = []
+      ctx.qwebrCellFinished = (...args) => finished.push(args)
+      ctx.mainWebR = { init: async () => {}, flush: async () => [] }
+      ctx.mainWebRCodeShelter = {
+        captureR: async (code) => { asked.push(code); return { output, images: [] } },
+        evalR: async (code) => { asked.push(code); return { toArray: async () => answer } },
+        purge() {},
+      }
+    }
+    const press = async (name) => {
+      $(`.qwebr-button-${name}`).focus()
+      $(`.qwebr-button-${name}`).click()
+      await wait(5)
+    }
+
+    it('asks R about the answer, and says what it thinks', async () => {
+      await setup()
+      answer = ['yes', '', '', '']
+      expect($('.qwebr-button-check').disabled).toBe(false)
+      await press('check')
+      expect(asked).toEqual(['.qwebr$attempt("x", "ex01", "ex01", TRUE, FALSE, TRUE)', '.qwebr$judge("\\"6\\"", NULL, list("0"))'])
+      expect(verdict()).toBe('Correct!')
+      expect(finished[0][4]).toEqual({ correct: true, message: '', detail: '', mistake: null })
+      expect(ctx.document.activeElement).toBe($('.qwebr-button-check'))
+      answer = ['no', 'Wrong.', '', '1']
+      await press('check')
+      expect(verdict()).toBe('Not yet. Zero.')
+    })
+
+    it('forgets the verdict once the code runs again', async () => {
+      await setup()
+      answer = ['no', 'Wrong.', '', '']
+      await press('check')
+      expect(verdict()).toBe('Not yet. Wrong.')
+      ctx.document.activeElement.blur()
+      await ctx.qwebrExecuteCode('x', 1, cell.options)
+      expect([$('.qwebr-verdict').hidden, asked.length, finished[1][4]]).toEqual([true, 3, null])
+    })
+
+    it('has no verdict for code that fails', async () => {
+      await setup([err("Error: object 'x' not found")])
+      answer = []
+      await press('check')
+      expect([$('.qwebr-verdict').hidden, finished[0][1], finished[0][4]]).toEqual([true, true, null])
+    })
   })
 
   it('names no environment if the variables are shared', async () => {

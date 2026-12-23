@@ -10,6 +10,7 @@ body {
   --qwebr-ready: #0d7a20;
   --qwebr-error: #b3261e;
   --qwebr-stop: #b3261e;
+  --qwebr-caution: #9a5b00;
   --qwebr-focus: #0d6efd;
   --qwebr-stdout: #111111;
   --qwebr-warning: #7a5200;
@@ -41,6 +42,7 @@ body:is(.quarto-dark, .qwebr-dark),
   --qwebr-ready: #5cd17a;
   --qwebr-error: #ff8a80;
   --qwebr-stop: #ff8a80;
+  --qwebr-caution: #f0b429;
   --qwebr-focus: #6ea8fe;
   --qwebr-stdout: #eeeeee;
   --qwebr-warning: #e5c07b;
@@ -1052,6 +1054,19 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   border-color: var(--qwebr-focus);
   border-right-color: transparent;
   animation: qwebr-spin 0.8s linear infinite;
+}
+
+/* A shape of its own, as not everyone can tell the colors apart */
+.qwebr-toc-mark[data-phase="wrong"] {
+  width: 7px;
+  height: 7px;
+  margin-right: 2px;
+  margin-left: 7px;
+  vertical-align: 1px;
+  background-color: var(--qwebr-caution);
+  border-color: var(--qwebr-caution);
+  border-radius: 1px;
+  transform: rotate(45deg);
 }
 
 [data-phase="failed"] > .qwebr-mark,
