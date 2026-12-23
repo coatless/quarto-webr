@@ -72,6 +72,28 @@ summary(fit)
 If an engine is not specified, Quarto will attempt to use the `jupyter` compute engine by default. This may cause an error if `jupyter` is not installed on your computer.
 :::
 
+# Finding Your Way Around
+
+Each cell has its buttons on top, then the code, then the output. Point at a note to see what it belongs to.
+
+```{=html}
+<div style="overflow-x: auto;">
+{{< include drawings/cell.svg >}}
+</div>
+```
+
+Reset only shows once the code has changed.
+
+The right margin has a panel for everything that concerns the whole page. The table of contents above it shows how far you are.
+
+```{=html}
+<div style="overflow-x: auto;">
+{{< include drawings/page.svg >}}
+</div>
+```
+
+Screens that are too narrow for the margin show R's status under the title of the page.
+
 # Fin
 
 In summary, this guide has provided an overview of how to incorporate the community `quarto-webr` extension into your Quarto HTML documents using RStudio. We began with a walkthrough video that offered an in-depth understanding of how this Quarto extension operates within the Quarto framework. Subsequently, we explored key workflow changes necessary for incorporating webR into your Quarto HTML documents, from installation to document rendering.
