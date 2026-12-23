@@ -1,0 +1,63 @@
+import { test, expect } from '@playwright/test'
+import path from 'node:path'
+import { startServer } from '../_harness/serve.js'
+import { renderFixture } from '../_harness/render.js'
+
+test.beforeAll(() => {
+  renderFixture('stop')
+})
+
+/** Open the page on a host of its own, and wait for R. */
+async function open(page, isolated) {
+  const { server, port } = await startServer(path.resolve('tests/_fixtures'), { isolated })
+  page.on('close', () => server.close())
+  await page.goto(`http://127.0.0.1:${port}/stop.html`)
+  await expect(page.locator('.qwebr-button-run').first()).toBeEnabled()
+}
+
+const status = (page, id) => page.locator(`#qwebr-cell-status-${id}`)
+const output = (page, id) => page.locator(`#qwebr-output-code-area-${id}`)
+
+async function runCell(page, id) {
+  await page.locator(`#qwebr-button-run-${id}`).click()
+  await expect(status(page, id)).toHaveText(/^Done/)
+}
+
+test('on an isolated page, Stop keeps the variables, and what the cell showed so far', async ({ page }) => {
+  await open(page, true)
+  await runCell(page, 2)
+  await page.locator('#qwebr-button-run-3').click()
+  await page.waitForTimeout(1500)
+  await page.locator('#qwebr-button-stop-3').click()
+  await expect(status(page, 3)).toHaveText('Stopped', { timeout: 3000 })
+  await expect(output(page, 3)).toHaveText(/1 seconds[\s\S]*Execution interrupted\./)
+  await expect(page.locator('#qwebr-output-graph-area-3 canvas')).toHaveCount(1)
+  await runCell(page, 4)
+  await expect(output(page, 4)).toHaveText('[1] 1 1')
+})
+
+test('on any other page, Stop restarts R and runs the setup cells again', async ({ page }) => {
+  await open(page, false)
+  await runCell(page, 2)
+  await page.locator('#qwebr-button-run-3').click()
+  await page.locator('#qwebr-button-stop-3').click()
+  await expect(output(page, 3)).toHaveText(/^Stopped\. R was restarted/)
+  await runCell(page, 4)
+  await expect(output(page, 4)).toHaveText('[1] 0 1')
+})
+
+test('Stop all ends the running cell, and nothing after it runs', async ({ page }) => {
+  await open(page, true)
+  await page.getByRole('button', { name: 'Run all cells' }).click()
+  await expect(status(page, 2)).toHaveText(/^Done/)
+  await page.getByRole('button', { name: 'Stop all cells' }).click()
+  await expect(status(page, 3)).toHaveText('Stopped', { timeout: 3000 })
+  await expect(status(page, 4)).toHaveText('Not run')
+  await expect(page.getByRole('button', { name: 'Run all cells' })).toBeEnabled()
+
+  await page.getByRole('button', { name: 'Restart' }).click()
+  await expect(page.locator('.qwebr-panel-status')).toHaveText('Restarting R…')
+  await expect(page.locator('.qwebr-button-run').first()).toBeEnabled()
+  await runCell(page, 4)
+  await expect(output(page, 4)).toHaveText('[1] 0 1')
+})

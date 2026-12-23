@@ -11,15 +11,18 @@ const CONTENT_TYPES = {
   '.wasm': 'application/wasm',
 }
 
-export function startServer(root) {
+/** Serve `root` with the headers that isolate a page, or `isolated: false` like a plain host. */
+export function startServer(root, { isolated = true } = {}) {
   const servedRoot = path.resolve(root)
 
   const server = http.createServer(async (request, response) => {
     const urlPath = decodeURIComponent(new URL(request.url, 'http://localhost').pathname)
     const filePath = path.resolve(servedRoot, '.' + (urlPath === '/' ? '/index.html' : urlPath))
 
-    response.setHeader('Cross-Origin-Opener-Policy', 'same-origin')
-    response.setHeader('Cross-Origin-Embedder-Policy', 'require-corp')
+    if (isolated) {
+      response.setHeader('Cross-Origin-Opener-Policy', 'same-origin')
+      response.setHeader('Cross-Origin-Embedder-Policy', 'require-corp')
+    }
 
     // `URL` only collapses `..` when the separator is a literal `/`; a
     // percent-encoded slash survives normalisation and `decodeURIComponent`

@@ -8,6 +8,7 @@ body {
   --qwebr-muted: #6c757d;
   --qwebr-ready: #0d7a20;
   --qwebr-error: #b3261e;
+  --qwebr-stop: #b3261e;
   --qwebr-focus: #0d6efd;
   --qwebr-stdout: #111111;
   --qwebr-warning: #7a5200;
@@ -35,6 +36,7 @@ body:is(.quarto-dark, .qwebr-dark) {
   --qwebr-muted: #adb5bd;
   --qwebr-ready: #5cd17a;
   --qwebr-error: #ff8a80;
+  --qwebr-stop: #ff8a80;
   --qwebr-focus: #6ea8fe;
   --qwebr-stdout: #eeeeee;
   --qwebr-warning: #e5c07b;
@@ -130,14 +132,25 @@ body:is(.quarto-dark, .qwebr-dark) {
   display: none;
 }
 
-/* The button that does something to R looks pressable; the rest are quiet. */
-.qwebr-button-run {
+/* The buttons that do something to R look pressable; the rest are quiet. */
+.qwebr-button-run,
+.qwebr-button-stop {
   background-color: var(--qwebr-button-bg);
   border-color: var(--qwebr-button-border);
 }
 
-.qwebr-button-run:not(:disabled):hover {
+.qwebr-button-run:not(:disabled):hover,
+.qwebr-button-stop:hover {
   border-color: var(--qwebr-muted);
+}
+
+.qwebr-button-stop i {
+  font-size: 0.8em;
+  color: var(--qwebr-stop);
+}
+
+.qwebr-activity .qwebr-button-stop {
+  margin-left: auto;
 }
 
 .qwebr-button-run i {
@@ -160,7 +173,9 @@ body:is(.quarto-dark, .qwebr-dark) {
   font-variant-numeric: tabular-nums;
 }
 
-.qwebr-cell-loading:empty {
+/* One note at a time: how the last run went can wait until R is back. */
+.qwebr-cell-loading:empty,
+.qwebr-cell-loading:not(:empty) + .qwebr-cell-status {
   display: none;
 }
 
@@ -243,6 +258,14 @@ body:is(.quarto-dark, .qwebr-dark) {
   border: none;
 }
 
+/* Why there isn't more of it */
+.qwebr-output-notice {
+  padding: 0.5rem 0.75rem;
+  color: var(--qwebr-muted);
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
 /* Help pages and files. Other output gets its size with its text. */
 .qwebr-output-code-pager {
   font-size: 0.875em;
@@ -301,7 +324,8 @@ body:is(.quarto-dark, .qwebr-dark) {
   border-top: none;
 }
 
-.qwebr-interactive-area .qwebr-output-code-area pre {
+.qwebr-interactive-area .qwebr-output-code-area pre,
+.qwebr-interactive-area .qwebr-output-notice {
   padding-left: var(--qwebr-output-left);
 }
 
@@ -535,6 +559,10 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
 /* Drawn smaller than the other icons. */
 .qwebr-panel .bi-play::before {
   transform: scale(1.35);
+}
+
+.qwebr-panel .bi-stop-fill {
+  color: var(--qwebr-stop);
 }
 
 .qwebr-panel-status {
@@ -780,6 +808,11 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   font-size: 0.5em;
 }
 
+/* The line it is on is that small already. */
+.reveal .qwebr-activity .qwebr-button {
+  font-size: inherit;
+}
+
 .reveal .qwebr-cell-status,
 .reveal .qwebr-cell-loading,
 .reveal .qwebr-activity {
@@ -787,6 +820,7 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
 }
 
 .reveal .slide figure.qwebr-canvas-image > figcaption,
+.reveal .qwebr-output-notice,
 .reveal .qwebr-non-interactive-loading-container,
 .reveal .qwebr-output-code-pager {
   font-size: 0.5em;

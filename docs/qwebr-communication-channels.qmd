@@ -47,7 +47,7 @@ There are a few different types of communication channels available:
 
 4. **"post-message" or `3`:**
    - **Requirements:** No special requirements are needed for this option.
-   - **Limitations:** R code can't be interrupted easily. Some advanced R features, like nested R REPLs, might not work as expected.
+   - **Limitations:** R code can't be interrupted, so the Stop button restarts R and clears the variables. Some advanced R features, like nested R REPLs, might not work as expected.
 
 When you start using WebR, it usually picks the best communication channel for you. However, you can manually choose a channel type if needed. Just remember that each option comes with its own set of requirements and limitations, so pick the one that suits your project best.
 

@@ -17,6 +17,7 @@ Features listed under the `-dev` version have not yet been solidified and may ch
 ## Features
 
 - Added "Run all cells" to the right margin and to Revealjs' "Tools" menu. It runs every interactive cell in order and stops at the first error. The table of contents marks which sections are running, done or ended with an error.
+- Added a Stop button to running cells, and "Stop all cells" and "Restart" to the right margin and Revealjs' "Tools" menu. On a cross-origin isolated page Stop interrupts R, keeps your variables and shows what the cell printed and plotted so far. Elsewhere it restarts R and runs the setup cells again.
 - The R history opens in a new window that highlights the code and shows when each cell ran.
 - Cells say when they are running or queued, and afterwards how long they took or that they ended with an error.
 - Every plot has its own download button, which also works on phones and with the keyboard. The file is named after the cell's label.

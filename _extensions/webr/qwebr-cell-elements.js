@@ -50,7 +50,8 @@ const qwebrActivityTimers = new Map();
 
 // Function to show what an interactive cell is doing. While it is "queued" or
 // "running", a line under the code says so. After that, a note in the toolbar
-// says how it went: "done", "error", or "skipped" if it never got its turn.
+// says how it went: "done", "error", "stopped", or "skipped" if it never got
+// its turn.
 globalThis.qwebrShowCellPhase = function(id, phase, ms = 0) {
   const cell = document.getElementById(`qwebr-interactive-area-${id}`);
   if (!cell) return;
@@ -66,6 +67,7 @@ globalThis.qwebrShowCellPhase = function(id, phase, ms = 0) {
 
   if (phase === 'queued' || phase === 'running') {
     cell.querySelector('.qwebr-activity-message').textContent = phase === 'queued' ? 'Queued' : 'Running';
+    cell.querySelector('.qwebr-button-stop').title = qwebrStopTitle(phase);
     timers.show ??= setTimeout(() => { activity.hidden = false; }, qwebrActivityDelay);
     if (phase === 'running') {
       const start = Date.now();
@@ -88,9 +90,17 @@ globalThis.qwebrShowCellPhase = function(id, phase, ms = 0) {
     status.append(qwebrIcon('fa-solid fa-check'), prefix, qwebrFormatDuration(ms));
   } else if (phase === 'error') {
     status.append(qwebrIcon('fa-solid fa-xmark'), 'Error');
+  } else if (phase === 'stopped') {
+    status.append('Stopped');
   } else if (phase === 'skipped') {
     status.append('Not run');
   }
+}
+
+// Function to say what Stop would do
+function qwebrStopTitle(phase) {
+  if (phase === 'queued') return 'Take this cell out of the queue';
+  return globalThis.qwebrCanInterrupt?.() ? 'Stop' : 'Stop (restarts R and clears variables)';
 }
 
 // Function to create an icon, which screen readers skip
@@ -228,7 +238,12 @@ globalThis.qwebrCreateInteractiveElement = function (qwebrCounter, qwebrOptions)
   // Apart from the message, so screen readers don't read out every second
   var timeSpan = document.createElement('span');
   timeSpan.className = 'qwebr-activity-time';
-  activityDiv.append(spinnerSpan, messageSpan, ' ', timeSpan);
+  // Create Stop button, which is there only while there is something to stop
+  var stopButton = qwebrToolbarButton('stop', qwebrCounter, 'Stop', qwebrIcon('fa-solid fa-stop'), 'Stop');
+  stopButton.addEventListener('click', () => {
+    if (!qwebrPanel.withdraw(qwebrCounter)) qwebrStopCell(qwebrCounter);
+  });
+  activityDiv.append(spinnerSpan, messageSpan, ' ', timeSpan, ' ', stopButton);
 
   // Create output code area div
   var outputCodeAreaDiv = document.createElement('div');

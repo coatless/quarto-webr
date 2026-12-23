@@ -49,9 +49,19 @@ The known limitations at this time are:
 
 3. **Communication Channels**: `webR` relies on communication channels for interaction. Without cross-origin isolation, it falls back to the ServiceWorker communication channel, which may result in reduced performance or require additional setup. 
 
-4. **Interruption of Running Code**: Interruption of running R code and the use of nested R REPLs (such as `readline()`, `menu()`, `browser()`, etc.) are unsupported when using the PostMessage communication channel.
+4. **Interruption of Running Code**: R can't be interrupted when using the PostMessage communication channel, so [Stop](#stopping-code) restarts it. Nested R REPLs (such as `readline()`, `menu()`, `browser()`, etc.) are unsupported there as well.
 
 5. **System Command**: The `system()` command is not implemented in webR, which means that executing system-level commands from within R code or packages is not possible.
+
+# Stopping Code
+
+> Q. What does the Stop button do?
+
+It depends on how the page is served. On a [cross-origin isolated](https://developer.mozilla.org/en-US/docs/Web/API/crossOriginIsolated) page, Stop interrupts R as if you pressed Esc in the console. Your variables are kept, and the cell shows what it had printed and plotted so far. If R doesn't respond, for example during one long matrix calculation, pressing Stop a second time restarts it.
+
+On any other page there is no way to interrupt R, so Stop restarts it. Your variables are cleared, the setup cells run again and the cell says so. Two [HTTP headers](qwebr-communication-channels.qmd#sec-shared-array-buffer) make a page cross-origin isolated.
+
+Pressing Stop on a cell that is only queued removes it from the queue.
 
 # State of Accessibility
 

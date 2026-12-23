@@ -1,0 +1,38 @@
+---
+title: Stop
+format:
+  html:
+    toc: true
+engine: markdown
+filters:
+  - webr
+---
+
+## Setup
+
+```{webr-r}
+#| context: setup
+from_setup <- 1
+```
+
+## Works
+
+```{webr-r}
+kept <- 41
+```
+
+## Slow
+
+```{webr-r}
+plot(1:3)
+for (second in 1:60) {
+  cat(second, "seconds\n")
+  Sys.sleep(1)
+}
+```
+
+## After
+
+```{webr-r}
+c(exists("kept"), from_setup)
+```

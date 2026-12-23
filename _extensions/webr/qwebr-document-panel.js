@@ -46,6 +46,11 @@ function qwebrActionLink(id, iconClass, label, title, onClick) {
   return link;
 }
 
+function qwebrDisable(link, disabled) {
+  if (disabled) link.setAttribute('aria-disabled', 'true');
+  else link.removeAttribute('aria-disabled');
+}
+
 // The right margin, which Quarto leaves out of pages that have nothing in it.
 function qwebrMarginSidebar() {
   let sidebar = document.getElementById('quarto-margin-sidebar');
@@ -111,10 +116,18 @@ class QwebrPanel {
 
   mount() {
     const history = (label) => qwebrActionLink('qwebrRHistoryButton', 'bi-clock-history', label, 'View R history', () => qwebrOpenHistory());
-    this.runLink = qwebrActionLink('qwebr-run-all', 'bi-play', 'Run all cells', 'Run every R cell in order', () => this.runAll());
+    const restart = (label) => qwebrActionLink('qwebr-restart', 'bi-arrow-clockwise', label, 'Restart R (clears variables)', () => {
+      if (this.phase === 'ready') qwebrRestartR();
+    });
+    this.runLink = qwebrActionLink('qwebr-run-all', 'bi-play', 'Run all cells', 'Run every R cell in order', () => {
+      // On slides the menu numbers its items, so this one does both.
+      if (!this.stopLink && this.runLink.hasAttribute('data-stops')) this.stopAll();
+      else this.runAll();
+    });
 
     if (qwebrIsRevealJS()) {
-      const links = [...(this.cells.length ? [this.runLink] : []), history('View R history')];
+      this.restartLink = restart('Restart R');
+      const links = [...(this.cells.length ? [this.runLink] : []), history('View R history'), this.restartLink];
       const Reveal = globalThis.Reveal;
       if (Reveal && typeof Reveal.isReady === 'function' && !Reveal.isReady()) Reveal.on('ready', () => qwebrAddToRevealMenu(links));
       else qwebrAddToRevealMenu(links);
@@ -137,10 +150,14 @@ class QwebrPanel {
     this.note = qwebrElement('span', 'qwebr-panel-note');
     this.status.append(this.headline, this.gap, this.note);
 
+    this.stopLink = qwebrActionLink('qwebr-stop-all', 'bi-stop-fill', 'Stop all cells', 'Stop the running cell and empty the queue', () => this.stopAll());
+    this.stopLink.hidden = true;
+    this.restartLink = restart('Restart');
+
     const list = qwebrElement('ul');
-    for (const link of [...(this.cells.length ? [this.runLink] : []), history('View history')]) {
+    for (const links of [...(this.cells.length ? [[this.runLink, this.stopLink]] : []), [history('View history')], [this.restartLink]]) {
       const item = qwebrElement('li');
-      item.append(link);
+      item.append(...links);
       list.append(item);
     }
     root.append(this.heading, this.status, list);
@@ -168,15 +185,37 @@ class QwebrPanel {
     this.update();
   }
 
-  finished(id, error, ms) {
+  finished(id, error, ms, stopped = false) {
     const cell = this.cells.find((each) => each.id === id);
-    if (cell) cell.result = error ? 'error' : 'done';
+    const phase = error ? 'error' : stopped ? 'stopped' : 'done';
+    if (cell) cell.result = phase;
     if (this.running === cell) this.running = null;
-    qwebrShowCellPhase(id, error ? 'error' : 'done', ms);
+    qwebrShowCellPhase(id, phase, ms);
     this.update();
   }
 
-  /** Run what is in each editor, in order, ending at the first error. */
+  /** R lost its variables, so no section counts as done any more. */
+  restarting() {
+    for (const cell of this.cells) if (cell.result === 'done') cell.result = '';
+    this.update();
+  }
+
+  /** Take a cell out of Run all. Tells whether it was waiting there. */
+  withdraw(id) {
+    const cell = this.queue.find((each) => each.id === id);
+    if (!cell) return false;
+    this.queue = this.queue.filter((each) => each !== cell);
+    qwebrShowCellPhase(id, 'skipped');
+    this.update();
+    return true;
+  }
+
+  stopAll() {
+    for (const cell of [...this.queue]) this.withdraw(cell.id);
+    qwebrStopAll();
+  }
+
+  /** Run what is in each editor, in order, ending at the first that fails or is stopped. */
   async runAll() {
     if (this.phase !== 'ready' || this.busy) return;
     this.queue = [...this.cells];
@@ -184,15 +223,15 @@ class QwebrPanel {
     while (this.queue.length) {
       const cell = this.queue.shift();
       const editor = globalThis.qwebrEditorInstances?.[cell.id];
-      let failed = true;
+      let error = true, stopped = false;
       try {
-        failed = (await qwebrExecuteCode(editor ? editor.getValue() : cell.code, cell.id, cell.options)).error;
+        ({ error, stopped } = await qwebrExecuteCode(editor ? editor.getValue() : cell.code, cell.id, cell.options));
       } finally {
         // Also when webR itself fails, which throws.
-        if (failed) {
+        if (error || stopped) {
           for (const other of this.queue) qwebrShowCellPhase(other.id, 'skipped');
           this.queue = [];
-          this.stoppedAt = cell;
+          if (error) this.stoppedAt = cell;
           this.update();
         }
       }
@@ -207,9 +246,21 @@ class QwebrPanel {
   update() {
     this.noticeBusy();
     const blocked = this.phase !== 'ready' || this.busy;
-    if (blocked) this.runLink.setAttribute('aria-disabled', 'true');
-    else this.runLink.removeAttribute('aria-disabled');
-    if (!this.heading) return;
+    const stops = this.busy && this.showBusy;
+    this.runLink.toggleAttribute('data-stops', stops);
+    qwebrDisable(this.runLink, blocked && !stops);
+    qwebrDisable(this.restartLink, this.phase !== 'ready');
+    if (!this.heading) {
+      this.runLink.querySelector('i').className = `bi ${stops ? 'bi-stop-fill' : 'bi-play'}`;
+      this.runLink.lastChild.data = stops ? 'Stop all cells' : 'Run all cells';
+      return;
+    }
+    // One replaces the other, so the reader's focus moves along with it.
+    const [shown, gone] = stops ? [this.stopLink, this.runLink] : [this.runLink, this.stopLink];
+    const hadFocus = document.activeElement === gone;
+    shown.hidden = false;
+    gone.hidden = true;
+    if (hadFocus) shown.focus({ preventScroll: true });
 
     // While R starts, its own news comes first.
     const cell = this.phase === 'ready' && this.showBusy ? this.running : null;
@@ -302,4 +353,4 @@ qwebrPanel.mount();
 
 // The compute engine reports every run here.
 globalThis.qwebrCellStarted = (id) => qwebrPanel.started(id);
-globalThis.qwebrCellFinished = (id, error = false, ms = 0) => qwebrPanel.finished(id, error, ms);
+globalThis.qwebrCellFinished = (id, error = false, ms = 0, stopped = false) => qwebrPanel.finished(id, error, ms, stopped);
