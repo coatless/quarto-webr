@@ -14,6 +14,9 @@ globalThis.qwebrAutoloadRPackages = {{AUTOLOADRPACKAGES}};
 globalThis.qwebrShowStartupMessage = {{SHOWSTARTUPMESSAGE}};
 globalThis.qwebrShowHeaderMessage = {{SHOWHEADERMESSAGE}};
 
+// The service worker that isolates the page, or null
+globalThis.qwebrIsolationWorker = {{ISOLATIONWORKER}};
+
 // Describe the webR settings that should be used
 globalThis.qwebrCustomizedWebROptions = {
   "baseURL": "{{BASEURL}}",

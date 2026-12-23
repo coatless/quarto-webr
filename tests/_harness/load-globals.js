@@ -12,6 +12,7 @@ import { JSDOM } from 'jsdom'
 export function loadBrowserScript(relativePaths, bodyHtml = '', globals = {}) {
   const dom = new JSDOM(`<!doctype html><html><body>${bodyHtml}</body></html>`, {
     runScripts: 'outside-only',
+    url: 'https://example.test/',
   })
   const context = Object.assign(dom.getInternalVMContext(), globals)
 
@@ -28,5 +29,13 @@ export function loadBrowserScript(relativePaths, bodyHtml = '', globals = {}) {
   for (const relativePath of [relativePaths].flat()) {
     vm.runInContext(readFileSync(path.resolve('_extensions/webr', relativePath), 'utf8'), context)
   }
+  return context
+}
+
+/** Evaluate a service worker's script with `globals` as everything it can reach. */
+export function loadWorkerScript(relativePath, globals) {
+  const context = vm.createContext({ skipWaiting() {}, ...globals })
+  context.self = context
+  vm.runInContext(readFileSync(path.resolve('_extensions/webr', relativePath), 'utf8'), context)
   return context
 }

@@ -57,9 +57,9 @@ The known limitations at this time are:
 
 > Q. What does the Stop button do?
 
-It depends on how the page is served. On a [cross-origin isolated](https://developer.mozilla.org/en-US/docs/Web/API/crossOriginIsolated) page, Stop interrupts R as if you pressed Esc in the console. Your variables are kept, and the cell shows what it had printed and plotted so far. If R doesn't respond, for example during one long matrix calculation, pressing Stop a second time restarts it.
+It interrupts R as if you pressed Esc in the console. Your variables are kept, and the cell shows what it had printed and plotted so far. If R doesn't respond, for example during one long matrix calculation, pressing Stop a second time restarts it.
 
-On any other page there is no way to interrupt R, so Stop restarts it. Your variables are cleared, the setup cells run again and the cell says so. Two [HTTP headers](qwebr-communication-channels.qmd#sec-shared-array-buffer) make a page cross-origin isolated.
+Browsers only allow this on *cross-origin isolated* pages. Quarto-webr isolates pages by itself where it can, on GitHub Pages too, which is why a page may reload once on your first visit. On any other page Stop restarts R instead. Your variables are cleared, the setup cells run again and the cell says so. That is the case in Safari, on pages with embedded videos or comments, and on pages opened from disk. [`cross-origin-isolation`](qwebr-meta-options.qmd#cross-origin-isolation) has the details and turns it off. If you can set [HTTP headers](qwebr-communication-channels.qmd#sec-shared-array-buffer) on your host, they do the same without the reload, and in Safari as well.
 
 Pressing Stop on a cell that is only queued removes it from the queue.
 

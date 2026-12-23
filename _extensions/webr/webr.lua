@@ -51,6 +51,16 @@ local showStartUpMessage = "null"
 ---@type string
 local showHeaderMessage = "false"
 
+--- Whether a service worker makes the page cross-origin isolated: `auto` if
+--- nothing on the page would suffer, `true` even then, or `false`.
+---@type string
+local crossOriginIsolation = "auto"
+
+--- The service worker's file. Quarto copies it to the root of the website, or
+--- next to a document on its own, so that it may handle every page there.
+---@type string
+local isolationWorkerFile = "qwebr-isolation-worker.js"
+
 --- Define a default repository URL
 ---@type string
 local defaultRepoURL = "'https://repo.r-wasm.org/'"
@@ -220,6 +230,16 @@ local webrOptions = {
     end
   end },
 
+  -- Let Stop interrupt R on hosts that can't send the headers it needs.
+  { key = "cross-origin-isolation", apply = function(value)
+    local choice = pandoc.utils.stringify(value)
+    if choice == "auto" or choice == "true" or choice == "false" then
+      crossOriginIsolation = choice
+    else
+      quarto.log.warning("The webR option `cross-origin-isolation: " .. choice .. "` is not one of `auto`, `true` or `false`. Using `auto`.")
+    end
+  end },
+
   -- Search these repositories for packages, ahead of the default one.
   { key = "repos",
     ---@param value table
@@ -295,6 +315,19 @@ end
 
 -----
 
+--- Whether the page gets the service worker that isolates it. A page that
+--- carries its resources is meant to be a single file, and an isolated page
+--- would not use the other channels.
+---@return boolean
+local function usesIsolationWorker()
+  if crossOriginIsolation == "false" or utils.isSingleFile(os.getenv("QUARTO_EXECUTE_INFO"), pandoc.json.decode) then
+    return false
+  end
+  return crossOriginIsolation == "true"
+    or channelType == "ChannelType.Automatic"
+    or channelType == "ChannelType.SharedArrayBuffer"
+end
+
 --- Pass document-level data into the header to initialize the document.
 ---@return string
 local function initializationWebRDocumentSettings()
@@ -307,6 +340,9 @@ local function initializationWebRDocumentSettings()
     ["CHANNELTYPE"] = channelType,
     ["SERVICEWORKERURL"] = serviceWorkerUrl, 
     ["HOMEDIR"] = homeDir,
+    ["ISOLATIONWORKER"] = usesIsolationWorker()
+      and quarto.json.encode((quarto.project.offset or ".") .. "/" .. isolationWorkerFile)
+      or "null",
     ["INSTALLRPACKAGESLIST"] = installRPackagesList,
     ["AUTOLOADRPACKAGES"] = autoloadRPackages,
     ["RPACKAGEREPOURLS"] = rPackageRepoURLS,
@@ -363,6 +399,15 @@ local function ensureWebRSetup()
   -- Otherwise, let's include the initialization script _once_
   hasDoneWebRSetup = true
 
+  -- The service worker looks for this mark, so it comes before the scripts.
+  if usesIsolationWorker() then
+    quarto.doc.include_text("in-header", '<meta name="quarto-isolation" content="' .. crossOriginIsolation .. '">')
+    quarto.doc.add_html_dependency({
+      name = "qwebr-isolation-worker",
+      serviceworkers = { isolationWorkerFile }
+    })
+  end
+
   -- Embed Support Files to Avoid Resource Registration Issues
   -- Note: We're not able to use embed-resources due to the web assembly binary and the potential for additional service worker files.
   quarto.doc.include_text("in-header", [[
@@ -387,6 +432,9 @@ local function ensureWebRSetup()
 
   -- Insert the extension element creation scripts
   includeFileInHTMLTag("in-header", "qwebr-cell-elements.js", "js")
+
+  -- Insert the routine that lets R be interrupted on any host
+  includeFileInHTMLTag("in-header", "qwebr-isolation.js", "js")
 
   -- Insert JS routine to bring webR online
   includeFileInHTMLTag("in-header", "qwebr-document-engine-initialization.js", "js")

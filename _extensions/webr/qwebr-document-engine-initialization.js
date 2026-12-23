@@ -95,7 +95,13 @@ async function qwebrStartWebR() {
   }
 }
 
-globalThis.qwebrInstance = qwebrStartWebR();
+// Function to start webR, unless the page is about to reload
+async function qwebrFirstStart() {
+  if (qwebrIsolationWorker && await qwebrIsolate(qwebrIsolationWorker)) await new Promise(() => {});
+  await qwebrStartWebR();
+}
+
+globalThis.qwebrInstance = qwebrFirstStart();
 
 // The setup cells that have run, which R needs again after a restart
 const qwebrFinishedSetup = new Set();

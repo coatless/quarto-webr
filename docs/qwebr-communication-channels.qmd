@@ -101,7 +101,7 @@ Now, let's explore the `"shared-array-buffer"` option for communication. When yo
 - The benefit of using this approach is that webR runs notably faster. It's like giving webR a high-speed lane for its operations.
 
 ::: callout-note
-It's important to note that the `"shared-array-buffer"` option isn't currently available on platforms like [GitHub Pages](https://pages.github.com/) or [Quarto Pub](https://quartopub.com/). If you're using these services, we recommend using the `channel-type: "post-message"` option instead. There's a possibility that GitHub Pages may offer the option to set the necessary headers in the future, as discussed [here](https://github.com/community/community/discussions/13309).
+Platforms like [GitHub Pages](https://pages.github.com/) and [Quarto Pub](https://quartopub.com/) can't send these headers. There, the [`cross-origin-isolation`](qwebr-meta-options.qmd#cross-origin-isolation) option adds them in the reader's browser, which is on by default.
 :::
 
 To help you set up the necessary headers for cross-origin isolation, we provide some guidance for both [Netlify](https://www.netlify.com/) and [nginx](http://nginx.org/) web server administrators:

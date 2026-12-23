@@ -92,7 +92,7 @@ By specifying various `WebROptions` options in the document YAML, you can create
 - **Documentation**: [channelType](https://docs.r-wasm.org/webr/latest/api/js/interfaces/WebR.WebROptions.html#channeltype)
 
 :::callout-note
-We recommend using the `"post-message"` channel when [GitHub Pages](https://pages.github.com/) or [Quarto Pub](https://quartopub.com/) serve the webR-enabled document. Note that this option prevents the interruption of running R code and the use of nested R REPLs (`readline()`, `menu()`, `browser()`, etc.).
+The default suits every host, including [GitHub Pages](https://pages.github.com/) and [Quarto Pub](https://quartopub.com/). The `"post-message"` channel prevents the interruption of running R code and the use of nested R REPLs (`readline()`, `menu()`, `browser()`, etc.), and turns off [`cross-origin-isolation`](#cross-origin-isolation).
 For more details, please see [Communication Channels](qwebr-communication-channels.qmd#sec-post-message)
 :::
 
@@ -118,6 +118,16 @@ The extension also provides native options that affect its behavior:
 - **Description**: Determines whether COOP and COEP headers are in use for faster page loads.
 - **Default Value**: `false`
 - **Demo Document**: [Setting Options in Document Header](demos/qwebr-setting-options-in-document-yaml.qmd)
+
+### `cross-origin-isolation`
+
+- **Description**: Lets the Stop button interrupt R and keep your variables. Browsers only allow that on [cross-origin isolated](https://developer.mozilla.org/en-US/docs/Web/API/Window/crossOriginIsolated) pages, which normally takes two response headers from your host. GitHub Pages and many others can't send them, so quarto-webr adds them in the reader's browser instead. Where that isn't possible, Stop restarts R.
+- **Default Value**: `auto`
+- **Possible Values**: `auto` isolates the page unless that would break something on it. Isolation stops embedded pages such as videos, comments and annotations from loading, so pages that have them are left alone. `true` isolates the page even then, and `false` never does.
+
+Rendering puts a small file, `qwebr-isolation-worker.js`, at the root of your website, or next to a document that isn't part of one. Publish it along with your pages. The browser runs it as a service worker that adds the headers to pages with R cells. The first time a reader opens such a page on your site, it reloads once right away.
+
+Stop still restarts R in Safari, which ignores these headers, in documents with `embed-resources: true`, on pages opened from disk and on sites that have a service worker of their own. Set [`show-header-message`](#show-header-message) to see which case applies to a page.
 
 ### `cell-options`
 

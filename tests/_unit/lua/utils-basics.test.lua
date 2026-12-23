@@ -55,3 +55,19 @@ tap.eq(pandoc.json.decode(escapedJson), pandoc.json.decode(scriptJson),
        "escapeForInlineScript: decodes to the same data")
 tap.eq(utils.escapeForInlineScript('{"code":"1 + 1"}'), '{"code":"1 + 1"}',
        "escapeForInlineScript: JSON without < is unchanged")
+
+-- isSingleFile: Quarto's record of the render says whether the page carries its resources
+local function singleFile(text)
+  local path = os.tmpname()
+  local file = assert(io.open(path, "w"))
+  file:write(text)
+  file:close()
+  local answer = utils.isSingleFile(path, pandoc.json.decode)
+  os.remove(path)
+  return answer
+end
+tap.eq(singleFile('{"format":{"pandoc":{"embed-resources":true}}}'), true, "isSingleFile: embed-resources")
+tap.eq(singleFile('{"format":{"pandoc":{"self-contained":true}}}'), true, "isSingleFile: its older name")
+tap.eq(singleFile('{"format":{"pandoc":{"embed-resources":false}}}'), false, "isSingleFile: resources beside the page")
+tap.eq(singleFile("not JSON"), false, "isSingleFile: a record it can't read")
+tap.eq(utils.isSingleFile(nil, pandoc.json.decode), false, "isSingleFile: no record")

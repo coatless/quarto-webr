@@ -36,7 +36,9 @@ test('on an isolated page, Stop keeps the variables, and what the cell showed so
   await expect(output(page, 4)).toHaveText('[1] 1 1')
 })
 
-test('on any other page, Stop restarts R and runs the setup cells again', async ({ page }) => {
+// Without a service worker, a page on such a host stays as it is.
+test('on any other page, Stop restarts R and runs the setup cells again', async ({ browser }) => {
+  const page = await browser.newPage({ serviceWorkers: 'block' })
   await open(page, false)
   await runCell(page, 2)
   await page.locator('#qwebr-button-run-3').click()

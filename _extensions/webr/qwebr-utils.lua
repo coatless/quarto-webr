@@ -216,4 +216,18 @@ function M.extractCodeBlockOptions(block, defaults)
   return restructuredCodeCell, cellOptions
 end
 
+--- Whether the page is rendered with its resources inside it. Only the record
+--- Quarto keeps of the render says so.
+---@param infoPath string|nil The file `QUARTO_EXECUTE_INFO` names
+---@param decode fun(json: string, maybeNull: boolean): any A JSON decoder
+---@return boolean
+function M.isSingleFile(infoPath, decode)
+  local file = infoPath and io.open(infoPath, "r")
+  if not file then return false end
+  local read, info = pcall(decode, file:read("a"), false)
+  file:close()
+  local settings = read and type(info) == "table" and info.format and info.format.pandoc or {}
+  return settings["embed-resources"] == true or settings["self-contained"] == true
+end
+
 return M
