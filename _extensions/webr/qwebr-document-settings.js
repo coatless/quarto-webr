@@ -14,6 +14,9 @@ globalThis.qwebrAutoloadRPackages = {{AUTOLOADRPACKAGES}};
 globalThis.qwebrShowStartupMessage = {{SHOWSTARTUPMESSAGE}};
 globalThis.qwebrShowHeaderMessage = {{SHOWHEADERMESSAGE}};
 
+// Mark R cells with a logo: "auto" on pages that also have Python cells, "true" or "false"
+globalThis.qwebrShowLanguageLogo = "{{SHOWLANGUAGELOGO}}";
+
 // The service worker that isolates the page, or null
 globalThis.qwebrIsolationWorker = {{ISOLATIONWORKER}};
 

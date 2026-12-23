@@ -87,6 +87,21 @@ describe('R cells', () => {
     expect($('#qwebr-interactive-area-2 .qwebr-language + .qwebr-button-run')).not.toBe(null)
   })
 
+  it('says so on every page, or on none, if the document asks for it', () => {
+    load()
+    let id = 1
+    const logos = (choice) => {
+      id += 1
+      ctx.qwebrShowLanguageLogo = choice
+      ctx.document.body.insertAdjacentHTML('beforeend', `<div id="qwebr-insertion-location-${id}"></div>`)
+      ctx.qwebrCreateHTMLElement({ id, code: '1', options: { context: 'interactive', label: `cell-${id}` } })
+      return ctx.document.querySelectorAll(`#qwebr-interactive-area-${id} .qwebr-language`).length
+    }
+    expect([logos('auto'), logos('true'), logos('false')]).toEqual([0, 1, 0])
+    ctx.document.body.insertAdjacentHTML('beforeend', '<div id="qpyodide-insertion-location-1"></div>')
+    expect([logos('auto'), logos('true'), logos('false')]).toEqual([1, 1, 0])
+  })
+
   it('runs in its environment, and lists its variables under the name', async () => {
     const cell = load({ envir: 'ex01', inherit: 'false' })
     const calls = []

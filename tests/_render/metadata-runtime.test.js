@@ -67,6 +67,18 @@ describe('webr.show-startup-message', () => {
   })
 })
 
+describe('webr.show-language-logo', () => {
+  it('is up to the page unless the document says otherwise', () => {
+    expect(setting(doc['meta-cell-options'], 'qwebrShowLanguageLogo')).toBe('"auto"')
+    expect(setting(doc['meta-messages'], 'qwebrShowLanguageLogo')).toBe('"true"')
+  })
+
+  it('goes on with auto after an unknown value', () => {
+    expect(setting(doc['meta-repos'], 'qwebrShowLanguageLogo')).toBe('"auto"')
+    expect(fixtureSource('meta-repos')).toContain('show-language-logo: sometimes')
+  })
+})
+
 describe('webr.show-header-message', () => {
   it('turns the header message on when the document asks it to', () => {
     expect(setting(doc['meta-messages-header'], 'qwebrShowHeaderMessage')).toBe('true')

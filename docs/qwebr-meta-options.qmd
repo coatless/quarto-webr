@@ -119,6 +119,12 @@ The extension also provides native options that affect its behavior:
 - **Default Value**: `false`
 - **Demo Document**: [Setting Options in Document Header](demos/qwebr-setting-options-in-document-yaml.qmd)
 
+### `show-language-logo`
+
+- **Description**: Puts the R logo in front of the Run button, so that readers can tell R cells from others. [quarto-pyodide](https://github.com/coatless-quarto/pyodide) has the same option for its own cells.
+- **Default Value**: `auto`
+- **Possible Values**: `auto` shows it on pages that also have Python cells from quarto-pyodide. `true` shows it on every page, and `false` never does.
+
 ### `cross-origin-isolation`
 
 - **Description**: Lets the Stop button interrupt R and keep your variables. Browsers only allow that on [cross-origin isolated](https://developer.mozilla.org/en-US/docs/Web/API/Window/crossOriginIsolated) pages, which normally takes two response headers from your host. GitHub Pages and many others can't send them, so quarto-webr adds them in the reader's browser instead. Where that isn't possible, Stop restarts R.

@@ -164,9 +164,12 @@ globalThis.qwebrClearRunNumbers = function() {
   });
 }
 
-// Function to tell R and Python cells apart, on pages that have both
+// Function to tell R and Python cells apart. By default only pages that have both
+// show the logo.
 function qwebrLanguageLogo() {
-  if (!document.querySelector('[id^="qpyodide-insertion-location-"]')) return [];
+  const choice = globalThis.qwebrShowLanguageLogo;
+  const hasPython = Boolean(document.querySelector('[id^="qpyodide-insertion-location-"]'));
+  if (choice === 'false' || (choice !== 'true' && !hasPython)) return [];
   const logo = document.createElement('span');
   logo.className = 'qwebr-language';
   logo.title = 'R';

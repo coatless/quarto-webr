@@ -61,6 +61,11 @@ local crossOriginIsolation = "auto"
 ---@type string
 local isolationWorkerFile = "qwebr-isolation-worker.js"
 
+--- Whether cells show the logo of their language: `auto` on pages that have both
+--- R and Python cells, `true` on every page, or `false`.
+---@type string
+local showLanguageLogo = "auto"
+
 --- Define a default repository URL
 ---@type string
 local defaultRepoURL = "'https://repo.r-wasm.org/'"
@@ -169,6 +174,20 @@ local function stringifyEach(value)
   return strings
 end
 
+--- Read an option that is `auto`, `true` or `false`. Anything else gets a
+--- warning and counts as `auto`.
+---@param key string
+---@param value pandoc.MetaValue
+---@return string
+local function autoOrSwitch(key, value)
+  local choice = pandoc.utils.stringify(value)
+  if choice == "auto" or choice == "true" or choice == "false" then
+    return choice
+  end
+  quarto.log.warning("The webR option `" .. key .. ": " .. choice .. "` is not one of `auto`, `true` or `false`. Using `auto`.")
+  return "auto"
+end
+
 --- Each option of the `webr` key in the YAML frontmatter, e.g.
 ---
 --- ```yaml
@@ -254,12 +273,12 @@ local webrOptions = {
 
   -- Let Stop interrupt R on hosts that can't send the headers it needs.
   { key = "cross-origin-isolation", apply = function(value)
-    local choice = pandoc.utils.stringify(value)
-    if choice == "auto" or choice == "true" or choice == "false" then
-      crossOriginIsolation = choice
-    else
-      quarto.log.warning("The webR option `cross-origin-isolation: " .. choice .. "` is not one of `auto`, `true` or `false`. Using `auto`.")
-    end
+    crossOriginIsolation = autoOrSwitch("cross-origin-isolation", value)
+  end },
+
+  -- Mark R cells with a logo.
+  { key = "show-language-logo", apply = function(value)
+    showLanguageLogo = autoOrSwitch("show-language-logo", value)
   end },
 
   -- Search these repositories for packages, ahead of the default one.
@@ -358,6 +377,7 @@ local function initializationWebRDocumentSettings()
   local substitutions = {
     ["SHOWSTARTUPMESSAGE"] = showStartUpMessage, -- tostring()
     ["SHOWHEADERMESSAGE"] = showHeaderMessage,
+    ["SHOWLANGUAGELOGO"] = showLanguageLogo,
     ["BASEURL"] = baseUrl, 
     ["CHANNELTYPE"] = channelType,
     ["SERVICEWORKERURL"] = serviceWorkerUrl, 
