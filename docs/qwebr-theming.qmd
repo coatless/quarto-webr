@@ -73,7 +73,7 @@ Within the interactive section, you'll find elements that are displayed when use
 
 Across both contexts, you'll find shared output element classes and names:
 
-- **Code Output Area**: This is where the results and output of your R code are displayed.
+- **Code Output Area**: This is where the output of your R code is displayed, up to the first plot.
    - `id`: `#qwebr-output-code-area-{{ID}}` 
    - `class`: `.qwebr-output-code-area`
 
@@ -88,7 +88,7 @@ Across both contexts, you'll find shared output element classes and names:
 - **Error Box**: The error that ended the code.
    - `class`: `.qwebr-output-error`
 
-- **Graph Output Area**: Any graphical output of your R code is displayed in this area.
+- **Graph Output Area**: The first plot of your R code and everything after it is displayed in this area. Text between and after the plots has a `.qwebr-output-code-area` of its own.
    - `id`: `#qwebr-output-graph-area-{{ID}}` 
    - `class`: `.qwebr-output-graph-area`
 
@@ -137,6 +137,9 @@ The `{{ID}}` in these identifiers represents the instance of the element on the 
       </div>
       <figcaption></figcaption>
     </figure>
+    <div class="qwebr-output-code-area">
+      <pre></pre>
+    </div>
   </div>
 </div>
 ```

@@ -30,8 +30,10 @@ test('on an isolated page, Stop keeps the variables, and what the cell showed so
   await page.waitForTimeout(1500)
   await page.locator('#qwebr-button-stop-3').click()
   await expect(status(page, 3)).toHaveText('Stopped', { timeout: 3000 })
-  await expect(output(page, 3)).toHaveText(/1 seconds[\s\S]*Execution interrupted\./)
-  await expect(page.locator('#qwebr-output-graph-area-3 canvas')).toHaveCount(1)
+  const graphs = page.locator('#qwebr-output-graph-area-3')
+  await expect(graphs.locator('canvas')).toHaveCount(1)
+  // The code draws first, so its text is below the plot.
+  await expect(graphs).toHaveText(/1 seconds[\s\S]*Execution interrupted\./)
   await runCell(page, 4)
   await expect(output(page, 4)).toHaveText('[1] 1 1')
 })
