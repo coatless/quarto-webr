@@ -58,11 +58,21 @@ Within the interactive section, you'll find elements that are displayed when use
    - `id`: `#qwebr-button-run-{{ID}}`
    - `class`: `.qwebr-button-run`
 
+- **Check Button**: Exercises have this next to the run button if there is something to check the answer with.
+   - `id`: `#qwebr-button-check-{{ID}}`
+   - `class`: `.qwebr-button-check`
+
+- **Language Logo**: This tells R and Python cells apart on pages that have both.
+   - `class`: `.qwebr-language`
+
+- **Run Number**: The number of the cell's last run, such as `[3]`.
+   - `class`: `.qwebr-run-number`
+
 - **Cell Status**: This says how the last run went: how long it took, "Error" or "Not run".
    - `id`: `#qwebr-cell-status-{{ID}}`
    - `class`: `.qwebr-cell-status`
 
-- **Activity Line**: This shows under the code while the cell is queued or running.
+- **Activity Line**: This shows under the code while the cell is queued, running or waiting for an answer.
    - `class`: `.qwebr-activity`
 
 - **Console Area**: This area contains the **Code Editor** and **Code Output**.
@@ -90,6 +100,12 @@ Across both contexts, you'll find shared output element classes and names:
 - **Error Box**: The error that ended the code.
    - `class`: `.qwebr-output-error`
 
+- **Data Frame**: A data frame that shows as a table.
+   - `class`: `.qwebr-output-table`
+
+- **Question**: What `readline()` or `menu()` asks, with a box for the answer.
+   - `class`: `.qwebr-output-input`
+
 - **Graph Output Area**: The first plot of your R code and everything after it is displayed in this area. Text between and after the plots has a `.qwebr-output-code-area` of its own.
    - `id`: `#qwebr-output-graph-area-{{ID}}` 
    - `class`: `.qwebr-output-graph-area`
@@ -113,10 +129,11 @@ The `{{ID}}` in these identifiers represents the instance of the element on the 
   <div id="qwebr-editor-toolbar-{{ID}}" class="qwebr-editor-toolbar">
     <div class="qwebr-editor-toolbar-left-buttons">
       <button id="qwebr-button-run-{{ID}}" class="qwebr-button qwebr-button-run"></button>
-    </div>
-    <div class="qwebr-editor-toolbar-right-buttons">
+      <span class="qwebr-run-number"></span>
       <span class="qwebr-cell-loading"></span>
       <span id="qwebr-cell-status-{{ID}}" class="qwebr-cell-status"></span>
+    </div>
+    <div class="qwebr-editor-toolbar-right-buttons">
       <button id="qwebr-button-reset-{{ID}}" class="qwebr-button qwebr-button-reset"></button>
       <button id="qwebr-button-copy-{{ID}}" class="qwebr-button qwebr-button-copy"></button>
     </div>
@@ -146,7 +163,7 @@ The `{{ID}}` in these identifiers represents the instance of the element on the 
 </div>
 ```
 
-The output areas are empty until the cell has run. The `data-phase` attribute is `queued`, `running`, `done`, `error` or `skipped`.
+The output areas are empty until the cell has run. The `data-phase` attribute is `queued`, `running`, `waiting`, `done`, `error`, `stopped` or `skipped`.
 
 ### Non-interactive Area Structure
 
@@ -166,7 +183,7 @@ For instance, you can insert new CSS elements by using the following method:
 ````markdown
 ```{=html}
 <style>
-.qwebr-code-output-stdout {background-color: powderblue;}
+.qwebr-output-code-stdout {background-color: powderblue;}
 .qwebr-button-run   {color: blue;}
 </style>
 ```
