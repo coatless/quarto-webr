@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest'
 import { load } from 'cheerio'
-import { renderFixture, normalizeVersion } from '../_harness/render.js'
+import { renderFixture, renderFixtureWithLog, normalizeVersion } from '../_harness/render.js'
 
 describe('basic cell', () => {
   let html
@@ -43,6 +43,14 @@ describe('multiple cells', () => {
       .get()
     expect(ids).toStrictEqual([...ids].sort((a, b) => a - b))
     expect(new Set(ids).size).toBe(ids.length)
+  })
+})
+
+describe('environments', () => {
+  it('gives a clean cell one of its own, and points out a contradiction', () => {
+    const { html, log } = renderFixtureWithLog('environments')
+    expect(html).toMatch(/"envir":"clean"[^}]*"label":"clean"|"label":"clean"[^}]*"envir":"clean"/)
+    expect(log).toContain("The cell `contradiction` can't have both `inherit: false` and `envir: global`.")
   })
 })
 

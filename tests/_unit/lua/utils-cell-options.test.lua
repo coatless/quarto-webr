@@ -51,6 +51,20 @@ tap.eq(utils.mergeCellOptions({}, { label = "\"mismatched'" })["label"], "\"mism
 tap.eq(utils.mergeCellOptions({}, { label = '"' })["label"], '"',
        "merge: a lone quote is left alone")
 
+-- resolveCellDefaults
+local function resolve(options, counter)
+  local cell = { context = "interactive", label = "", autorun = "", envir = "", inherit = "true" }
+  for key, value in pairs(options) do cell[key] = value end
+  return utils.resolveCellDefaults(cell, counter or 1)
+end
+tap.eq(resolve({}, 4)["label"], "unnamed-chunk-4", "defaults: a label from the position")
+tap.eq(resolve({})["autorun"], "false", "defaults: interactive cells wait for the reader")
+tap.eq(resolve({ context = "setup" })["autorun"], "true", "defaults: other cells run by themselves")
+tap.eq(resolve({ autorun = "true" })["autorun"], "true", "defaults: the author's choice stays")
+tap.eq(resolve({})["envir"], "", "defaults: cells share their variables")
+tap.eq(resolve({ label = "clean", inherit = "false" })["envir"], "clean", "defaults: a clean cell has an environment of its own")
+tap.eq(resolve({ inherit = "false", envir = "shop" })["envir"], "shop", "defaults: clean cells can share one")
+
 -- extractCodeBlockOptions
 local code, options = utils.extractCodeBlockOptions(
   { text = "#| context: setup\n#| autorun: false\n1 + 1" }, defaults)

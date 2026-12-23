@@ -74,7 +74,7 @@ test_that("the variables come by name, without hidden ones", {
   calls$count <- 0
   makeActiveBinding("live", function() { calls$count <- calls$count + 1; 5 }, globalenv())
   delayedAssign("broken", stop("no"), assign.env = globalenv())
-  found <- matrix(.qwebr$variables(), nrow = 4)
+  found <- matrix(.qwebr$variables(), nrow = 5)
   found <- found[, found[1, ] %in% c("b", "A", ".secret", "live", "broken")]
   expect_equal(found[1, ], c("A", "b", "broken", "live"))
   expect_equal(found[2, ], c("data.frame", "integer", "", "active binding"))

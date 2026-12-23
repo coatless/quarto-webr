@@ -1,0 +1,45 @@
+---
+title: Environments
+format: html
+engine: markdown
+filters:
+  - webr
+---
+
+```{webr-r}
+#| context: setup
+#| envir: exercise-1
+opening <- 10
+```
+
+```{webr-r}
+x <- 1
+```
+
+```{webr-r}
+#| envir: exercise-1
+x <- x + opening
+show_it <- function() x
+```
+
+```{webr-r}
+#| envir: exercise-1
+show_it()
+```
+
+```{webr-r}
+c(x, exists("opening"))
+```
+
+```{webr-r}
+#| label: clean
+#| inherit: false
+x
+```
+
+```{webr-r}
+#| label: contradiction
+#| inherit: false
+#| envir: global
+x
+```

@@ -14,7 +14,7 @@ describe('restarting R', () => {
   const load = ({ packages = [''], isolationWorker = null } = {}) => {
     instances = []
     messages.length = 0
-    ctx = loadBrowserScript([], '<script type="text/x-r" id="qwebr-runtime">runtime</script>', {
+    ctx = loadBrowserScript(['qwebr-compute-engine.js'], '<script type="text/x-r" id="qwebr-runtime">runtime</script>', {
       qwebrCustomizedWebROptions: { baseURL: 'https://webr.test/' },
       qwebrPackageRepoURLS: [''],
       qwebrIsolationWorker: isolationWorker,
@@ -50,20 +50,20 @@ describe('restarting R', () => {
   it('replaces webR, with its packages and the setup cells that had run', async () => {
     await start({ packages: ['dplyr'] })
     await ctx.qwebrRunSetupCell({ code: 'a <- 1', options: {} })
-    await ctx.qwebrRunSetupCell({ code: 'b <- 2', options: {} })
+    await ctx.qwebrRunSetupCell({ code: 'b <- 2', options: { envir: 'ex01', inherit: 'false' } })
     ctx.qwebrStarted = true
     messages.length = 0
     await ctx.qwebrRestart()
     expect(instances.map((webR) => webR.closed)).toEqual([true, false])
     expect(ctx.mainWebR).toBe(instances[1])
-    expect(instances[1].code.slice(-3)).toEqual(["webr::install('dplyr');", 'a <- 1', 'b <- 2'])
+    expect(instances[1].code.slice(-3)).toEqual(["webr::install('dplyr');", '.qwebr$set_up("a <- 1", "", TRUE)', '.qwebr$set_up("b <- 2", "ex01", FALSE)'])
     expect(messages[0]).toEqual(['Restarting R…', 'starting'])
     expect(messages).toEqual(expect.arrayContaining(['marks cleared', 'numbers cleared', 'noted in the history']))
     expect(messages.at(-1)).toEqual(['Ready', 'ready'])
     expect(ctx.qwebrRestarting).toBe(null)
     // Not once more for every restart.
     await ctx.qwebrRestart()
-    expect(instances[2].code.filter((code) => code === 'a <- 1')).toHaveLength(1)
+    expect(instances[2].code.filter((code) => code.includes('a <- 1'))).toHaveLength(1)
   })
 
   it.each([[true, 0], [false, 1]])('with a service worker to install, and a page that reloads: %s, starts webR %s times', async (reloads, times) => {

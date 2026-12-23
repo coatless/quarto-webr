@@ -4,6 +4,7 @@
   const COLUMNS = ['Name', 'Type', 'Value'];
 
   const EMPTY = 'No variables yet. Run a cell that creates some.';
+  const EMPTY_CELL = 'No variables yet. Run code that creates some.';
   const STARTING = 'R is starting.';
   const FAILED = "R couldn't start.";
   const WAITING = 'Waiting for the running cell.';
@@ -61,9 +62,9 @@
   /** What `variables()` in R returns, as objects. */
   function readVariables(fields) {
     const variables = [];
-    for (let i = 0; i < fields.length; i += 4) {
-      const [name, type, value, table] = fields.slice(i, i + 4);
-      variables.push({ name, type, value, ...(table && { table: true }) });
+    for (let i = 0; i < fields.length; i += 5) {
+      const [name, type, value, table, envir] = fields.slice(i, i + 5);
+      variables.push({ name, type, value, ...(table && { table: true }), ...(envir && { envir }) });
     }
     return variables;
   }
@@ -126,24 +127,24 @@
       if (this.state !== 'ready' || this.asking) return;
       this.asking = true;
       try {
-        const fields = await this.ask('.qwebr$variables()');
+        const fields = await this.ask(qwebrCallR('variables'));
         if (fields) this.emit('variables', readVariables(fields));
       } finally {
         this.asking = false;
       }
     }
 
-    async requestTable({ view, name, start }) {
+    async requestTable({ view, envir, name, start }) {
       if (this.state !== 'ready') return;
       let table;
       try {
-        const fields = await this.ask(`.qwebr$table_part(${JSON.stringify(name)}, ${start})`);
+        const fields = await this.ask(qwebrCallR('table_part', name, start, envir ?? ''));
         if (!fields) return;
         table = readTable(fields);
       } catch (error) {
         table = { error: error.message };
       }
-      this.emit('table', { view, name, table });
+      this.emit('table', { view, envir, name, table });
     }
   }
 
@@ -463,7 +464,86 @@
     }
   }
 
+  /** The variables of one environment, inside a cell that uses it. The `tag` with its name opens and closes them. */
+  class CellVariables extends VariablesView {
+    constructor(engine, { id, envir, tag, inherit = true }) {
+      super(engine, 'Back to the variables');
+      this.envir = envir;
+      // Whether the cell can use the variables that others share.
+      this.inherit = inherit;
+      this.home = tag;
+      this.root = element('div', 'qwebr-cell-variables');
+      this.root.id = id;
+      this.root.hidden = true;
+      this.root.setAttribute('role', 'group');
+      this.root.setAttribute('aria-label', `Variables in ${envir}`);
+      this.root.append(this.list, this.pages);
+      this.root.addEventListener('keydown', (event) => {
+        // The arrow keys scroll in here, and must not turn a slide as well.
+        event.stopPropagation();
+        if (event.key !== 'Escape') return;
+        if (this.table) this.backToList();
+        else this.toggle();
+      });
+      tag.setAttribute('aria-controls', id);
+      tag.setAttribute('aria-expanded', 'false');
+      tag.addEventListener('click', () => this.toggle());
+    }
+
+    get isOpen() {
+      return !this.root.hidden;
+    }
+
+    toggle() {
+      const hadFocus = this.root.contains(document.activeElement);
+      this.root.hidden = this.isOpen;
+      this.home.setAttribute('aria-expanded', String(this.isOpen));
+      if (this.isOpen) {
+        this.start();
+        return;
+      }
+      this.forget();
+      if (hadFocus) this.home.focus({ preventScroll: true });
+    }
+
+    /** The list needs no title: it opens below the name of the environment. */
+    title(table, nodes) {
+      this.header?.remove();
+      if (!table) return;
+      this.header = element('div', 'qwebr-cell-variables-header');
+      const title = element('div', 'qwebr-cell-variables-title');
+      title.append(...nodes);
+      this.header.append(this.back, title);
+      this.root.prepend(this.header);
+    }
+
+    /** What the environment has, then the shared variables that the cell can use too. */
+    contents(variables, changed) {
+      const own = variables.filter(({ envir }) => envir === this.envir);
+      const names = new Set(own.map(({ name }) => name));
+      const shared = this.inherit ? variables.filter(({ envir, name }) => !envir && !names.has(name)) : [];
+      const nodes = [
+        own.length ? this.tableOf(own.map((variable) => this.row(variable, changed))) : element('p', '', EMPTY_CELL),
+      ];
+      // What the columns are goes without saying next to so few.
+      if (own.length) nodes[0].tHead.className = 'qwebr-visually-hidden';
+      if (shared.length) {
+        const line = element('p', 'qwebr-variables-shared', 'Also available: ');
+        shared.forEach((variable, index) => {
+          if (index) line.append(', ');
+          const name = variable.table ? this.tableLink(variable) : element('span', '', variable.name);
+          name.title = `${variable.type} ${variable.value}`;
+          if (variable.table) name.addEventListener('click', () => this.openTable(variable));
+          line.append(name);
+        });
+        nodes.push(line);
+      }
+      return nodes;
+    }
+  }
+
   // The page reports here, and the panel opens the window.
   globalThis.qwebrVariables = new VariablesSource();
   globalThis.QwebrVariablesWindow = VariablesWindow;
+  globalThis.QwebrCellVariables = CellVariables;
 })();

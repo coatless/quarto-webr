@@ -41,14 +41,54 @@ attach(list(.qwebr = local({
     force(work)
   }
 
+  # Environments -------------------------------------------------------------
+
+  # The environments that cells asked for with the `envir` option, by name
+  environments <- new.env(parent = emptyenv())
+
+  # Function to find the environment for a cell's `envir` option
+  environment_for <- function(name = "") {
+    if (name %in% c("", "global")) return(globalenv())
+    if (is.null(environments[[name]])) {
+      env <- new.env(parent = globalenv())
+      # Classes and generics go where R finds this name, not to the shared variables.
+      assign(".packageName", ".GlobalEnv", env)
+      assign(name, env, environments)
+    }
+    environments[[name]]
+  }
+
   # Cells --------------------------------------------------------------------
+
+  # Function to do what R does at its prompt: evaluate each expression in turn and
+  # print what it gives, unless that is invisible or nothing is to `show`
+  evaluate <- function(exprs, envir, inherit = TRUE, show = TRUE) {
+    # The name `ei` shows in warnings, where readers of R's own know it from.
+    for (ei in exprs) {
+      # Packages are attached right behind the shared variables. So what comes
+      # next to an environment that can't see those may change on the way.
+      if (!identical(envir, globalenv())) {
+        parent.env(envir) <- if (inherit) globalenv() else parent.env(globalenv())
+      }
+      shown <- withVisible(eval(ei, envir))
+      if (!shown$visible || !show) next
+      # From inside the environment, where the reader's own methods are
+      call <- if (isS4(shown$value)) quote(methods::show(value)) else quote(base::print(value))
+      eval(call, list(value = shown$value), envir)
+    }
+  }
+
+  # Function to run the code of a setup cell
+  set_up <- function(code, envir = "", inherit = TRUE) {
+    evaluate(parse(text = code), environment_for(envir), inherit, show = FALSE)
+  }
 
   # Function to run the code of a cell and tell whether it was interrupted. That
   # way, an interrupt doesn't take along what the code has printed and plotted.
-  run <- function(code) {
+  # An environment of its own reads the shared one, unless it doesn't `inherit`.
+  run <- function(code, envir = "", inherit = TRUE) {
     with_marks(tryCatch({
-      # The call webR itself makes to print each result
-      withAutoprint(parse(text = code), local = globalenv(), echo = FALSE, evaluated = TRUE)
+      evaluate(parse(text = code), environment_for(envir), inherit)
       FALSE
     }, interrupt = function(cnd) TRUE))
   }
@@ -142,19 +182,22 @@ attach(list(.qwebr = local({
   }
 
   # Function to list what the cells have defined. For each variable there are
-  # its name, type and value, and "table" if the page can open it.
+  # its name, type and value, "table" if the page can open it, and the name of
+  # its environment if it isn't a shared one.
   variables <- function() {
-    env <- globalenv()
-    names <- ls(env)
-    names <- names[order(tolower(names), names)]
-    as.character(unlist(lapply(names, function(name) {
-      # Looking at one of these would run code.
-      if (bindingIsActive(as.name(name), env)) return(c(name, "active binding", "", ""))
-      tryCatch(suppressWarnings({
-        value <- get(name, env)
-        c(name, describe(value), if (is_table(value)) "table" else "")
-      }), error = function(cnd) c(name, "", "", ""))
-    })))
+    list_in <- function(env, envir) {
+      names <- ls(env)
+      lapply(names[order(tolower(names), names)], function(name) {
+        # Looking at one of these would run code.
+        if (bindingIsActive(as.name(name), env)) return(c(name, "active binding", "", "", envir))
+        tryCatch(suppressWarnings({
+          value <- get(name, env)
+          c(name, describe(value), if (is_table(value)) "table" else "", envir)
+        }), error = function(cnd) c(name, "", "", "", envir))
+      })
+    }
+    own <- lapply(ls(environments, all.names = TRUE), function(envir) list_in(environments[[envir]], envir))
+    as.character(unlist(c(list_in(globalenv(), ""), own)))
   }
 
   # Tables -------------------------------------------------------------------
@@ -184,8 +227,8 @@ attach(list(.qwebr = local({
   # First come its type, size, rows, columns, first row, and how many rows and
   # columns follow. Then the names and types of these columns, the names of the
   # rows and the cells, column by column. Nothing if the table is gone.
-  table_part <- function(name, start = 0) {
-    env <- globalenv()
+  table_part <- function(name, start = 0, envir = "") {
+    env <- environment_for(envir)
     value <- if (name %in% ls(env, all.names = TRUE) && !bindingIsActive(as.name(name), env)) get(name, env)
     if (!is_table(value)) return(character())
 

@@ -24,6 +24,23 @@ globalThis.qwebrPrefixComment = function(x, comment) {
     return `${comment}${x}`;
 };
 
+// Function to write a value as R code. Its strings know the escapes of JSON.
+function qwebrValueInR(value) {
+    if (typeof value === "boolean") return value ? "TRUE" : "FALSE";
+    return JSON.stringify(value);
+}
+
+// Function to write a call of one of the functions in qwebr-runtime.R
+globalThis.qwebrCallR = function(name, ...values) {
+    return `.qwebr$${name}(${values.map(qwebrValueInR).join(", ")})`;
+}
+
+// Where the code of a cell runs: the name of its environment, and whether that
+// can read the shared one
+globalThis.qwebrPlaceOf = function({ envir = "", inherit = "true" }) {
+    return [envir, inherit !== "false"];
+}
+
 // webR hands over plots, help pages and widgets apart from the text. So R leaves
 // a mark in its output where one belongs, see `with_marks()` in qwebr-runtime.R.
 // For plots, it tells how many there are so far.
@@ -233,7 +250,7 @@ globalThis.qwebrComputeEngine = async function(
         run.evaluating = true;
         try {
             result = await mainWebRCodeShelter.captureR(
-                `.qwebr$run(${JSON.stringify(`${codeToRun}`)})`,
+                qwebrCallR("run", `${codeToRun}`, ...qwebrPlaceOf(options)),
                 captureOutputOptions
             );
         } catch (error) {
