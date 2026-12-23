@@ -46,6 +46,13 @@ describe('webr.cross-origin-isolation', () => {
     expect(hasWorker).toBe(false)
   })
 
+  // Quarto would embed the icons in a form that browsers can't read.
+  it('a page that is a single file links to the icons', () => {
+    const { html } = render('isolation-one-file')
+    expect(html).toMatch(/<link [^>]*href="https:[^"]*font-awesome[^"]*all\.min\.css"/)
+    expect(html).not.toContain('@font-face{font-family:"Font Awesome')
+  })
+
   it('warns about an unknown value and goes on with auto', () => {
     const { html, stderr } = render('isolation-unknown')
     expect(stderr).toContain('cross-origin-isolation: maybe')
