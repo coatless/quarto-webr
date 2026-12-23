@@ -35,14 +35,14 @@
   const keyOf = ({ envir = '', name }) => JSON.stringify([envir, name]);
 
   /** The part of a table that R sent, as a table for the page. */
-  function tableElement({ names, types, labels, cells }) {
-    const table = element('table', 'qwebr-table-labeled');
+  function tableElement({ names, types, labels, cells }, { labeled = true, typed = true } = {}) {
+    const table = element('table', labeled ? 'qwebr-table-labeled' : '');
     const titles = element('tr');
-    titles.append(element('th'));
+    if (labeled) titles.append(element('th'));
     names.forEach((name, i) => {
       const title = element('th', '', name);
       title.scope = 'col';
-      title.append(element('small', '', types[i]));
+      if (typed) title.append(element('small', '', types[i]));
       titles.append(title);
     });
     const head = element('thead');
@@ -53,7 +53,7 @@
       const title = element('th', '', label);
       title.scope = 'row';
       // R sends the cells column by column.
-      line.append(title, ...names.map((_, column) => element('td', '', cells[column * labels.length + row])));
+      line.append(...(labeled ? [title] : []), ...names.map((_, column) => element('td', '', cells[column * labels.length + row])));
       body.append(line);
     });
     table.append(head, body);
@@ -70,7 +70,7 @@
     return variables;
   }
 
-  /** What `table_part()` in R returns, as an object, or null if the table is gone. */
+  /** What `part_of_table()` in R returns, as an object, or null if the table is gone. */
   function readTable(fields) {
     if (!fields.length) return null;
     const [type, size] = fields;
@@ -148,6 +148,9 @@
       this.emit('table', { view, envir, name, table });
     }
   }
+
+  // What a table in the output of a cell is made of, too
+  globalThis.qwebrTableParts = { element, iconButton, count, readTable, tableElement };
 
   let lastId = 0;
 

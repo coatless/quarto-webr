@@ -1,0 +1,25 @@
+---
+title: Data frames
+format:
+  html:
+    df-print: paged
+engine: markdown
+filters:
+  - webr
+---
+
+```{webr-r}
+cat("Cars\n")
+mtcars
+cat("Done\n")
+```
+
+```{webr-r}
+#| df-print: kable
+head(mtcars[, 1:3], 2)
+```
+
+```{webr-r}
+#| df-print: default
+data.frame(a = 1)
+```

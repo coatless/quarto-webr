@@ -111,6 +111,10 @@ local utils = require("qwebr-utils")
 ---@type table<string, boolean>
 local exercises = {}
 
+--- Whether a cell shows data frames as tables
+---@type boolean
+local hasTables = false
+
 --- What answers are checked with, by the label of the exercise: the code of its
 --- solution, the author's own code, and common wrong answers
 ---@type table<string, string>
@@ -472,6 +476,11 @@ local function ensureWebRSetup()
     includeFileInHTMLTag("in-header", "qwebr-exercises.js", "js")
   end
 
+  -- Insert what only data frames that show as tables need
+  if hasTables then
+    includeFileInHTMLTag("in-header", "qwebr-output-tables.js", "js")
+  end
+
   -- Insert JS routine to bring webR online
   includeFileInHTMLTag("in-header", "qwebr-document-engine-initialization.js", "js")
 
@@ -610,6 +619,25 @@ local function mistakesFor(label)
   return sorted
 end
 
+-- What the document's `df-print` says, once a cell needs to know
+local documentDfPrint
+
+--- Find out how the document shows data frames. Quarto keeps `df-print` to itself and
+--- the engine, so this reads what it has told the engine.
+---@return string
+local function dfPrintOfDocument()
+  if documentDfPrint then return documentDfPrint end
+  documentDfPrint = "default"
+  local file = io.open(os.getenv("QUARTO_EXECUTE_INFO") or "", "r")
+  if file then
+    local read, info = pcall(quarto.json.decode, file:read("a"))
+    file:close()
+    local execute = read and type(info) == "table" and info.format and info.format.execute
+    if execute and execute["df-print"] then documentDfPrint = tostring(execute["df-print"]) end
+  end
+  return documentDfPrint
+end
+
 --- Replace the code cell with a webR-powered cell
 ---@param el pandoc.CodeBlock
 ---@return pandoc.Block|pandoc.Block[]
@@ -647,7 +675,8 @@ local function enableWebRCodeCell(el)
   qwebrCounter = qwebrCounter + 1
 
   cellOptions["exercise"] = tostring(utils.isExercise(cellOptions, exercises))
-  cellOptions = utils.resolveCellDefaults(cellOptions, qwebrCounter)
+  cellOptions = utils.resolveCellDefaults(cellOptions, qwebrCounter, dfPrintOfDocument())
+  if cellOptions["df-print"] == "kable" or cellOptions["df-print"] == "paged" then hasTables = true end
   if cellOptions["inherit"] == "false" and cellOptions["envir"] == "global" then
     quarto.log.warning("The cell `" .. cellOptions["label"] .. "` can't have both `inherit: false` and `envir: global`. Leave out one of them.")
   end

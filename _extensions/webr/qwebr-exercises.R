@@ -54,7 +54,7 @@ local({
   # Function to run the code of the exercise `label`. It starts from what other cells
   # have defined and what the code in `setup` adds, unless it is to `go_on` where its
   # last run ended. Afterwards, `judge()` can `check` the answer.
-  attempt <- function(code, label, envir = "", inherit = TRUE, go_on = FALSE, check = FALSE, setup = list()) {
+  attempt <- function(code, label, envir = "", inherit = TRUE, go_on = FALSE, check = FALSE, setup = list(), df_print = "default") {
     env <- environment_for(envir)
     key <- paste(envir, label)
     go_on <- go_on && key %in% begun
@@ -72,8 +72,8 @@ local({
     }
     on.exit(if (!is.null(before)) remember(env, key, before))
     last_attempt <<- NULL
-    if (!check) return(run(code, envir, inherit, start))
-    with_copy(function(heard) run(code, envir, inherit, start, done = function(last) {
+    if (!check) return(run(code, envir, inherit, df_print, start))
+    with_copy(function(heard) run(code, envir, inherit, df_print, start, done = function(last) {
       # Run the code before asking what came of it
       force(last)
       about <- list(code = code, env = env, inherit = inherit, before = before, seed = seed, label = label, setup = setup, answers = asking$answers)
@@ -269,7 +269,10 @@ local({
     con <- rawConnection(raw(), "w")
     depth <- sink.number()
     sink(con, split = split)
+    before <- copy
+    copy <<- con
     on.exit({
+      copy <<- before
       while (sink.number() > depth) sink()
       close(con)
     })
@@ -299,16 +302,18 @@ local({
   # Function to run code of the author's without a trace on the page. If it asks
   # questions, it gets these `answers`.
   out_of_sight <- function(code, env, inherit, answers = character()) {
-    before <- asking
+    before <- list(asking, showing)
     device <- grDevices::dev.cur()
     grDevices::pdf(NULL)
     on.exit({
       grDevices::dev.off()
       if (device > 1) grDevices::dev.set(device)
-      asking <<- before
+      asking <<- before[[1]]
+      showing <<- before[[2]]
     })
     with_copy(split = FALSE, function(heard) {
       asking <<- list(depth = sink.number(), answers = character(), replay = answers)
+      showing$df_print <<- "default"
       last <- suppressWarnings(suppressMessages(evaluate(parse(text = code, keep.source = FALSE), env, inherit)))
       c(last, printed = heard())
     })

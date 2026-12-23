@@ -11,13 +11,18 @@ attach(list(.qwebr = local({
   # Function to count the plots that webR keeps
   count_plots <- function() length(webr::canvas_cache())
 
+  # Where the marks go
+  marks <- NULL
+
+  # Function to leave a mark
+  mark <- function(what, count) {
+    try(cat("\002qwebr:", what, ":", count, "\003\n", sep = "", file = marks), silent = TRUE)
+  }
+
   # Function to do `work` while everything that shows up leaves its mark
   with_marks <- function(work) {
     # Not `stderr()`, which the reader's code may send somewhere else
-    con <- getConnection(sink.number("message"))
-    mark <- function(what, count) {
-      try(cat("\002qwebr:", what, ":", count, "\003\n", sep = "", file = con), silent = TRUE)
-    }
+    marks <<- getConnection(sink.number("message"))
 
     # Plots say how many there are so far, as not every drawing is a new one.
     before <- count_plots()
@@ -79,9 +84,58 @@ attach(list(.qwebr = local({
       if (!shown$visible || !show) next
       # From inside the environment, where the reader's own methods are
       call <- if (isS4(shown$value)) quote(methods::show(value)) else quote(base::print(value))
-      eval(call, list(value = shown$value), envir)
+      if (show_table(shown$value)) {
+        if (!is.null(copy)) {
+          text <- utils::capture.output(eval(call, list(value = shown$value), envir))
+          # `cat()` and `writeLines()` would write to the page as well.
+          writeBin(charToRaw(paste0(enc2utf8(text), "\n", collapse = "")), copy)
+        }
+      } else {
+        eval(call, list(value = shown$value), envir)
+      }
     }
     invisible(shown)
+  }
+
+  # Data frames in the output ------------------------------------------------
+
+  # How the run in progress shows data frames, after Quarto's `df-print`, and what the
+  # page needs for each that it has shown as a table
+  showing <- list(df_print = "default", tables = list())
+
+  # Where a copy of the output goes, which has the text of these too
+  copy <- NULL
+
+  # Data frames of these classes print without any words of their own. Others do have
+  # some, such as the result of `anova()`.
+  plain_frames <- c("data.frame", "tbl_df", "tbl", "grouped_df", "rowwise_df", "spec_tbl_df", "data.table")
+
+  # The most rows of one that the page gets
+  frame_rows <- 1000
+
+  # Function to have the page show a value as a table. Tells whether it does, as the
+  # value has to print otherwise.
+  show_table <- function(value) {
+    if (!showing$df_print %in% c("kable", "paged")) return(FALSE)
+    if (!is.data.frame(value) || !length(value) || !all(class(value) %in% plain_frames)) return(FALSE)
+    # The reader's code may send its output elsewhere.
+    if (sink.number() != asking$depth) return(FALSE)
+    tryCatch({
+      # The package's own way to be silent after `:=`
+      if (inherits(value, "data.table") && !utils::getFromNamespace("shouldPrint", "data.table")(value)) return(TRUE)
+      count <- length(showing$tables) + 1
+      showing$tables[[count]] <<- part_of_table(value, 0, frame_rows)
+      mark("table", count)
+      TRUE
+    }, error = function(cnd) FALSE)
+  }
+
+  # Function to hand over the table with that number, once
+  shown_table <- function(number) {
+    if (number > length(showing$tables)) return(character())
+    fields <- showing$tables[[number]]
+    showing$tables[[number]] <<- character()
+    fields
   }
 
   # Questions ----------------------------------------------------------------
@@ -193,8 +247,9 @@ attach(list(.qwebr = local({
   # An environment of its own reads the shared one, unless it doesn't `inherit`.
   # What there is to do first goes into `start`, and code that gets to its end leaves
   # its last value to `done`.
-  run <- function(code, envir = "", inherit = TRUE, start = function() NULL, done = identity) {
+  run <- function(code, envir = "", inherit = TRUE, df_print = "default", start = function() NULL, done = identity) {
     asking <<- list(depth = sink.number(), answers = character(), replay = NULL)
+    showing <<- list(df_print = df_print, tables = list())
     tryCatch({
       start()
       with_marks(done(evaluate(parse(text = code), environment_for(envir), inherit)))
@@ -332,18 +387,22 @@ attach(list(.qwebr = local({
     ifelse(nchar(text) > table_text, paste0(substr(text, 1, table_text - 3), "..."), text)
   }
 
-  # Function to get the part of a table that has the row `start`, counted from 0.
-  # First come its type, size, rows, columns, first row, and how many rows and
-  # columns follow. Then the names and types of these columns, the names of the
-  # rows and the cells, column by column. Nothing if the table is gone.
+  # Function to get the part of a variable that has the row `start`, counted from 0.
+  # Nothing if the table is gone.
   table_part <- function(name, start = 0, envir = "") {
     env <- environment_for(envir)
     value <- if (name %in% ls(env, all.names = TRUE) && !bindingIsActive(as.name(name), env)) get(name, env)
-    if (!is_table(value)) return(character())
+    if (is_table(value)) part_of_table(value, start, table_rows) else character()
+  }
 
+  # Function to get the part of a table that has the row `start`, up to `most` rows.
+  # First come its type, size, rows, columns, first row, and how many rows and
+  # columns follow. Then the names and types of these columns, the names of the
+  # rows and the cells, column by column.
+  part_of_table <- function(value, start, most) {
     size <- dim(value)
-    start <- min(max(start, 0), max(size[1] - 1, 0)) %/% table_rows * table_rows
-    rows <- start + seq_len(min(table_rows, size[1] - start))
+    start <- min(max(start, 0), max(size[1] - 1, 0)) %/% most * most
+    rows <- start + seq_len(min(most, size[1] - start))
     # By column, as each kind of data frame has its own idea of `[`
     columns <- lapply(seq_len(min(table_columns, size[2])), function(i) {
       column <- if (is.data.frame(value)) .subset2(value, i) else value[, i]

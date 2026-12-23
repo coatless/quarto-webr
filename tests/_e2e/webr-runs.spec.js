@@ -12,6 +12,7 @@ test.beforeAll(async () => {
   renderFixture('output-order')
   renderFixture('variables')
   renderFixture('environments')
+  renderFixture('data-frames')
   renderFixture('exercise')
   renderFixture('slides', 'revealjs')
   renderFixture('dashboard', 'dashboard')
@@ -187,6 +188,20 @@ test('a stuck download of webR is started again', async ({ browser }) => {
   await page.locator('#qwebr-button-run-1').click()
   await expect(page.locator('#qwebr-output-code-area-1')).toContainText('[1] 2')
   await page.close()
+})
+
+test('data frames show as tables where the document or the cell says so', async ({ page }) => {
+  await page.goto(`${baseURL}/data-frames.html`)
+  await expect(page.locator('#qwebr-button-run-1')).toBeEnabled({ timeout: 120000 })
+  const output = (id) => page.locator(`#qwebr-output-code-area-${id}`)
+  for (const id of [1, 2, 3]) await page.locator(`#qwebr-button-run-${id}`).click()
+
+  await expect(output(1)).toHaveText(/^Cars[\s\S]*Mazda RX4[\s\S]*Rows 1 to 10 of 32[\s\S]*Done$/)
+  await expect(output(1).locator('tbody tr')).toHaveCount(10)
+  await output(1).getByRole('button', { name: 'Next rows' }).click()
+  await expect(output(1).locator('tbody th').first()).toHaveText('Merc 280C')
+  await expect(output(2).locator('table')).toHaveText(/^mpgcyldisp\s*Mazda RX4/)
+  await expect(output(3)).toHaveText(/^\s*a\s+1 1$/)
 })
 
 test('the variables follow the cells, and data frames open', async ({ page }) => {
