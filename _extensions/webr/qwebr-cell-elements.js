@@ -45,11 +45,13 @@ globalThis.qwebrFormatDuration = function(ms) {
 // Cells quicker than this never show that they were busy.
 globalThis.qwebrActivityDelay = 400;
 
+const qwebrActivityMessages = { queued: 'Queued', running: 'Running', waiting: 'Waiting for your answer' };
+
 // The timers of each busy cell, by its id
 const qwebrActivityTimers = new Map();
 
-// Function to show what an interactive cell is doing. While it is "queued" or
-// "running", a line under the code says so. After that, a note in the toolbar
+// Function to show what an interactive cell is doing. While it is "queued", "running"
+// or "waiting" for an answer, a line under the code says so. After that, a note in the toolbar
 // says how it went: "done", "error", "stopped", or "skipped" if it never got
 // its turn.
 globalThis.qwebrShowCellPhase = function(id, phase, ms = 0) {
@@ -65,14 +67,19 @@ globalThis.qwebrShowCellPhase = function(id, phase, ms = 0) {
   status.replaceChildren();
   time.textContent = '';
 
-  if (phase === 'queued' || phase === 'running') {
-    cell.querySelector('.qwebr-activity-message').textContent = phase === 'queued' ? 'Queued' : 'Running';
+  if (phase in qwebrActivityMessages) {
+    cell.querySelector('.qwebr-activity-message').textContent = qwebrActivityMessages[phase];
     cell.querySelector('.qwebr-button-stop').title = qwebrStopTitle(phase);
-    timers.show ??= setTimeout(() => { activity.hidden = false; }, qwebrActivityDelay);
+    timers.show ??= setTimeout(() => { activity.hidden = false; }, phase === 'waiting' ? 0 : qwebrActivityDelay);
+    if (phase === 'waiting') {
+      activity.hidden = false;
+      timers.before = Date.now() - timers.start;
+    }
     if (phase === 'running') {
-      const start = Date.now();
+      // Waiting for an answer doesn't count.
+      timers.start = Date.now() - (timers.before ?? 0);
       timers.tick = setInterval(() => {
-        const seconds = Math.floor((Date.now() - start) / 1000);
+        const seconds = Math.floor((Date.now() - timers.start) / 1000);
         if (seconds >= 1) time.textContent = `${seconds} s`;
       }, 250);
     }
@@ -145,6 +152,7 @@ function qwebrLanguageLogo() {
 // Function to say what Stop would do
 function qwebrStopTitle(phase) {
   if (phase === 'queued') return 'Take this cell out of the queue';
+  if (phase === 'waiting') return 'Stop';
   return globalThis.qwebrCanInterrupt?.() ? 'Stop' : 'Stop (restarts R and clears variables)';
 }
 

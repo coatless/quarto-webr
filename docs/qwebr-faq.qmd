@@ -49,7 +49,7 @@ The known limitations at this time are:
 
 3. **Communication Channels**: `webR` relies on communication channels for interaction. Without cross-origin isolation, it falls back to the ServiceWorker communication channel, which may result in reduced performance or require additional setup. 
 
-4. **Interruption of Running Code**: R can't be interrupted when using the PostMessage communication channel, so [Stop](#stopping-code) restarts it. Nested R REPLs (such as `readline()`, `menu()`, `browser()`, etc.) are unsupported there as well.
+4. **Interruption of Running Code**: R can't be interrupted when using the PostMessage communication channel, so [Stop](#stopping-code) restarts it. [Questions to the reader](qwebr-code-cell-demos.qmd#asking-the-reader) with `readline()` and `menu()` don't work there either. `browser()` and `scan()` can't ask for input on any page.
 
 5. **System Command**: The `system()` command is not implemented in webR, which means that executing system-level commands from within R code or packages is not possible.
 
@@ -62,6 +62,10 @@ It interrupts R as if you pressed Esc in the console. Your variables are kept, a
 Browsers only allow this on *cross-origin isolated* pages. Quarto-webr isolates pages by itself where it can, on GitHub Pages too, which is why a page may reload once on your first visit. On any other page Stop restarts R instead. Your variables are cleared, the setup cells run again and the cell says so. That is the case in Safari, on pages with embedded videos or comments, and on pages opened from disk. [`cross-origin-isolation`](qwebr-meta-options.qmd#cross-origin-isolation) has the details and turns it off. If you can set [HTTP headers](qwebr-communication-channels.qmd#sec-shared-array-buffer) on your host, they do the same without the reload, and in Safari as well.
 
 Pressing Stop on a cell that is only queued removes it from the queue.
+
+> Q. Can my code ask for input?
+
+Yes, with `readline()` and `menu()`, on the pages where Stop can interrupt R. See [Asking the Reader](qwebr-code-cell-demos.qmd#asking-the-reader). Other cells wait too, so press Stop if you don't want to answer.
 
 # State of Accessibility
 

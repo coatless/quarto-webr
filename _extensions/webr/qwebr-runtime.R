@@ -84,6 +84,104 @@ attach(list(.qwebr = local({
     invisible(shown)
   }
 
+  # Questions ----------------------------------------------------------------
+
+  # Where the run in progress prints, what readers have answered in it so far, and the
+  # answers to give instead of asking anyone
+  asking <- list(depth = 0, answers = character(), replay = NULL)
+
+  # What follows a question in the output. The page puts the answer there.
+  ask_mark <- "\002qwebr:ask:1\003"
+
+  # Function to write text as JavaScript
+  in_js <- function(text) {
+    codes <- utf8ToInt(iconv(enc2utf8(text), "UTF-8", "UTF-8", sub = "?"))
+    special <- codes < 32L | codes %in% c(34L, 92L, 0x2028L, 0x2029L)
+    letters <- intToUtf8(codes, multiple = TRUE)
+    letters[special] <- sprintf("\\u%04x", codes[special])
+    paste0('"', paste(letters, collapse = ""), '"')
+  }
+
+  # Function to get what webR has kept of the run's output so far, as `eval_r()` of the
+  # webr package has it. The lines are of R's internal kind of text, which only
+  # `deparse()` can read.
+  heard_by_webr <- function() {
+    as_text <- function(x) if (is.character(x)) x else paste(deparse(x), collapse = "")
+    for (frame in sys.frames()) {
+      out <- get0("out", frame, inherits = FALSE)
+      if (!is.list(out) || !all(c("stdout", "stderr", "vec", "n") %in% names(out))) next
+      return(lapply(utils::head(out$vec, out$n), function(line) list(type = line$type, data = as_text(line$data))))
+    }
+    list()
+  }
+
+  # Function to have the page ask the reader, below the `output` so far. The answer
+  # comes after a letter. Without one, the reader has stopped the code.
+  ask_page <- function(question, output) {
+    lines <- Filter(function(line) line$type %in% c("stdout", "stderr"), output)
+    part <- function(name) in_js(paste(vapply(lines, function(line) line[[name]], ""), collapse = "\n"))
+    reply <- webr::eval_js(paste0("qwebrAsk(", in_js(question), ", ", part("type"), ", ", part("data"), ")"), await = TRUE)
+    Encoding(reply) <- "UTF-8"
+    reply
+  }
+
+  # Function to ask a question. Returns nothing if there is nobody to answer it.
+  ask <- function(question) {
+    replay <- asking$replay
+    # The reader's code may send its output elsewhere.
+    visible <- sink.number() == asking$depth
+    if (visible) cat(question, if (is.null(replay)) ask_mark, if (is.null(replay)) "\n", sep = "")
+    if (is.null(replay)) {
+      reply <- tryCatch(ask_page(question, if (visible) heard_by_webr() else list()), error = function(cnd) "nobody")
+      if (reply == "") stop(structure(class = c("interrupt", "condition"), list(message = "", call = NULL)))
+      answer <- if (startsWith(reply, "a")) substring(reply, 2)
+    } else {
+      if (!length(replay)) stop("Code that runs out of sight can't ask questions.", call. = FALSE)
+      answer <- replay[1]
+      asking$replay <<- replay[-1]
+    }
+    if (visible) cat(answer, "\n", sep = "")
+    asking$answers <<- c(asking$answers, answer)
+    answer
+  }
+
+  # Function to take the place of R's own, which has nobody to ask
+  readline <- function(prompt = "") {
+    answer <- ask(paste(as.character(prompt), collapse = ""))
+    if (is.null(answer)) {
+      message("Questions can't be answered here, so `readline()` returns an empty text.")
+      return("")
+    }
+    gsub("^[ \t]+|[ \t]+$", "", answer)
+  }
+
+  # Function to take the place of R's own, which refuses if there is nobody to ask
+  menu <- function(choices, graphics = FALSE, title = NULL) {
+    choices <- as.character(choices)
+    if (length(title) && nzchar(title[1])) cat(title[1], "\n")
+    cat("", paste0(format(seq_along(choices)), ": ", choices), "", sep = "\n")
+    repeat {
+      answer <- ask("Selection: ")
+      if (is.null(answer)) stop("Questions can't be answered here, but `menu()` needs an answer.")
+      answer <- trimws(answer)
+      chosen <- if (grepl("^[0-9]+$", answer)) as.integer(answer) else match(answer, choices)
+      if (!is.na(chosen) && chosen <= length(choices)) return(chosen)
+      cat("Enter an item from the menu, or 0 to exit\n")
+    }
+  }
+
+  # Function to put these two where all code finds them
+  ask_readers <- function() {
+    put <- function(name, value, env) {
+      unlockBinding(name, env)
+      assign(name, value, env)
+      lockBinding(name, env)
+    }
+    put("readline", readline, baseenv())
+    put("menu", menu, asNamespace("utils"))
+    put("menu", menu, as.environment("package:utils"))
+  }
+
   # Function to run the code of a setup cell
   set_up <- function(code, envir = "", inherit = TRUE) {
     evaluate(parse(text = code), environment_for(envir), inherit, show = FALSE)
@@ -96,6 +194,7 @@ attach(list(.qwebr = local({
   # What there is to do first goes into `start`, and code that gets to its end leaves
   # its last value to `done`.
   run <- function(code, envir = "", inherit = TRUE, start = function() NULL, done = identity) {
+    asking <<- list(depth = sink.number(), answers = character(), replay = NULL)
     tryCatch({
       start()
       with_marks(done(evaluate(parse(text = code), environment_for(envir), inherit)))

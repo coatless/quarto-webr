@@ -38,6 +38,22 @@ test('on an isolated page, Stop keeps the variables, and what the cell showed so
   await expect(output(page, 4)).toHaveText('[1] 1 1')
 })
 
+test('R waits for an answer where Stop can interrupt it', async ({ page }) => {
+  await open(page, true)
+  const box = page.getByRole('textbox', { name: 'What is your name?' })
+  await page.locator('#qwebr-button-run-5').click()
+  await expect(box).toBeFocused()
+  await box.fill('Ada')
+  await box.press('Enter')
+  await expect(output(page, 5)).toHaveText('What is your name? Ada\nHi, Ada')
+
+  await page.locator('#qwebr-button-run-5').click()
+  await expect(box).toBeFocused()
+  await page.locator('#qwebr-button-stop-5').click()
+  await expect(status(page, 5)).toHaveText('Stopped')
+  await runCell(page, 2)
+})
+
 // Without a service worker, a page on such a host stays as it is.
 test('on any other page, Stop restarts R and runs the setup cells again', async ({ browser }) => {
   const page = await browser.newPage({ serviceWorkers: 'block' })
@@ -48,6 +64,8 @@ test('on any other page, Stop restarts R and runs the setup cells again', async 
   await expect(output(page, 3)).toHaveText(/^Stopped\. R was restarted/)
   await runCell(page, 4)
   await expect(output(page, 4)).toHaveText('[1] 0 1')
+  await runCell(page, 5)
+  await expect(output(page, 5)).toContainText("Questions can't be answered here")
 })
 
 test('Stop all ends the running cell, and nothing after it runs', async ({ page }) => {

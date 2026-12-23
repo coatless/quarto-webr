@@ -302,6 +302,81 @@ describe('R cells', () => {
     })
   })
 
+  describe('a question of R', () => {
+    const asked = (question) => out(`${question}\u0002qwebr:ask:1\u0003`)
+    const form = () => $('#qwebr-output-code-area-1 form')
+    const answer = (value) => { form().querySelector('input').value = value; form().dispatchEvent(new ctx.Event('submit', { cancelable: true })) }
+    const phase = () => $('#qwebr-interactive-area-1').dataset.phase
+    let reply
+
+    /** Run the cell on an R that prints `output` and asks `question` below it. */
+    const runAndAsk = async (cell, output, question) => {
+      const ran = run(cell)
+      ctx.mainWebRCodeShelter.captureR = async () => {
+        const lines = [...output, asked(question)]
+        reply = await ctx.qwebrAsk(question, lines.map((line) => line.type).join('\n'), lines.map((line) => line.data).join('\n'))
+        const result = { toBoolean: async () => reply === '' }
+        return { output: [...lines, out(reply.slice(1)), out('[1] 1')], images: [], result }
+      }
+      return ran
+    }
+
+    it('shows below the output so far, and goes on with the answer', async () => {
+      const cell = load()
+      const ran = runAndAsk(cell, [out('[1] "<b>"'), mark('plot'), err('note')], 'Name <i>? ')
+      await vi.waitFor(() => expect(form()).toBeTruthy())
+      expect(text('#qwebr-output-code-area-1')).toBe('[1] "<b>" noteName <i>? Enter')
+      expect($(`label[for="${form().querySelector('input').id}"]`).textContent).toBe('Name <i>? ')
+      expect(ctx.document.activeElement).toBe(form().querySelector('input'))
+      expect([phase(), text('.qwebr-activity-message'), $('.qwebr-activity').hidden]).toEqual(['waiting', 'Waiting for your answer', false])
+      answer('Ada <u>')
+      expect(form()).toBe(null)
+      await ran
+      expect(reply).toBe('aAda <u>')
+      expect(text('.qwebr-output-answer')).toBe('Ada <u>')
+      expect($('#qwebr-output-graph-area-1').textContent + $('#qwebr-output-code-area-1').textContent).toContain('Name <i>? Ada <u>')
+      expect(ctx.document.activeElement).toBe($('.qwebr-button-run'))
+    })
+
+    it('has a name for screen readers even if it has no words', async () => {
+      const ran = runAndAsk(load(), [], '')
+      await vi.waitFor(() => expect(form()).toBeTruthy())
+      expect(form().querySelector('input').getAttribute('aria-label')).toBe('Input for R')
+      answer('')
+      await ran
+      expect(reply).toBe('a')
+    })
+
+    it('ends with Stop', async () => {
+      const cell = load()
+      const ran = runAndAsk(cell, [], 'Name? ')
+      ctx.mainWebR.evalRVoid = async () => {}
+      await vi.waitFor(() => expect(form()).toBeTruthy())
+      $('.qwebr-activity .qwebr-button-stop').click()
+      await ran
+      expect(reply).toBe('')
+      expect(phase()).toBe('stopped')
+      expect(text('.qwebr-output-notice')).toBe('Execution interrupted.')
+    })
+
+    it('leaves the keyboard to a reader who is busy elsewhere', async () => {
+      const cell = load()
+      const elsewhere = ctx.document.body.appendChild(ctx.document.createElement('input'))
+      elsewhere.focus()
+      const ran = runAndAsk(cell, [], 'Name? ')
+      await vi.waitFor(() => expect(form()).toBeTruthy())
+      expect(ctx.document.activeElement).toBe(elsewhere)
+      answer('Ada')
+      await ran
+      expect(ctx.document.activeElement).toBe(elsewhere)
+    })
+
+    it('has nobody to answer it outside of cells with an editor', () => {
+      load()
+      expect(ctx.qwebrAsk('Name? ', '', '')).toBe('nobody')
+    })
+  })
+
   it('gives every plot its own download button, named after the cell', async () => {
     const cell = load({ 'fig-cap': 'Mileage' })
     await run(cell, { images: [{ width: 1, height: 1 }, { width: 2, height: 1 }] })

@@ -57,6 +57,20 @@ describe('the R panel', () => {
     ctx.qwebrRestartR = () => { runs.restarted = true }
   }
 
+  it('says which cell needs an answer', async () => {
+    load()
+    fakeEngine()
+    ctx.qwebrMarkReady()
+    $('#qwebr-run-all').click()
+    await settle()
+    ctx.qwebrCellWaiting(1, true)
+    expect(text('.qwebr-panel-status')).toBe('Cell 1 needs an answer, 2 waiting')
+    expect(mark('one')).toBe('waiting')
+    ctx.qwebrCellWaiting(1, false)
+    expect(text('.qwebr-panel-status')).toBe('Running cell 1, 2 waiting')
+    expect(mark('one')).toBe('running')
+  })
+
   it("lists its links the way Quarto lists the margin's other links", () => {
     load()
     const panel = $('#quarto-margin-sidebar > #TOC + .quarto-code-links.qwebr-panel')

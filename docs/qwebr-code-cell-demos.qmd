@@ -341,6 +341,19 @@ for (second in 1:60) {
 
 In most browsers Stop interrupts R and keeps your variables. In Safari it restarts R, which clears them. The [FAQ](qwebr-faq.qmd#stopping-code) explains when it does which. "Restart" in the right margin restarts R at any time.
 
+## Asking the Reader
+
+`readline()` and `menu()` show their question and a text box in the cell's output. R waits until you type an answer and press Enter:
+
+```{webr-r}
+name <- readline("What is your name? ")
+cat("Hi,", name, "\n")
+drinks <- c("tea", "coffee")
+drinks[menu(drinks, title = "What would you like?")]
+```
+
+Plots only appear once the code has ended. The [FAQ](qwebr-faq.qmd#stopping-code) lists the pages on which R can't wait, such as those in Safari. There, and in setup and output cells, `readline()` returns an empty text and says so.
+
 ## Running Every Cell
 
 "Run all cells" in the right margin runs each interactive cell on the page in order and stops at the first error. The table of contents marks the sections with cells as they go: a ring until they have run, then a green dot, or a red square if a cell ended with an error. On slides, the same links are in the "Tools" menu.

@@ -134,6 +134,9 @@ async function qwebrStartWebR() {
   // This might not be available in old webr version
   await mainWebR.evalRVoid('try({ webr::viewer_install() })');
 
+  // Have readline() and menu() ask the reader
+  await mainWebR.evalRVoid('.qwebr$ask_readers()');
+
   // Override the existing install.packages() to use webr::install()
   await mainWebR.evalRVoid('webr::shim_install()');
 
