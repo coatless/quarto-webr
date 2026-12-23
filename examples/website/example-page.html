@@ -1735,6 +1735,9 @@ globalThis.qwebrAutoloadRPackages = true;
 globalThis.qwebrShowStartupMessage = true;
 globalThis.qwebrShowHeaderMessage = false;
 
+// Mark R cells with a logo: "auto" on pages that also have Python cells, "true" or "false"
+globalThis.qwebrShowLanguageLogo = "auto";
+
 // The service worker that isolates the page, or null
 globalThis.qwebrIsolationWorker = "./qwebr-isolation-worker.js";
 
@@ -3566,9 +3569,12 @@ globalThis.qwebrClearRunNumbers = function() {
   });
 }
 
-// Function to tell R and Python cells apart, on pages that have both
+// Function to tell R and Python cells apart. By default only pages that have both
+// show the logo.
 function qwebrLanguageLogo() {
-  if (!document.querySelector('[id^="qpyodide-insertion-location-"]')) return [];
+  const choice = globalThis.qwebrShowLanguageLogo;
+  const hasPython = Boolean(document.querySelector('[id^="qpyodide-insertion-location-"]'));
+  if (choice === 'false' || (choice !== 'true' && !hasPython)) return [];
   const logo = document.createElement('span');
   logo.className = 'qwebr-language';
   logo.title = 'R';
