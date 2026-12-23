@@ -534,7 +534,7 @@ gtag('config', 'G-S8CXP9TZG0', { 'anonymize_ip': true});
    
   <ul>
   <li><a href="#unable-to-render-the-quarto-file" id="toc-unable-to-render-the-quarto-file" class="nav-link active" data-scroll-target="#unable-to-render-the-quarto-file">Unable to Render the Quarto File</a></li>
-  <li><a href="#directly-accessing-rendered-html" id="toc-directly-accessing-rendered-html" class="nav-link" data-scroll-target="#directly-accessing-rendered-html">Directly Accessing Rendered HTML</a></li>
+  <li><a href="#opening-the-rendered-page-from-disk" id="toc-opening-the-rendered-page-from-disk" class="nav-link" data-scroll-target="#opening-the-rendered-page-from-disk">Opening the rendered page from disk</a></li>
   <li><a href="#speed-up-webr" id="toc-speed-up-webr" class="nav-link" data-scroll-target="#speed-up-webr">Speed Up webR</a></li>
   <li><a href="#engine-registration" id="toc-engine-registration" class="nav-link" data-scroll-target="#engine-registration">Engine Registration</a></li>
   <li><a href="#stuck-at-loading-r" id="toc-stuck-at-loading-r" class="nav-link" data-scroll-target="#stuck-at-loading-r">Stuck at Loading R…</a></li>
@@ -630,17 +630,16 @@ gtag('config', 'G-S8CXP9TZG0', { 'anonymize_ip': true});
 </details>
 </div>
 </section>
-<section id="directly-accessing-rendered-html" class="level1">
-<h1>Directly Accessing Rendered HTML</h1>
-<p><strong>Problem</strong>: When I directly open the rendered HTML document in a web browser, webR components are not loaded due to security reasons.</p>
-<p><strong>Solution</strong>: When you use <code>quarto preview</code> or <code>quarto render</code>, the rendered HTML document is served by mimicking a server running under <code>https://localhost/</code>. In this context, everything usually works fine if you follow the directory structure mentioned above.</p>
-<p>However, if you directly open the rendered HTML document (e.g., <code>demo-quarto-web.html</code>) in a web browser, you may encounter issues with WebR components not loading due to security restrictions. This behavior is explained further in this <a href="https://stackoverflow.com/questions/6811398/html5-web-workers-work-in-firefox-4-but-not-in-chrome-12-0-742-122/6823683#6823683">StackOverflow answer</a>.</p>
-<p>To address this problem and avoid the need for a local Quarto installation to open the rendered file directly, you have a few options:</p>
-<ol type="1">
-<li><p><strong>Use Chrome’s <code>--allow-file-access-from-files</code> access</strong>: You can modify your Chrome shortcut to include the <a href="https://stackoverflow.com/questions/18586921/how-to-launch-html-using-chrome-at-allow-file-access-from-files-mode"><code>--allow-file-access-from-files</code> flag</a>. This allows local files to access other local files, potentially resolving the issue.</p></li>
-<li><p><strong>Use the WebServer for Chrome Extension</strong>: Install the <a href="https://chrome.google.com/webstore/detail/web-server-for-chrome/ofhbbkphhbklhfoeikjpcbhemlocgigb?hl=en">WebServer for Chrome extension</a> to serve your HTML files. This extension sets up a local web server that doesn’t have the same security restrictions as directly opening files.</p></li>
-<li><p><strong>Use NPM to Obtain <code>local-web-server</code></strong>: Install the <a href="https://github.com/lwsjs/local-web-server"><code>local-web-server</code> package from npm</a>, which is a lightweight, no-configuration-required HTTP server. You can use it to serve your HTML files without encountering security restrictions.</p></li>
-</ol>
+<section id="opening-the-rendered-page-from-disk" class="level1">
+<h1>Opening the rendered page from disk</h1>
+<p>You can open the rendered HTML file with a double click, and R runs. This also works for a file that someone got by email, as long as they are online. Set <a href="https://quarto.org/docs/output-formats/html-basics.html#self-contained"><code>embed-resources: true</code></a> to have everything in that one file.</p>
+<p>A few things need a web server, such as the one <code>quarto preview</code> starts, since browsers restrict what a page opened from disk may do:</p>
+<ul>
+<li>Files next to the document can’t be read, so load data from the web instead.</li>
+<li>Stop restarts R and clears your variables.</li>
+<li>Unless the document sets <code>embed-resources: true</code>, some of Quarto’s own features don’t work, such as tabsets.</li>
+</ul>
+<p>With quarto-webr 0.4.4-dev.2 and earlier, R doesn’t start in Firefox and can’t load packages in Safari on such a page.</p>
 </section>
 <section id="speed-up-webr" class="level1">
 <h1>Speed Up webR</h1>
@@ -663,42 +662,9 @@ Cross-Origin-Embedder-Policy: require-corp</code></pre>
 </section>
 <section id="stuck-at-loading-r" class="level1">
 <h1>Stuck at Loading R…</h1>
-<p><strong>Problem</strong>: If a cell keeps saying <code>Loading R… Runs when ready.</code> once you press <code>Run</code>, it’s likely due to missing worker files (<code>webr-worker.js</code> and <code>webr-serviceworker.js</code>) in the document’s root or a relative directory.</p>
-<p><strong>Solution</strong>: To resolve this issue, make sure that these worker files are located in the same directory as your Quarto document. Here’s the recommended directory structure:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="bu">.</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">├──</span> demo-quarto-webr.qmd</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="ex">├──</span> webr-serviceworker.js</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="ex">└──</span> webr-worker.js</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>If you still encounter the error after confirming the file placement, check the output of the preview command in either the <strong>Terminal</strong> or RStudio’s <strong>Background Jobs</strong> tab. The output might resemble the following:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> preview <span class="at">--no-browser</span> <span class="at">--no-watch-inputs</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="ex">Watching</span> files for changes </span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="ex">GET:</span> /website/posts/index.html</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a> <span class="ex">/website/posts/webr-serviceworker.js</span> <span class="er">(</span><span class="ex">404:</span> Not Found<span class="kw">)</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a> <span class="ex">/website/posts/webr-worker.js</span> <span class="er">(</span><span class="ex">404:</span> Not Found<span class="kw">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>This indicates that the <code>webr-serviceworker.js</code> and <code>webr-worker.js</code> files are missing during the rendering stage of your document. To fix this, add the <a href="https://quarto.org/docs/reference/formats/html.html#includes"><code>resources</code> key</a> to your document header, explicitly specifying these two JavaScript files like so:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "My Post"</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="an">resources:</span></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co">  - webr-serviceworker.js</span></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="co">  - webr-worker.js</span></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="an">filters:</span></span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="co">  - webr</span></span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Note
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>We’ve informed the Quarto team about this issue regarding <a href="https://github.com/quarto-dev/quarto-cli/issues/6828">automatic inclusion of extension registered dependencies</a>.</p>
-</div>
-</div>
-<p>If the problem persists, you can specify the location of the worker files using the <a href="./qwebr-meta-options.html"><code>service-worker-url</code> option</a> in the document’s YAML header or set the <a href="./qwebr-communication-channels.html#sec-post-message"><code>channel-type</code> option to <code>"post-message"</code></a>. You can see an example of the later <a href="./qwebr-communication-channels.html#specifying-how-webr-communicates">here</a>.</p>
+<p><strong>Problem</strong>: A cell keeps saying <code>Loading R… Runs when ready.</code> after you press Run.</p>
+<p><strong>Solution</strong>: R comes from <code>https://webr.r-wasm.org</code>, so check that you are online and that your network lets this address through. Now and then a download gets stuck. The page notices after 20 seconds, and goes on by itself once the connection is back, which can take a few minutes. Quitting the browser and opening the page again is faster. The browser keeps what it has downloaded, so later visits don’t depend on this.</p>
+<p>Older guides tell you to put <code>webr-worker.js</code> and <code>webr-serviceworker.js</code> next to your document. Current versions of webR don’t use these files.</p>
 
 
 </section>

@@ -8200,13 +8200,59 @@ async function qwebrDownloadTime() {
   }
 }
 
+// What webR's worker needs on a page opened from disk. Safari doesn't let a worker
+// read blobs there, and webR keeps R's packages in them. So the worker remembers
+// what it put into each. Other browsers can read them, and are left alone.
+function qwebrRememberBlobs() {
+  const reader = FileReaderSync.prototype;
+  const { slice } = Blob.prototype;
+  const { readAsArrayBuffer } = reader;
+  try {
+    new FileReaderSync().readAsArrayBuffer(new Blob(["R"]));
+    return;
+  } catch { /* what follows is for this one */ }
+  const known = new WeakMap();
+  Blob.prototype.slice = function(start, end, type) {
+    const part = slice.call(this, start, end, type);
+    if (known.has(this)) known.set(part, known.get(this).subarray(start, end));
+    return part;
+  };
+  reader.readAsArrayBuffer = function(blob) {
+    return known.has(blob) ? known.get(blob).slice().buffer : readAsArrayBuffer.call(this, blob);
+  };
+  self.Blob = class extends Blob {
+    constructor(parts = [], options) {
+      super(parts, options);
+      if (parts.length === 1 && parts[0] instanceof ArrayBuffer) known.set(this, new Uint8Array(parts[0]));
+    }
+  };
+}
+
+// Function to create webR. A page opened from disk has no origin, and webR fails in
+// Firefox when it compares its own address with that. So on such a page it gets to
+// see the same address twice, and then asks for its worker at once.
+function qwebrCreateWebR(WebR) {
+  if (location.protocol !== "file:") return new WebR(qwebrCustomizedWebROptions);
+  const { URL, Worker } = globalThis;
+  globalThis.URL = function() { return location; };
+  globalThis.Worker = function(url) {
+    const script = `(${qwebrRememberBlobs})();\nimportScripts(${JSON.stringify(url)});`;
+    return new Worker(URL.createObjectURL(new Blob([script], { type: "text/javascript" })));
+  };
+  try {
+    return new WebR(qwebrCustomizedWebROptions);
+  } finally {
+    Object.assign(globalThis, { URL, Worker });
+  }
+}
+
 // Function to start webR, and start it again if it got stuck on the way. The
 // page can't see webR's downloads. But if a connection that is fast enough
 // hasn't been, then nothing is coming anymore.
 async function qwebrInitialize(WebR) {
   for (let starts = 1; ; starts += 1) {
     // Populate WebR options with defaults or new values based on `webr` meta
-    globalThis.mainWebR = new WebR(qwebrCustomizedWebROptions);
+    globalThis.mainWebR = qwebrCreateWebR(WebR);
     const begun = performance.now();
     const started = mainWebR.init().then(() => true);
     // Slow computers need longer too.
