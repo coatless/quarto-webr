@@ -29,6 +29,17 @@ jobs:
       - name: Render and JS tests
         run: npm run test:fast
 
+  r:
+    name: R tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - run: Rscript -e 'install.packages("testthat")'
+      - run: npm run test:r
+
   browser:
     name: Browser smoke test
     runs-on: ubuntu-latest
