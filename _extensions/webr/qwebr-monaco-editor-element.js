@@ -185,13 +185,13 @@ globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
           }
           
           // Run the entire line of code.
-          qwebrExecuteCode(currentLine, editor.__qwebrCounter, editor.__qwebrOptions);
+          qwebrExecuteCode(currentLine, editor.__qwebrCounter, editor.__qwebrOptions, { part: true });
 
           // Move cursor to new position
           editor.setPosition(newPosition);
         } else {
           // Code to run when Ctrl+Enter is pressed with selected code
-          qwebrExecuteCode(selectedText, editor.__qwebrCounter, editor.__qwebrOptions);
+          qwebrExecuteCode(selectedText, editor.__qwebrCounter, editor.__qwebrOptions, { part: true });
         }
       });
     }

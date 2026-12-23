@@ -79,6 +79,7 @@ describe('cell options: built-in defaults', () => {
       label: LABEL_DEFAULT, // derived: empty label + cell counter
       envir: '',
       inherit: 'true',
+      exercise: 'false', // derived: nothing on the page is named after it
       warning: 'true',
       message: 'true',
       results: 'markup',

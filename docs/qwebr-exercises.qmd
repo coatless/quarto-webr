@@ -1,0 +1,152 @@
+---
+title: "Exercises"
+subtitle: "Let readers try first, then help them along"
+date: "12-23-2026"
+date-modified: last-modified
+engine: markdown
+format:
+  html:
+    toc: true
+filters:
+  - webr
+---
+
+An exercise is a code cell with help attached: hints that show one at a time, and a solution. Give the cell a `label`. Everything that belongs to it carries that label plus an ending, as in the R package [learnr](https://rstudio.github.io/learnr/), and that is what makes the cell an exercise.
+
+| Label | What it is |
+|---|---|
+| `ex01` | The exercise. Any label will do. |
+| `ex01-hint` | A hint. For several, number them: `ex01-hint-1`, `ex01-hint-2` and so on. |
+| `ex01-solution` | The solution. |
+
+They can stand anywhere in the document. The page shows them only when a reader asks.
+
+For an exercise without a hint or a solution, set `exercise: true` on the cell. If a cell shouldn't be an exercise although another one is named like its help, such as `plot` and `plot-hint`, set `exercise: false` on it.
+
+## An Example
+
+Store the sum of `prices` in `total`, and show it.
+
+```{webr-r}
+#| label: ex01
+prices <- c(3, 5, 8)
+total <- 0
+total
+```
+
+::: {#ex01-hint-1}
+R has a function that adds up everything in a vector, so you don't need a loop.
+:::
+
+```{webr-r}
+#| label: ex01-hint-2
+total <- sum(...)
+```
+
+```{webr-r}
+#| label: ex01-solution
+prices <- c(3, 5, 8)
+total <- sum(prices)
+total
+```
+
+This is how it is written:
+
+````markdown
+```{{webr-r}}
+#| label: ex01
+prices <- c(3, 5, 8)
+total <- 0
+total
+```
+
+::: {#ex01-hint-1}
+R has a function that adds up everything in a vector, so you don't need a loop.
+:::
+
+```{{webr-r}}
+#| label: ex01-hint-2
+total <- sum(...)
+```
+
+```{{webr-r}}
+#| label: ex01-solution
+prices <- c(3, 5, 8)
+total <- sum(prices)
+total
+```
+````
+
+A hint or a solution can be code, as a cell with the label, or text, as a div with the label as its id.
+
+## Markdown in Hints
+
+A div can hold any Markdown that Quarto understands: formulas, lists, tables, callouts, pictures and code.
+
+```{webr-r}
+#| label: ex02
+average <- function(values) {
+
+}
+
+average(c(3, 5, 8))
+```
+
+::: {#ex02-hint-1}
+The mean is the **sum** of the values, divided by how many there are:
+
+$$\bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_i$$
+:::
+
+::: {#ex02-hint-2}
+Two functions do most of the work:
+
+- `sum(values)` adds them up
+- `length(values)` counts them
+:::
+
+::: {#ex02-solution}
+```r
+average <- function(values) {
+  sum(values) / length(values)
+}
+
+average(c(3, 5, 8))
+```
+
+[`mean()`](https://rdrr.io/r/base/mean.html), which comes with R, does the same.
+:::
+
+These are its hints:
+
+````markdown
+::: {#ex02-hint-1}
+The mean is the **sum** of the values, divided by how many there are:
+
+$$\bar{x} = \frac{1}{n} \sum_{i=1}^{n} x_i$$
+:::
+
+::: {#ex02-hint-2}
+Two functions do most of the work:
+
+- `sum(values)` adds them up
+- `length(values)` counts them
+:::
+````
+
+## Variables
+
+Each exercise has an [environment](qwebr-code-cell-demos.qmd#environments) of its own, named after its label. Two exercises can both use `total` without getting in each other's way, and both can read what ordinary cells define. Readers can click that name above the code to see what their code has created and what else it can use.
+
+Every run starts over, so what the reader's earlier tries have left is gone. Only a single line or a selection, which {{< kbd mac=Command-Return win=Ctrl-Enter linux=Ctrl-Enter >}} runs, goes on where the last run ended.
+
+| Option | Reads what ordinary cells define | Changes it |
+|---|---|---|
+| none | Yes | No |
+| `envir: shop` on several exercises | Yes | No, but these exercises share their own variables, so one can build on another. |
+| `envir: global` | Yes | Yes |
+| `inherit: false` | No | No |
+
+::: {.callout-note}
+Hints and solutions are part of the page, so a curious reader can find them in its source. In formats without interactive cells, such as PDF, they show as ordinary code and text.
+:::

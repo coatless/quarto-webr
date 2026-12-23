@@ -120,7 +120,9 @@ async function qwebrStartWebR() {
   await qwebrInitialize(WebR);
 
   // Add the R code that the page calls
-  await mainWebR.evalRVoid(document.getElementById('qwebr-runtime').textContent);
+  for (const { textContent } of document.querySelectorAll('.qwebr-r-source')) {
+    await mainWebR.evalRVoid(textContent);
+  }
 
   // Setup a shelter
   globalThis.mainWebRCodeShelter = await new mainWebR.Shelter();

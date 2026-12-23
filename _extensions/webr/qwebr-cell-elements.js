@@ -330,6 +330,9 @@ globalThis.qwebrCreateInteractiveElement = function (qwebrCounter, qwebrOptions)
   mainDiv.appendChild(consoleAreaDiv);
   mainDiv.appendChild(outputGraphAreaDiv);
 
+  // Only pages with exercises have this function.
+  if (qwebrOptions.exercise === 'true') qwebrAddHelp(mainDiv, qwebrCounter, qwebrOptions.label);
+
   return mainDiv;
 }
 

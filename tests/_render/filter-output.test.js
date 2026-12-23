@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest'
+import { readFileSync } from 'node:fs'
 import { load } from 'cheerio'
 import { renderFixture, renderFixtureWithLog, normalizeVersion } from '../_harness/render.js'
 
@@ -51,6 +52,52 @@ describe('environments', () => {
     const { html, log } = renderFixtureWithLog('environments')
     expect(html).toMatch(/"envir":"clean"[^}]*"label":"clean"|"label":"clean"[^}]*"envir":"clean"/)
     expect(log).toContain("The cell `contradiction` can't have both `inherit: false` and `envir: global`.")
+  })
+})
+
+describe('exercises', () => {
+  let $
+  let cells
+  beforeAll(() => {
+    const html = renderFixture('exercise')
+    $ = load(html)
+    cells = JSON.parse(html.match(/qwebrCellDetails\s*=\s*(\[.*\]);?\n/)[1])
+  })
+
+  it('makes one of the cell that help is named after, unless the cell says no', () => {
+    expect(cells.map(({ id, options }) => [id, options.label, options.exercise, options.envir])).toEqual([
+      [1, 'unnamed-chunk-1', 'false', ''], [2, 'ex01', 'true', 'ex01'], [3, 'shared', 'true', 'global'], [4, 'other-hint', 'false', ''],
+      [5, 'ex02', 'true', 'ex02'], [6, 'plot', 'false', ''], [7, 'plot-hint', 'false', ''],
+    ])
+  })
+
+  it('keeps the help on the page, closed, for the exercise', () => {
+    const sources = $('details.qwebr-help-source')
+    expect(sources.toArray().map((source) => {
+      const { exercise, kind, number } = $(source).data()
+      return [exercise, kind, String(number), $(source).find('summary').text(), $(source).attr('open')]
+    })).toEqual([
+      ['ex01', 'hint', '2', 'Hint', undefined],
+      ['ex01', 'hint', '1', 'Hint', undefined],
+      ['ex01', 'solution', '', 'Solution', undefined],
+      ['ex02', 'solution', '', 'Solution', undefined],
+    ])
+    expect(sources.eq(0).find('code.sourceCode.r').text().trim()).toBe('total <- sum(...)')
+    expect(sources.eq(1).find('strong').text()).toBe('function')
+    expect(sources.text()).not.toContain('#|')
+  })
+
+  it('leaves names that belong to no exercise as they are', () => {
+    expect($('#other-solution').text().trim()).toBe('Just a div.')
+    expect($('#other-solution').closest('details')).toHaveLength(0)
+  })
+
+  it('adds what they need to pages that have some, and to no others', () => {
+    const plain = load(renderFixture('basic-cell'))
+    for (const file of ['qwebr-exercises.R', 'qwebr-exercises.css', 'qwebr-exercises.js']) {
+      const start = readFileSync(`_extensions/webr/${file}`, 'utf8').trim().slice(0, 150)
+      expect([file, $('head').html().includes(start), plain('head').html().includes(start)]).toEqual([file, true, false])
+    }
   })
 })
 
