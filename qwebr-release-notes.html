@@ -363,6 +363,12 @@ gtag('config', 'G-S8CXP9TZG0', { 'anonymize_ip': true});
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./qwebr-exercises.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercises</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./qwebr-using-r-packages.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Using R Packages</span></a>
   </div>
@@ -711,10 +717,14 @@ Note
 <li>Added “Run all cells” to the right margin and to Revealjs’ “Tools” menu. It runs every interactive cell in order and stops at the first error. The table of contents marks the sections with cells and shows which are yet to run, running, done or ended with an error.</li>
 <li>Added a Stop button to running cells, and “Stop all cells” and “Restart” to the right margin and Revealjs’ “Tools” menu. Stop interrupts R, keeps your variables and shows what the cell printed and plotted so far. Where the browser doesn’t allow that, it restarts R and runs the setup cells again.</li>
 <li>R can be interrupted on hosts such as GitHub Pages too, without any setup. The first page with R cells that a reader opens reloads once for this. The new <code>cross-origin-isolation</code> document option turns it off, or on for pages with embedded videos or comments.</li>
-<li>The R history opens in a new window that highlights the code and shows when each cell ran.</li>
-<li>Cells say when they are running or queued, and afterwards how long they took or that they ended with an error.</li>
+<li>“View variables” opens a window that lists what the cells have defined, with types and short values. Click a data frame or matrix in it to look through its rows. The list follows along as cells run.</li>
+<li>New <code>envir</code> cell option to give cells an environment of their own, so that examples on one page don’t overwrite each other’s variables. Click its name above the code to list its variables inside the cell. With <code>inherit: false</code>, a cell starts clean and can’t read the shared variables either.</li>
+<li>New <a href="./qwebr-exercises.html">exercises</a>: give a cell the label <code>ex01</code>, and cells or divs named <code>ex01-hint-1</code>, <code>ex01-hint-2</code> and <code>ex01-solution</code> become its help. Readers open the hints one at a time from the cell’s toolbar. Every run starts over, in an environment of its own. A “Check” button compares the reader’s answer with the solution, or runs your own code in a cell such as <code>ex01-check</code>, unless the new <code>check</code> option is <code>false</code>. Cells such as <code>ex01-mistake</code> hold common wrong answers and what to tell readers who give them.</li>
+<li>The R history opens in a new window that highlights the code and shows the number of each run, how it went and when. Every run has a button to copy its code, and a line marks where R was restarted.</li>
+<li>Cells say when they are running or queued. Afterwards they show next to “Run” how long they took or that they ended with an error, and a number such as <code>[3]</code> for the third run since R started.</li>
+<li>On pages that also use <a href="https://github.com/coatless-quarto/pyodide">quarto-pyodide</a>, each cell shows the logo of its language.</li>
 <li>Every plot has its own download button, which also works on phones and with the keyboard. The file is named after the cell’s label.</li>
-<li>Slides say in the bottom right corner what webR is doing while it starts, whichever slide is showing. The message leads to the history and the restart in the “Tools” menu. Decks that also use <a href="https://github.com/coatless-quarto/pyodide">quarto-pyodide</a> show both messages, one above the other.</li>
+<li>Slides say in the bottom right corner what webR is doing while it starts, whichever slide is showing. The message leads to the variables, the history and the restart in the “Tools” menu. Decks that also use <a href="https://github.com/coatless-quarto/pyodide">quarto-pyodide</a> show both messages, one above the other.</li>
 <li>Added the <code>fig-alt</code> cell option, which describes a plot to people who use a screen reader.</li>
 <li>Upgraded the embedded version of webR from v0.6.0 to v0.6.1. (<a href="https://github.com/r-wasm/webr/releases/tag/v0.6.1">release notes</a>)</li>
 </ul>
@@ -722,8 +732,9 @@ Note
 <section id="changes" class="level2">
 <h2 class="anchored" data-anchor-id="changes">Changes</h2>
 <ul>
-<li>The links in the right margin are now headed “R”, with a dot that shows whether webR is loading, ready or busy. It replaces the “WebR Status” line under the title, which stays on narrow screens and in documents that set <code>show-startup-message: true</code>.</li>
+<li>The links in the right margin are now headed “R”, with a dot that shows whether webR is loading, ready or busy. It replaces the “WebR Status” line under the title, which stays on narrow screens and in documents that set <code>show-startup-message: true</code>. Revealjs’ “Tools” menu shows the same above its links.</li>
 <li>Interactive cells have a new look: one frame around the code and its output, which starts where the code does. “Run Code” is now “Run”, and “Start over” is now “Reset” and only shows once the code has changed.</li>
+<li>Text, plots, HTML widgets and help pages appear in the order of the code. Before, all of the text came first.</li>
 <li>Errors have a box of their own and show even if a cell sets <code>warning: false</code> or <code>message: false</code>. Messages and warnings are no longer red.</li>
 </ul>
 </section>
@@ -732,6 +743,7 @@ Note
 <ul>
 <li>Output is readable on pages whose only theme is a dark one, and the code cells turn dark along with the page.</li>
 <li>The links in the right margin show up on pages with <code>page-layout: full</code>.</li>
+<li>When the download of webR gets stuck, the page notices and starts it again. Before, it said “Loading webR…” until the reader reloaded it.</li>
 <li>Plots fit on narrow screens, and no longer cover the next cell on a dashboard.</li>
 <li>The page keeps scrolling when the pointer passes over a cell.</li>
 </ul>

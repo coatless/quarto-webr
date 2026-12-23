@@ -364,6 +364,12 @@ gtag('config', 'G-S8CXP9TZG0', { 'anonymize_ip': true});
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./qwebr-exercises.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercises</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./qwebr-using-r-packages.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Using R Packages</span></a>
   </div>
@@ -619,7 +625,7 @@ Note
 </ul>
 <p>The right margin holds links that act on the whole page. Your theme styles them like Quarto’s other links.</p>
 <ul>
-<li><strong>R Links</strong>: The heading with the status dot, “Run all cells” and “View history”.
+<li><strong>R Links</strong>: The heading with the status dot, “Run all cells”, “View variables” and “View history”.
 <ul>
 <li><code>class</code>: <code>.qwebr-panel</code></li>
 </ul></li>
@@ -630,6 +636,10 @@ Note
 <li><strong>History Window</strong>: The code that has run so far.
 <ul>
 <li><code>id</code>: <code>#qwebr-history-dialog</code></li>
+</ul></li>
+<li><strong>Variables Window</strong>: What the code has defined, or the rows of one data frame.
+<ul>
+<li><code>id</code>: <code>#qwebr-variables</code></li>
 </ul></li>
 </ul>
 <p>With this in mind, we next focus on improving how content is being displayed through <strong>code cells</strong>. There are two primary context types where code content is displayed to users:</p>
@@ -674,7 +684,7 @@ Note
 </ul>
 <p>Across both contexts, you’ll find shared output element classes and names:</p>
 <ul>
-<li><strong>Code Output Area</strong>: This is where the results and output of your R code are displayed.
+<li><strong>Code Output Area</strong>: This is where the output of your R code is displayed, up to the first plot.
 <ul>
 <li><code>id</code>: <code>#qwebr-output-code-area-{{ID}}</code></li>
 <li><code>class</code>: <code>.qwebr-output-code-area</code></li>
@@ -693,7 +703,7 @@ Note
 <ul>
 <li><code>class</code>: <code>.qwebr-output-error</code></li>
 </ul></li>
-<li><strong>Graph Output Area</strong>: Any graphical output of your R code is displayed in this area.
+<li><strong>Graph Output Area</strong>: The first plot of your R code and everything after it is displayed in this area. Text between and after the plots has a <code>.qwebr-output-code-area</code> of its own.
 <ul>
 <li><code>id</code>: <code>#qwebr-output-graph-area-{{ID}}</code></li>
 <li><code>class</code>: <code>.qwebr-output-graph-area</code></li>
@@ -744,8 +754,11 @@ Note
 <span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
 <span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&lt;</span><span class="kw">figcaption</span><span class="dt">&gt;&lt;/</span><span class="kw">figcaption</span><span class="dt">&gt;</span></span>
 <span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;/</span><span class="kw">figure</span><span class="dt">&gt;</span></span>
-<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
-<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-output-code-area"</span><span class="dt">&gt;</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&lt;</span><span class="kw">pre</span><span class="dt">&gt;&lt;/</span><span class="kw">pre</span><span class="dt">&gt;</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The output areas are empty until the cell has run. The <code>data-phase</code> attribute is <code>queued</code>, <code>running</code>, <code>done</code>, <code>error</code> or <code>skipped</code>.</p>
 </section>
 <section id="non-interactive-area-structure" class="level3">

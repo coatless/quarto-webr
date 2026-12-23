@@ -91,9 +91,11 @@ body {
   --qwebr-header-bg: #f6f7f8;
   --qwebr-text: #212529;
   --qwebr-muted: #6c757d;
+  --qwebr-logo: #276dc3;
   --qwebr-ready: #0d7a20;
   --qwebr-error: #b3261e;
   --qwebr-stop: #b3261e;
+  --qwebr-caution: #9a5b00;
   --qwebr-focus: #0d6efd;
   --qwebr-stdout: #111111;
   --qwebr-warning: #7a5200;
@@ -114,14 +116,18 @@ body {
   --qwebr-code-tag: #800000;
 }
 
-body:is(.quarto-dark, .qwebr-dark) {
+/* The menu on slides is dark in every theme. */
+body:is(.quarto-dark, .qwebr-dark),
+.slide-menu-wrapper {
   --qwebr-border: #3d4247;
   --qwebr-header-bg: #2b2f33;
   --qwebr-text: #e9ecef;
   --qwebr-muted: #adb5bd;
+  --qwebr-logo: #6ea3dc;
   --qwebr-ready: #5cd17a;
   --qwebr-error: #ff8a80;
   --qwebr-stop: #ff8a80;
+  --qwebr-caution: #f0b429;
   --qwebr-focus: #6ea8fe;
   --qwebr-stdout: #eeeeee;
   --qwebr-warning: #e5c07b;
@@ -243,15 +249,56 @@ body:is(.quarto-dark, .qwebr-dark) {
 }
 
 .qwebr-button-reset,
-.qwebr-button-copy {
+.qwebr-button-copy,
+.qwebr-button-envir {
   color: var(--qwebr-muted);
+}
+
+/* Authors choose the name, so it can be long. */
+.qwebr-button-envir {
+  min-width: 0;
+}
+
+/* While its variables show right below it. */
+.qwebr-button-envir[aria-expanded="true"] {
+  color: var(--qwebr-text);
+  background-color: var(--qwebr-button-hover);
+}
+
+.qwebr-button-envir span {
+  max-width: 10rem;
+  /* Room for the letters that reach below the line. */
+  margin: -0.2em 0;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Above the line numbers, so that Run starts where the code does. */
+.qwebr-language {
+  flex: none;
+  box-sizing: border-box;
+  width: calc(var(--qwebr-gutter, 2.6rem) - 0.65rem);
+  padding-right: calc(12px - 0.25rem);
+  color: var(--qwebr-logo);
+  font-size: 1.05rem;
+  line-height: 1;
+  text-align: right;
+}
+
+.qwebr-run-number {
+  margin-left: 0.35rem;
+  color: var(--qwebr-muted);
+  font-family: var(--bs-font-monospace, monospace);
+  font-size: 0.8rem;
 }
 
 .qwebr-cell-status,
 .qwebr-cell-loading {
   color: var(--qwebr-muted);
   font-size: 0.85rem;
-  margin-right: 0.25rem;
+  margin-left: 0.35rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -262,10 +309,6 @@ body:is(.quarto-dark, .qwebr-dark) {
 .qwebr-cell-loading:empty,
 .qwebr-cell-loading:not(:empty) + .qwebr-cell-status {
   display: none;
-}
-
-.qwebr-cell-status:empty {
-  margin-right: 0;
 }
 
 .qwebr-cell-status i {
@@ -414,6 +457,11 @@ body:is(.quarto-dark, .qwebr-dark) {
   padding-left: var(--qwebr-output-left);
 }
 
+/* Text below a plot follows it without a line, except around an error. */
+.qwebr-interactive-area .qwebr-output-graph-area .qwebr-output-code-area {
+  border-top: none;
+}
+
 /* Errors fill the card from edge to edge. */
 .qwebr-interactive-area .qwebr-output-error {
   margin: 0;
@@ -421,11 +469,12 @@ body:is(.quarto-dark, .qwebr-dark) {
   border-radius: 0;
 }
 
-.qwebr-interactive-area .qwebr-output-error:first-child {
+.qwebr-interactive-area .qwebr-console-area .qwebr-output-error:first-child {
   border-top: none;
 }
 
-.qwebr-interactive-area .qwebr-console-area:has(+ .qwebr-output-graph-area:empty) .qwebr-output-error {
+.qwebr-interactive-area .qwebr-console-area:has(+ .qwebr-output-graph-area:empty) .qwebr-output-error,
+.qwebr-interactive-area .qwebr-output-graph-area > :last-child > .qwebr-output-error:last-child {
   border-bottom: none;
 }
 
@@ -482,19 +531,48 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   flex-direction: column;
 }
 
+.qwebr-dialog:focus {
+  outline: none;
+}
+
 .qwebr-dialog::backdrop {
   background-color: rgba(0, 0, 0, 0.45);
 }
 
-.qwebr-dialog h2 {
-  margin: 0;
+.qwebr-dialog > header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.35rem;
   padding: 1rem 1.25rem;
-  font-size: 1.2rem;
   border-bottom: 1px solid var(--qwebr-border);
+}
+
+/* The button comes on top of the space that is there without one. */
+.qwebr-dialog > header .qwebr-button {
+  margin: -0.4rem 0 -0.4rem -0.6rem;
+}
+
+.qwebr-dialog h2 {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  font-size: 1.2rem;
+  overflow-wrap: anywhere;
+  border: none;
+}
+
+.qwebr-dialog h2 small {
+  margin-left: 0.35rem;
+  color: var(--qwebr-muted);
+  font-size: 0.85rem;
+  font-weight: 400;
 }
 
 .qwebr-dialog-actions {
   display: flex;
+  flex: none;
+  align-items: center;
   justify-content: flex-end;
   gap: 0.5rem;
   padding: 0.75rem 1.25rem;
@@ -530,13 +608,33 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
 
 .qwebr-history-run header {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
-  padding: 0.3rem 0.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.15rem 0.25rem 0.15rem 0.75rem;
   font-size: 0.85rem;
   background-color: var(--qwebr-header-bg);
   border-bottom: 1px solid var(--qwebr-border);
+}
+
+.qwebr-history-run header :is(.qwebr-run-number, .qwebr-cell-status) {
+  flex: none;
+  margin-left: 0;
+}
+
+.qwebr-history-context {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+.qwebr-history-label a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--qwebr-border);
+  text-underline-offset: 0.2em;
+}
+
+.qwebr-history-label a:hover {
+  text-decoration-color: currentColor;
 }
 
 .qwebr-history-label {
@@ -544,10 +642,39 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   overflow-wrap: anywhere;
 }
 
-.qwebr-history-run time {
+.qwebr-history-list time {
   flex: none;
   color: var(--qwebr-muted);
   font-variant-numeric: tabular-nums;
+}
+
+.qwebr-history-run time {
+  margin-left: auto;
+}
+
+/* Runs after this line could not use anything from before it. */
+.qwebr-history-restart {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--qwebr-muted);
+  font-size: 0.85rem;
+}
+
+.qwebr-history-restart::before,
+.qwebr-history-restart::after {
+  flex: 1;
+  border-top: 1px solid var(--qwebr-border);
+  content: "";
+}
+
+.qwebr-history-restart::before {
+  margin-right: 0.4rem;
+}
+
+.qwebr-history-restart::after {
+  margin-left: 0.4rem;
 }
 
 .qwebr-history-run pre {
@@ -613,6 +740,293 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
 .reveal-viewport .qwebr-dialog .btn:disabled {
   opacity: 0.65;
   cursor: default;
+}
+
+/* The variables window */
+
+.qwebr-variables-list {
+  /* In line with the title above and the buttons below. */
+  --qwebr-list-left: 1.25rem;
+  --qwebr-list-right: 1.25rem;
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  font-size: 0.875rem;
+}
+
+.qwebr-variables-list:focus-visible {
+  outline: 2px solid var(--qwebr-focus);
+  outline-offset: -2px;
+}
+
+.qwebr-variables-list p {
+  min-height: 1.5em;
+  margin: 0;
+  padding: 1rem var(--qwebr-list-right) 1rem var(--qwebr-list-left);
+  color: var(--qwebr-muted);
+}
+
+.qwebr-variables-table {
+  width: 100%;
+  margin: 0;
+  color: inherit;
+  font-size: inherit;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.qwebr-variables-list .qwebr-variables-table :is(th, td) {
+  padding: 0.3rem 0.4rem;
+  overflow: hidden;
+  font-weight: 400;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: none;
+  border-bottom: 1px solid var(--qwebr-border);
+}
+
+.qwebr-variables-table col:first-child {
+  width: 32%;
+}
+
+.qwebr-variables-table col:nth-child(2) {
+  width: 23%;
+}
+
+.qwebr-variables-table tr:last-child > :is(td, th[scope="row"]) {
+  border-bottom: none;
+}
+
+.qwebr-variables-table thead th,
+.qwebr-variables-table td:nth-child(2) {
+  color: var(--qwebr-muted);
+}
+
+.qwebr-variables-table :is(th[scope="row"], td:last-child) {
+  font-family: var(--bs-font-monospace, var(--r-code-font, monospace));
+}
+
+.qwebr-variables-table th[scope="rowgroup"] {
+  width: auto;
+  padding-top: 0.5rem;
+  font-weight: 600;
+  background-color: var(--qwebr-header-bg);
+}
+
+.qwebr-variables-list :is(th, td):first-child {
+  padding-left: var(--qwebr-list-left);
+}
+
+.qwebr-variables-list :is(th, td):last-child {
+  padding-right: var(--qwebr-list-right);
+}
+
+/* Tables open in the place of the list. */
+.qwebr-variables-link {
+  cursor: pointer;
+}
+
+.qwebr-variables-link:hover {
+  background-color: var(--qwebr-header-bg);
+}
+
+.qwebr-variables-list button {
+  max-width: 100%;
+  padding: 0;
+  overflow: hidden;
+  color: var(--bs-link-color, var(--r-link-color, #0d6efd));
+  font: inherit;
+  text-overflow: ellipsis;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.qwebr-variables-link:hover button,
+.qwebr-variables-list button:hover {
+  text-decoration: underline;
+}
+
+.qwebr-variables-list button:focus-visible {
+  outline: 2px solid var(--qwebr-focus);
+  outline-offset: -2px;
+}
+
+/* Next to the button that closes the window. */
+.qwebr-table-pages {
+  display: flex;
+  align-items: center;
+  margin-right: auto;
+  color: var(--qwebr-muted);
+  font-size: 0.875rem;
+}
+
+.qwebr-table-position {
+  margin-right: 0.25rem;
+}
+
+/* The variables of a cell's environment, between its buttons and its code. */
+.qwebr-cell-variables {
+  display: flex;
+  flex-direction: column;
+  max-height: min(18rem, 45vh);
+  color: var(--qwebr-text);
+  font-size: 0.875rem;
+  border-bottom: 1px solid var(--qwebr-border);
+}
+
+.qwebr-cell-variables[hidden] {
+  display: none;
+}
+
+/* Names start where the code does. */
+.qwebr-cell-variables .qwebr-variables-list {
+  --qwebr-list-left: var(--qwebr-gutter, 2.6rem);
+  --qwebr-list-right: 0.85rem;
+  font-size: inherit;
+}
+
+.qwebr-cell-variables .qwebr-variables-list:has(.qwebr-table) {
+  --qwebr-list-left: 0.85rem;
+}
+
+.qwebr-cell-variables p {
+  padding-top: 0.45rem;
+  padding-bottom: 0.45rem;
+}
+
+.qwebr-cell-variables p + p {
+  padding-top: 0;
+}
+
+.qwebr-cell-variables table + p {
+  border-top: 1px solid var(--qwebr-border);
+}
+
+.qwebr-variables-shared :is(button, span) {
+  font-family: var(--bs-font-monospace, var(--r-code-font, monospace));
+}
+
+/* The name of an open table, with the way back next to the line numbers. */
+.qwebr-cell-variables-header {
+  display: grid;
+  flex: none;
+  grid-template-columns: var(--qwebr-gutter, 2.6rem) 1fr;
+  align-items: center;
+  padding: 0.1rem 0;
+  border-bottom: 1px solid var(--qwebr-border);
+}
+
+.qwebr-cell-variables-header .qwebr-button {
+  justify-self: center;
+}
+
+.qwebr-cell-variables-title {
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.qwebr-cell-variables-title small {
+  margin-left: 0.25rem;
+  color: var(--qwebr-muted);
+  font-size: inherit;
+  font-weight: 400;
+}
+
+.qwebr-cell-variables .qwebr-table-pages {
+  flex: none;
+  margin: 0;
+  font-size: inherit;
+}
+
+.qwebr-cell-variables .qwebr-table-pages:not(:empty) {
+  padding: 0.1rem 0.85rem;
+  border-top: 1px solid var(--qwebr-border);
+}
+
+/* What the last run created or changed. */
+.qwebr-changed {
+  animation: qwebr-changed 2s ease-out;
+}
+
+@keyframes qwebr-changed {
+  from {
+    background-color: var(--qwebr-highlight-line);
+  }
+}
+
+/* One that was opened from the list of variables keeps its titles in view, which
+   needs borders of their own. */
+.qwebr-table table {
+  width: 100%;
+  margin: 0;
+  color: inherit;
+  font-size: 0.915em;
+  font-variant-numeric: tabular-nums;
+  border: none;
+  border-spacing: 0;
+  border-collapse: separate;
+}
+
+.qwebr-variables-list .qwebr-table :is(th, td) {
+  padding: 0.25rem 0.6rem;
+  text-align: right;
+  white-space: nowrap;
+  border: none;
+  border-bottom: 1px solid var(--qwebr-border);
+}
+
+/* Takes up the room that a narrow table leaves, to keep its columns together. */
+.qwebr-table tr::after {
+  display: table-cell;
+  width: 100%;
+  border-bottom: 1px solid var(--qwebr-border);
+  content: "";
+}
+
+.qwebr-table thead tr::after {
+  background-color: var(--qwebr-header-bg);
+}
+
+.qwebr-variables-list .qwebr-table tbody tr:last-child > *,
+.qwebr-table tbody tr:last-child::after {
+  border-bottom: none;
+}
+
+.qwebr-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.qwebr-table thead th {
+  vertical-align: bottom;
+  background-color: var(--qwebr-header-bg);
+}
+
+.qwebr-table thead small {
+  display: block;
+  color: var(--qwebr-muted);
+  font-size: 0.875em;
+  font-weight: 400;
+}
+
+.qwebr-table tbody th {
+  color: var(--qwebr-muted);
+  font-weight: 400;
+}
+
+.qwebr-table-labeled th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+
+.qwebr-table-labeled tbody th {
+  background-color: var(--bs-body-bg, #ffffff);
 }
 
 /* The R links in the margin. Quarto and the theme style the heading and the
@@ -727,6 +1141,19 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   animation: qwebr-spin 0.8s linear infinite;
 }
 
+/* A shape of its own, as not everyone can tell the colors apart */
+.qwebr-toc-mark[data-phase="wrong"] {
+  width: 7px;
+  height: 7px;
+  margin-right: 2px;
+  margin-left: 7px;
+  vertical-align: 1px;
+  background-color: var(--qwebr-caution);
+  border-color: var(--qwebr-caution);
+  border-radius: 1px;
+  transform: rotate(45deg);
+}
+
 [data-phase="failed"] > .qwebr-mark,
 .qwebr-toc-mark[data-phase="error"] {
   background-color: var(--qwebr-error);
@@ -742,7 +1169,8 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
 
 @media (prefers-reduced-motion: reduce) {
   .qwebr-mark,
-  .qwebr-toc-mark {
+  .qwebr-toc-mark,
+  .qwebr-changed {
     animation: none !important;
   }
 
@@ -759,6 +1187,7 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   }
 }
 
+.slide-tool-item a[aria-disabled="true"],
 .qwebr-panel a[aria-disabled="true"] {
   opacity: 0.5;
   pointer-events: none;
@@ -889,6 +1318,39 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
 /* Custom styling for RevealJS Presentations*/
 
 /* Reset the style of the interactive area */
+/* What R is doing, above its tools in the menu. */
+.qwebr-menu-status {
+  padding: 10px 18px;
+  color: #aaa;
+  text-align: left;
+  border-top: solid 1px #555;
+}
+
+.qwebr-menu-status > [data-phase] {
+  color: #fff;
+}
+
+.qwebr-menu-status .qwebr-mark {
+  margin: 0 0.35rem;
+}
+
+.qwebr-menu-status .qwebr-panel-status {
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.qwebr-menu-status a:not([href]) {
+  text-decoration: none;
+}
+
+/* As wide as a letter in the boxes above. */
+.slide-tool-item kbd > i {
+  width: 1em;
+  font-size: 0.6em;
+  text-align: center;
+}
+
 /* The corner for what R is doing while it starts, on every slide. It keeps
    its size, like the footer, and stays clear of the slide number and the logo
    below it. quarto-pyodide has the same rules, as either can come first. */
@@ -1014,6 +1476,8 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   font-size: inherit;
 }
 
+.reveal .qwebr-language,
+.reveal .qwebr-run-number,
 .reveal .qwebr-cell-status,
 .reveal .qwebr-cell-loading,
 .reveal .qwebr-activity {
@@ -1084,7 +1548,7 @@ globalThis.qwebrCustomizedWebROptions = {
 };
 
 // Store cell data
-globalThis.qwebrCellDetails = [{"code":"cat(\"Display letters: \")\nprint(letters[1:5])\n\nwarning(\"This is a warning message!\")\n\nstop(\"This is a hard error message!\")","id":1,"options":{"autorun":"false","classes":"","comment":"","context":"interactive","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"label":"unnamed-chunk-1","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"hide","warning":"true"}},{"code":"cat(\"Display letters: \")\nprint(letters[1:5])\n\nwarning(\"This is a warning message!\")\n\nstop(\"This is a hard error message!\")","id":2,"options":{"autorun":"false","classes":"","comment":"","context":"interactive","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"label":"unnamed-chunk-2","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","warning":"false"}},{"code":"cat(\"Display letters: \")\nprint(letters[1:5])\n\nwarning(\"This is a warning message!\")\n\nstop(\"This is a hard error message!\")","id":3,"options":{"autorun":"false","classes":"","comment":"","context":"interactive","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"label":"unnamed-chunk-3","message":"false","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","warning":"true"}},{"code":"cat(\"Display letters: \")\nprint(letters[1:5])\n\nwarning(\"This is a warning message!\")\n\nstop(\"This is a hard error message!\")","id":4,"options":{"autorun":"true","classes":"","comment":"","context":"output","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"label":"unnamed-chunk-4","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"hide","warning":"true"}},{"code":"cat(\"Display letters: \")\nprint(letters[1:5])\n\nwarning(\"This is a warning message!\")\n\nstop(\"This is a hard error message!\")","id":5,"options":{"autorun":"true","classes":"","comment":"","context":"output","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"label":"unnamed-chunk-5","message":"true","out-height":"","out-width":"700px","output":"false","read-only":"false","results":"markup","warning":"true"}},{"code":"cat(\"Display letters: \")\nprint(letters[1:5])\n\nwarning(\"This is a warning message!\")\n\nstop(\"This is a hard error message!\")","id":6,"options":{"autorun":"true","classes":"","comment":"","context":"output","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"label":"unnamed-chunk-6","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","warning":"false"}},{"code":"cat(\"Display letters: \")\nprint(letters[1:5])\n\nwarning(\"This is a warning message!\")\n\nstop(\"This is a hard error message!\")","id":7,"options":{"autorun":"true","classes":"","comment":"","context":"output","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"label":"unnamed-chunk-7","message":"false","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","warning":"true"}}];
+globalThis.qwebrCellDetails = [{"code":"cat(\"Display letters: \")\nprint(letters[1:5])\n\nwarning(\"This is a warning message!\")\n\nstop(\"This is a hard error message!\")","id":1,"options":{"autorun":"false","check":"true","classes":"","comment":"","context":"interactive","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-1","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"hide","warning":"true"}},{"code":"cat(\"Display letters: \")\nprint(letters[1:5])\n\nwarning(\"This is a warning message!\")\n\nstop(\"This is a hard error message!\")","id":2,"options":{"autorun":"false","check":"true","classes":"","comment":"","context":"interactive","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-2","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","warning":"false"}},{"code":"cat(\"Display letters: \")\nprint(letters[1:5])\n\nwarning(\"This is a warning message!\")\n\nstop(\"This is a hard error message!\")","id":3,"options":{"autorun":"false","check":"true","classes":"","comment":"","context":"interactive","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-3","message":"false","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","warning":"true"}},{"code":"cat(\"Display letters: \")\nprint(letters[1:5])\n\nwarning(\"This is a warning message!\")\n\nstop(\"This is a hard error message!\")","id":4,"options":{"autorun":"true","check":"true","classes":"","comment":"","context":"output","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-4","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"hide","warning":"true"}},{"code":"cat(\"Display letters: \")\nprint(letters[1:5])\n\nwarning(\"This is a warning message!\")\n\nstop(\"This is a hard error message!\")","id":5,"options":{"autorun":"true","check":"true","classes":"","comment":"","context":"output","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-5","message":"true","out-height":"","out-width":"700px","output":"false","read-only":"false","results":"markup","warning":"true"}},{"code":"cat(\"Display letters: \")\nprint(letters[1:5])\n\nwarning(\"This is a warning message!\")\n\nstop(\"This is a hard error message!\")","id":6,"options":{"autorun":"true","check":"true","classes":"","comment":"","context":"output","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-6","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","warning":"false"}},{"code":"cat(\"Display letters: \")\nprint(letters[1:5])\n\nwarning(\"This is a warning message!\")\n\nstop(\"This is a hard error message!\")","id":7,"options":{"autorun":"true","check":"true","classes":"","comment":"","context":"output","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-7","message":"false","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","warning":"true"}}];
 
 </script>
 <script type="module">
@@ -1104,7 +1568,7 @@ globalThis.qwebrOffScreenCanvasSupport = function() {
 
 // Function to let cells run, or to say next to their buttons why they can't yet
 globalThis.qwebrSetInteractiveButtonState = function(message, enableCodeButton = true) {
-  document.querySelectorAll(".qwebr-button-run").forEach((btn) => {
+  document.querySelectorAll(".qwebr-button-run, .qwebr-button-check").forEach((btn) => {
     btn.disabled = !enableCodeButton;
   });
   document.querySelectorAll(".qwebr-cell-loading").forEach((elem) => {
@@ -1210,7 +1674,7 @@ class QwebrToast {
       this.hide();
       openTools();
     });
-    this.hint.append("Find history and restart in the ", link, ".");
+    this.hint.append("Find variables, history and restart in the ", link, ".");
     this.body.append(this.hint);
   }
 
@@ -1395,15 +1859,686 @@ displayStartupMessage(qwebrShowStartupMessage, qwebrShowHeaderMessage);
 qwebrOffScreenCanvasSupportWarningMessage();
 </script>
 <script type="module">
+// Windows in the middle of the page, such as the history, with a title above
+// what they show and buttons below it.
+(function () {
+  class QwebrDialog {
+    constructor(id, title) {
+      this.onClose = null;
+      // Returns true if there is something else to do before closing.
+      this.onEscape = null;
+
+      this.element = document.createElement('dialog');
+      this.element.id = id;
+      this.element.className = 'qwebr-dialog';
+      // A click on an empty part keeps the focus, and so the keys, in here.
+      this.element.tabIndex = -1;
+
+      this.heading = document.createElement('h2');
+      this.heading.id = `${id}-title`;
+      this.heading.textContent = title;
+      this.element.setAttribute('aria-labelledby', this.heading.id);
+      this.header = document.createElement('header');
+      this.header.append(this.heading);
+
+      this.closer = document.createElement('button');
+      this.closer.type = 'button';
+      this.closer.className = 'btn btn-secondary';
+      this.closer.textContent = 'Close';
+      // Otherwise the content, which comes first, opens with a focus ring.
+      this.closer.autofocus = true;
+      this.closer.addEventListener('click', () => this.close());
+      this.actions = document.createElement('div');
+      this.actions.className = 'qwebr-dialog-actions';
+      this.actions.append(this.closer);
+      this.element.append(this.header, this.actions);
+
+      this.element.addEventListener('keydown', (event) => {
+        // Slides would turn on the arrow keys, and keep Escape for themselves.
+        event.stopPropagation();
+        if (event.key !== 'Escape') return;
+        event.preventDefault();
+        if (!this.onEscape?.()) this.close();
+      });
+      // Phones have a gesture that does the same.
+      this.element.addEventListener('cancel', (event) => {
+        if (this.onEscape?.()) event.preventDefault();
+      });
+      // The browser reports every end a moment later, its own ones too.
+      this.element.addEventListener('close', () => this.remove());
+    }
+
+    open() {
+      document.body.append(this.element);
+      if (typeof this.element.showModal === 'function') this.element.showModal();
+      else this.element.setAttribute('open', '');
+    }
+
+    close() {
+      if (typeof this.element.close === 'function') this.element.close();
+      else this.element.removeAttribute('open');
+      this.remove();
+    }
+
+    remove() {
+      if (this.element.open || !this.element.isConnected) return;
+      this.element.remove();
+      this.onClose?.();
+    }
+  }
+
+  globalThis.QwebrDialog = QwebrDialog;
+})();
+
+</script>
+<script type="module">
+// The variables: lists of what the reader's code has defined, which can show the
+// rows of one table instead. They follow along as cells run.
+(function () {
+  const COLUMNS = ['Name', 'Type', 'Value'];
+
+  const EMPTY = 'No variables yet. Run a cell that creates some.';
+  const EMPTY_CELL = 'No variables yet. Run code that creates some.';
+  const STARTING = 'R is starting.';
+  const FAILED = "R couldn't start.";
+  const WAITING = 'Waiting for the running cell.';
+  const TITLE = 'R variables';
+
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function iconButton(icon, label, onClick) {
+    const button = element('button', 'qwebr-button');
+    button.type = 'button';
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    const picture = element('i', `fa-solid ${icon}`);
+    picture.setAttribute('aria-hidden', 'true');
+    button.append(picture);
+    button.addEventListener('click', onClick);
+    return button;
+  }
+
+  const count = (number) => number.toLocaleString('en');
+  const inEnvir = ({ envir }) => (envir ? ` in ${envir}` : '');
+  const keyOf = ({ envir = '', name }) => JSON.stringify([envir, name]);
+
+  /** The part of a table that R sent, as a table for the page. */
+  function tableElement({ names, types, labels, cells }) {
+    const table = element('table', 'qwebr-table-labeled');
+    const titles = element('tr');
+    titles.append(element('th'));
+    names.forEach((name, i) => {
+      const title = element('th', '', name);
+      title.scope = 'col';
+      title.append(element('small', '', types[i]));
+      titles.append(title);
+    });
+    const head = element('thead');
+    head.append(titles);
+    const body = element('tbody');
+    labels.forEach((label, row) => {
+      const line = element('tr');
+      const title = element('th', '', label);
+      title.scope = 'row';
+      // R sends the cells column by column.
+      line.append(title, ...names.map((_, column) => element('td', '', cells[column * labels.length + row])));
+      body.append(line);
+    });
+    table.append(head, body);
+    return table;
+  }
+
+  /** What `variables()` in R returns, as objects. */
+  function readVariables(fields) {
+    const variables = [];
+    for (let i = 0; i < fields.length; i += 5) {
+      const [name, type, value, table, envir] = fields.slice(i, i + 5);
+      variables.push({ name, type, value, ...(table && { table: true }), ...(envir && { envir }) });
+    }
+    return variables;
+  }
+
+  /** What `table_part()` in R returns, as an object, or null if the table is gone. */
+  function readTable(fields) {
+    if (!fields.length) return null;
+    const [type, size] = fields;
+    const [rows, columns, start, count, width] = fields.slice(2, 7).map(Number);
+    let next = 7;
+    const take = (many) => fields.slice(next, (next += many));
+    return { type, size, rows, columns, start, count, width, names: take(width), types: take(width), labels: take(count), cells: take(count * width) };
+  }
+
+  /** Stands between the lists and R: asks once R has time, and passes on what happens on the page. */
+  class VariablesSource {
+    constructor() {
+      this.state = 'starting';
+      this.listeners = {};
+      this.asking = false;
+      this.expect();
+    }
+
+    /** A webR that gets replaced never answers, so this ends the wait for it. */
+    expect() {
+      this.lost = new Promise((resolve) => {
+        this.lose = () => resolve(null);
+      });
+    }
+
+    /** Whether a cell is running, which R has to finish first. */
+    get active() {
+      return qwebrIsBusy();
+    }
+
+    on(event, handler) {
+      (this.listeners[event] ??= []).push(handler);
+    }
+
+    emit(event, ...news) {
+      this.state = { ready: 'ready', fatal: 'failed', restarting: 'starting' }[event] ?? this.state;
+      if (event === 'restarting') {
+        this.lose();
+        this.expect();
+      }
+      for (const handler of this.listeners[event] ?? []) handler(...news);
+    }
+
+    /** Call a function of ours in R, once it is its turn. Null if R was replaced. */
+    async ask(code) {
+      let fields = null;
+      await qwebrRunHidden(async () => {
+        fields = await Promise.race([mainWebR.evalRRaw(code, 'string[]'), this.lost]);
+      });
+      return fields;
+    }
+
+    async requestVariables() {
+      // One that waits will see all that ran before it.
+      if (this.state !== 'ready' || this.asking) return;
+      this.asking = true;
+      try {
+        const fields = await this.ask(qwebrCallR('variables'));
+        if (fields) this.emit('variables', readVariables(fields));
+      } finally {
+        this.asking = false;
+      }
+    }
+
+    async requestTable({ view, envir, name, start }) {
+      if (this.state !== 'ready') return;
+      let table;
+      try {
+        const fields = await this.ask(qwebrCallR('table_part', name, start, envir ?? ''));
+        if (!fields) return;
+        table = readTable(fields);
+      } catch (error) {
+        table = { error: error.message };
+      }
+      this.emit('table', { view, envir, name, table });
+    }
+  }
+
+  let lastId = 0;
+
+  /**
+   * A list of variables. Each kind says what it lists (`contents`) and where
+   * titles go (`title`), and has a `root` and a button to give the focus to if
+   * nothing else is left (`home`).
+   */
+  class VariablesView {
+    constructor(engine, backLabel) {
+      this.engine = engine;
+      // Answers with tables come back with this.
+      this.id = ++lastId;
+      this.following = false;
+      // What the list shows, by name. Null until R has answered.
+      this.shown = null;
+      // The variables as R last listed them.
+      this.latest = [];
+      // The table that is open instead of the list: {envir, name, start}.
+      this.table = null;
+
+      this.back = iconButton('fa-chevron-left', backLabel, () => this.backToList());
+      this.list = element('div', 'qwebr-variables-list');
+      // Lets keyboard users scroll it.
+      this.list.tabIndex = 0;
+      // Which rows of a table these are, and buttons for the others.
+      this.pages = element('div', 'qwebr-table-pages');
+    }
+
+    start() {
+      this.follow();
+      this.showTitle();
+      this.refresh();
+    }
+
+    forget() {
+      this.shown = null;
+      this.table = null;
+    }
+
+    /** What the button that opens a table is called. */
+    viewLabel({ name }) {
+      return `View ${name}`;
+    }
+
+    /** Name the open table, or go back to the title of the list. */
+    showTitle(name, detail) {
+      this.title(name, name ? [name, ...(detail ? [' ', element('small', '', detail)] : [])] : []);
+      this.pages.replaceChildren();
+    }
+
+    /** Do `work`, which may replace the button that has the focus. */
+    keepFocus(work, otherwise = this.home) {
+      const label = this.root.contains(document.activeElement) && document.activeElement.getAttribute('aria-label');
+      work();
+      if (label === false || this.root.contains(document.activeElement)) return;
+      const same = [...this.root.querySelectorAll('button:enabled')].find((button) => button.getAttribute('aria-label') === label);
+      const next = same ?? (typeof otherwise === 'function' ? otherwise() : otherwise);
+      next.focus({ preventScroll: true });
+    }
+
+    follow() {
+      if (this.following) return;
+      this.following = true;
+      const whenOpen =
+        (work) =>
+        (...args) => {
+          if (this.isOpen) work(...args);
+        };
+      const refresh = whenOpen(() => this.refresh());
+      for (const event of ['ran', 'ready']) this.engine.on(event, refresh);
+      const lost = (reason) =>
+        whenOpen(() => {
+          this.latest = [];
+          if (this.table) this.backToList();
+          this.explain(reason);
+        });
+      this.engine.on('restarting', lost(STARTING));
+      this.engine.on('fatal', lost(FAILED));
+      this.engine.on(
+        'variables',
+        whenOpen((variables) => {
+          // Another list on the page may have asked. That is no news here.
+          const same = this.shown && JSON.stringify(variables) === JSON.stringify(this.latest);
+          this.latest = variables;
+          if (!this.table && !same) this.keepFocus(() => this.show(variables));
+        }),
+      );
+      this.engine.on(
+        'table',
+        whenOpen(({ view, envir, name, table }) => {
+          if (view !== this.id || name !== this.table?.name || envir !== this.table.envir) return;
+          if (table) this.showTable(table);
+          else this.backToList();
+        }),
+      );
+    }
+
+    refresh() {
+      // Once R is ready, the list takes the place of this at once.
+      if (this.shown === null && !this.table) {
+        this.explain({ ready: this.engine.active ? WAITING : '', failed: FAILED }[this.engine.state] ?? STARTING);
+      }
+      this.engine.requestVariables();
+      if (this.table) this.requestTable(this.table.start);
+    }
+
+    requestTable(start) {
+      const { envir, name } = this.table;
+      this.engine.requestTable({ view: this.id, envir, name, start });
+    }
+
+    openTable({ envir, name }) {
+      this.table = { envir, name, start: 0 };
+      this.scrolled = this.list.scrollTop;
+      // The list stays until the table is there, which takes a moment only
+      // unless a cell is running.
+      if (this.engine.active) {
+        this.keepFocus(() => {
+          this.showTitle(name);
+          this.explain(WAITING);
+        }, this.back);
+      }
+      this.requestTable(0);
+    }
+
+    backToList() {
+      const label = this.viewLabel(this.table);
+      this.table = null;
+      this.keepFocus(
+        () => {
+          this.showTitle();
+          this.show(this.latest);
+          this.list.scrollTop = this.scrolled;
+        },
+        () => [...this.list.querySelectorAll('button')].find((button) => button.getAttribute('aria-label') === label) ?? this.home,
+      );
+    }
+
+    showTable(table) {
+      const { name } = this.table;
+      this.keepFocus(() => {
+        if (table.error) {
+          this.showTitle(name);
+          this.explain(`R couldn't show this one. ${table.error}`);
+          return;
+        }
+        const { size, rows, start, count: many, columns, width } = table;
+        const turned = start !== this.table.start;
+        this.table.start = start;
+        this.showTitle(name, `${this.kindOf(table)}, ${size}`);
+        const { scrollTop, scrollLeft } = this.list;
+        const again = this.list.querySelector('.qwebr-table');
+        const holder = element('div', 'qwebr-table');
+        holder.append(tableElement(table));
+        this.list.replaceChildren(holder);
+        this.list.scrollTop = again && !turned ? scrollTop : 0;
+        this.list.scrollLeft = again ? scrollLeft : 0;
+
+        const parts = [];
+        if (many < rows) parts.push(`rows ${count(start + 1)} to ${count(start + many)} of ${count(rows)}`);
+        if (width < columns) parts.push(`first ${count(width)} of ${count(columns)} columns`);
+        if (!parts.length) return;
+        const text = parts.join(', ');
+        this.pages.append(element('span', 'qwebr-table-position', text[0].toUpperCase() + text.slice(1)));
+        if (many === rows) return;
+        const turn = (icon, label, to) => {
+          const button = iconButton(icon, label, () => this.requestTable(to));
+          button.disabled = to < 0 || to >= rows;
+          return button;
+        };
+        this.pages.append(turn('fa-chevron-left', 'Previous rows', start - 1), turn('fa-chevron-right', 'Next rows', start + many));
+      }, this.back);
+    }
+
+    /** What the title of an open table says it is. */
+    kindOf({ type }) {
+      return type;
+    }
+
+    /** Say why nothing is listed. */
+    explain(text) {
+      this.shown = null;
+      this.list.replaceChildren(element('p', '', text));
+    }
+
+    show(variables) {
+      const before = this.shown;
+      this.shown = new Map(variables.map((variable) => [keyOf(variable), `${variable.type} ${variable.value}`]));
+      const changed = (variable) => before !== null && before.get(keyOf(variable)) !== this.shown.get(keyOf(variable));
+      this.list.replaceChildren(...this.contents(variables, changed));
+    }
+
+    /** A table of variables with these rows. */
+    tableOf(rows) {
+      const table = element('table', 'qwebr-variables-table');
+      const widths = element('colgroup');
+      widths.append(...COLUMNS.map(() => element('col')));
+      const head = element('thead');
+      const titles = element('tr');
+      for (const column of COLUMNS) {
+        const title = element('th', '', column);
+        title.scope = 'col';
+        titles.append(title);
+      }
+      head.append(titles);
+      const body = element('tbody');
+      body.append(...rows);
+      table.append(widths, head, body);
+      return table;
+    }
+
+    row(variable, changed) {
+      const { name, type, value } = variable;
+      const row = element('tr', changed(variable) ? 'qwebr-changed' : '');
+      const title = element('th', '', name);
+      title.scope = 'row';
+      const text = element('td', '', value);
+      // Long values are cut off.
+      for (const [cell, full] of [
+        [title, name],
+        [text, value],
+      ])
+        cell.title = full;
+      if (variable.table) {
+        title.replaceChildren(this.tableLink(variable));
+        row.classList.add('qwebr-variables-link');
+        row.addEventListener('click', () => this.openTable(variable));
+      }
+      row.append(title, element('td', '', type), text);
+      return row;
+    }
+
+    tableLink(variable) {
+      const link = element('button', '', variable.name);
+      link.type = 'button';
+      link.setAttribute('aria-label', this.viewLabel(variable));
+      return link;
+    }
+  }
+
+  /** The variables of the whole page, in a window. */
+  class VariablesWindow extends VariablesView {
+    constructor(engine) {
+      super(engine, 'Back to all variables');
+      // The environments of the page's cells, in order.
+      this.environments = [];
+      this.dialog = new QwebrDialog('qwebr-variables', TITLE);
+      this.dialog.onClose = () => this.forget();
+      this.dialog.onEscape = () => {
+        if (!this.table) return false;
+        this.backToList();
+        return true;
+      };
+      this.dialog.header.after(this.list);
+      this.dialog.actions.prepend(this.pages);
+      this.root = this.dialog.element;
+      this.home = this.dialog.closer;
+    }
+
+    get isOpen() {
+      return this.root.isConnected;
+    }
+
+    open() {
+      if (this.isOpen) return;
+      this.dialog.open();
+      this.start();
+    }
+
+    close() {
+      this.dialog.close();
+    }
+
+    title(table, nodes) {
+      const { heading, header } = this.dialog;
+      heading.replaceChildren(...(table ? nodes : [TITLE]));
+      header.replaceChildren(...(table ? [this.back] : []), heading);
+    }
+
+    viewLabel(variable) {
+      return super.viewLabel(variable) + inEnvir(variable);
+    }
+
+    kindOf(table) {
+      return super.kindOf(table) + inEnvir(this.table);
+    }
+
+    /** By environment, the shared one first and the others in the order of the page. */
+    contents(variables, changed) {
+      if (!variables.length) return [element('p', '', EMPTY)];
+      const groups = new Map([['global', []], ...this.environments.map((envir) => [envir, []])]);
+      for (const variable of variables) {
+        const { envir = 'global' } = variable;
+        if (!groups.has(envir)) groups.set(envir, []);
+        groups.get(envir).push(variable);
+      }
+      const used = [...groups].filter(([, members]) => members.length);
+      // Name the environments only on pages that have some.
+      const named = used.length > 1 || used[0][0] !== 'global';
+      return [
+        this.tableOf(
+          used.flatMap(([envir, members]) => {
+            const rows = members.map((variable) => this.row(variable, changed));
+            if (!named) return rows;
+            const heading = element('th', '', envir);
+            heading.scope = 'rowgroup';
+            heading.colSpan = COLUMNS.length;
+            const row = element('tr');
+            row.append(heading);
+            return [row, ...rows];
+          }),
+        ),
+      ];
+    }
+  }
+
+  /** The variables of one environment, inside a cell that uses it. The `tag` with its name opens and closes them. */
+  class CellVariables extends VariablesView {
+    constructor(engine, { id, envir, tag, inherit = true }) {
+      super(engine, 'Back to the variables');
+      this.envir = envir;
+      // Whether the cell can use the variables that others share.
+      this.inherit = inherit;
+      this.home = tag;
+      this.root = element('div', 'qwebr-cell-variables');
+      this.root.id = id;
+      this.root.hidden = true;
+      this.root.setAttribute('role', 'group');
+      this.root.setAttribute('aria-label', `Variables in ${envir}`);
+      this.root.append(this.list, this.pages);
+      this.root.addEventListener('keydown', (event) => {
+        // The arrow keys scroll in here, and must not turn a slide as well.
+        event.stopPropagation();
+        if (event.key !== 'Escape') return;
+        if (this.table) this.backToList();
+        else this.toggle();
+      });
+      tag.setAttribute('aria-controls', id);
+      tag.setAttribute('aria-expanded', 'false');
+      tag.addEventListener('click', () => this.toggle());
+    }
+
+    get isOpen() {
+      return !this.root.hidden;
+    }
+
+    toggle() {
+      const hadFocus = this.root.contains(document.activeElement);
+      this.root.hidden = this.isOpen;
+      this.home.setAttribute('aria-expanded', String(this.isOpen));
+      if (this.isOpen) {
+        this.start();
+        return;
+      }
+      this.forget();
+      if (hadFocus) this.home.focus({ preventScroll: true });
+    }
+
+    /** The list needs no title: it opens below the name of the environment. */
+    title(table, nodes) {
+      this.header?.remove();
+      if (!table) return;
+      this.header = element('div', 'qwebr-cell-variables-header');
+      const title = element('div', 'qwebr-cell-variables-title');
+      title.append(...nodes);
+      this.header.append(this.back, title);
+      this.root.prepend(this.header);
+    }
+
+    /** What the environment has, then the shared variables that the cell can use too. */
+    contents(variables, changed) {
+      const own = variables.filter(({ envir }) => envir === this.envir);
+      const names = new Set(own.map(({ name }) => name));
+      const shared = this.inherit ? variables.filter(({ envir, name }) => !envir && !names.has(name)) : [];
+      const nodes = [
+        own.length ? this.tableOf(own.map((variable) => this.row(variable, changed))) : element('p', '', EMPTY_CELL),
+      ];
+      // What the columns are goes without saying next to so few.
+      if (own.length) nodes[0].tHead.className = 'qwebr-visually-hidden';
+      if (shared.length) {
+        const line = element('p', 'qwebr-variables-shared', 'Also available: ');
+        shared.forEach((variable, index) => {
+          if (index) line.append(', ');
+          const name = variable.table ? this.tableLink(variable) : element('span', '', variable.name);
+          name.title = `${variable.type} ${variable.value}`;
+          if (variable.table) name.addEventListener('click', () => this.openTable(variable));
+          line.append(name);
+        });
+        nodes.push(line);
+      }
+      return nodes;
+    }
+  }
+
+  // The page reports here, and the panel opens the window.
+  globalThis.qwebrVariables = new VariablesSource();
+  globalThis.QwebrVariablesWindow = VariablesWindow;
+  globalThis.QwebrCellVariables = CellVariables;
+})();
+
+</script>
+<script type="module">
 // Define a global storage and retrieval solution ----
 
-// Store commands executed in R, as { label, code, date }
+// Everything that has run in R, as { label, code, date, number, context, target,
+// result }, with { restart, date } where R was restarted. `target` is the id
+// of the cell on the page, and `result` stays empty until the run is over.
 globalThis.qwebrRCommandHistory = [];
 
-// Function to retrieve the command history
+// Setup and output cells run by themselves, which the numbers leave out.
+const qwebrUnnumbered = { setup: 'Setup', output: 'Output' };
+
+// Function to name a cell: its label, or "cell 3" if the author gave it none
+globalThis.qwebrCellName = function(label, id = '') {
+    return (label || `cell ${id}`).replace(/^unnamed-chunk-(\d+)$/, 'cell $1');
+}
+
+// Function to add an entry, also to the window if that is open
+function qwebrAddToHistory(entry) {
+    qwebrRCommandHistory.push(entry);
+    if (qwebrHistoryList?.isConnected && qwebrHistoryList.closest('[open]')) qwebrShowEntry(entry);
+    return entry;
+}
+
+// Function to note a run that has just started. Returns its entry.
+globalThis.qwebrLogRun = function(options, code, { id = null, number = null, date = new Date() } = {}) {
+    return qwebrAddToHistory({
+        label: options.label, code, date, number,
+        context: options.context,
+        target: id === null ? null : `qwebr-insertion-location-${id}`,
+        result: null,
+    });
+}
+
+// Function to note how a run went once it is over
+globalThis.qwebrFinishRun = function(entry, result) {
+    entry.result = result;
+    if (entry.element) qwebrShowResult(entry);
+}
+
+// Function to note that the variables are gone, and that the numbers start again
+globalThis.qwebrLogRestart = function(date = new Date()) {
+    const last = qwebrRCommandHistory.at(-1);
+    if (last && !last.restart) qwebrAddToHistory({ restart: true, date });
+}
+
+// Function to retrieve the command history. RStudio shows each line that ends
+// with "----" in the outline of a script.
 globalThis.qwebrFormatRHistory = function() {
    return qwebrRCommandHistory
-    .map(({ label, code, date }) => `# Ran code in ${label} at ${date.toLocaleString()} ----\n${code}`)
+    .map(({ restart, label, code, date, number, context, result }) => {
+        const at = date.toLocaleString();
+        if (restart) return `# R restarted, ${at} ----`;
+        const kind = number ? `Run ${number}` : qwebrUnnumbered[context] ?? 'Run';
+        const end = result?.stopped ? ', stopped' : result?.error ? ', ended with an error' : '';
+        return `# ${kind}: ${qwebrCellName(label)}, ${at}${end} ----\n${code}`;
+    })
     .join("\n\n");
 }
 
@@ -1492,83 +2627,123 @@ async function qwebrColourCode(pre, code) {
     }
 }
 
-// Function to show one run: the cell and time above its code
-function qwebrHistoryRun({ label, code, date }) {
-    const run = document.createElement('section');
-    run.className = 'qwebr-history-run';
+// The entries in the window, from the first time it opens
+let qwebrHistoryList = null;
 
-    const header = document.createElement('header');
-    const name = document.createElement('span');
-    name.className = 'qwebr-history-label';
-    name.textContent = label;
-    const time = document.createElement('time');
-    time.dateTime = date.toISOString();
-    time.title = date.toLocaleString();
-    time.textContent = date.toLocaleTimeString();
-    header.append(name, time);
-
-    const pre = document.createElement('pre');
-    pre.textContent = code;
-    qwebrColourCode(pre, code);
-
-    run.append(header, pre);
-    return run;
+// Function to create an element with text or other elements in it
+globalThis.qwebrElement = function(tag, className, ...contents) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    element.append(...contents);
+    return element;
 }
 
-// Function to create a button for the bottom of the window
-function qwebrHistoryButton(className, text, onClick) {
-    const button = document.createElement('button');
+function qwebrTimeElement(date) {
+    const time = qwebrElement('time', '', date.toLocaleTimeString());
+    time.dateTime = date.toISOString();
+    time.title = date.toLocaleString();
+    return time;
+}
+
+// Function to create a button that copies the code of a run
+function qwebrCopyRunButton({ number, code }) {
+    const button = qwebrElement('button', 'qwebr-button qwebr-button-copy', qwebrIcon('fa-regular fa-copy'));
     button.type = 'button';
-    button.className = `btn ${className}`;
-    button.textContent = text;
-    button.addEventListener('click', onClick);
+    button.title = 'Copy code';
+    button.setAttribute('aria-label', number ? `Copy the code of run ${number}` : 'Copy code');
+    let timer = null;
+    button.addEventListener('click', () => {
+        navigator.clipboard?.writeText(code).then(() => {
+            button.replaceChildren(qwebrIcon('fa-solid fa-check'));
+            clearTimeout(timer);
+            timer = setTimeout(() => button.replaceChildren(qwebrIcon('fa-regular fa-copy')), 2000);
+        }, () => {});
+    });
     return button;
 }
 
-// Function to open the window with everything that has run so far
-globalThis.qwebrOpenHistory = function() {
-    let dialog = document.getElementById('qwebr-history-dialog');
-    if (!dialog) {
-        dialog = document.createElement('dialog');
-        dialog.id = 'qwebr-history-dialog';
-        dialog.className = 'qwebr-dialog';
-        dialog.setAttribute('aria-labelledby', 'qwebr-history-dialog-title');
-        document.body.appendChild(dialog);
+// Function to say in the window how a run went. Hidden cells leave it out.
+function qwebrShowResult({ element, number, result }) {
+    const status = element.querySelector('.qwebr-cell-status');
+    const phase = !result ? 'running' : result.stopped ? 'stopped' : result.error ? 'error' : 'done';
+    element.dataset.phase = phase;
+    if (result) qwebrFillStatus(status, phase, result.ms);
+    else if (number) status.textContent = 'Running';
+}
+
+// Function to show one entry: what ran and how it went, above its code
+function qwebrEntryElement(entry) {
+    const { restart, label, code, date, number, context, target } = entry;
+    if (restart) return qwebrElement('div', 'qwebr-history-restart', 'R restarted ', qwebrTimeElement(date));
+
+    const kind = qwebrElement('span', 'qwebr-run-number');
+    if (number) kind.append(qwebrElement('span', 'qwebr-visually-hidden', 'Run '), `[${number}]`);
+    else {
+        kind.classList.add('qwebr-history-context');
+        kind.append(qwebrUnnumbered[context] ?? '');
     }
 
-    const heading = document.createElement('h2');
-    heading.id = 'qwebr-history-dialog-title';
+    const name = qwebrElement('span', 'qwebr-history-label');
+    if (target && document.getElementById(target)) {
+        const link = qwebrElement('a', '', qwebrCellName(label));
+        link.href = `#${target}`;
+        link.title = 'Go to this cell';
+        link.addEventListener('click', () => qwebrHistoryDialog.close());
+        name.append(link);
+    } else {
+        name.append(qwebrCellName(label));
+    }
+
+    const pre = qwebrElement('pre', '', code);
+    qwebrColourCode(pre, code);
+    entry.element = qwebrElement('section', 'qwebr-history-run',
+        qwebrElement('header', '', kind, name, qwebrElement('span', 'qwebr-cell-status'), qwebrTimeElement(date), qwebrCopyRunButton(entry)),
+        pre
+    );
+    qwebrShowResult(entry);
+    return entry.element;
+}
+
+// Function to add an entry to the open window
+function qwebrShowEntry(entry) {
+    const list = qwebrHistoryList;
+    const atEnd = list.scrollHeight - list.scrollTop - list.clientHeight < 40;
+    list.append(qwebrEntryElement(entry));
+    // Keep following the latest run, unless the reader has scrolled up.
+    if (atEnd) list.scrollTop = list.scrollHeight;
+    const count = qwebrRCommandHistory.filter(({ restart }) => !restart).length;
+    qwebrHistoryDialog.heading.replaceChildren('R history ', qwebrElement('small', '', count === 1 ? '1 run' : `${count} runs`));
+}
+
+// The window, from the first time it opens
+let qwebrHistoryDialog = null;
+
+// Function to open the window with everything that has run so far
+globalThis.qwebrOpenHistory = function() {
+    qwebrHistoryDialog ??= new QwebrDialog('qwebr-history-dialog', 'R history');
+    const { element, header, actions, closer, heading } = qwebrHistoryDialog;
     heading.textContent = 'R history';
 
-    const list = document.createElement('div');
-    list.className = 'qwebr-history-list';
-    list.append(...qwebrRCommandHistory.map(qwebrHistoryRun));
+    const list = qwebrElement('div', 'qwebr-history-list');
     if (qwebrRCommandHistory.length) {
         // Lets keyboard users scroll it.
         list.tabIndex = 0;
         list.setAttribute('role', 'region');
         list.setAttribute('aria-labelledby', heading.id);
     } else {
-        const empty = document.createElement('p');
-        empty.textContent = 'No code has been run yet.';
-        list.append(empty);
+        list.append(qwebrElement('p', '', 'No code has been run yet.'));
     }
 
-    const actions = document.createElement('div');
-    actions.className = 'qwebr-dialog-actions';
-    const download = qwebrHistoryButton('btn-primary', 'Download .R', downloadRHistory);
+    const download = qwebrElement('button', 'btn btn-primary', 'Download .R');
+    download.type = 'button';
+    download.addEventListener('click', downloadRHistory);
     download.disabled = !qwebrRCommandHistory.length;
-    const close = qwebrHistoryButton('btn-secondary', 'Close', () => {
-        if (typeof dialog.close === 'function') dialog.close();
-        else dialog.removeAttribute('open');
-    });
-    // Otherwise the list, which comes first, opens with a focus ring.
-    close.autofocus = true;
-    actions.append(download, close);
+    actions.replaceChildren(download, closer);
 
-    dialog.replaceChildren(heading, list, actions);
-    if (typeof dialog.showModal === 'function') dialog.showModal();
-    else dialog.setAttribute('open', '');
+    element.replaceChildren(header, list, actions);
+    qwebrHistoryList = list;
+    qwebrRCommandHistory.forEach(qwebrShowEntry);
+    qwebrHistoryDialog.open();
     // The latest run is what people usually come for.
     list.scrollTop = list.scrollHeight;
 }
@@ -1588,17 +2763,18 @@ const qwebrMarkTitles = {
   running: 'Running',
   queued: 'Queued',
   error: 'Error',
+  wrong: 'Not correct yet',
 };
 
-// What to call a cell: its label, or "cell 3" if the author gave it none.
-const qwebrCellName = (cell) => (cell.options.label || `cell ${cell.id}`).replace(/^unnamed-chunk-(\d+)$/, 'cell $1');
-
-function qwebrElement(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
+// Function to say what is left to do in a section, whose mark is a ring until then
+function qwebrWhyUnfinished(marks) {
+  if (!marks.some(Boolean)) return 'Not run yet';
+  return marks.every((mark) => mark === 'unchecked' || mark === 'done') ? 'Not checked yet' : 'Not finished';
 }
+
+// Bootstrap's icons match the other links in the margin, but slides lack them.
+const qwebrMarginIcons = { run: 'bi bi-play', stop: 'bi bi-stop-fill', variables: 'bi bi-table', history: 'bi bi-clock-history', restart: 'bi bi-arrow-clockwise' };
+const qwebrSlideIcons = { run: 'fa-solid fa-play', stop: 'fa-solid fa-stop', variables: 'fa-solid fa-table', history: 'fa-solid fa-clock-rotate-left', restart: 'fa-solid fa-rotate-right' };
 
 // An action that looks like the links Quarto puts in the margin.
 function qwebrActionLink(id, iconClass, label, title, onClick) {
@@ -1607,7 +2783,7 @@ function qwebrActionLink(id, iconClass, label, title, onClick) {
   link.id = id;
   link.title = title;
   link.setAttribute('role', 'button');
-  const icon = qwebrElement('i', `bi ${iconClass}`);
+  const icon = qwebrElement('i', iconClass);
   icon.setAttribute('aria-hidden', 'true');
   link.append(icon, label);
   link.addEventListener('click', (event) => {
@@ -1655,16 +2831,23 @@ function qwebrMarginSidebar() {
   return sidebar;
 }
 
-function qwebrAddToRevealMenu(links) {
+function qwebrAddToRevealMenu(status, links) {
   const list = document.querySelector('div[data-panel="Custom0"] > ul.slide-menu-items');
   if (!list) return;
   const last = list.querySelector('li.slide-tool-item:last-child');
   let next = last ? parseInt(last.dataset.item, 10) + 1 : 0;
+  const menu = () => globalThis.Reveal?.getPlugin?.('menu');
+  const heading = qwebrElement('li', 'qwebr-menu-status');
+  heading.append(...status);
+  list.append(heading);
   for (const link of links) {
     const item = qwebrElement('li', 'slide-tool-item');
     item.dataset.item = String(next++);
-    link.prepend(qwebrElement('kbd', '', ' '));
-    link.lastChild.before(' ');
+    // The box that shows the shortcut of the other tools.
+    const box = qwebrElement('kbd');
+    box.append(link.querySelector('i'));
+    link.prepend(box, ' ');
+    link.addEventListener('click', () => menu()?.closeMenu?.());
     item.append(link);
     list.append(item);
   }
@@ -1672,8 +2855,8 @@ function qwebrAddToRevealMenu(links) {
   // The message that R is starting leads here. The tools of the deck come first.
   const panel = list.parentElement;
   qwebrOfferTools(() => {
-    globalThis.Reveal?.getPlugin?.('menu')?.openPanel?.(null, panel.dataset.panel);
-    panel.scrollTop += links[0].getBoundingClientRect().top - panel.getBoundingClientRect().top;
+    menu()?.openPanel?.(null, panel.dataset.panel);
+    panel.scrollTop += heading.getBoundingClientRect().top - panel.getBoundingClientRect().top;
   });
 }
 
@@ -1682,7 +2865,7 @@ class QwebrPanel {
     // Setup and output cells run by themselves, so only interactive ones count.
     this.cells = cellDetails
       .filter((cell) => cell.options.context === 'interactive')
-      .map(({ id, code, options }) => ({ id, code, options, result: '', element: document.getElementById(`qwebr-insertion-location-${id}`) }));
+      .map(({ id, code, options, solution, checks }) => ({ id, code, options, checkable: (solution ?? checks) !== undefined, result: '', verdict: null, element: document.getElementById(`qwebr-insertion-location-${id}`) }));
     this.running = null;
     this.queue = [];
     // The cell whose error ended the last Run all.
@@ -1699,22 +2882,40 @@ class QwebrPanel {
   }
 
   mount() {
-    const history = (label) => qwebrActionLink('qwebrRHistoryButton', 'bi-clock-history', label, 'View R history', () => qwebrOpenHistory());
-    const restart = (label) => qwebrActionLink('qwebr-restart', 'bi-arrow-clockwise', label, 'Restart R (clears variables)', () => {
+    const slides = qwebrIsRevealJS();
+    this.icons = slides ? qwebrSlideIcons : qwebrMarginIcons;
+    this.variables = new QwebrVariablesWindow(qwebrVariables);
+    this.variables.environments = [...new Set(qwebrCellDetails.map(({ options }) => options.envir).filter((envir) => envir && envir !== 'global'))];
+    const variables = qwebrActionLink('qwebr-view-variables', this.icons.variables, 'View variables', 'View R variables', () => this.variables.open());
+    const history = qwebrActionLink('qwebrRHistoryButton', this.icons.history, 'View history', 'View R history', () => qwebrOpenHistory());
+    this.restartLink = qwebrActionLink('qwebr-restart', this.icons.restart, 'Restart', 'Restart R (clears variables)', () => {
       if (this.phase === 'ready') qwebrRestartR();
     });
-    this.runLink = qwebrActionLink('qwebr-run-all', 'bi-play', 'Run all cells', 'Run every R cell in order', () => {
+    this.runLink = qwebrActionLink('qwebr-run-all', this.icons.run, 'Run all cells', 'Run every R cell in order', () => {
       // On slides the menu numbers its items, so this one does both.
       if (!this.stopLink && this.runLink.hasAttribute('data-stops')) this.stopAll();
       else this.runAll();
     });
 
-    if (qwebrIsRevealJS()) {
-      this.restartLink = restart('Restart R');
-      const links = [...(this.cells.length ? [this.runLink] : []), history('View R history'), this.restartLink];
+    this.heading = qwebrElement(slides ? 'span' : 'h2', '', 'R');
+    const mark = qwebrElement('span', 'qwebr-mark');
+    mark.setAttribute('aria-hidden', 'true');
+    this.heading.append(mark);
+
+    // One line that is always there, so the links below it stay put.
+    this.status = qwebrElement(slides ? 'span' : 'div', 'qwebr-panel-status');
+    this.headline = qwebrElement('a');
+    this.gap = document.createTextNode('');
+    this.note = qwebrElement('span', 'qwebr-panel-note');
+    this.status.append(this.headline, this.gap, this.note);
+
+    if (slides) {
+      const links = [...(this.cells.length ? [this.runLink] : []), variables, history, this.restartLink];
+      const addToMenu = () => qwebrAddToRevealMenu([this.heading, ' ', this.status], links);
       const Reveal = globalThis.Reveal;
-      if (Reveal && typeof Reveal.isReady === 'function' && !Reveal.isReady()) Reveal.on('ready', () => qwebrAddToRevealMenu(links));
-      else qwebrAddToRevealMenu(links);
+      if (Reveal && typeof Reveal.isReady === 'function' && !Reveal.isReady()) Reveal.on('ready', addToMenu);
+      else addToMenu();
+      this.update();
       return;
     }
 
@@ -1722,24 +2923,11 @@ class QwebrPanel {
     const root = qwebrElement('div', 'quarto-code-links qwebr-panel');
     root.setAttribute('role', 'group');
     root.setAttribute('aria-label', 'R');
-    this.heading = qwebrElement('h2', '', 'R');
-    const mark = qwebrElement('span', 'qwebr-mark');
-    mark.setAttribute('aria-hidden', 'true');
-    this.heading.append(mark);
 
-    // One line that is always there, so the links below it stay put.
-    this.status = qwebrElement('div', 'qwebr-panel-status');
-    this.headline = qwebrElement('a');
-    this.gap = document.createTextNode('');
-    this.note = qwebrElement('span', 'qwebr-panel-note');
-    this.status.append(this.headline, this.gap, this.note);
-
-    this.stopLink = qwebrActionLink('qwebr-stop-all', 'bi-stop-fill', 'Stop all cells', 'Stop the running cell and empty the queue', () => this.stopAll());
+    this.stopLink = qwebrActionLink('qwebr-stop-all', this.icons.stop, 'Stop all cells', 'Stop the running cell and empty the queue', () => this.stopAll());
     this.stopLink.hidden = true;
-    this.restartLink = restart('Restart');
-
     const list = qwebrElement('ul');
-    for (const links of [...(this.cells.length ? [[this.runLink, this.stopLink]] : []), [history('View history')], [this.restartLink]]) {
+    for (const links of [...(this.cells.length ? [[this.runLink, this.stopLink]] : []), [variables], [history], [this.restartLink]]) {
       const item = qwebrElement('li');
       item.append(...links);
       list.append(item);
@@ -1760,6 +2948,8 @@ class QwebrPanel {
     this.message = message;
     this.phase = phase;
     this.update();
+    if (phase === 'ready') qwebrVariables.emit('ready');
+    if (phase === 'failed') qwebrVariables.emit('fatal');
   }
 
   started(id) {
@@ -1769,19 +2959,21 @@ class QwebrPanel {
     this.update();
   }
 
-  finished(id, error, ms, stopped = false) {
+  finished(id, error, ms, stopped = false, verdict = null) {
     const cell = this.cells.find((each) => each.id === id);
     const phase = error ? 'error' : stopped ? 'stopped' : 'done';
-    if (cell) cell.result = phase;
+    if (cell) Object.assign(cell, { result: phase, verdict });
     if (this.running === cell) this.running = null;
     qwebrShowCellPhase(id, phase, ms);
     this.update();
+    qwebrVariables.emit('ran');
   }
 
   /** R lost its variables, so no section counts as done any more. */
   restarting() {
     for (const cell of this.cells) if (cell.result === 'done') cell.result = '';
     this.update();
+    qwebrVariables.emit('restarting');
   }
 
   /** Take a cell out of Run all. Tells whether it was waiting there. */
@@ -1827,6 +3019,15 @@ class QwebrPanel {
     return this.queue.includes(cell) ? 'queued' : cell.result;
   }
 
+  /** What a cell adds to the mark of its section. */
+  markOf(cell) {
+    const phase = this.phaseOf(cell);
+    if (phase !== 'done' || !cell.checkable) return phase;
+    // That the code of an exercise ran says nothing about the answer.
+    if (!cell.verdict) return 'unchecked';
+    return cell.verdict.correct === false ? 'wrong' : 'done';
+  }
+
   update() {
     this.noticeBusy();
     const blocked = this.phase !== 'ready' || this.busy;
@@ -1834,24 +3035,24 @@ class QwebrPanel {
     this.runLink.toggleAttribute('data-stops', stops);
     qwebrDisable(this.runLink, blocked && !stops);
     qwebrDisable(this.restartLink, this.phase !== 'ready');
-    if (!this.heading) {
-      this.runLink.querySelector('i').className = `bi ${stops ? 'bi-stop-fill' : 'bi-play'}`;
+    if (this.stopLink) {
+      // One replaces the other, so the reader's focus moves along with it.
+      const [shown, gone] = stops ? [this.stopLink, this.runLink] : [this.runLink, this.stopLink];
+      const hadFocus = document.activeElement === gone;
+      shown.hidden = false;
+      gone.hidden = true;
+      if (hadFocus) shown.focus({ preventScroll: true });
+    } else {
+      this.runLink.querySelector('i').className = stops ? this.icons.stop : this.icons.run;
       this.runLink.lastChild.data = stops ? 'Stop all cells' : 'Run all cells';
-      return;
     }
-    // One replaces the other, so the reader's focus moves along with it.
-    const [shown, gone] = stops ? [this.stopLink, this.runLink] : [this.runLink, this.stopLink];
-    const hadFocus = document.activeElement === gone;
-    shown.hidden = false;
-    gone.hidden = true;
-    if (hadFocus) shown.focus({ preventScroll: true });
 
     // While R starts, its own news comes first.
     const cell = this.phase === 'ready' && this.showBusy ? this.running : null;
     const phase = cell ? 'running' : this.phase;
     this.heading.dataset.phase = phase;
     this.heading.title = phase === 'ready' ? 'Ready' : '';
-    this.headline.textContent = cell ? `Running ${qwebrCellName(cell)}` : this.message;
+    this.headline.textContent = cell ? `Running ${qwebrCellName(cell.options.label, cell.id)}` : this.message;
     if (cell) this.headline.href = `#${cell.element.id}`;
     else this.headline.removeAttribute('href');
     // While busy, the note finishes the sentence. Otherwise it stands alone.
@@ -1865,7 +3066,7 @@ class QwebrPanel {
   noteFor(cell) {
     if (cell) return this.queue.length ? [`, ${this.queue.length} waiting`] : [];
     if (!this.stoppedAt || this.busy) return [];
-    const link = qwebrElement('a', '', qwebrCellName(this.stoppedAt));
+    const link = qwebrElement('a', '', qwebrCellName(this.stoppedAt.options.label, this.stoppedAt.id));
     link.href = `#${this.stoppedAt.element.id}`;
     return ['Stopped at an error in ', link];
   }
@@ -1903,7 +3104,7 @@ class QwebrPanel {
     const phases = new Map();
     for (const cell of this.cells) {
       const entry = this.entryFor(cell);
-      if (entry) phases.set(entry, [...(phases.get(entry) || []), this.phaseOf(cell)]);
+      if (entry) phases.set(entry, [...(phases.get(entry) || []), this.markOf(cell)]);
     }
     for (const [entry, mark] of this.marks) {
       if (phases.has(entry)) continue;
@@ -1914,7 +3115,7 @@ class QwebrPanel {
       const active = Object.keys(qwebrMarkTitles).find((name) => list.includes(name));
       const finished = list.every((each) => each === 'done');
       const phase = active ?? (finished ? 'done' : 'idle');
-      const title = qwebrMarkTitles[active] ?? (finished ? 'Done' : list.some(Boolean) ? 'Not finished' : 'Not run yet');
+      const title = qwebrMarkTitles[active] ?? (finished ? 'Done' : qwebrWhyUnfinished(list));
       let mark = this.marks.get(entry);
       if (!mark) {
         mark = qwebrElement('span', 'qwebr-toc-mark');
@@ -1934,7 +3135,7 @@ qwebrPanel.mount();
 
 // The compute engine reports every run here.
 globalThis.qwebrCellStarted = (id) => qwebrPanel.started(id);
-globalThis.qwebrCellFinished = (id, error = false, ms = 0, stopped = false) => qwebrPanel.finished(id, error, ms, stopped);
+globalThis.qwebrCellFinished = (id, error = false, ms = 0, stopped = false, verdict = null) => qwebrPanel.finished(id, error, ms, stopped, verdict);
 
 </script>
 <script type="module">
@@ -2023,6 +3224,12 @@ globalThis.qwebrShowCellPhase = function(id, phase, ms = 0) {
   clearTimeout(timers.show);
   qwebrActivityTimers.delete(id);
   activity.hidden = true;
+  qwebrFillStatus(status, phase, ms);
+}
+
+// Function to say how a run went, in a cell's toolbar or in the history
+globalThis.qwebrFillStatus = function(status, phase, ms = 0) {
+  status.replaceChildren();
   if (phase === 'done') {
     const prefix = document.createElement('span');
     prefix.className = 'qwebr-visually-hidden';
@@ -2035,6 +3242,45 @@ globalThis.qwebrShowCellPhase = function(id, phase, ms = 0) {
   } else if (phase === 'skipped') {
     status.append('Not run');
   }
+}
+
+// How many runs of interactive cells there have been since R started
+let qwebrRunCount = 0;
+
+// Function to number a run of an interactive cell, as Jupyter does. Returns
+// the number, or null for other cells.
+globalThis.qwebrNumberRun = function(id) {
+  const runNumber = document.querySelector(`#qwebr-interactive-area-${id} .qwebr-run-number`);
+  if (!runNumber) return null;
+  qwebrRunCount += 1;
+  const prefix = document.createElement('span');
+  prefix.className = 'qwebr-visually-hidden';
+  prefix.textContent = 'Run ';
+  runNumber.title = `Run ${qwebrRunCount} since R started`;
+  runNumber.replaceChildren(prefix, `[${qwebrRunCount}]`);
+  return qwebrRunCount;
+}
+
+// Function to start counting anew. A restart clears the variables that the
+// numbered runs left behind.
+globalThis.qwebrClearRunNumbers = function() {
+  qwebrRunCount = 0;
+  document.querySelectorAll('.qwebr-run-number').forEach((runNumber) => {
+    runNumber.replaceChildren();
+    runNumber.title = '';
+  });
+}
+
+// Function to tell R and Python cells apart, on pages that have both
+function qwebrLanguageLogo() {
+  if (!document.querySelector('[id^="qpyodide-insertion-location-"]')) return [];
+  const logo = document.createElement('span');
+  logo.className = 'qwebr-language';
+  logo.title = 'R';
+  logo.setAttribute('role', 'img');
+  logo.setAttribute('aria-label', 'R');
+  logo.append(qwebrIcon('fa-brands fa-r-project'));
+  return [logo];
 }
 
 // Function to say what Stop would do
@@ -2062,6 +3308,19 @@ function qwebrToolbarButton(name, qwebrCounter, title, ...contents) {
   return button;
 }
 
+// Function to name the environment that keeps the cell's variables, if they aren't
+// shared by all. The name opens a list of them.
+function qwebrEnvironmentTag(qwebrCounter, { envir, inherit }) {
+  if (!envir || envir === 'global') return {};
+  const name = document.createElement('span');
+  name.textContent = envir;
+  const title = `This cell keeps its variables in the environment “${envir}”. Click to view them.`;
+  const tag = qwebrToolbarButton('envir', qwebrCounter, title, qwebrIcon('fa-solid fa-table'), name);
+  tag.setAttribute('aria-label', `Environment ${envir}`);
+  const variables = new QwebrCellVariables(qwebrVariables, { id: `qwebr-variables-${qwebrCounter}`, envir, tag, inherit: inherit !== 'false' });
+  return { tag, variables };
+}
+
 // Function that dispatches the creation request
 globalThis.qwebrCreateHTMLElement = function (
   cellData
@@ -2080,6 +3339,11 @@ globalThis.qwebrCreateHTMLElement = function (
   switch ( evalType ) {
     case EvalTypes.Interactive:
       qwebrElement = qwebrCreateInteractiveElement(qwebrCounter, cellData.options);
+      // Only pages with exercises have these functions.
+      if (cellData.options.exercise === 'true') {
+        qwebrAddHelp(qwebrElement, qwebrCounter, cellData.options.label);
+        qwebrAddCheck(qwebrElement, cellData);
+      }
       break;
     case EvalTypes.Output: 
       qwebrElement = qwebrCreateNonInteractiveOutputElement(qwebrCounter, cellData.options);
@@ -2129,8 +3393,9 @@ globalThis.qwebrCreateInteractiveElement = function (qwebrCounter, qwebrOptions)
   var runCodeButton = qwebrToolbarButton('run', qwebrCounter, 'Run code (Shift + Enter)', qwebrIcon('fa-solid fa-play'), 'Run');
   runCodeButton.disabled = true;
 
-  // Append buttons to the leftButtonsDiv
-  leftButtonsDiv.appendChild(runCodeButton);
+  // Number the last run
+  var runNumberSpan = document.createElement('span');
+  runNumberSpan.className = 'qwebr-run-number';
 
   // Say why the cell can't run yet
   var loadingSpan = document.createElement('span');
@@ -2152,8 +3417,10 @@ globalThis.qwebrCreateInteractiveElement = function (qwebrCounter, qwebrOptions)
   var copyButton = qwebrToolbarButton('copy', qwebrCounter, 'Copy code', qwebrIcon('fa-regular fa-copy'));
   copyButton.setAttribute('aria-label', 'Copy code');
 
-  // Append notes and buttons to the rightButtonsDiv
-  rightButtonsDiv.append(loadingSpan, statusSpan, resetButton, copyButton);
+  // Keep everything about running on the left, and about the code on the right
+  leftButtonsDiv.append(...qwebrLanguageLogo(), runCodeButton, runNumberSpan, loadingSpan, statusSpan);
+  const { tag, variables } = qwebrEnvironmentTag(qwebrCounter, qwebrOptions);
+  rightButtonsDiv.append(...(tag ? [tag] : []), resetButton, copyButton);
 
   // Create console area div
   var consoleAreaDiv = document.createElement('div');
@@ -2202,6 +3469,7 @@ globalThis.qwebrCreateInteractiveElement = function (qwebrCounter, qwebrOptions)
 
   // Append all elements to the main div
   mainDiv.appendChild(toolbarDiv);
+  if (variables) mainDiv.appendChild(variables.root);
   consoleAreaDiv.appendChild(editorDiv);
   consoleAreaDiv.appendChild(activityDiv);
   consoleAreaDiv.appendChild(outputCodeAreaDiv);
@@ -2381,6 +3649,269 @@ globalThis.qwebrIsolate = async function(workerURL, { win = globalThis, patience
 }
 
 </script>
+<script type="text/x-r" class="qwebr-r-source">
+# What quarto-webr adds to R: one hidden object with everything the page calls.
+# It is attached under a name of its own, the way editors add their tools, so
+# readers don't meet it in `ls()` and `rm()` doesn't reach it.
+attach(list(.qwebr = local({
+
+  # Plots, help pages and widgets --------------------------------------------
+
+  # webR hands these over apart from the text. So a mark in the output says where
+  # one belongs, which `qwebrSortOutput()` in the page takes out again.
+
+  # Function to count the plots that webR keeps
+  count_plots <- function() length(webr::canvas_cache())
+
+  # Function to do `work` while everything that shows up leaves its mark
+  with_marks <- function(work) {
+    # Not `stderr()`, which the reader's code may send somewhere else
+    con <- getConnection(sink.number("message"))
+    mark <- function(what, count) {
+      try(cat("\002qwebr:", what, ":", count, "\003\n", sep = "", file = con), silent = TRUE)
+    }
+
+    # Plots say how many there are so far, as not every drawing is a new one.
+    before <- count_plots()
+    new_page <- function(...) mark("plot", count_plots() - before)
+    hooks <- c("plot.new", "grid.newpage")
+    for (hook in hooks) setHook(hook, new_page)
+    on.exit(for (hook in hooks) {
+      setHook(hook, Filter(function(f) !identical(f, new_page), getHook(hook)), "replace")
+    })
+
+    shows <- lapply(c(pager = "pager", viewer = "viewer"), function(what) {
+      show <- getOption(what)
+      if (is.function(show)) function(...) { mark(what, 1); show(...) }
+    })
+    shows <- Filter(is.function, shows)
+    old <- options(shows)
+    on.exit(for (what in names(shows)) {
+      if (identical(getOption(what), shows[[what]])) options(old[what])
+    }, add = TRUE)
+
+    force(work)
+  }
+
+  # Environments -------------------------------------------------------------
+
+  # The environments that cells asked for with the `envir` option, by name
+  environments <- new.env(parent = emptyenv())
+
+  # Function to find the environment for a cell's `envir` option
+  environment_for <- function(name = "") {
+    if (name %in% c("", "global")) return(globalenv())
+    if (is.null(environments[[name]])) {
+      env <- new.env(parent = globalenv())
+      # Classes and generics go where R finds this name, not to the shared variables.
+      assign(".packageName", ".GlobalEnv", env)
+      assign(name, env, environments)
+    }
+    environments[[name]]
+  }
+
+  # Cells --------------------------------------------------------------------
+
+  # Function to do what R does at its prompt: evaluate each expression in turn and
+  # print what it gives, unless that is invisible or nothing is to `show`. Returns
+  # the last value and whether it is visible.
+  evaluate <- function(exprs, envir, inherit = TRUE, show = TRUE) {
+    shown <- list(value = NULL, visible = FALSE)
+    # The name `ei` shows in warnings, where readers of R's own know it from.
+    for (ei in exprs) {
+      # Packages are attached right behind the shared variables. So what comes
+      # next to an environment that can't see those may change on the way.
+      if (!identical(envir, globalenv()) && !is.na(inherit)) {
+        parent.env(envir) <- if (inherit) globalenv() else parent.env(globalenv())
+      }
+      shown <- withVisible(eval(ei, envir))
+      if (!shown$visible || !show) next
+      # From inside the environment, where the reader's own methods are
+      call <- if (isS4(shown$value)) quote(methods::show(value)) else quote(base::print(value))
+      eval(call, list(value = shown$value), envir)
+    }
+    invisible(shown)
+  }
+
+  # Function to run the code of a setup cell
+  set_up <- function(code, envir = "", inherit = TRUE) {
+    evaluate(parse(text = code), environment_for(envir), inherit, show = FALSE)
+    invisible()
+  }
+
+  # Function to run the code of a cell and tell whether it was interrupted. That
+  # way, an interrupt doesn't take along what the code has printed and plotted.
+  # An environment of its own reads the shared one, unless it doesn't `inherit`.
+  # Code that gets to its end leaves its last value to `done`.
+  run <- function(code, envir = "", inherit = TRUE, done = identity) {
+    with_marks(tryCatch({
+      done(evaluate(parse(text = code), environment_for(envir), inherit))
+      FALSE
+    }, interrupt = function(cnd) TRUE))
+  }
+
+  # Variables ----------------------------------------------------------------
+
+  # How many values the list shows of a variable, and how much of their text
+  most_values <- 6
+  most_text <- 80
+  most_width <- 120
+
+  # Function to put text on one line of at most `width` characters
+  shorten <- function(text, width) {
+    text <- gsub("[[:space:]]+", " ", paste(text, collapse = " "))
+    if (nchar(text) > width) paste0(substr(text, 1, width - 3), "...") else text
+  }
+
+  # Function to name the type of a value
+  type_of <- function(value) {
+    type <- class(value)[1]
+    if (type == "tbl_df") "tibble" else type
+  }
+
+  # Function to tell values that are worth listing one by one
+  is_plain <- function(value) {
+    is.atomic(value) || inherits(value, "POSIXt") || (is.list(value) && !is.object(value))
+  }
+
+  # Function to show the elements of a vector or list, each as short text
+  show_each <- function(value) {
+    if (is.factor(value)) return(as.character(value))
+    vapply(seq_along(value), function(i) {
+      if (is.list(value) && !inherits(value, "POSIXt")) return(show_nested(value[[i]]))
+      one <- value[i]
+      if (!is.character(one) || is.object(one) || is.na(one)) return(format(one)[1])
+      if (nchar(one) >= most_text) one <- paste0(substr(one, 1, most_text - 4), "...")
+      encodeString(one, quote = "\"")
+    }, "")
+  }
+
+  # Function to show a value inside a list. Large ones only say what they are.
+  show_nested <- function(value) {
+    if (is.null(value)) return("NULL")
+    few <- is.atomic(value) && is.null(dim(value)) && length(value) %in% 1:3
+    if (!few) return(paste0("<", type_of(value), ">"))
+    shown <- show_each(value)
+    if (length(shown) == 1) shown else paste0("c(", paste(shown, collapse = ", "), ")")
+  }
+
+  # Function to show a vector or list by its first elements
+  show_values <- function(value) {
+    count <- length(value)
+    if (is.null(value)) return("")
+    if (!count) return("empty")
+    first <- value[seq_len(min(count, most_values))]
+    shown <- show_each(first)
+    named <- !is.null(names(first)) & nzchar(as.character(names(first)))
+    if (length(named)) shown <- paste0(ifelse(named, paste(names(first), "= "), ""), shown)
+    text <- paste(shown, collapse = ", ")
+    if (count <= most_values) return(text)
+    paste0(count, if (is.list(value)) " items: " else " values: ", text, ", ...")
+  }
+
+  # Function to show the size of a table, matrix or array
+  show_size <- function(size) {
+    if (length(size) != 2) return(paste(size, collapse = " \u00d7 "))
+    paste(size, paste0(c("row", "column"), ifelse(size == 1, "", "s")), collapse = " \u00d7 ")
+  }
+
+  # Function to show with which arguments to call a function
+  show_arguments <- function(f) {
+    lines <- deparse(args(f))
+    sub("^function ", "", trimws(shorten(lines[-length(lines)], Inf)))
+  }
+
+  # Function to show a value of any kind on one line
+  show_value <- function(value) {
+    if (is.function(value)) return(show_arguments(value))
+    if (is.language(value)) return(deparse(value))
+    if (length(dim(value)) > 1) return(show_size(dim(value)))
+    if (is_plain(value)) return(show_values(value))
+    # Most models keep the call that made them.
+    call <- if (is.list(value)) unclass(value)[["call"]]
+    if (is.call(call)) deparse(call) else ""
+  }
+
+  # Function to describe a value by its type and a short version of it
+  describe <- function(value) {
+    text <- tryCatch(show_value(value), error = function(cnd) "")
+    c(type = type_of(value), value = shorten(text, most_width))
+  }
+
+  # Function to list what the cells have defined. For each variable there are
+  # its name, type and value, "table" if the page can open it, and the name of
+  # its environment if it isn't a shared one.
+  variables <- function() {
+    list_in <- function(env, envir) {
+      names <- ls(env)
+      lapply(names[order(tolower(names), names)], function(name) {
+        # Looking at one of these would run code.
+        if (bindingIsActive(as.name(name), env)) return(c(name, "active binding", "", "", envir))
+        tryCatch(suppressWarnings({
+          value <- get(name, env)
+          c(name, describe(value), if (is_table(value)) "table" else "", envir)
+        }), error = function(cnd) c(name, "", "", "", envir))
+      })
+    }
+    own <- lapply(ls(environments, all.names = TRUE), function(envir) list_in(environments[[envir]], envir))
+    as.character(unlist(c(list_in(globalenv(), ""), own)))
+  }
+
+  # Tables -------------------------------------------------------------------
+
+  # How much of a table the page gets at a time
+  table_rows <- 100
+  table_columns <- 100
+  table_text <- 200
+
+  # Function to tell which values the page can show as a table
+  is_table <- function(value) is.data.frame(value) || (is.matrix(value) && !is.list(value))
+
+  # Function to show the cells of a column as text, numbers with the same decimals
+  show_column <- function(column) {
+    text <- if (is.list(column)) {
+      vapply(column, show_nested, "")
+    } else if (is.character(column) || is.factor(column)) {
+      as.character(column)
+    } else {
+      trimws(format(column))
+    }
+    text <- ifelse(is.na(text), "NA", text)
+    ifelse(nchar(text) > table_text, paste0(substr(text, 1, table_text - 3), "..."), text)
+  }
+
+  # Function to get the part of a table that has the row `start`, counted from 0.
+  # First come its type, size, rows, columns, first row, and how many rows and
+  # columns follow. Then the names and types of these columns, the names of the
+  # rows and the cells, column by column. Nothing if the table is gone.
+  table_part <- function(name, start = 0, envir = "") {
+    env <- environment_for(envir)
+    value <- if (name %in% ls(env, all.names = TRUE) && !bindingIsActive(as.name(name), env)) get(name, env)
+    if (!is_table(value)) return(character())
+
+    size <- dim(value)
+    start <- min(max(start, 0), max(size[1] - 1, 0)) %/% table_rows * table_rows
+    rows <- start + seq_len(min(table_rows, size[1] - start))
+    # By column, as each kind of data frame has its own idea of `[`
+    columns <- lapply(seq_len(min(table_columns, size[2])), function(i) {
+      column <- if (is.data.frame(value)) .subset2(value, i) else value[, i]
+      if (length(dim(column)) > 1) rep(list(column), length(rows)) else column[rows]
+    })
+    names <- colnames(value)[seq_along(columns)]
+    if (is.null(names)) names <- as.character(seq_along(columns))
+    labels <- if (is.data.frame(value)) row.names(value) else rownames(value)
+    labels <- if (is.null(labels)) as.character(rows) else labels[rows]
+
+    as.character(c(
+      type_of(value), show_size(size), size, start, length(rows), length(columns),
+      names, vapply(columns, type_of, ""), labels, unlist(lapply(columns, show_column))
+    ))
+  }
+
+  environment()
+}, envir = new.env(parent = baseenv()))), name = "tools:quarto-webr", warn.conflicts = FALSE)
+
+</script>
 <script type="module">
 // Function to install a single package
 async function qwebrInstallRPackage(packageName) {
@@ -2431,15 +3962,82 @@ const initializeWebRTimerStart = performance.now();
 // webR's own script, which a restart uses again
 const qwebrModule = import(qwebrCustomizedWebROptions.baseURL + "webr.mjs");
 
+// Now and then a download gets stuck, and webR waits for it forever. This is how
+// long it may take, in milliseconds, before the page looks into it.
+globalThis.qwebrPatience ??= 20000;
+
+// How often webR may start before it is left to finish
+const qwebrMaxStarts = 3;
+
+// The size of webR's largest file, and how much of it tells the speed
+const qwebrWasmSize = 19e6;
+const qwebrSampleSize = 25e4;
+
+function qwebrAfter(ms, value) {
+  return new Promise((resolve) => setTimeout(resolve, ms, value));
+}
+
+// Function to estimate how long the download of webR takes at the moment
+async function qwebrDownloadTime() {
+  const sample = new AbortController();
+  const measure = async () => {
+    const response = await fetch(`${qwebrCustomizedWebROptions.baseURL}R.wasm`, { cache: 'no-store', signal: sample.signal });
+    const reader = response.body.getReader();
+    let { value, done } = await reader.read();
+    const start = performance.now();
+    let size = 0;
+    while (!done && size < qwebrSampleSize) {
+      ({ value, done } = await reader.read());
+      size += value?.length ?? 0;
+    }
+    return size ? (performance.now() - start) * qwebrWasmSize / size : Infinity;
+  };
+  try {
+    return await Promise.race([measure(), qwebrAfter(qwebrPatience / 2, Infinity)]);
+  } catch {
+    return Infinity;
+  } finally {
+    sample.abort();
+  }
+}
+
+// Function to start webR, and start it again if it got stuck on the way. The
+// page can't see webR's downloads. But if a connection that is fast enough
+// hasn't been, then nothing is coming anymore.
+async function qwebrInitialize(WebR) {
+  for (let starts = 1; ; starts += 1) {
+    // Populate WebR options with defaults or new values based on `webr` meta
+    globalThis.mainWebR = new WebR(qwebrCustomizedWebROptions);
+    const begun = performance.now();
+    const started = mainWebR.init().then(() => true);
+    // Slow computers need longer too.
+    const patience = qwebrPatience * starts;
+    const last = starts === qwebrMaxStarts;
+    let stuck = false;
+    while (!stuck) {
+      if (await Promise.race([started, qwebrAfter(patience, false)])) return;
+      qwebrUpdateStatusHeader(`Still loading webR: ${last ? 'Reload the page to try again' : 'The connection seems slow'}`);
+      if (last) continue;
+      const needed = await qwebrDownloadTime();
+      stuck = performance.now() - begun > 2 * needed;
+    }
+    // It may have made it in the meantime.
+    if (await Promise.race([started, false])) return;
+    mainWebR.close();
+  }
+}
+
 // Function to start webR with the packages the document asks for
 async function qwebrStartWebR() {
   const { WebR } = await qwebrModule;
 
-  // Populate WebR options with defaults or new values based on `webr` meta
-  globalThis.mainWebR = new WebR(qwebrCustomizedWebROptions);
-
   // Initialization WebR
-  await mainWebR.init();
+  await qwebrInitialize(WebR);
+
+  // Add the R code that the page calls
+  for (const { textContent } of document.querySelectorAll('.qwebr-r-source')) {
+    await mainWebR.evalRVoid(textContent);
+  }
 
   // Setup a shelter
   globalThis.mainWebRCodeShelter = await new mainWebR.Shelter();
@@ -2492,8 +4090,8 @@ const qwebrFinishedSetup = new Set();
 
 // Function to run a setup cell, with all of its output thrown away
 globalThis.qwebrRunSetupCell = async function(entry) {
-  qwebrLogCodeToHistory(entry.code, entry.options);
-  await mainWebR.evalRVoid(`${entry.code}`);
+  qwebrLogRun(entry.options, entry.code);
+  await mainWebR.evalRVoid(qwebrCallR('set_up', `${entry.code}`, ...qwebrPlaceOf(entry.options)));
   qwebrFinishedSetup.add(entry);
 }
 
@@ -2511,6 +4109,8 @@ globalThis.qwebrRestart = function() {
     qwebrUpdateStatusHeader("Restarting R…");
     qwebrSetInteractiveButtonState("Restarting R…", false);
     qwebrPanel.restarting();
+    qwebrClearRunNumbers();
+    qwebrLogRestart();
     try {
       mainWebR.close();
       await qwebrStartWebR();
@@ -2565,18 +4165,61 @@ globalThis.qwebrPrefixComment = function(x, comment) {
     return `${comment}${x}`;
 };
 
-// Function to store the code in the history
-globalThis.qwebrLogCodeToHistory = function(codeToRun, options) {
-    qwebrRCommandHistory.push({ label: options.label, code: codeToRun, date: new Date() });
-};
+// Function to write a value as R code. Its strings know the escapes of JSON.
+function qwebrValueInR(value) {
+    if (value === undefined || value === null) return "NULL";
+    if (Array.isArray(value)) return `list(${value.map(qwebrValueInR).join(", ")})`;
+    if (typeof value === "boolean") return value ? "TRUE" : "FALSE";
+    return JSON.stringify(value);
+}
+
+// Function to write a call of one of the functions in qwebr-runtime.R
+globalThis.qwebrCallR = function(name, ...values) {
+    return `.qwebr$${name}(${values.map(qwebrValueInR).join(", ")})`;
+}
+
+// Where the code of a cell runs: the name of its environment, and whether that
+// can read the shared one
+globalThis.qwebrPlaceOf = function({ envir = "", inherit = "true" }) {
+    return [envir, inherit !== "false"];
+}
+
+// Function to write the call that runs the code of a cell. An exercise starts
+// over each time, unless only a part of its code is to run. R remembers what a
+// `check` needs.
+function qwebrRunCall(code, options, { part = false, check = false }) {
+    if (options.exercise !== "true") return qwebrCallR("run", code, ...qwebrPlaceOf(options));
+    return qwebrCallR("attempt", code, options.label, ...qwebrPlaceOf(options), part, check);
+}
+
+// The buttons that run code
+globalThis.qwebrRunButtons = () => document.querySelectorAll(".qwebr-button-run, .qwebr-button-check");
+
+// webR hands over plots, help pages and widgets apart from the text. So R leaves
+// a mark in its output where one belongs, see `with_marks()` in qwebr-runtime.R.
+// For plots, it tells how many there are so far.
+const qwebrMark = /\u0002qwebr:(plot|pager|viewer):(\d+)\u0003/;
+
+// Function to make a line of their own out of the marks in the output
+function qwebrSplitMarks(events) {
+    return events.flatMap((event) => {
+        const mark = event.type === "stderr" && event.data.match(qwebrMark);
+        if (!mark) return [event];
+        const line = { type: "mark", kind: mark[1], count: Number(mark[2]) };
+        // Text that waited for the rest of its line
+        return mark.index ? [{ ...event, data: event.data.slice(0, mark.index) }, line] : [line];
+    });
+}
 
 // Function to sort R's output lines into "stdout", "message", "warning" and
 // "error". R prints all but the first kind to the same place.
 globalThis.qwebrSortOutput = function(events) {
     let warning = "";
-    const lines = events
-        .filter(({ type }) => type === "stdout" || type === "stderr")
-        .map(({ type, data }) => {
+    const lines = qwebrSplitMarks(events)
+        .filter(({ type }) => type === "stdout" || type === "stderr" || type === "mark")
+        .map((event) => {
+            const { type, data } = event;
+            if (type === "mark") return event;
             if (type === "stdout") {
                 warning = "";
                 return { type, data, kind: "stdout" };
@@ -2595,7 +4238,7 @@ globalThis.qwebrSortOutput = function(events) {
     // An error ends the code, so nothing else is printed after it.
     const end = lines.findLastIndex(({ type }) => type === "stdout") + 1;
     const start = lines.findIndex(({ data }, n) => n >= end && /^Error(:| in )/.test(data));
-    if (start !== -1) lines.slice(start).forEach((line) => { line.kind = "error"; });
+    if (start !== -1) lines.slice(start).filter(({ type }) => type !== "mark").forEach((line) => { line.kind = "error"; });
     return lines;
 };
 
@@ -2708,9 +4351,6 @@ globalThis.qwebrComputeEngine = async function(
     // 4. We disable the current device's image creation.
     // 5. Piece-wise parse the results into the different output areas
 
-    // Create a pager variable for help/file contents
-    let pager = [];
-
     // Handle how output is processed
     let showMarkup = options.results === "markup" && options.output !== "asis";
     let processOutput;
@@ -2732,7 +4372,7 @@ globalThis.qwebrComputeEngine = async function(
 
     // Configure capture output
     let captureOutputOptions = {
-        withAutoprint: false, // done in `qwebrInterruptible()`
+        withAutoprint: false, // done in `.qwebr$run()`
         captureStreams: true,
         captureConditions: false,
         // env: webR.objs.emptyEnv, // maintain a global environment for webR v0.2.0
@@ -2754,22 +4394,23 @@ globalThis.qwebrComputeEngine = async function(
         captureOutputOptions.captureGraphics = false;
     }
 
-    // Store the code to run in history
-    qwebrLogCodeToHistory(codeToRun, options);
-
     // Setup a webR canvas by making a namespace call into the {webr} package
     // Evaluate the R code
     // Remove the active canvas silently
     const start = performance.now();
+    let end = start;
+    let verdict = null;
     let result = { output: [], images: [] };
     let stopped = run.asked !== undefined;
     if (!stopped) {
         run.evaluating = true;
         try {
             result = await mainWebRCodeShelter.captureR(
-                qwebrInterruptible(codeToRun),
+                qwebrRunCall(`${codeToRun}`, options, run),
                 captureOutputOptions
             );
+            end = performance.now();
+            if (run.check && run.asked === undefined) verdict = await qwebrJudge(elements.id);
         } catch (error) {
             // Interrupted just outside the reader's code
             if (run.asked === undefined) throw error;
@@ -2783,7 +4424,8 @@ globalThis.qwebrComputeEngine = async function(
             stopped ||= await result.result.toBoolean();
         }
     }
-    const ms = performance.now() - start;
+    const ms = end - start;
+    if (stopped) verdict = null;
 
     // An R error doesn't throw here. R only prints it.
     const lines = qwebrSortOutput(result.output);
@@ -2808,134 +4450,130 @@ globalThis.qwebrComputeEngine = async function(
             const outputResult = qwebrPrefixComment(processOutput(data), options.comment);
             return `<code id="${className}-editor-${elements.id}-result-${index + 1}" class="${className}${kindClass}">${outputResult}</code>`;
         };
-        const shown = lines.filter(({ kind }) => kind === "stdout" || kind === "error" || showConditions);
-        const out = shown.filter(({ kind }) => kind !== "error").map(toHTML).join("\n");
-        const errorOut = shown.filter(({ kind }) => kind === "error").map(toHTML).join("\n");
+        const shown = lines.filter(({ type, kind }) => type !== "stderr" || kind === "error" || showConditions);
 
-
-        // Clean the state
-        // We're now able to process pager events.
-        // As a result, we cannot maintain a true 1-to-1 output order
-        // without individually feeding each line
-        const msgs = await mainWebR.flush();
-
-        // Use `map` to process the filtered "pager" events asynchronously
-        const pager = [];
-        const browse = [];
-
-        await Promise.all(
-            msgs.map(
-                async (msg) => {
-
-                    const msgType = msg.type || "unknown";
-
-                    switch(msgType) {
-                        case 'pager':
-                            const pager_data = await qwebrParseTypePager(msg);
-                            pager.push(pager_data);
-                            break;
-                        case 'browse':
-                            const browse_data = await qwebrParseTypeBrowse(msg);
-                            browse.push(browse_data);
-                            break;
-                    }
-                    return;
-                }
-            )
-        );
+        // Read the help pages and widgets, in the order R showed them
+        const messages = await mainWebR.flush();
+        const read = (type, parse) => Promise.all(messages.filter((msg) => msg.type === type).map(parse));
+        const [pager, viewer] = await Promise.all([read("pager", qwebrParseTypePager), read("browse", qwebrParseTypeBrowse)]);
 
         // Nullify the output area of content
-        elements.outputCodeDiv.innerHTML = "";
-        elements.outputGraphDiv.innerHTML = "";
+        elements.outputCodeDiv.replaceChildren();
+        elements.outputGraphDiv.replaceChildren();
 
         // Match the size of Quarto's own code blocks, or that of the editor on slides
         const fontSize = qwebrScaledFontSize(elements.outputCodeDiv, options)
             * (document.body.classList.contains("reveal") ? 1 : 0.875);
 
-        if (/\S/.test(out)) {
-            elements.outputCodeDiv.appendChild(qwebrOutputBlock(out, fontSize));
-        }
+        // Everything up to the first plot goes to the code area, and the rest to
+        // the graph area, where text has code areas of its own.
+        let area = elements.outputCodeDiv;
+        const addText = (node) => {
+            if (!area) {
+                area = document.createElement("div");
+                area.className = "qwebr-output-code-area";
+                elements.outputGraphDiv.append(area);
+            }
+            area.append(node);
+        };
 
-        if (errorOut) {
-            const errorDiv = document.createElement("div");
-            errorDiv.className = "qwebr-output-error";
-            errorDiv.appendChild(qwebrOutputBlock(errorOut, fontSize));
-            elements.outputCodeDiv.appendChild(errorDiv);
+        // Lines and plots wait here until something else follows them.
+        let text = [];
+        let textKind = "";
+        const endText = () => {
+            const html = text.join("\n");
+            text = [];
+            if (textKind === "error") {
+                const errorDiv = document.createElement("div");
+                errorDiv.className = "qwebr-output-error";
+                errorDiv.appendChild(qwebrOutputBlock(html, fontSize));
+                addText(errorDiv);
+            } else if (/\S/.test(html)) {
+                addText(qwebrOutputBlock(html, fontSize));
+            }
+            textKind = "";
+        };
+        let figure = null;
+        let plots = 0;
+        const addPlots = (count) => {
+            if (count <= plots) return;
+            endText();
+            if (!figure) {
+                figure = document.createElement("figure");
+                figure.className = "qwebr-canvas-image";
+                elements.outputGraphDiv.append(figure);
+                area = null;
+            }
+            for (const img of result.images.slice(plots, count)) {
+                plots += 1;
+                figure.append(qwebrPlot(img, plots, options, `${fig_width}px`));
+            }
+        };
+        const addPager = (data, index) => {
+            const pre = document.createElement("pre");
+            pre.id = `qwebr-output-code-pager-editor-${elements.id}-result-${index + 1}`;
+            pre.className = "qwebr-output-code-pager";
+            pre.textContent = data;
+            addText(pre);
+        };
+        const addViewer = (data, index) => {
+            const iframe = document.createElement("iframe");
+            iframe.id = `qwebr-output-code-browse-editor-${elements.id}-result-${index + 1}`;
+            iframe.className = "qwebr-output-code-browse";
+            iframe.style.width = "100%";
+            iframe.style.minHeight = "500px";
+            addText(iframe);
+            iframe.contentWindow.document.open();
+            iframe.contentWindow.document.write(data);
+            iframe.contentWindow.document.close();
+        };
+        const others = { pager: { data: pager, add: addPager, next: 0 }, viewer: { data: viewer, add: addViewer, next: 0 } };
+        const addOther = (kind) => {
+            const other = others[kind];
+            if (other.next >= other.data.length) return;
+            endText();
+            figure = null;
+            other.add(other.data[other.next], other.next);
+            other.next += 1;
+        };
+
+        shown.forEach((line, index) => {
+            if (line.type === "mark") {
+                if (line.kind === "plot") addPlots(Math.min(line.count, result.images.length));
+                else addOther(line.kind);
+                return;
+            }
+            const kind = line.kind === "error" ? "error" : "text";
+            if (textKind && kind !== textKind) endText();
+            textKind = kind;
+            figure = null;
+            text.push(toHTML(line, index));
+        });
+        endText();
+
+        // What R left no mark for, such as a drawing on the first page of {grid}
+        addPlots(result.images.length);
+        for (const kind of ["pager", "viewer"]) {
+            while (others[kind].next < others[kind].data.length) addOther(kind);
         }
 
         if (stopped) {
-            elements.outputCodeDiv.appendChild(qwebrNotice("Execution interrupted."));
+            addText(qwebrNotice("Execution interrupted."));
         }
 
-        // Determine if we have graphs to display
-        if (result.images.length > 0) {
-
-            // Create figure element
-            const figureElement = document.createElement("figure");
-            figureElement.className = "qwebr-canvas-image";
-
-            // Place each rendered graphic onto a canvas element
-            result.images.forEach((img, index) => {
-                figureElement.appendChild(qwebrPlot(img, index + 1, options, `${fig_width}px`));
-            });
-
-            if (options['fig-cap']) {
-                // Create figcaption element
-                const figcaptionElement = document.createElement('figcaption');
-                figcaptionElement.textContent = options['fig-cap'];
-                // Append figcaption to figure
-                figureElement.appendChild(figcaptionElement);
-            }
-
-            elements.outputGraphDiv.appendChild(figureElement);
-
-        }
-
-        // Display the pager data
-        if (pager.length > 0) {
-            // Use the `pre` element to preserve whitespace.
-            pager.forEach((paged_data, index) => {
-                const pre_pager = document.createElement("pre");
-                pre_pager.innerText = paged_data;
-                pre_pager.classList.add("qwebr-output-code-pager");
-                pre_pager.setAttribute("id", `qwebr-output-code-pager-editor-${elements.id}-result-${index + 1}`);
-                elements.outputCodeDiv.appendChild(pre_pager);
-            });
-        }
-
-        // Display the browse data
-        if (browse.length > 0) {
-            // Use the `pre` element to preserve whitespace.
-            browse.forEach((browse_data, index) => {
-                const iframe_browse = document.createElement('iframe');
-                iframe_browse.classList.add("qwebr-output-code-browse");
-                iframe_browse.setAttribute("id", `qwebr-output-code-browse-editor-${elements.id}-result-${index + 1}`);
-                iframe_browse.style.width = "100%";
-                iframe_browse.style.minHeight = "500px";
-                elements.outputCodeDiv.appendChild(iframe_browse);
-
-                iframe_browse.contentWindow.document.open();
-                iframe_browse.contentWindow.document.write(browse_data);
-                iframe_browse.contentWindow.document.close();
-            });
+        const lastFigure = [...elements.outputGraphDiv.querySelectorAll(":scope > figure")].at(-1);
+        if (lastFigure && options["fig-cap"]) {
+            const caption = document.createElement("figcaption");
+            caption.textContent = options["fig-cap"];
+            lastFigure.append(caption);
         }
     } finally {
         // Clean up the remaining code
         mainWebRCodeShelter.purge();
     }
 
-    return { error: error && !stopped, stopped, ms };
+    return { error: error && !stopped, stopped, ms, verdict };
 };
-
-// Function to wrap code so that an interrupt ends it without taking along what
-// it has printed and plotted. Inside is the call webR itself makes to print
-// each result. The value tells whether the code was interrupted.
-function qwebrInterruptible(code) {
-    return `tryCatch({
-      withAutoprint(parse(text = ${JSON.stringify(`${code}`)}), local = globalenv(), echo = FALSE, evaluated = TRUE)
-      FALSE
-    }, interrupt = function(cnd) TRUE)`;
-}
 
 // Function to use up an interrupt that reached R after the code had ended. R
 // would drop the next thing it is asked to do, and never answer.
@@ -2988,6 +4626,9 @@ async function qwebrWork() {
     }
 }
 
+// Whether a cell is running
+globalThis.qwebrIsBusy = () => qwebrActiveRun !== null && qwebrActiveRun.id !== null;
+
 function qwebrEnqueue(run) {
     return new Promise((resolve, reject) => {
         qwebrWaiting.push(Object.assign(run, { resolve, reject }));
@@ -2999,12 +4640,13 @@ function qwebrEnqueue(run) {
 globalThis.qwebrRunHidden = (task) => qwebrEnqueue({ id: null, start: task });
 
 // Function to execute the code (accepts code as an argument) once it is its
-// turn. Tells whether it ended with an R error, and whether it was stopped.
-globalThis.qwebrExecuteCode = async function (codeToRun, id, options = {}) {
+// turn. Tells whether it ended with an R error, and whether it was stopped. Say so
+// if it is only a `part` of the cell's code, or if it is an answer to `check`.
+globalThis.qwebrExecuteCode = async function (codeToRun, id, options = {}, { part = false, check = false } = {}) {
     if (document.getElementById(`qwebr-interactive-area-${id}`)?.dataset.phase !== "running") {
         qwebrShowCellPhase(id, "queued");
     }
-    return qwebrEnqueue({ id, start: (run) => qwebrRunCode(codeToRun, id, options, run) });
+    return qwebrEnqueue({ id, part, check, start: (run) => qwebrRunCode(codeToRun, id, options, run) });
 }
 
 // Function to take runs out of the queue
@@ -3081,15 +4723,18 @@ async function qwebrRunCode(
 
     // A disabled button loses the keyboard, and so does Stop once it is gone.
     const stopButton = document.getElementById(`qwebr-button-stop-${id}`);
-    let hadFocus = elements.runButton !== null && document.activeElement === elements.runButton;
+    const pressed = [...qwebrRunButtons()].find((button) => button === document.activeElement && [`qwebr-button-run-${id}`, `qwebr-button-check-${id}`].includes(button.id));
+    let hadFocus = pressed !== undefined;
 
     // Disallowing execution of other code cells
-    document.querySelectorAll(".qwebr-button-run").forEach((btn) => {
+    qwebrRunButtons().forEach((btn) => {
         btn.disabled = true;
     });
 
     // Evaluate the code and parse the output into the document
+    const entry = qwebrLogRun(options, codeToRun, { id, number: qwebrNumberRun(id) });
     qwebrCellStarted(id);
+    globalThis.qwebrShowVerdict?.(id, null);
     // A webR that gets replaced never answers, so the restart ends the run.
     const restarted = new Promise((resolve) => {
         run.restart = () => {
@@ -3102,9 +4747,9 @@ async function qwebrRunCode(
             resolve({ error: false, stopped: true, ms: 0 });
         };
     });
-    let error = true, stopped = false, ms = 0;
+    let error = true, stopped = false, ms = 0, verdict = null;
     try {
-        ({ error, stopped, ms } = await Promise.race([
+        ({ error, stopped, ms, verdict = null } = await Promise.race([
             qwebrComputeEngine(codeToRun, elements, options, run),
             restarted
         ]));
@@ -3112,13 +4757,15 @@ async function qwebrRunCode(
         hadFocus ||= stopButton !== null && document.activeElement === stopButton;
         // Switch to allowing execution of code, unless R has to come back first
         if (!globalThis.qwebrRestarting) {
-            document.querySelectorAll(".qwebr-button-run").forEach((btn) => {
+            qwebrRunButtons().forEach((btn) => {
                 btn.disabled = false;
             });
         }
-        qwebrCellFinished(id, error, ms, stopped);
+        qwebrFinishRun(entry, { error, stopped, ms });
+        qwebrCellFinished(id, error, ms, stopped, verdict);
+        if (verdict) qwebrShowVerdict(id, verdict);
         if (hadFocus && [document.body, stopButton].includes(document.activeElement)) {
-            elements.runButton.focus({ preventScroll: true });
+            (pressed ?? elements.runButton).focus({ preventScroll: true });
         }
     }
     return { error, stopped };
@@ -3780,13 +5427,13 @@ globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
           }
           
           // Run the entire line of code.
-          qwebrExecuteCode(currentLine, editor.__qwebrCounter, editor.__qwebrOptions);
+          qwebrExecuteCode(currentLine, editor.__qwebrCounter, editor.__qwebrOptions, { part: true });
 
           // Move cursor to new position
           editor.setPosition(newPosition);
         } else {
           // Code to run when Ctrl+Enter is pressed with selected code
-          qwebrExecuteCode(selectedText, editor.__qwebrCounter, editor.__qwebrOptions);
+          qwebrExecuteCode(selectedText, editor.__qwebrCounter, editor.__qwebrOptions, { part: true });
         }
       });
     }

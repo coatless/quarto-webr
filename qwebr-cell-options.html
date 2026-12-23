@@ -363,6 +363,12 @@ gtag('config', 'G-S8CXP9TZG0', { 'anonymize_ip': true});
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./qwebr-exercises.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exercises</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./qwebr-using-r-packages.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Using R Packages</span></a>
   </div>
@@ -533,6 +539,7 @@ gtag('config', 'G-S8CXP9TZG0', { 'anonymize_ip': true});
   <li><a href="#monaco-editor-options" id="toc-monaco-editor-options" class="nav-link" data-scroll-target="#monaco-editor-options">Monaco Editor Options</a></li>
   </ul></li>
   <li><a href="#attributes" id="toc-attributes" class="nav-link" data-scroll-target="#attributes">Attributes</a></li>
+  <li><a href="#variables" id="toc-variables" class="nav-link" data-scroll-target="#variables">Variables</a></li>
   <li><a href="#cell-output" id="toc-cell-output" class="nav-link" data-scroll-target="#cell-output">Cell Output</a></li>
   <li><a href="#figures" id="toc-figures" class="nav-link" data-scroll-target="#figures">Figures</a></li>
   </ul>
@@ -724,6 +731,41 @@ Note
 <td><code>classes</code></td>
 <td><code>''</code></td>
 <td>Classes to apply to cell container</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="variables" class="level2">
+<h2 class="anchored" data-anchor-id="variables">Variables</h2>
+<p><a href="./qwebr-code-cell-demos.html#environments">Environments</a> has examples of both.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Option</th>
+<th>Default Value</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>envir</code></td>
+<td><code>global</code></td>
+<td>The environment the cell keeps its variables in. Cells with the same name share one, and can read the variables of <code>global</code>.</td>
+</tr>
+<tr class="even">
+<td><code>inherit</code></td>
+<td><code>true</code></td>
+<td>Whether that environment can read the variables of <code>global</code>. With <code>false</code>, a cell without an <code>envir</code> gets one named after its label.</td>
+</tr>
+<tr class="odd">
+<td><code>exercise</code></td>
+<td>detected</td>
+<td>Whether the cell is an <a href="./qwebr-exercises.html">exercise</a>. Without this option, it is one if a hint, a solution, a check or a mistake is named after it.</td>
+</tr>
+<tr class="even">
+<td><code>check</code></td>
+<td><code>true</code></td>
+<td>Let readers <a href="./qwebr-exercises.html#checking-answers">check their answer</a> to an exercise against its solution or <a href="./qwebr-exercises.html#your-own-checks">your own check</a>.</td>
 </tr>
 </tbody>
 </table>

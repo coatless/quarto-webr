@@ -92,7 +92,7 @@
     "href": "qwebr-release-notes.html#features",
     "title": "Release Notes",
     "section": "Features",
-    "text": "Features\n\nAdded “Run all cells” to the right margin and to Revealjs’ “Tools” menu. It runs every interactive cell in order and stops at the first error. The table of contents marks the sections with cells and shows which are yet to run, running, done or ended with an error.\nAdded a Stop button to running cells, and “Stop all cells” and “Restart” to the right margin and Revealjs’ “Tools” menu. Stop interrupts R, keeps your variables and shows what the cell printed and plotted so far. Where the browser doesn’t allow that, it restarts R and runs the setup cells again.\nR can be interrupted on hosts such as GitHub Pages too, without any setup. The first page with R cells that a reader opens reloads once for this. The new cross-origin-isolation document option turns it off, or on for pages with embedded videos or comments.\nThe R history opens in a new window that highlights the code and shows when each cell ran.\nCells say when they are running or queued, and afterwards how long they took or that they ended with an error.\nEvery plot has its own download button, which also works on phones and with the keyboard. The file is named after the cell’s label.\nSlides say in the bottom right corner what webR is doing while it starts, whichever slide is showing. The message leads to the history and the restart in the “Tools” menu. Decks that also use quarto-pyodide show both messages, one above the other.\nAdded the fig-alt cell option, which describes a plot to people who use a screen reader.\nUpgraded the embedded version of webR from v0.6.0 to v0.6.1. (release notes)",
+    "text": "Features\n\nAdded “Run all cells” to the right margin and to Revealjs’ “Tools” menu. It runs every interactive cell in order and stops at the first error. The table of contents marks the sections with cells and shows which are yet to run, running, done or ended with an error.\nAdded a Stop button to running cells, and “Stop all cells” and “Restart” to the right margin and Revealjs’ “Tools” menu. Stop interrupts R, keeps your variables and shows what the cell printed and plotted so far. Where the browser doesn’t allow that, it restarts R and runs the setup cells again.\nR can be interrupted on hosts such as GitHub Pages too, without any setup. The first page with R cells that a reader opens reloads once for this. The new cross-origin-isolation document option turns it off, or on for pages with embedded videos or comments.\n“View variables” opens a window that lists what the cells have defined, with types and short values. Click a data frame or matrix in it to look through its rows. The list follows along as cells run.\nNew envir cell option to give cells an environment of their own, so that examples on one page don’t overwrite each other’s variables. Click its name above the code to list its variables inside the cell. With inherit: false, a cell starts clean and can’t read the shared variables either.\nNew exercises: give a cell the label ex01, and cells or divs named ex01-hint-1, ex01-hint-2 and ex01-solution become its help. Readers open the hints one at a time from the cell’s toolbar. Every run starts over, in an environment of its own. A “Check” button compares the reader’s answer with the solution, or runs your own code in a cell such as ex01-check, unless the new check option is false. Cells such as ex01-mistake hold common wrong answers and what to tell readers who give them.\nThe R history opens in a new window that highlights the code and shows the number of each run, how it went and when. Every run has a button to copy its code, and a line marks where R was restarted.\nCells say when they are running or queued. Afterwards they show next to “Run” how long they took or that they ended with an error, and a number such as [3] for the third run since R started.\nOn pages that also use quarto-pyodide, each cell shows the logo of its language.\nEvery plot has its own download button, which also works on phones and with the keyboard. The file is named after the cell’s label.\nSlides say in the bottom right corner what webR is doing while it starts, whichever slide is showing. The message leads to the variables, the history and the restart in the “Tools” menu. Decks that also use quarto-pyodide show both messages, one above the other.\nAdded the fig-alt cell option, which describes a plot to people who use a screen reader.\nUpgraded the embedded version of webR from v0.6.0 to v0.6.1. (release notes)",
     "crumbs": [
       "Extra Information",
       "Release Notes"
@@ -103,7 +103,7 @@
     "href": "qwebr-release-notes.html#changes",
     "title": "Release Notes",
     "section": "Changes",
-    "text": "Changes\n\nThe links in the right margin are now headed “R”, with a dot that shows whether webR is loading, ready or busy. It replaces the “WebR Status” line under the title, which stays on narrow screens and in documents that set show-startup-message: true.\nInteractive cells have a new look: one frame around the code and its output, which starts where the code does. “Run Code” is now “Run”, and “Start over” is now “Reset” and only shows once the code has changed.\nErrors have a box of their own and show even if a cell sets warning: false or message: false. Messages and warnings are no longer red.",
+    "text": "Changes\n\nThe links in the right margin are now headed “R”, with a dot that shows whether webR is loading, ready or busy. It replaces the “WebR Status” line under the title, which stays on narrow screens and in documents that set show-startup-message: true. Revealjs’ “Tools” menu shows the same above its links.\nInteractive cells have a new look: one frame around the code and its output, which starts where the code does. “Run Code” is now “Run”, and “Start over” is now “Reset” and only shows once the code has changed.\nText, plots, HTML widgets and help pages appear in the order of the code. Before, all of the text came first.\nErrors have a box of their own and show even if a cell sets warning: false or message: false. Messages and warnings are no longer red.",
     "crumbs": [
       "Extra Information",
       "Release Notes"
@@ -114,7 +114,7 @@
     "href": "qwebr-release-notes.html#bugfixes",
     "title": "Release Notes",
     "section": "Bugfixes",
-    "text": "Bugfixes\n\nOutput is readable on pages whose only theme is a dark one, and the code cells turn dark along with the page.\nThe links in the right margin show up on pages with page-layout: full.\nPlots fit on narrow screens, and no longer cover the next cell on a dashboard.\nThe page keeps scrolling when the pointer passes over a cell.",
+    "text": "Bugfixes\n\nOutput is readable on pages whose only theme is a dark one, and the code cells turn dark along with the page.\nThe links in the right margin show up on pages with page-layout: full.\nWhen the download of webR gets stuck, the page notices and starts it again. Before, it said “Loading webR…” until the reader reloaded it.\nPlots fit on narrow screens, and no longer cover the next cell on a dashboard.\nThe page keeps scrolling when the pointer passes over a cell.",
     "crumbs": [
       "Extra Information",
       "Release Notes"
@@ -836,343 +836,48 @@
     ]
   },
   {
-    "objectID": "qwebr-deployment-templates.html",
-    "href": "qwebr-deployment-templates.html",
-    "title": "Deployment Templates",
+    "objectID": "qwebr-developer-resources.html",
+    "href": "qwebr-developer-resources.html",
+    "title": "Developer Resources",
     "section": "",
-    "text": "Discover a range of sample deployment templates for the community quarto-webr extension at our GitHub repository. These templates serve as convenient starting points for various web-based projects that harness the power of the quarto-webr extension, enabling interactive data analysis inside of a web browser. Whether you’re embarking on an individual report, creating an interactive website, or compiling a digital book, these templates simplify the process, making it effortless to kickstart your own projects.\n\nHTML Document Template\nThis template is designed for creating standalone HTML documents with interactive webR functionality. It’s suitable for individual reports or interactive documents.\n\nExample: You can find an example of an HTML document template here.\nSource Code: Access the source code for this template here.\n\n\n\nRevealJS Presentation Template\nThis template is designed for creating standalone RevealJS presentations with interactive webR functionality. It’s suitable for creating lecture slides.\n\n\n\n\n\n\nImportant\n\n\n\nThis template requires Quarto 1.11 or later.\n\n\n\nExample: You can find an example of a RevealJS presentation template here.\nSource Code: Access the source code for this template here.\n\n\n\nWebsite Template\nThis template is meant for building interactive websites with multiple webR-powered pages. It’s ideal for websites that have multiple piece of web content that requires interactive data analysis at the “top-level”.\n\nExample: Explore an example of a website template here.\nSource Code: Access the source code for this template here.\n\n\n\nBlog Template\nFor users who want to periodically use webR on their Quarto blog, please use the following template.\n\nExample: Explore an example of a blog website template here.\nSource Code: Access the source code for this template here.\n\n\n\nBook Template\nThe book template is designed for creating interactive web-based books or documentation. It allows you to compile a collection of chapters, sections, and interactive content into a cohesive digital book.\n\nExample: You can view an example of a book template here.\nSource Code: Access the source code for this template here.\n\n\n\n\n\n\n\n\n\n\n\nImportant\n\n\n\nThis Quarto extension is open source software and is not affiliated with Posit, Quarto, or webR. The extension is at best a community effort to simplify the integration of webR inside of Quarto generated documents.",
+    "text": "Want to contribute to the quarto-webr extension or customize it? This resource page guides you with essential tools and references.",
     "crumbs": [
-      "Deployment",
-      "Templates"
+      "Extra Information",
+      "Developer Resources"
     ]
   },
   {
-    "objectID": "qwebr-communication-channels.html",
-    "href": "qwebr-communication-channels.html",
-    "title": "Communication Channels",
-    "section": "",
-    "text": "As you dive deeper into using webR, it’s crucial to grasp how webR manages communication between R and your web browser. Think of it as a conversation between two active workers or “threads”:\nNow, here’s why this separation is so important: webR’s special version of R can tackle complicated and time-consuming calculations without causing your web browser to freeze or become unresponsive when you’re on a web page that uses webR.\nImagine trying to watch a video online while your computer is running a heavy software update. Without separating them, your video might start buffering, freeze, or even crash. But by putting the update in the background (on a separate worker, like webR), your video can continue to play smoothly. It’s the same concept with webR and your web browser – keeping things running smoothly without hiccups.\nFor more details, please see the official webR documentation on Worker Communication and Serving Web Pages with webR.",
+    "objectID": "qwebr-developer-resources.html#mastering-webr",
+    "href": "qwebr-developer-resources.html#mastering-webr",
+    "title": "Developer Resources",
+    "section": "Mastering webR",
+    "text": "Mastering webR\nUnderstanding webR, which powers the interactivity, is crucial for developing quarto-webr. Review these resources:\n\nwebR Documentation: Comprehensive guides and examples to deepen your webR knowledge.\nwebR Source Code: For the technically curious, explore the official webR project’s development on GitHub.\nBob Rudis’ Experiments with webR: Discover diverse projects using the webR JavaScript API.\n\nThese resources will help you master webR and, subsequently, your ability to create interactive code cells in HTML documents. Remember, webR is a versatile tool that can be used independently or alongside the community Quarto extension to unlock the magic of interactive code cells in HTML documents.\nWant to contribute to the quarto-webr extension or customize it? This resource page guides you with essential tools and references.",
     "crumbs": [
-      "Deployment",
-      "Communication Channels"
+      "Extra Information",
+      "Developer Resources"
     ]
   },
   {
-    "objectID": "qwebr-communication-channels.html#specifying-how-webr-communicates",
-    "href": "qwebr-communication-channels.html#specifying-how-webr-communicates",
-    "title": "Communication Channels",
-    "section": "Specifying How webR Communicates",
-    "text": "Specifying How webR Communicates\nIn a Quarto document’s YAML header, you can tell webR which communication channel to use by setting the channel-type option. It’s like telling webR how you want it to talk with your web browser. For example, if you want to use the \"post-message\" channel, you can do it like this:\n---\ntitle: \"Setting Up webR to use the PostMessage Channel\"\nformat: html\nwebr:\n  channel-type: \"post-message\"\nfilters:\n- webr\n---",
+    "objectID": "qwebr-developer-resources.html#quarto-development-ecosystem",
+    "href": "qwebr-developer-resources.html#quarto-development-ecosystem",
+    "title": "Developer Resources",
+    "section": "Quarto Development Ecosystem",
+    "text": "Quarto Development Ecosystem\nFor those interested in extending the quarto-webr extension or exploring broader extension development within the Quarto ecosystem, we recommend exploring the following supplementary resources.\n\nQuarto Documentation\nGet acquainted with Quarto’s official extension documentation to deepen your understanding.\n\nFilters Documentation: Learn the art of creating filters for Quarto documents, enabling you to customize content generation.\nLua Development Tips: Access development tips specific to Lua scripting within Quarto extensions.\nLua API: Explore the Lua API documentation to understand how to interact with Quarto’s core functionality programmatically.\n\n\n\nRelated Extensions\nFor those intrigued by the broader world of extension development, we suggest the following Quarto extensions that can inspire your journey into extension development and functionality:\n\nquarto-ext/shinylive: Explore the shinylive extension’s codebase to understand how interactive content is implemented within Quarto documents.\nmcanouil/quarto-elevator: Delve into the quarto-elevator extension to gain insights into adding new features to Quarto documents.\nshafayetShafee/downloadthis: Investigate the downloadthis extension to see how it facilitates downloads within Quarto documents.\n\nThere are many more Quarto extensions to explore and learn from. For an up-to-date list, visit: https://quarto.org/docs/extensions/\n\n\nPandoc Essentials\nPandoc plays a pivotal role in Quarto’s document conversion process. To deepen your knowledge of Quarto, consider these Pandoc resources:\n\nExample Filters: Draw inspiration from Pandoc’s example filters to see how custom filters can be applied to your Quarto documents.\nCodeBlock: Understand the significance of the CodeBlock element in Pandoc, often used for implementing extensions and custom functionality.",
     "crumbs": [
-      "Deployment",
-      "Communication Channels"
+      "Extra Information",
+      "Developer Resources"
     ]
   },
   {
-    "objectID": "qwebr-communication-channels.html#sec-automatic",
-    "href": "qwebr-communication-channels.html#sec-automatic",
-    "title": "Communication Channels",
-    "section": "Using “automatic” for Communication (Default)",
-    "text": "Using “automatic” for Communication (Default)\nBy default, the quarto-webr extension guides webR to use the \"automatic\" option for channel-type, if you don’t specify the channel-type in your document’s YAML header. Let’s break down how this default setting works:\n\nCommunication Attempts: webR will try two different communication channels in order:\n\nFirst, it attempts to establish a communication channel using \"shared-array-buffer\".\nIf that doesn’t work, it will then try to use \"post-message\".\n\nFallback Behavior: If both of these attempts are unsuccessful, webR code cells in your document will be shown in a deactivated state. This means they won’t run or execute any R code.\n\n\n\n\n\n\n\nNote\n\n\n\nIt’s important to note that the \"automatic\" option doesn’t try to use the \"service-worker\" option for communication.\n\n\nIn summary, when you leave the channel-type unspecified, webR will follow the \"automatic\" option, attempting to use \"shared-array-buffer\" and then \"post-message\". If both attempts fail, your webR code cells will be inactive.",
-    "crumbs": [
-      "Deployment",
-      "Communication Channels"
-    ]
-  },
-  {
-    "objectID": "qwebr-communication-channels.html#sec-shared-array-buffer",
-    "href": "qwebr-communication-channels.html#sec-shared-array-buffer",
-    "title": "Communication Channels",
-    "section": "Using “shared-array-buffer” for Communication",
-    "text": "Using “shared-array-buffer” for Communication\nNow, let’s explore the \"shared-array-buffer\" option for communication. When you specify channel-type as \"shared-array-buffer\", webR aims to use something called SharedArrayBuffer. This choice, however, comes with some specific requirements and benefits:\nRequirements:\n\nYour web server needs to send web pages with webR using specific HTTP headers. This is to ensure that the page is cross-origin isolated. In simple terms, your server must be set up to allow this kind of communication otherwise webR will not work.\n\nBenefits:\n\nThe benefit of using this approach is that webR runs notably faster. It’s like giving webR a high-speed lane for its operations.\n\n\n\n\n\n\n\nNote\n\n\n\nPlatforms like GitHub Pages and Quarto Pub can’t send these headers. There, the cross-origin-isolation option adds them in the reader’s browser, which is on by default.\n\n\nTo help you set up the necessary headers for cross-origin isolation, we provide some guidance for both Netlify and nginx web server administrators:\nFor Netlify Configuration:\nIf you’re hosting your website with Netlify, you can add the following code to your netlify.toml configuration file:\n[[headers]]\n  for = \"/directory/with/webr/content/*\"\n\n  [headers.values]\n    Cross-Origin-Opener-Policy = \"same-origin\"\n    Cross-Origin-Embedder-Policy = \"require-corp\"\nFor nginx Web Server Administrators:\nIf you’re managing a server with nginx, you can use the add_header directive in your server’s configuration file, which is usually found at /etc/nginx/nginx.conf. Here’s an example:\nserver {\n  # Enable headers for the webr directory\n  location ^~ /directory/with/webr/content {\n    add_header \"Cross-Origin-Opener-Policy\" \"same-origin\";\n    add_header \"Cross-Origin-Embedder-Policy\" \"require-corp\";\n  }\n}\nBy following these instructions, you’ll ensure that your web server is set up to display web pages with a cross-origin isolated status, allowing you to use the \"shared-array-buffer\" option effectively.",
-    "crumbs": [
-      "Deployment",
-      "Communication Channels"
-    ]
-  },
-  {
-    "objectID": "qwebr-communication-channels.html#sec-service-worker",
-    "href": "qwebr-communication-channels.html#sec-service-worker",
-    "title": "Communication Channels",
-    "section": "Using “service-worker” for Communication",
-    "text": "Using “service-worker” for Communication\nHere, we’ll dive into the \"service-worker\" option for communication.\n\n\n\n\n\n\nWarning\n\n\n\nThe \"service-worker\" option doesn’t work with Quarto Pub. If you’re hosting documents with Quarto Pub, please use the channel-type: \"post-message\" option instead. There’s an ongoing effort to address the service worker upload issue with the Quarto team, which you can track here.\n\n\nWhen you set channel-type to \"service-worker\", webR changes its communication channel to use the Service Worker API. This means you need two worker scripts, webr-worker.js and webr-serviceworker.js, hosted on the same website as the page using webR.\nHere’s what you need to ensure:\n1. Worker Scripts: The quarto-webr extension will automatically create and register these workers when your Quarto document is rendered.\n2. Directory Structure: Your initial directory structure should include these files:\n.\n├── _extensions/coatless/webr\n└── demo-quarto-webr.qmd\nAfter rendering the Quarto document with the \"service-worker\" option, your directory will look like this:\n.\n├── _extensions/coatless/webr\n├── demo-quarto-webr.qmd\n├── demo-quarto-webr.html  # Rendered document\n├── webr-serviceworker.js  # Service workers\n└── webr-worker.js\n3. Hosting: When hosting your rendered document, you need to make sure the rendered HTML document and the service worker files (webr-serviceworker.js and webr-worker.js) are present on the server. This is important for everything to work correctly:\n.\n├── demo-quarto-webr.html  # Rendered document\n├── webr-serviceworker.js  # Service workers\n└── webr-worker.js\nIf you want to change where the service workers are located, you can set the service-worker-url option in the document YAML. By default, the rendered document will search for the service workers in its current directory.\nIn a nutshell, the “service-worker” option is a powerful choice for communication with webR, but you need to ensure the correct setup and hosting to make it work smoothly.",
-    "crumbs": [
-      "Deployment",
-      "Communication Channels"
-    ]
-  },
-  {
-    "objectID": "qwebr-communication-channels.html#sec-post-message",
-    "href": "qwebr-communication-channels.html#sec-post-message",
-    "title": "Communication Channels",
-    "section": "Using “post-message” for Communication",
-    "text": "Using “post-message” for Communication\nNow, let’s delve into the \"post-message\" option. This sets up a communication channel using something called Post Message. It’s a good choice when you can’t use cross-isolation or service workers. This option is simpler to set up and works in more places, like RStudio’s preview pane or the built-in browser in VSCode.\nHowever, there are some trade-offs. While it’s easier to get started, certain R features that need to pause and wait for input (like readline(), menu(), browser(), etc.) won’t work as expected. Instead, they’ll return empty values like \"\" or c('', ''). Also, you won’t have the option to stop or interrupt long-running R code. In those cases, you’ll need to refresh the page to regain control.\nFeel free to experiment with the \"post-message\" interface in this webR code cell:\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.",
-    "crumbs": [
-      "Deployment",
-      "Communication Channels"
-    ]
-  },
-  {
-    "objectID": "qwebr-cell-options.html",
-    "href": "qwebr-cell-options.html",
-    "title": "Code Cell Options",
+    "objectID": "qwebr-community-examples.html",
+    "href": "qwebr-community-examples.html",
+    "title": "Community Examples",
     "section": "",
-    "text": "This article provides an in-depth overview of cell options supported in {webr-r} code blocks. These options play a crucial role in influencing the execution and output of executable code blocks. It’s important to note that these cell options are specified within comments at the top of a code block by using a hashpipe #| option: value.\nHere’s an example of how you can use these options:\nIn this example, the cell options results is set to 'asis', and fig-width is set to 5 inches.\nThese options can be customized to tailor the behavior of the code block based on your specific requirements. Understanding and using these options effectively can enhance the overall control and presentation of your code outputs.",
-    "crumbs": [
-      "Options Reference",
-      "Code Cell Options"
-    ]
-  },
-  {
-    "objectID": "qwebr-cell-options.html#quarto-webr",
-    "href": "qwebr-cell-options.html#quarto-webr",
-    "title": "Code Cell Options",
-    "section": "quarto-webr",
-    "text": "quarto-webr\n\n\n\n\n\n\nNote\n\n\n\nOptions listed here are unique to the {quarto-webr} extension and do not have a Quarto equivalent.\n\n\n\nRun Options\n\n\n\n\n\n\n\n\nOption\nDefault Value\nDescription\n\n\n\n\ncontext\ninteractive\nDescribe how the cell should operate on the page through either interactive (Runnable code editor), output (Output only of executed at runtime), or setup (execute code without seeing output at runtime).\n\n\nautorun\nfalse\nAllow interactive cells to be run during document initialization without a user pressing run code.\n\n\n\n\n\n\n\n\n\nNote\n\n\n\nFor details regarding run options, please see Hiding and Executing Code.\n\n\n\n\nMonaco Editor Options\n\n\n\n\n\n\n\n\nOption\nDefault Value\nDescription\n\n\n\n\nread-only\nfalse\nPrevent code in interactive cells from being modified by disallowing code input.\n\n\neditor-max-height\n0\nSet a threshold to prevent infinite growth of the editor window.\n\n\neditor-quick-suggestions\nfalse\nShow a list of autocomplete variables and/or functions based on what was typed.\n\n\neditor-font-scale\n1\nModify the size of code cell and output relative to the page font size. Values less than 1 shrink the text size and values greater than 1 increase the text size.\n\n\neditor-word-wrap\ntrue\nAllow long lines to be wrapped to avoid code going off the screen causing a scroll bar to appear.",
-    "crumbs": [
-      "Options Reference",
-      "Code Cell Options"
-    ]
-  },
-  {
-    "objectID": "qwebr-cell-options.html#attributes",
-    "href": "qwebr-cell-options.html#attributes",
-    "title": "Code Cell Options",
-    "section": "Attributes",
-    "text": "Attributes\n\n\n\n\n\n\n\n\nOption\nDefault Value\nDescription\n\n\n\n\nlabel\n''\nUnique label for code cell. Useful for debugging.\n\n\nclasses\n''\nClasses to apply to cell container",
-    "crumbs": [
-      "Options Reference",
-      "Code Cell Options"
-    ]
-  },
-  {
-    "objectID": "qwebr-cell-options.html#cell-output",
-    "href": "qwebr-cell-options.html#cell-output",
-    "title": "Code Cell Options",
-    "section": "Cell Output",
-    "text": "Cell Output\n\n\n\n\n\n\n\n\nOption\nDefault Value\nDescription\n\n\n\n\nresults\nmarkup\nControls how to display the text results through either: markup (Mark up text output with appropriate environments), asis (Write text output as-is, raw text results directly into the output document), or hide (Hide text output).\n\n\noutput\ntrue\nControls inclusion of results: true (all results), false (no results), or 'asis' (output as-is, raw text results directly into the output document).\n\n\nwarning\ntrue\nShow warnings and messages (warning() and message()) in the output.\n\n\nmessage\ntrue\nSee prior entry.\n\n\n\n\n\n\n\n\n\nImportant\n\n\n\nR sends warnings and messages to the same place, so setting either warning or message to false hides both. Errors are always shown.",
-    "crumbs": [
-      "Options Reference",
-      "Code Cell Options"
-    ]
-  },
-  {
-    "objectID": "qwebr-cell-options.html#figures",
-    "href": "qwebr-cell-options.html#figures",
-    "title": "Code Cell Options",
-    "section": "Figures",
-    "text": "Figures\n\n\n\n\n\n\n\n\nOption\nDefault Value\nDescription\n\n\n\n\nfig-cap\n\"\"\nFigure caption that should appear under the canvas\n\n\nfig-alt\n\"\"\nDescription of the plot for people who use a screen reader. Without one, they hear the caption.\n\n\ndpi\n72\nDots per inch to use in calculating pixel values for fig-height and fig-width, e.g. dpi * inches = pixels.\n\n\nfig-width\n7\nWidth of the plot (in inches)\n\n\nfig-height\n5\nHeight of the plot (in inches)\n\n\nout-width\n700px\nWidth of the plot in the output document, which can be different from its physical fig-width such as \"100%\" or \"250px\".\n\n\nout-height\n\"\"\nHeight of the plot in the output document, similar to out-width.\n\n\n\nPoint at a plot to download it as an image. The file is named after the cell’s label, such as scatter-1.png.",
-    "crumbs": [
-      "Options Reference",
-      "Code Cell Options"
-    ]
-  },
-  {
-    "objectID": "demos/qwebr-setting-options-in-document-yaml.html",
-    "href": "demos/qwebr-setting-options-in-document-yaml.html",
-    "title": "Demo: Setting Options in Document Header",
-    "section": "",
-    "text": "Demo\nwebR-enabled code cells are established by using {webr-r} in a Quarto HTML document.\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n\n\n\n\n\n\n\n\nImportant\n\n\n\nThis Quarto extension is open source software and is not affiliated with Posit, Quarto, or webR. The extension is at best a community effort to simplify the integration of webR inside of Quarto generated documents."
-  },
-  {
-    "objectID": "demos/qwebr-non-interactive-areas.html",
-    "href": "demos/qwebr-non-interactive-areas.html",
-    "title": "Demo: Revamped Noninteractive Areas",
-    "section": "",
-    "text": "Important\n\n\n\nWe’ve slowed down each cell’s execution time by about 1/2 of a second to show how the document is responding.\n\n\n\nPackage dependencies\nThe quarto-webr extension is set to automatically install and load the ggplot2 and dplyr packages by specifying a packages key in the document’s header.\n\n\nSetup a hidden ggplot2 object\nFrom there, we’re going to use the context: setup hidden cell to create a ggplot2 object that uses the mtcars data set with the aesthetic mappings of x = wt and y = mpg called g.\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\nGenerate a graph\nLet’s move from setup to generating and displaying results by using g object created in setup within an output context:\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\nRe-use prior graph object\nLet’s also re-use the base g but change the aesthetics so that colour is now present.\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\nWork with a hidden setup object\nFinally, let’s make sure we can do some interesting things with the interactive session.\n\n\n\n\n\n\nNote\n\n\n\nChanges inside of interactive cells do not propagate backwards in the document.\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n\n\n\n\n\n\n\n\nImportant\n\n\n\nThis Quarto extension is open source software and is not affiliated with Posit, Quarto, or webR. The extension is at best a community effort to simplify the integration of webR inside of Quarto generated documents."
-  },
-  {
-    "objectID": "demos/qwebr-global-cell-defaults.html",
-    "href": "demos/qwebr-global-cell-defaults.html",
-    "title": "Demo: Set Global Cell Options",
-    "section": "",
-    "text": "Important\n\n\n\nThis feature is currently experimental and is included in 0.4.2-dev.1 build of {quarto-webr}."
-  },
-  {
-    "objectID": "demos/qwebr-global-cell-defaults.html#cell-options-document-key",
-    "href": "demos/qwebr-global-cell-defaults.html#cell-options-document-key",
-    "title": "Demo: Set Global Cell Options",
-    "section": "cell-options Document Key",
-    "text": "cell-options Document Key\nTo establish default cell behavior, you can utilize the cell-options subkey in webr. For instance, consider the following structure:\nwebr:\n  cell-options:\n    &lt;cell-option&gt;: &lt;value&gt;\nHere, &lt;cell-option&gt; and &lt;value&gt; represent one of the supported cell options."
-  },
-  {
-    "objectID": "demos/qwebr-global-cell-defaults.html#restricting-access",
-    "href": "demos/qwebr-global-cell-defaults.html#restricting-access",
-    "title": "Demo: Set Global Cell Options",
-    "section": "Restricting Access",
-    "text": "Restricting Access\nAn example use case is to prevent modifications to interactive code cells while ensuring their content is executed. In this document, we’ve defined the global behavior with:\n---\ntitle: \"Demo: Set Global Cell Options\"\nengine: knitr\nwebr:\n  cell-options:\n    out-width: \"100%\"\n    autorun: true\n    read-only: true\nfilters:\n  - webr\n---\nLet’s observe the outcome with a cell like this:\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\nfit = lm(mpg ~ am, data = mtcars)\nsummary(fit)\n```\n\n\n\nAttempting to modify the cell will be ineffective. However, in the subsequent cell, we’ve specified a local option that overrides the document’s default, allowing modification. Feel free to try modifying the cell below.\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| read-only: false\nplot(fit)\n```"
-  },
-  {
-    "objectID": "demos/qwebr-editor-options.html",
-    "href": "demos/qwebr-editor-options.html",
-    "title": "Demo: Editor Options",
-    "section": "",
-    "text": "Important\n\n\n\nThese features were implemented in 0.4.2 of {quarto-webr}."
-  },
-  {
-    "objectID": "demos/qwebr-editor-options.html#editor-code-line-numbers-option",
-    "href": "demos/qwebr-editor-options.html#editor-code-line-numbers-option",
-    "title": "Demo: Editor Options",
-    "section": "editor-code-line-numbers Option",
-    "text": "editor-code-line-numbers Option\nLines inside of the editor may be highlighted through the editor-code-line-numbers option. Specifying the highlighting of a line is done by providing a range of line numbers separated by a hyphen or a comma. For example:\n\neditor-code-line-numbers: 2-6 will highlight lines 2 to 6.\neditor-code-line-numbers: 1,3,5 will highlight lines 1, 3, and 5.\neditor-code-line-numbers: 1-3,5 will highlight lines 1 to 3 and 5.\n\nThis feature is useful for drawing attention to specific line. You may wish to combine it with readonly: true.\n\nSpecifying Ranges\nThe following cell demonstrates the use of the editor-code-line-numbers option to highlight a range of lines in the editor. Lines 2-6 should be highlighted in the editor below.\n\nquarto-webr OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| label: editor-line-numbers\n#| editor-code-line-numbers: 2-6\n\nhello_world &lt;- function(age) {\n  if (age &gt; 30) {\n    print('You are old')\n  } else { \n    print('You are young!')\n  }\n}\nhello_age(22)\n```\n\n\n\n\n\nSpecifying Single Line\nThe following cell demonstrates the use of the editor-code-line-numbers option to highlight a single line in the editor. Line 2 should be highlighted in the editor below.\n\nquarto-webr OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| label: editor-line-number\n#| editor-code-line-numbers: 2\n\nhello_world &lt;- function(age) {\n  if (age &gt; 30) {\n    print('You are old')\n  } else { \n    print('You are young!')\n  }\n}\nhello_age(22)\n```\n\n\n\n\n\nSpecifying Multiple Lines\nThe following cell demonstrates the use of the editor-code-line-numbers option to highlight multiple lines in the editor. Lines 1 - 3 and 5 should be highlighted in the editor below.\n\nquarto-webr OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| label: editor-multiple-line-numbers\n#| editor-code-line-numbers: 1-3,5\n\nhello_world &lt;- function(age) {\n  if (age &gt; 30) {\n    print('You are old')\n  } else { \n    print('You are young!')\n  }\n}\nhello_age(22)\n```"
-  },
-  {
-    "objectID": "demos/qwebr-editor-options.html#editor-word-wrap-option",
-    "href": "demos/qwebr-editor-options.html#editor-word-wrap-option",
-    "title": "Demo: Editor Options",
-    "section": "editor-word-wrap Option",
-    "text": "editor-word-wrap Option\nThe editor area allows for text to wrap to the next line when it reaches the end of the editor window. This feature is enabled by setting the editor-word-wrap option to true.\n\nWrapped Long Code Lines\nIn the following cell, the editor window is set to wrap long lines of code to the next line.\n\nquarto-webr OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| label: editor-word-wrap-enabled\n#| editor-word-wrap: true\n\n# A long line of code that will wrap to the next line in the editor window to avoid horizontal scrolling\n```\n\n\n\n\n\nUnwrapped Long Code Lines\nIn the following cell, the editor window is set to not wrap long lines of code to the next line.\n\nquarto-webr OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| label: editor-word-wrap-disabled\n#| editor-word-wrap: false\n\n# A long line of code that will **NOT** wrap to the next line in the editor window and will require horizontal scrolling\n```"
-  },
-  {
-    "objectID": "demos/qwebr-editor-options.html#editor-quick-suggestions-option",
-    "href": "demos/qwebr-editor-options.html#editor-quick-suggestions-option",
-    "title": "Demo: Editor Options",
-    "section": "editor-quick-suggestions Option",
-    "text": "editor-quick-suggestions Option\nSuggestions based on autocompletion can be enabled by setting the editor-quick-suggestions option to true. Enabling autocompletion means that the name of variables and functions will be viewable in a pop-up menu after pausing for a while on a line of code.\n\nEnabled Suggestions\nIn the following cell, you should be able to access on a new line of code the variable “supercalifragilisticexpialidocious” by pausing after typing super.\n\nquarto-webr OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| label: editor-suggestions-enabled\n#| editor-quick-suggestions: true\n\nsupercalifragilisticexpialidocious = 42L\n\n# Try typing super ...\nsu\n\n```\n\n\n\n\n\n\n\n\n\nNote\n\n\n\nWe’ve temporarily disabled editor quick suggestions by default as the options presented were often more confusing than intended."
-  },
-  {
-    "objectID": "demos/qwebr-editor-options.html#editor-max-height-option",
-    "href": "demos/qwebr-editor-options.html#editor-max-height-option",
-    "title": "Demo: Editor Options",
-    "section": "editor-max-height Option",
-    "text": "editor-max-height Option\nThe editor maximum line height is now controlable through the editor-max-height option. By default, the editor is set to grow infinitely as new lines of code are added. By specifying a pixel value, all lines up to the threshold will be shown while later lines will require the use of the scroll bar in the editor window to access.\n\nFixed Height\nThe following editor has a fixed height of 55 pixels.\n\nquarto-webr OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| label: editor-fixed-growth\n#| editor-max-height: 55\n1 + 1\n\nprint(\"hello\")\n```\n\n\n\n\n\nInfinite Height\nThe following editor will automatically grow as new lines of code are added.\n\nquarto-webr OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| label: editor-infinite-growth\n1 + 1\n\nprint(\"hello\")\n```"
-  },
-  {
-    "objectID": "demos/qwebr-editor-options.html#editor-font-scale-option",
-    "href": "demos/qwebr-editor-options.html#editor-font-scale-option",
-    "title": "Demo: Editor Options",
-    "section": "editor-font-scale Option",
-    "text": "editor-font-scale Option\nThe editor area now inherits font size from Quarto’s fontsize theme option, ensuring consistency with other elements on the page. You can adjust the font size for the editor relative to Quarto’s output by setting the editor-font-scale option. When editor-font-scale is:\n\nEqual to 1 (= 1), the editor’s font size matches the fontsize value.\nLess than 1 (&lt; 1), the editor’s font size is smaller than the fontsize value.\nGreater than 1 (&gt; 1), the editor’s font size is larger than the fontsize value.\n\n\nDefault Size\nBy default, we set editor-font-scale to 1, aligning the editor font size with the fontsize value.\nLet’s consider a standard code cell that fits a linear model and obtains the confidence intervals for one or more parameters in a fitted model:\n\nfit = lm(mpg ~ am, data = mtcars)\n\nconfint(fit)\n\n               2.5 %   97.5 %\n(Intercept) 14.85062 19.44411\nam           3.64151 10.84837\n\n\nNow, let’s observe the effect with editor-font-scale: 1:\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\nNotice the consistency in font sizes.\n\n\nReducing Editor Size\nTo decrease the font size, we set a value between 0 &lt; editor-font-size &lt; 1. For example, let’s set editor-font-scale to 0.5:\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\nIncreasing Editor Size\nTo increase the font size, we set a value between editor-font-size &gt; 1. For example, let’s set editor-font-scale to 2:\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\nScaling Content Areas\nIn this example, we create a custom area using a Div block in Quarto and set the div’s font size to 150%. Consequently, the editor inherits the font size within the area.\n\n{quarto-webr} OutputCell Code\n\n\n\n\nQuarto code cell for R\n\nfit = lm(mpg ~ am, data = mtcars)\n\nconfint(fit)\n\n               2.5 %   97.5 %\n(Intercept) 14.85062 19.44411\nam           3.64151 10.84837\n\n\n\n\nwebR code cell under quarto-webr\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n\n\n\n::: {#big-text style=\"font-size: 150%\"}\n\nQuarto code cell for R\n\n\n::: {.cell}\n\n```{.r .cell-code}\nfit = lm(mpg ~ am, data = mtcars)\n\nconfint(fit)\n```\n\n::: {.cell-output .cell-output-stdout}\n\n```\n               2.5 %   97.5 %\n(Intercept) 14.85062 19.44411\nam           3.64151 10.84837\n```\n\n\n:::\n:::\n\n\nwebR code cell under quarto-webr\n\n```{webr-r}\n#| autorun: true\nfit = lm(mpg ~ am, data = mtcars)\n\nconfint(fit)\n```\n:::"
-  },
-  {
-    "objectID": "demos/qwebr-code-cell-options.html",
-    "href": "demos/qwebr-code-cell-options.html",
-    "title": "Demo: Initial Code Cell Option Support",
-    "section": "",
-    "text": "In this document, we will explore and demonstrate the various cell options available in {webr-r} code blocks. These options allow you to customize the behavior and appearance of your code outputs. These options can only be set during the authoring stage of the document.\n\n\nThe context option specifies how the cell should operate on the page. Let’s use it to create an interactive code editor:\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: interactive\n\n# Write your name here by replace ___\nname &lt;- \"_____\"\nprint(paste0(\"Hello, \", name, \"!\"))\n```\n\n\n\nIn this code block, the context: interactive option is applied, allowing users to interactively input their name.\nNext, let’s use the context: setup option to create a data set that can be used by later cells.\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: setup\n \n# Generating a simple table\ndata &lt;- data.frame(\n  Name = c(\"Alice\", \"Bob\", \"Charlie\"),\n  Age = c(25, 30, 22)\n)\n```\n\n\n\n\n\n\n\n\n\nNote\n\n\n\nOnce a context:setup is done running, the visual indicator will be removed from the document.\n\n\nIn a later block, we’ll see a context: output that will only display the results.\n\n\n\nThe results option controls how text results are displayed. Let’s use it to display raw text output:\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: interactive\n#| results: asis\nknitr::kable(data, \"html\")\n```\n\n\n\nIn the above code block, the results: asis option is used to display the raw text output of the data dataframe.\nIf we use results: markup, then we’ll end up seeing the HTML output:\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: interactive\n#| results: markup\n\nknitr::kable(data, \"html\")\n```\n\n\n\n\n\n\nThe fig-width and fig-height options control the width and height of the plot generated in the code block. Let’s use it to create a plot with a specific width:\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: output\n#| fig-width: 6\n#| fig-height: 6\n\n# Generating a bar plot with a specific width\ntinyplot::tinyplot(\n  ~ Petal.Length | Species,\n  data = iris,\n  type = \"density\",\n  palette = \"dark\", fill = \"by\",\n  grid = TRUE,\n  main = \"Distribution of petal lengths by species\"\n)\n```\n\n\n\nHere, the fig-width: 6 and fig-height: 6 option is utilized to set the width of the bar plot.\nIn comparison, we have the default option of 7:\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: output\n\ntinyplot::tinyplot(\n  ~ Petal.Length | Species,\n  data = iris,\n  type = \"density\",\n  palette = \"dark\", fill = \"by\",\n  grid = TRUE,\n  main = \"Distribution of petal lengths by species\"\n)\n```\n\n\n\n\n\n\nThe out-width and out-height options control physical space the plot will reside in. Let’s revisit our previous example and constrain the output area by specifying out-width: 500px and out-height: 500px.\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: output\n#| fig-width: 5\n#| fig-height: 5\n#| out-width: 500px\n#| out-height: 400px\ntinyplot::tinyplot(\n  ~ Petal.Length | Species,\n  data = iris,\n  type = \"density\",\n  palette = \"dark\", fill = \"by\",\n  grid = TRUE,\n  main = \"Distribution of petal lengths by species\"\n)\n```\n\n\n\n\n\n\nThese examples demonstrate the versatility of {webr-r} cell options in customizing code block behavior and output. By incorporating these options into your documents, you can enhance the interactivity and visual presentation of your R code.\nFeel free to experiment with different combinations of these options to suit your specific needs!"
-  },
-  {
-    "objectID": "demos/qwebr-code-cell-options.html#context-option",
-    "href": "demos/qwebr-code-cell-options.html#context-option",
-    "title": "Demo: Initial Code Cell Option Support",
-    "section": "",
-    "text": "The context option specifies how the cell should operate on the page. Let’s use it to create an interactive code editor:\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: interactive\n\n# Write your name here by replace ___\nname &lt;- \"_____\"\nprint(paste0(\"Hello, \", name, \"!\"))\n```\n\n\n\nIn this code block, the context: interactive option is applied, allowing users to interactively input their name.\nNext, let’s use the context: setup option to create a data set that can be used by later cells.\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: setup\n \n# Generating a simple table\ndata &lt;- data.frame(\n  Name = c(\"Alice\", \"Bob\", \"Charlie\"),\n  Age = c(25, 30, 22)\n)\n```\n\n\n\n\n\n\n\n\n\nNote\n\n\n\nOnce a context:setup is done running, the visual indicator will be removed from the document.\n\n\nIn a later block, we’ll see a context: output that will only display the results."
-  },
-  {
-    "objectID": "demos/qwebr-code-cell-options.html#results-option",
-    "href": "demos/qwebr-code-cell-options.html#results-option",
-    "title": "Demo: Initial Code Cell Option Support",
-    "section": "",
-    "text": "The results option controls how text results are displayed. Let’s use it to display raw text output:\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: interactive\n#| results: asis\nknitr::kable(data, \"html\")\n```\n\n\n\nIn the above code block, the results: asis option is used to display the raw text output of the data dataframe.\nIf we use results: markup, then we’ll end up seeing the HTML output:\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: interactive\n#| results: markup\n\nknitr::kable(data, \"html\")\n```"
-  },
-  {
-    "objectID": "demos/qwebr-code-cell-options.html#fig-width-and-fig-height-option",
-    "href": "demos/qwebr-code-cell-options.html#fig-width-and-fig-height-option",
-    "title": "Demo: Initial Code Cell Option Support",
-    "section": "",
-    "text": "The fig-width and fig-height options control the width and height of the plot generated in the code block. Let’s use it to create a plot with a specific width:\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: output\n#| fig-width: 6\n#| fig-height: 6\n\n# Generating a bar plot with a specific width\ntinyplot::tinyplot(\n  ~ Petal.Length | Species,\n  data = iris,\n  type = \"density\",\n  palette = \"dark\", fill = \"by\",\n  grid = TRUE,\n  main = \"Distribution of petal lengths by species\"\n)\n```\n\n\n\nHere, the fig-width: 6 and fig-height: 6 option is utilized to set the width of the bar plot.\nIn comparison, we have the default option of 7:\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: output\n\ntinyplot::tinyplot(\n  ~ Petal.Length | Species,\n  data = iris,\n  type = \"density\",\n  palette = \"dark\", fill = \"by\",\n  grid = TRUE,\n  main = \"Distribution of petal lengths by species\"\n)\n```"
-  },
-  {
-    "objectID": "demos/qwebr-code-cell-options.html#out-width-and-out-height-option",
-    "href": "demos/qwebr-code-cell-options.html#out-width-and-out-height-option",
-    "title": "Demo: Initial Code Cell Option Support",
-    "section": "",
-    "text": "The out-width and out-height options control physical space the plot will reside in. Let’s revisit our previous example and constrain the output area by specifying out-width: 500px and out-height: 500px.\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: output\n#| fig-width: 5\n#| fig-height: 5\n#| out-width: 500px\n#| out-height: 400px\ntinyplot::tinyplot(\n  ~ Petal.Length | Species,\n  data = iris,\n  type = \"density\",\n  palette = \"dark\", fill = \"by\",\n  grid = TRUE,\n  main = \"Distribution of petal lengths by species\"\n)\n```"
-  },
-  {
-    "objectID": "demos/qwebr-code-cell-options.html#conclusion",
-    "href": "demos/qwebr-code-cell-options.html#conclusion",
-    "title": "Demo: Initial Code Cell Option Support",
-    "section": "",
-    "text": "These examples demonstrate the versatility of {webr-r} cell options in customizing code block behavior and output. By incorporating these options into your documents, you can enhance the interactivity and visual presentation of your R code.\nFeel free to experiment with different combinations of these options to suit your specific needs!"
-  },
-  {
-    "objectID": "demos/qwebr-auto-run.html",
-    "href": "demos/qwebr-auto-run.html",
-    "title": "Demo: Autorun Interactive Code Cells",
-    "section": "",
-    "text": "This demo showcases the functionality of automatically executing code within an interactive area, revealing output before any modifications can be made to the document.\n\n\nThe autorun option works in tandem with the interactive context, enabling a non-interactive execution of code within the editable code area before any changes can be made to the area.\nTo illustrate, let’s imagine a situation where you are prompted to modify the statement “Hello ___!” In the default view of an interactive cell, the results are not initially displayed.\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: interactive\n# Write your name here by replace ___\nname &lt;- \"_____\"\nprint(paste0(\"Hello, \", name, \"!\"))\n```\n\n\n\nBy including #| autorun: true, we enable the display of results when the document first loads. Revisiting the previous example, the editable code area now presents a distinct output, prompting the user to “Fill in the blanks”:\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: interactive\n#| autorun: true\n# Write your name here by replace ___\nname &lt;- \"_____\"\nprint(paste0(\"Hello, \", name, \"!\"))\n```\n\n\n\n\n\n\nOne key use of the non-interactive areas is to generate a targeted outcome and have iterative attempts to reach the desired output.\nFor example, consider the gapminder data set.\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: output\ndata(\"gapminder\", package = \"gapminder\")\nhead(gapminder)\n```\n\n\n\nHow can we use gapminder data to re-create the following ggplot2 graph?\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: output\n#| fig-width: 5\n#| fig-height: 3\n#| out-width: 500px\nggplot(gapminder, aes(lifeExp)) + \n geom_density(aes(fill=continent), alpha=1/4) + theme_bw() \n```\n\n\n\nWe’ve provided a code area for you to explore creating different kinds of graphs and have already run its contents!\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: interactive\n#| autorun: true\n#| fig-width: 5\n#| fig-height: 3\n#| out-width: 500px\nggplot(gapminder, aes(lifeExp)) + \n  theme_bw() \n```"
-  },
-  {
-    "objectID": "demos/qwebr-auto-run.html#autorun-option",
-    "href": "demos/qwebr-auto-run.html#autorun-option",
-    "title": "Demo: Autorun Interactive Code Cells",
-    "section": "",
-    "text": "The autorun option works in tandem with the interactive context, enabling a non-interactive execution of code within the editable code area before any changes can be made to the area.\nTo illustrate, let’s imagine a situation where you are prompted to modify the statement “Hello ___!” In the default view of an interactive cell, the results are not initially displayed.\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: interactive\n# Write your name here by replace ___\nname &lt;- \"_____\"\nprint(paste0(\"Hello, \", name, \"!\"))\n```\n\n\n\nBy including #| autorun: true, we enable the display of results when the document first loads. Revisiting the previous example, the editable code area now presents a distinct output, prompting the user to “Fill in the blanks”:\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: interactive\n#| autorun: true\n# Write your name here by replace ___\nname &lt;- \"_____\"\nprint(paste0(\"Hello, \", name, \"!\"))\n```"
-  },
-  {
-    "objectID": "demos/qwebr-auto-run.html#target-practice",
-    "href": "demos/qwebr-auto-run.html#target-practice",
-    "title": "Demo: Autorun Interactive Code Cells",
-    "section": "",
-    "text": "One key use of the non-interactive areas is to generate a targeted outcome and have iterative attempts to reach the desired output.\nFor example, consider the gapminder data set.\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: output\ndata(\"gapminder\", package = \"gapminder\")\nhead(gapminder)\n```\n\n\n\nHow can we use gapminder data to re-create the following ggplot2 graph?\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: output\n#| fig-width: 5\n#| fig-height: 3\n#| out-width: 500px\nggplot(gapminder, aes(lifeExp)) + \n geom_density(aes(fill=continent), alpha=1/4) + theme_bw() \n```\n\n\n\nWe’ve provided a code area for you to explore creating different kinds of graphs and have already run its contents!\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: interactive\n#| autorun: true\n#| fig-width: 5\n#| fig-height: 3\n#| out-width: 500px\nggplot(gapminder, aes(lifeExp)) + \n  theme_bw() \n```"
-  },
-  {
-    "objectID": "demos/qwebr-custom-repository.html",
-    "href": "demos/qwebr-custom-repository.html",
-    "title": "Demo: Custom R WASM Package Repository",
-    "section": "",
-    "text": "In this example, we add a custom R WASM Package repository that contains demorwasmbinary R WASM package. The package is not available from the main webR repository.\nThe source of the custom repository can be viewed here and the rendered website using {pkgdown} can be viewed here. Another approach would be to use r-universe.dev to automatically build and supply R WASM package binaries.\n\n\nTo automatically have the package installed and loaded like normal, please specify the name of the package in packages and where the custom repository is in repos.\nFor this example, we would specify:\n---\nwebr:\n  packages: ['demorwasmbinary']\n  repos:\n    - https://tutorials.thecoatlessprofessor.com/webr-unified-gh-workflow/\n---\n\n\n\n\n\n\nNote\n\n\n\nThis version will ensure that any webr-r code cells inside of the document are not run prior to the package being present.\n\n\n\n\n\nAlternatively, we can avoid registering a repository and directly install from a custom repository by using webr::install(pkg, repos = \"...\").\nFor example, we can re-create the above statement using:\n```{webr-r}\n# context: setup\n# Install the binary from a custom repository\nwebr::install(\n  \"demorwasmbinary\", \n  repos = \"https://tutorials.thecoatlessprofessor.com/webr-unified-gh-workflow/\"\n)\n\nlibrary(\"demorwasmbinary\")\n```"
-  },
-  {
-    "objectID": "demos/qwebr-custom-repository.html#specify-repos-key",
-    "href": "demos/qwebr-custom-repository.html#specify-repos-key",
-    "title": "Demo: Custom R WASM Package Repository",
-    "section": "",
-    "text": "To automatically have the package installed and loaded like normal, please specify the name of the package in packages and where the custom repository is in repos.\nFor this example, we would specify:\n---\nwebr:\n  packages: ['demorwasmbinary']\n  repos:\n    - https://tutorials.thecoatlessprofessor.com/webr-unified-gh-workflow/\n---\n\n\n\n\n\n\nNote\n\n\n\nThis version will ensure that any webr-r code cells inside of the document are not run prior to the package being present."
-  },
-  {
-    "objectID": "demos/qwebr-custom-repository.html#specify-repos-in-webrinstall",
-    "href": "demos/qwebr-custom-repository.html#specify-repos-in-webrinstall",
-    "title": "Demo: Custom R WASM Package Repository",
-    "section": "",
-    "text": "Alternatively, we can avoid registering a repository and directly install from a custom repository by using webr::install(pkg, repos = \"...\").\nFor example, we can re-create the above statement using:\n```{webr-r}\n# context: setup\n# Install the binary from a custom repository\nwebr::install(\n  \"demorwasmbinary\", \n  repos = \"https://tutorials.thecoatlessprofessor.com/webr-unified-gh-workflow/\"\n)\n\nlibrary(\"demorwasmbinary\")\n```"
-  },
-  {
-    "objectID": "demos/qwebr-feature-demos.html",
-    "href": "demos/qwebr-feature-demos.html",
-    "title": "Feature Demonstrations",
-    "section": "",
-    "text": "Below is a list of different demonstrations of the extensions features. These demos were created to showcase different feature releases.\n\nEditor Options\nSet Global Cell Options\nRead-only Interactive Code Cells\nAutorun Interactive Code Cells\nInitial Code Cell Option Support\nUsing Custom Repositories for R WASM Package binaries\nRevamped Noninteractive Areas\nwebR in RevealJS\nLocking interactive areas when long runtime is present\nSetting Options in Document Header\nwebR in Quarto HTML Documents\n\n\n\n\n\n\n\n\n\n\nImportant\n\n\n\nThis Quarto extension is open source software and is not affiliated with Posit, Quarto, or webR. The extension is at best a community effort to simplify the integration of webR inside of Quarto generated documents.",
+    "text": "Welcome to the Community Examples page for the quarto-webr extension. Here, we showcase diverse and innovative ways that members of our community are using the extension. You’ll find real-world examples of projects, applications, educational materials, and more created by fellow users.\nHave a project using quarto-webr? Contribute by submitting a pull request or creating an issue. Your contributions can inspire and foster collaboration within our community, expanding the possibilities of quarto-webr.\n\nVideos\n\nquarto-webr: Your first webR-powered Quarto Document (RStudio)\nEli E. Holmes’ coverage of webR + Quarto on her EEHolmes-DataScience YouTube channel\n\nDemo of webR quarto extension along with Codespaces on Mar 14, 2023 and her test repository\nWebR + Quarto Demo: Running R right in the browser! on Mar 10, 2023 (Note: This uses an earlier Proof of Concept document. Not the quarto extension!)\n\n\n\n\nTeaching Materials / Workshops\nEnglish\n\nAndrew Heiss’ conversion of R Primers. Spring 2024.\n\nSource repository\n\nAndrew Heiss’’s course Data Visualization with R at Georgia State University. Summer 2024.\n\nSource repository\n\nE.D. Gennatas’s tech demo with progressive reveal tutorials. Spring 2024.\nFaculty of Medicine, University of Oslo’s MF9130E - Introductory Course in Statistics. Spring 2024.\n\nSample Lab and source repo announced on Linkedin\n\nJerid Francom’s course LIN 380/680: Quantitative Text Analysis for Linguistics. Spring 2024.\n\nSample lecture and source repo\n\nKevin Middleton’s guided practice Quantitative Exercises in Genetics. Spring 2024.\n\nCourse repo\n\nJason Hilton’s part of the course RESM3002: Advanced Social Data Science. Spring 2024.\n\nLecture: Introduction to R and course repo.\n\nMartine Jansen’s workshop talk on Creating slides with Quarto by Slides (PDF). Feb 24th, 2024. VVSOR.\n\nSource\n\nBruno Rodrigues’ use of the extension in his notes for Building Reproducible Analytical Pipelines.\n\nSource repository\n\nDavid Brocker’s conversion of his PY 3600: Statistical Methods course materials. Oct 23rd, 2023.\n\nSource repository\n\nMine Çetinkaya-Rundel’s Teaching Data Science Masterclass: Organizing, publishing, and sharing of course materials. Sept 18, 2023 @ posit::conf(2023)\n\nEx 1.1: UN Votes, Page Source\nFull workshop materials at source repository and deployed website example’s source repository\n\nLMU Open Science Center (OSC)’s Quarto Workshop. Summer 2023.\n\nDemo page and source\n\nEthan White’s experimental interactive version of Data Carpentry for Biologists. Mar 13th, 2023.\n\nSpanish\n\nJavier Arántegui’s course Calidad 2023-24 contained short R Tutorials with examples using quarto-webr\n\nLecture: Introduction to R (Spanish), Lecture: Acceptance Sampling, and mastodon tweet.\n\n\nTurkish\n\nAlper Yilmaz’s lecture notes for MBG1032 Biyoistatistik. Spring 2024.\n\nSource\n\n\n\n\nTalks\n\nNicola Rennie’s talk on Teaching statistics interactively with webR. Nov 22th, 2023 @ RSS/RoSE UK Statistics Education Meeting 2023\n\nSlides and Source code\n\nMickaël CANOUIL, Ph.D.’s talk on Quarto: A Not So Gentle Introduction uses the quarto-webr extension as an example extension for Quarto. Oct 19th, 2023.\n\nSource\n\nGeorge Stagg’s talk on Shiny Without a Server: webR & Shinylive brief mention of quarto-webr as a quick onboarding option. Oct 18, 2023 @ Jumping Rivers Shiny in Production 2023 Conference\n\nVideo (38:07)\n\nGeorge Stagg’s talk on the Magic with WebAssembly and webR mentioning quarto-webr as an easy onboarding option. Sep 20, 2023 @ posit::conf(2023)\n\nVideo (19:22)\n\nJames Balamuta’s talk on Dynamic Interactions:Empowering Educators and Researchers with Interactive Quarto Documents Using webR. Sep 19, 2023 @ posit::conf(2023)\n\nVideo (20:35)\n\nGeorge Stagg’s talk on the Introduction to webR mentioning quarto-webr as an easy onboarding option. Sep 18, 2023 @ posit::conf(2023)\nNicola Rennie’s talk on Teaching statistics interactively with webR. Sept 7th, 2023 @ RSS International Conference 2023\n\nSlides and Source code\n\nbob Rudis’ talk on 🕸️ Into the WebR-Verse incorporating a demo of the quarto-webr extension. Jul 13th, 2023 @ New York R Conference 2023\n\nVideo (21:01) and Source code\nboB used a cool trick to embed the demo in his revealjs slides.\n\nMaria Tackett’s talk on Using Quarto for Making and Organizing Teaching Materials during the Teaching (with) Quarto Session. Aug 7, 2023 @ JSM 2023\n\nSlides and Source code\nWebR Demo on Quarto Pub\n\n\n\n\nTextbooks\nEnglish\n\nDaniel Kaplan’s book Lessons in Statistical Thinking\n\nBook source. Spring 2024.\n\nDylan Spicker’s course note book STAT 1793: Course Notes. Spring 2024.\n\nBook source\n\nDmitry Kondrashov’s notes on Quantifying Life. Spring 2024.\n\nBook source\n\nDaniel E. Weeks incorporated webR exercises into various parts of the HuGen2071. Fall 2023.\n\nBook source\n\nDaren Eiri uses interctive code cells in Condition Handling with Logging chapter.\n\nBook Source and Chapter Source\n\n\nJapanese\n\nSocihi Matsuura incorporated quarto-webr as part of R for Accounting Research’s practice problems. Spring 2024.\n\nBook source\n\n\nKorean\n\n이광춘 (Kwangchun Lee)’s book ChatGPT Data Science\n\nBook source\n\n\n\n\nNotebooks\n\nGeorge Stagg’s notebook example showing tidymodels workflow using webR\n\ntidymodels starter article without webR Preprocess your data with recipes\n\n\n\n\nSocial media posts\nEnglish\n\nAlberto Caimo’s post on Twitter (also known as X) showing an example exploring Beta-binomial distributions.\nJohn Hill‘s’ post on BlueSky discussing the potential for using quarto-webr in UK social science quant methods courses.\nJeffrey Perkel post on Mastodon with a quick ggplot2 demo. Dec 14th, 2023\nNien Xiang Tou post on LinkedIn and Mastodon\nLinh Nguyen’s post on LinkedIn and Twitter describing how she used knowledge at posit::conf(2023) to convert existing R notes to use the quarto-webr extension. Sept 22, 2023\nJoe Chelladurai mentioning a similiar integration on mastodon for his newly developed The School of Data. Jul 11th, 2023\nNicola Rennie’s tweet showing live coding with webR. May 5th, 2023\nbob Rudis’ kind praise of the extension. Apr 2nd, 2023\n\nJapanese\n\nst4tditt0 post on Twitter (also known as X) with a quick favorite package deni. Apr 20, 2024.\n\nSpanish\n\nAlejandro Romero’s post on Twitter (also known as X) showing Implementación de los Autómatas Celulares de @stephen_wolfram en R. Jan 23, 2024.\n\nFrench\n\nLino Galiana in Infolettre n°17 for the Service Statistique Publique (SSP) regarding quarto-webr for Quarto. Discussed on LinkedIn.\n\nSource\n\n\n\n\nBlog posts\nEnglish\n\nPawel Rucki’s post on the Pharmaverse blog TLG Catalog 🤝 WebR.\n\nExample page: ADAT01 and Source repository.\n\nRodolfo Lourenzutti’s tutorial post on A/B Testing. Apr 3rd, 2024.\n\nSource\n\nClaudiu Papasteri’s post on Hugo blogdown posts with in-browser interactive code chunks using webR and Quarto?. Feb 5th, 2024.\n\nSource\n\nCara Thompson’s post on A quick experiment with WebR: how much can I do in under an hour?. Feb 2nd, 2024.\nMatt Dray’s post on Pseudo-apps in the browser with WebR and Quarto?. Jan 20th, 2024.\n\nSource\n\nJames Goldie’s post on Your new R package? Write a WebR blog post for it. Jan 19th, 2024.\n\nSource\n\nIsabella Velásquez’s post on Six not-so-basic base R functions. Jan 16th, 2024.\n\nSource\n\nWolfgang Huber’s post on Horseshoes in multi-dimensional scaling. Jan 6th, 2024.\n\nSource\n\nAlex Hayes’s post on the accumulation of small risks. Dec 23rd, 2023.\n\nSource\n\nThomas Sandmann’s post on Embedding R into Quarto documents with quarto-webr. Nov 18th, 2023.\n\nExample document: Intersecting Differential expression results.\nSource\n\nPedro Aphalo’s website called Using R for Photobiology. Nov 11th, 2023.\n\nDemo: Linear Models Introduction and website source\n\nChi Zhang’s post Use WebR in your existing quarto website. Oct 1st, 2023.\nJavier Orraca-Deatcu’s post titled webR via Quarto Extensions. Aug 23rd, 2023.\nGeorge Stagg’s mention of the extension in his webR 0.2.0 announcement. Aug 8th, 2023.\nEthan White’s use to create a portal for Tidy Tuesday. May 2nd, 2023\nMatt Dray’s post on Playgrounds with WebR and Quarto. Mar 16th, 2023\n\nA Parsing Playground for R Code on Netlify and the repository powering it.\nSource\n\nEthan White’s post on Playgrounds with WebR and Quarto. Mar 13th, 2023.\n\nChinese\n\nShixiang Wang’s post on Combining quarto publishing system and webr technology.\n\nSource\n\n\n\n\nPress\n\nBriefly mentioned in the Nature Technology Feature No installation required: how WebAssembly is changing scientific computing by Jeffrey M. Perkel (Technology editor, Springer Nature).\nR Weekly podcast included a reference to the Proof of Concept document/extension during episode 115, which was dedicated to the webR 0.1.0 announcement.\n\nR weekly 115 (2023-W11)\n\n\n\n\n\n\n\n\n\n\n\n\nImportant\n\n\n\nThis Quarto extension is open source software and is not affiliated with Posit, Quarto, or webR. The extension is at best a community effort to simplify the integration of webR inside of Quarto generated documents.",
     "crumbs": [
       "Demos",
-      "Feature Demos"
+      "Community Examples"
     ]
-  },
-  {
-    "objectID": "demos/qwebr-long-running-execution-interactive-locking.html",
-    "href": "demos/qwebr-long-running-execution-interactive-locking.html",
-    "title": "Demo: Locking interactive code",
-    "section": "",
-    "text": "Important\n\n\n\nWe’ve slowed down each cell’s execution time by 5 seconds by adding Sys.sleep() to emphasize code cell locking.\n\n\n\nSay Hi\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\nCalculate\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\nHelp!\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n\n\n\n\n\n\n\n\nImportant\n\n\n\nThis Quarto extension is open source software and is not affiliated with Posit, Quarto, or webR. The extension is at best a community effort to simplify the integration of webR inside of Quarto generated documents."
-  },
-  {
-    "objectID": "demos/qwebr-read-only.html",
-    "href": "demos/qwebr-read-only.html",
-    "title": "Demo: Read-Only Code Cells",
-    "section": "",
-    "text": "This demo shows how a code cell can be placed into a read-only mode.\n\n\nThe read-only option modifies the interactive context such that changes to the cell’s code is not possible.\nFor example, try modifying the value associated with age in the following cell.\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: interactive\n#| read-only: true\n# Try modifying age\nage &lt;- 42\ncat(\"Your age is: \", age, fill = TRUE)\n```\n\n\n\n\n\n\nWe can pair read-only with autorun to create a constrained example allowing us to focus on a single piece of the code.\nFor example, let’s say we want to understand what happens when we increase the number of observations randomly sampled from a normal distribution. We could define two interactive cells:\n\none cell exposing changes to the number of samples, e.g. n; and,\na second cell containing graphing code that is restricted from being modified.\n\n\n{quarto-webr} OutputCell Code\n\n\nTry different values for n by modifying the assignment statement.\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\nThen, press “Run” to recreate the graph and see how the distribution changed:\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: interactive\n#| autorun: true\n# Experiment with different sample sizes by\n# changing the n value and re-running the code\n# cell.\nn &lt;- 100\n```\n```{webr-r}\n#| context: interactive\n#| autorun: true\n#| read-only: true\nsamples = rnorm(n)\nhist(samples,\n  main = \"Randomly Sampled Normal Distribution\",\n  sub = paste(\"Based on\", n, \"samples\"),\n  xlab = \"Sample Value\"\n)\n```"
-  },
-  {
-    "objectID": "demos/qwebr-read-only.html#read-only-option",
-    "href": "demos/qwebr-read-only.html#read-only-option",
-    "title": "Demo: Read-Only Code Cells",
-    "section": "",
-    "text": "The read-only option modifies the interactive context such that changes to the cell’s code is not possible.\nFor example, try modifying the value associated with age in the following cell.\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: interactive\n#| read-only: true\n# Try modifying age\nage &lt;- 42\ncat(\"Your age is: \", age, fill = TRUE)\n```"
-  },
-  {
-    "objectID": "demos/qwebr-read-only.html#constraining-modifications",
-    "href": "demos/qwebr-read-only.html#constraining-modifications",
-    "title": "Demo: Read-Only Code Cells",
-    "section": "",
-    "text": "We can pair read-only with autorun to create a constrained example allowing us to focus on a single piece of the code.\nFor example, let’s say we want to understand what happens when we increase the number of observations randomly sampled from a normal distribution. We could define two interactive cells:\n\none cell exposing changes to the number of samples, e.g. n; and,\na second cell containing graphing code that is restricted from being modified.\n\n\n{quarto-webr} OutputCell Code\n\n\nTry different values for n by modifying the assignment statement.\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\nThen, press “Run” to recreate the graph and see how the distribution changed:\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: interactive\n#| autorun: true\n# Experiment with different sample sizes by\n# changing the n value and re-running the code\n# cell.\nn &lt;- 100\n```\n```{webr-r}\n#| context: interactive\n#| autorun: true\n#| read-only: true\nsamples = rnorm(n)\nhist(samples,\n  main = \"Randomly Sampled Normal Distribution\",\n  sub = paste(\"Based on\", n, \"samples\"),\n  xlab = \"Sample Value\"\n)\n```"
-  },
-  {
-    "objectID": "index.html",
-    "href": "index.html",
-    "title": "Greetings from quarto-webr Wonderland!",
-    "section": "",
-    "text": "Welcome to the documentation portal for the community quarto-webr extension – your key to unlocking the endless possibilities of webR within various Quarto formats, including HTML, RevealJS, Websites, Blogs, and Books.\nReady for an exciting journey into the world of webR’s interactive code cells? Click the “Run” button below to experience it firsthand:\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\nAt its core, the community quarto-webr extension is designed to empower you to run R code directly in your web browser using familiar reporting tools, all without the need for an external R server. Moreover, the extension abstracts away the need to know HTML or JavaScript to use webR. However, it’s worth noting that you can also choose to unlock the full potential of webR and create more complex applications independently by directly using webR’s JavaScript API, granting you unparalleled freedom to harness the power of R in innovative ways.\nWith this in mind, let’s dive in and kickstart your journey with interactive code cells by creating our very first webR-powered Quarto document or exploring some examples!\n\n\n\n\n\n\n\n\n\nImportant\n\n\n\nThis Quarto extension is open source software and is not affiliated with Posit, Quarto, or webR. The extension is at best a community effort to simplify the integration of webR inside of Quarto generated documents."
   },
   {
     "objectID": "qwebr-code-cell-demos.html",
@@ -1362,6 +1067,28 @@
     ]
   },
   {
+    "objectID": "qwebr-code-cell-demos.html#seeing-your-variables",
+    "href": "qwebr-code-cell-demos.html#seeing-your-variables",
+    "title": "Exploring Interactive Code Cells",
+    "section": "Seeing Your Variables",
+    "text": "Seeing Your Variables\n“View variables” in the right margin opens a window that lists everything the cells have defined so far, with its type and a short value. Data frames and matrices show their size, functions how to call them, and models the call that made them. Click a data frame or matrix to look through its rows. The list follows along while cells run, and briefly marks what changed.",
+    "crumbs": [
+      "Getting Started",
+      "Exploring Interactive Code Cells"
+    ]
+  },
+  {
+    "objectID": "qwebr-code-cell-demos.html#environments",
+    "href": "qwebr-code-cell-demos.html#environments",
+    "title": "Exploring Interactive Code Cells",
+    "section": "Environments",
+    "text": "Environments\nAll cells share their variables unless you say otherwise. Give cells an envir to keep what they define to themselves, for example so that two examples can both use a variable called total. Cells that name the same environment share it.\nThis cell has no envir, so every other cell can use prices.\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\nThis one can read prices, but its total is its own.\n```{webr-r}\n#| envir: discount\ntotal &lt;- sum(prices) * 0.9\ntotal\n```\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\nBack outside, total is what it was.\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\nThe name shows above the code. Click it to list the variables of that environment inside the cell, followed by the shared ones that its code can use as well. The list stays open while you run cells and marks what each run changed. “View variables” lists the variables of the whole page, each environment under its name.\nWith inherit: false, a cell can’t read the shared variables. This one only knows what it creates itself and the packages that are loaded, so prices is missing.\n```{webr-r}\n#| inherit: false\nprices\n```\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\nWithout an envir, the environment is named after the cell’s label.",
+    "crumbs": [
+      "Getting Started",
+      "Exploring Interactive Code Cells"
+    ]
+  },
+  {
     "objectID": "qwebr-code-cell-demos.html#looking-back-at-your-runs",
     "href": "qwebr-code-cell-demos.html#looking-back-at-your-runs",
     "title": "Exploring Interactive Code Cells",
@@ -1384,47 +1111,408 @@
     ]
   },
   {
-    "objectID": "qwebr-community-examples.html",
-    "href": "qwebr-community-examples.html",
-    "title": "Community Examples",
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Greetings from quarto-webr Wonderland!",
     "section": "",
-    "text": "Welcome to the Community Examples page for the quarto-webr extension. Here, we showcase diverse and innovative ways that members of our community are using the extension. You’ll find real-world examples of projects, applications, educational materials, and more created by fellow users.\nHave a project using quarto-webr? Contribute by submitting a pull request or creating an issue. Your contributions can inspire and foster collaboration within our community, expanding the possibilities of quarto-webr.\n\nVideos\n\nquarto-webr: Your first webR-powered Quarto Document (RStudio)\nEli E. Holmes’ coverage of webR + Quarto on her EEHolmes-DataScience YouTube channel\n\nDemo of webR quarto extension along with Codespaces on Mar 14, 2023 and her test repository\nWebR + Quarto Demo: Running R right in the browser! on Mar 10, 2023 (Note: This uses an earlier Proof of Concept document. Not the quarto extension!)\n\n\n\n\nTeaching Materials / Workshops\nEnglish\n\nAndrew Heiss’ conversion of R Primers. Spring 2024.\n\nSource repository\n\nAndrew Heiss’’s course Data Visualization with R at Georgia State University. Summer 2024.\n\nSource repository\n\nE.D. Gennatas’s tech demo with progressive reveal tutorials. Spring 2024.\nFaculty of Medicine, University of Oslo’s MF9130E - Introductory Course in Statistics. Spring 2024.\n\nSample Lab and source repo announced on Linkedin\n\nJerid Francom’s course LIN 380/680: Quantitative Text Analysis for Linguistics. Spring 2024.\n\nSample lecture and source repo\n\nKevin Middleton’s guided practice Quantitative Exercises in Genetics. Spring 2024.\n\nCourse repo\n\nJason Hilton’s part of the course RESM3002: Advanced Social Data Science. Spring 2024.\n\nLecture: Introduction to R and course repo.\n\nMartine Jansen’s workshop talk on Creating slides with Quarto by Slides (PDF). Feb 24th, 2024. VVSOR.\n\nSource\n\nBruno Rodrigues’ use of the extension in his notes for Building Reproducible Analytical Pipelines.\n\nSource repository\n\nDavid Brocker’s conversion of his PY 3600: Statistical Methods course materials. Oct 23rd, 2023.\n\nSource repository\n\nMine Çetinkaya-Rundel’s Teaching Data Science Masterclass: Organizing, publishing, and sharing of course materials. Sept 18, 2023 @ posit::conf(2023)\n\nEx 1.1: UN Votes, Page Source\nFull workshop materials at source repository and deployed website example’s source repository\n\nLMU Open Science Center (OSC)’s Quarto Workshop. Summer 2023.\n\nDemo page and source\n\nEthan White’s experimental interactive version of Data Carpentry for Biologists. Mar 13th, 2023.\n\nSpanish\n\nJavier Arántegui’s course Calidad 2023-24 contained short R Tutorials with examples using quarto-webr\n\nLecture: Introduction to R (Spanish), Lecture: Acceptance Sampling, and mastodon tweet.\n\n\nTurkish\n\nAlper Yilmaz’s lecture notes for MBG1032 Biyoistatistik. Spring 2024.\n\nSource\n\n\n\n\nTalks\n\nNicola Rennie’s talk on Teaching statistics interactively with webR. Nov 22th, 2023 @ RSS/RoSE UK Statistics Education Meeting 2023\n\nSlides and Source code\n\nMickaël CANOUIL, Ph.D.’s talk on Quarto: A Not So Gentle Introduction uses the quarto-webr extension as an example extension for Quarto. Oct 19th, 2023.\n\nSource\n\nGeorge Stagg’s talk on Shiny Without a Server: webR & Shinylive brief mention of quarto-webr as a quick onboarding option. Oct 18, 2023 @ Jumping Rivers Shiny in Production 2023 Conference\n\nVideo (38:07)\n\nGeorge Stagg’s talk on the Magic with WebAssembly and webR mentioning quarto-webr as an easy onboarding option. Sep 20, 2023 @ posit::conf(2023)\n\nVideo (19:22)\n\nJames Balamuta’s talk on Dynamic Interactions:Empowering Educators and Researchers with Interactive Quarto Documents Using webR. Sep 19, 2023 @ posit::conf(2023)\n\nVideo (20:35)\n\nGeorge Stagg’s talk on the Introduction to webR mentioning quarto-webr as an easy onboarding option. Sep 18, 2023 @ posit::conf(2023)\nNicola Rennie’s talk on Teaching statistics interactively with webR. Sept 7th, 2023 @ RSS International Conference 2023\n\nSlides and Source code\n\nbob Rudis’ talk on 🕸️ Into the WebR-Verse incorporating a demo of the quarto-webr extension. Jul 13th, 2023 @ New York R Conference 2023\n\nVideo (21:01) and Source code\nboB used a cool trick to embed the demo in his revealjs slides.\n\nMaria Tackett’s talk on Using Quarto for Making and Organizing Teaching Materials during the Teaching (with) Quarto Session. Aug 7, 2023 @ JSM 2023\n\nSlides and Source code\nWebR Demo on Quarto Pub\n\n\n\n\nTextbooks\nEnglish\n\nDaniel Kaplan’s book Lessons in Statistical Thinking\n\nBook source. Spring 2024.\n\nDylan Spicker’s course note book STAT 1793: Course Notes. Spring 2024.\n\nBook source\n\nDmitry Kondrashov’s notes on Quantifying Life. Spring 2024.\n\nBook source\n\nDaniel E. Weeks incorporated webR exercises into various parts of the HuGen2071. Fall 2023.\n\nBook source\n\nDaren Eiri uses interctive code cells in Condition Handling with Logging chapter.\n\nBook Source and Chapter Source\n\n\nJapanese\n\nSocihi Matsuura incorporated quarto-webr as part of R for Accounting Research’s practice problems. Spring 2024.\n\nBook source\n\n\nKorean\n\n이광춘 (Kwangchun Lee)’s book ChatGPT Data Science\n\nBook source\n\n\n\n\nNotebooks\n\nGeorge Stagg’s notebook example showing tidymodels workflow using webR\n\ntidymodels starter article without webR Preprocess your data with recipes\n\n\n\n\nSocial media posts\nEnglish\n\nAlberto Caimo’s post on Twitter (also known as X) showing an example exploring Beta-binomial distributions.\nJohn Hill‘s’ post on BlueSky discussing the potential for using quarto-webr in UK social science quant methods courses.\nJeffrey Perkel post on Mastodon with a quick ggplot2 demo. Dec 14th, 2023\nNien Xiang Tou post on LinkedIn and Mastodon\nLinh Nguyen’s post on LinkedIn and Twitter describing how she used knowledge at posit::conf(2023) to convert existing R notes to use the quarto-webr extension. Sept 22, 2023\nJoe Chelladurai mentioning a similiar integration on mastodon for his newly developed The School of Data. Jul 11th, 2023\nNicola Rennie’s tweet showing live coding with webR. May 5th, 2023\nbob Rudis’ kind praise of the extension. Apr 2nd, 2023\n\nJapanese\n\nst4tditt0 post on Twitter (also known as X) with a quick favorite package deni. Apr 20, 2024.\n\nSpanish\n\nAlejandro Romero’s post on Twitter (also known as X) showing Implementación de los Autómatas Celulares de @stephen_wolfram en R. Jan 23, 2024.\n\nFrench\n\nLino Galiana in Infolettre n°17 for the Service Statistique Publique (SSP) regarding quarto-webr for Quarto. Discussed on LinkedIn.\n\nSource\n\n\n\n\nBlog posts\nEnglish\n\nPawel Rucki’s post on the Pharmaverse blog TLG Catalog 🤝 WebR.\n\nExample page: ADAT01 and Source repository.\n\nRodolfo Lourenzutti’s tutorial post on A/B Testing. Apr 3rd, 2024.\n\nSource\n\nClaudiu Papasteri’s post on Hugo blogdown posts with in-browser interactive code chunks using webR and Quarto?. Feb 5th, 2024.\n\nSource\n\nCara Thompson’s post on A quick experiment with WebR: how much can I do in under an hour?. Feb 2nd, 2024.\nMatt Dray’s post on Pseudo-apps in the browser with WebR and Quarto?. Jan 20th, 2024.\n\nSource\n\nJames Goldie’s post on Your new R package? Write a WebR blog post for it. Jan 19th, 2024.\n\nSource\n\nIsabella Velásquez’s post on Six not-so-basic base R functions. Jan 16th, 2024.\n\nSource\n\nWolfgang Huber’s post on Horseshoes in multi-dimensional scaling. Jan 6th, 2024.\n\nSource\n\nAlex Hayes’s post on the accumulation of small risks. Dec 23rd, 2023.\n\nSource\n\nThomas Sandmann’s post on Embedding R into Quarto documents with quarto-webr. Nov 18th, 2023.\n\nExample document: Intersecting Differential expression results.\nSource\n\nPedro Aphalo’s website called Using R for Photobiology. Nov 11th, 2023.\n\nDemo: Linear Models Introduction and website source\n\nChi Zhang’s post Use WebR in your existing quarto website. Oct 1st, 2023.\nJavier Orraca-Deatcu’s post titled webR via Quarto Extensions. Aug 23rd, 2023.\nGeorge Stagg’s mention of the extension in his webR 0.2.0 announcement. Aug 8th, 2023.\nEthan White’s use to create a portal for Tidy Tuesday. May 2nd, 2023\nMatt Dray’s post on Playgrounds with WebR and Quarto. Mar 16th, 2023\n\nA Parsing Playground for R Code on Netlify and the repository powering it.\nSource\n\nEthan White’s post on Playgrounds with WebR and Quarto. Mar 13th, 2023.\n\nChinese\n\nShixiang Wang’s post on Combining quarto publishing system and webr technology.\n\nSource\n\n\n\n\nPress\n\nBriefly mentioned in the Nature Technology Feature No installation required: how WebAssembly is changing scientific computing by Jeffrey M. Perkel (Technology editor, Springer Nature).\nR Weekly podcast included a reference to the Proof of Concept document/extension during episode 115, which was dedicated to the webR 0.1.0 announcement.\n\nR weekly 115 (2023-W11)\n\n\n\n\n\n\n\n\n\n\n\n\nImportant\n\n\n\nThis Quarto extension is open source software and is not affiliated with Posit, Quarto, or webR. The extension is at best a community effort to simplify the integration of webR inside of Quarto generated documents.",
+    "text": "Welcome to the documentation portal for the community quarto-webr extension – your key to unlocking the endless possibilities of webR within various Quarto formats, including HTML, RevealJS, Websites, Blogs, and Books.\nReady for an exciting journey into the world of webR’s interactive code cells? Click the “Run” button below to experience it firsthand:\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\nAt its core, the community quarto-webr extension is designed to empower you to run R code directly in your web browser using familiar reporting tools, all without the need for an external R server. Moreover, the extension abstracts away the need to know HTML or JavaScript to use webR. However, it’s worth noting that you can also choose to unlock the full potential of webR and create more complex applications independently by directly using webR’s JavaScript API, granting you unparalleled freedom to harness the power of R in innovative ways.\nWith this in mind, let’s dive in and kickstart your journey with interactive code cells by creating our very first webR-powered Quarto document or exploring some examples!\n\n\n\n\n\n\n\n\n\nImportant\n\n\n\nThis Quarto extension is open source software and is not affiliated with Posit, Quarto, or webR. The extension is at best a community effort to simplify the integration of webR inside of Quarto generated documents."
+  },
+  {
+    "objectID": "demos/qwebr-read-only.html",
+    "href": "demos/qwebr-read-only.html",
+    "title": "Demo: Read-Only Code Cells",
+    "section": "",
+    "text": "This demo shows how a code cell can be placed into a read-only mode.\n\n\nThe read-only option modifies the interactive context such that changes to the cell’s code is not possible.\nFor example, try modifying the value associated with age in the following cell.\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: interactive\n#| read-only: true\n# Try modifying age\nage &lt;- 42\ncat(\"Your age is: \", age, fill = TRUE)\n```\n\n\n\n\n\n\nWe can pair read-only with autorun to create a constrained example allowing us to focus on a single piece of the code.\nFor example, let’s say we want to understand what happens when we increase the number of observations randomly sampled from a normal distribution. We could define two interactive cells:\n\none cell exposing changes to the number of samples, e.g. n; and,\na second cell containing graphing code that is restricted from being modified.\n\n\n{quarto-webr} OutputCell Code\n\n\nTry different values for n by modifying the assignment statement.\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\nThen, press “Run” to recreate the graph and see how the distribution changed:\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: interactive\n#| autorun: true\n# Experiment with different sample sizes by\n# changing the n value and re-running the code\n# cell.\nn &lt;- 100\n```\n```{webr-r}\n#| context: interactive\n#| autorun: true\n#| read-only: true\nsamples = rnorm(n)\nhist(samples,\n  main = \"Randomly Sampled Normal Distribution\",\n  sub = paste(\"Based on\", n, \"samples\"),\n  xlab = \"Sample Value\"\n)\n```"
+  },
+  {
+    "objectID": "demos/qwebr-read-only.html#read-only-option",
+    "href": "demos/qwebr-read-only.html#read-only-option",
+    "title": "Demo: Read-Only Code Cells",
+    "section": "",
+    "text": "The read-only option modifies the interactive context such that changes to the cell’s code is not possible.\nFor example, try modifying the value associated with age in the following cell.\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: interactive\n#| read-only: true\n# Try modifying age\nage &lt;- 42\ncat(\"Your age is: \", age, fill = TRUE)\n```"
+  },
+  {
+    "objectID": "demos/qwebr-read-only.html#constraining-modifications",
+    "href": "demos/qwebr-read-only.html#constraining-modifications",
+    "title": "Demo: Read-Only Code Cells",
+    "section": "",
+    "text": "We can pair read-only with autorun to create a constrained example allowing us to focus on a single piece of the code.\nFor example, let’s say we want to understand what happens when we increase the number of observations randomly sampled from a normal distribution. We could define two interactive cells:\n\none cell exposing changes to the number of samples, e.g. n; and,\na second cell containing graphing code that is restricted from being modified.\n\n\n{quarto-webr} OutputCell Code\n\n\nTry different values for n by modifying the assignment statement.\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\nThen, press “Run” to recreate the graph and see how the distribution changed:\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: interactive\n#| autorun: true\n# Experiment with different sample sizes by\n# changing the n value and re-running the code\n# cell.\nn &lt;- 100\n```\n```{webr-r}\n#| context: interactive\n#| autorun: true\n#| read-only: true\nsamples = rnorm(n)\nhist(samples,\n  main = \"Randomly Sampled Normal Distribution\",\n  sub = paste(\"Based on\", n, \"samples\"),\n  xlab = \"Sample Value\"\n)\n```"
+  },
+  {
+    "objectID": "demos/qwebr-long-running-execution-interactive-locking.html",
+    "href": "demos/qwebr-long-running-execution-interactive-locking.html",
+    "title": "Demo: Locking interactive code",
+    "section": "",
+    "text": "Important\n\n\n\nWe’ve slowed down each cell’s execution time by 5 seconds by adding Sys.sleep() to emphasize code cell locking.\n\n\n\nSay Hi\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\nCalculate\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\nHelp!\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n\n\n\n\n\n\n\n\nImportant\n\n\n\nThis Quarto extension is open source software and is not affiliated with Posit, Quarto, or webR. The extension is at best a community effort to simplify the integration of webR inside of Quarto generated documents."
+  },
+  {
+    "objectID": "demos/qwebr-feature-demos.html",
+    "href": "demos/qwebr-feature-demos.html",
+    "title": "Feature Demonstrations",
+    "section": "",
+    "text": "Below is a list of different demonstrations of the extensions features. These demos were created to showcase different feature releases.\n\nEditor Options\nSet Global Cell Options\nRead-only Interactive Code Cells\nAutorun Interactive Code Cells\nInitial Code Cell Option Support\nUsing Custom Repositories for R WASM Package binaries\nRevamped Noninteractive Areas\nwebR in RevealJS\nLocking interactive areas when long runtime is present\nSetting Options in Document Header\nwebR in Quarto HTML Documents\n\n\n\n\n\n\n\n\n\n\nImportant\n\n\n\nThis Quarto extension is open source software and is not affiliated with Posit, Quarto, or webR. The extension is at best a community effort to simplify the integration of webR inside of Quarto generated documents.",
     "crumbs": [
       "Demos",
-      "Community Examples"
+      "Feature Demos"
     ]
   },
   {
-    "objectID": "qwebr-developer-resources.html",
-    "href": "qwebr-developer-resources.html",
-    "title": "Developer Resources",
+    "objectID": "demos/qwebr-custom-repository.html",
+    "href": "demos/qwebr-custom-repository.html",
+    "title": "Demo: Custom R WASM Package Repository",
     "section": "",
-    "text": "Want to contribute to the quarto-webr extension or customize it? This resource page guides you with essential tools and references.",
+    "text": "In this example, we add a custom R WASM Package repository that contains demorwasmbinary R WASM package. The package is not available from the main webR repository.\nThe source of the custom repository can be viewed here and the rendered website using {pkgdown} can be viewed here. Another approach would be to use r-universe.dev to automatically build and supply R WASM package binaries.\n\n\nTo automatically have the package installed and loaded like normal, please specify the name of the package in packages and where the custom repository is in repos.\nFor this example, we would specify:\n---\nwebr:\n  packages: ['demorwasmbinary']\n  repos:\n    - https://tutorials.thecoatlessprofessor.com/webr-unified-gh-workflow/\n---\n\n\n\n\n\n\nNote\n\n\n\nThis version will ensure that any webr-r code cells inside of the document are not run prior to the package being present.\n\n\n\n\n\nAlternatively, we can avoid registering a repository and directly install from a custom repository by using webr::install(pkg, repos = \"...\").\nFor example, we can re-create the above statement using:\n```{webr-r}\n# context: setup\n# Install the binary from a custom repository\nwebr::install(\n  \"demorwasmbinary\", \n  repos = \"https://tutorials.thecoatlessprofessor.com/webr-unified-gh-workflow/\"\n)\n\nlibrary(\"demorwasmbinary\")\n```"
+  },
+  {
+    "objectID": "demos/qwebr-custom-repository.html#specify-repos-key",
+    "href": "demos/qwebr-custom-repository.html#specify-repos-key",
+    "title": "Demo: Custom R WASM Package Repository",
+    "section": "",
+    "text": "To automatically have the package installed and loaded like normal, please specify the name of the package in packages and where the custom repository is in repos.\nFor this example, we would specify:\n---\nwebr:\n  packages: ['demorwasmbinary']\n  repos:\n    - https://tutorials.thecoatlessprofessor.com/webr-unified-gh-workflow/\n---\n\n\n\n\n\n\nNote\n\n\n\nThis version will ensure that any webr-r code cells inside of the document are not run prior to the package being present."
+  },
+  {
+    "objectID": "demos/qwebr-custom-repository.html#specify-repos-in-webrinstall",
+    "href": "demos/qwebr-custom-repository.html#specify-repos-in-webrinstall",
+    "title": "Demo: Custom R WASM Package Repository",
+    "section": "",
+    "text": "Alternatively, we can avoid registering a repository and directly install from a custom repository by using webr::install(pkg, repos = \"...\").\nFor example, we can re-create the above statement using:\n```{webr-r}\n# context: setup\n# Install the binary from a custom repository\nwebr::install(\n  \"demorwasmbinary\", \n  repos = \"https://tutorials.thecoatlessprofessor.com/webr-unified-gh-workflow/\"\n)\n\nlibrary(\"demorwasmbinary\")\n```"
+  },
+  {
+    "objectID": "demos/qwebr-auto-run.html",
+    "href": "demos/qwebr-auto-run.html",
+    "title": "Demo: Autorun Interactive Code Cells",
+    "section": "",
+    "text": "This demo showcases the functionality of automatically executing code within an interactive area, revealing output before any modifications can be made to the document.\n\n\nThe autorun option works in tandem with the interactive context, enabling a non-interactive execution of code within the editable code area before any changes can be made to the area.\nTo illustrate, let’s imagine a situation where you are prompted to modify the statement “Hello ___!” In the default view of an interactive cell, the results are not initially displayed.\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: interactive\n# Write your name here by replace ___\nname &lt;- \"_____\"\nprint(paste0(\"Hello, \", name, \"!\"))\n```\n\n\n\nBy including #| autorun: true, we enable the display of results when the document first loads. Revisiting the previous example, the editable code area now presents a distinct output, prompting the user to “Fill in the blanks”:\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: interactive\n#| autorun: true\n# Write your name here by replace ___\nname &lt;- \"_____\"\nprint(paste0(\"Hello, \", name, \"!\"))\n```\n\n\n\n\n\n\nOne key use of the non-interactive areas is to generate a targeted outcome and have iterative attempts to reach the desired output.\nFor example, consider the gapminder data set.\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: output\ndata(\"gapminder\", package = \"gapminder\")\nhead(gapminder)\n```\n\n\n\nHow can we use gapminder data to re-create the following ggplot2 graph?\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: output\n#| fig-width: 5\n#| fig-height: 3\n#| out-width: 500px\nggplot(gapminder, aes(lifeExp)) + \n geom_density(aes(fill=continent), alpha=1/4) + theme_bw() \n```\n\n\n\nWe’ve provided a code area for you to explore creating different kinds of graphs and have already run its contents!\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: interactive\n#| autorun: true\n#| fig-width: 5\n#| fig-height: 3\n#| out-width: 500px\nggplot(gapminder, aes(lifeExp)) + \n  theme_bw() \n```"
+  },
+  {
+    "objectID": "demos/qwebr-auto-run.html#autorun-option",
+    "href": "demos/qwebr-auto-run.html#autorun-option",
+    "title": "Demo: Autorun Interactive Code Cells",
+    "section": "",
+    "text": "The autorun option works in tandem with the interactive context, enabling a non-interactive execution of code within the editable code area before any changes can be made to the area.\nTo illustrate, let’s imagine a situation where you are prompted to modify the statement “Hello ___!” In the default view of an interactive cell, the results are not initially displayed.\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: interactive\n# Write your name here by replace ___\nname &lt;- \"_____\"\nprint(paste0(\"Hello, \", name, \"!\"))\n```\n\n\n\nBy including #| autorun: true, we enable the display of results when the document first loads. Revisiting the previous example, the editable code area now presents a distinct output, prompting the user to “Fill in the blanks”:\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: interactive\n#| autorun: true\n# Write your name here by replace ___\nname &lt;- \"_____\"\nprint(paste0(\"Hello, \", name, \"!\"))\n```"
+  },
+  {
+    "objectID": "demos/qwebr-auto-run.html#target-practice",
+    "href": "demos/qwebr-auto-run.html#target-practice",
+    "title": "Demo: Autorun Interactive Code Cells",
+    "section": "",
+    "text": "One key use of the non-interactive areas is to generate a targeted outcome and have iterative attempts to reach the desired output.\nFor example, consider the gapminder data set.\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: output\ndata(\"gapminder\", package = \"gapminder\")\nhead(gapminder)\n```\n\n\n\nHow can we use gapminder data to re-create the following ggplot2 graph?\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: output\n#| fig-width: 5\n#| fig-height: 3\n#| out-width: 500px\nggplot(gapminder, aes(lifeExp)) + \n geom_density(aes(fill=continent), alpha=1/4) + theme_bw() \n```\n\n\n\nWe’ve provided a code area for you to explore creating different kinds of graphs and have already run its contents!\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: interactive\n#| autorun: true\n#| fig-width: 5\n#| fig-height: 3\n#| out-width: 500px\nggplot(gapminder, aes(lifeExp)) + \n  theme_bw() \n```"
+  },
+  {
+    "objectID": "demos/qwebr-code-cell-options.html",
+    "href": "demos/qwebr-code-cell-options.html",
+    "title": "Demo: Initial Code Cell Option Support",
+    "section": "",
+    "text": "In this document, we will explore and demonstrate the various cell options available in {webr-r} code blocks. These options allow you to customize the behavior and appearance of your code outputs. These options can only be set during the authoring stage of the document.\n\n\nThe context option specifies how the cell should operate on the page. Let’s use it to create an interactive code editor:\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: interactive\n\n# Write your name here by replace ___\nname &lt;- \"_____\"\nprint(paste0(\"Hello, \", name, \"!\"))\n```\n\n\n\nIn this code block, the context: interactive option is applied, allowing users to interactively input their name.\nNext, let’s use the context: setup option to create a data set that can be used by later cells.\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: setup\n \n# Generating a simple table\ndata &lt;- data.frame(\n  Name = c(\"Alice\", \"Bob\", \"Charlie\"),\n  Age = c(25, 30, 22)\n)\n```\n\n\n\n\n\n\n\n\n\nNote\n\n\n\nOnce a context:setup is done running, the visual indicator will be removed from the document.\n\n\nIn a later block, we’ll see a context: output that will only display the results.\n\n\n\nThe results option controls how text results are displayed. Let’s use it to display raw text output:\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: interactive\n#| results: asis\nknitr::kable(data, \"html\")\n```\n\n\n\nIn the above code block, the results: asis option is used to display the raw text output of the data dataframe.\nIf we use results: markup, then we’ll end up seeing the HTML output:\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: interactive\n#| results: markup\n\nknitr::kable(data, \"html\")\n```\n\n\n\n\n\n\nThe fig-width and fig-height options control the width and height of the plot generated in the code block. Let’s use it to create a plot with a specific width:\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: output\n#| fig-width: 6\n#| fig-height: 6\n\n# Generating a bar plot with a specific width\ntinyplot::tinyplot(\n  ~ Petal.Length | Species,\n  data = iris,\n  type = \"density\",\n  palette = \"dark\", fill = \"by\",\n  grid = TRUE,\n  main = \"Distribution of petal lengths by species\"\n)\n```\n\n\n\nHere, the fig-width: 6 and fig-height: 6 option is utilized to set the width of the bar plot.\nIn comparison, we have the default option of 7:\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: output\n\ntinyplot::tinyplot(\n  ~ Petal.Length | Species,\n  data = iris,\n  type = \"density\",\n  palette = \"dark\", fill = \"by\",\n  grid = TRUE,\n  main = \"Distribution of petal lengths by species\"\n)\n```\n\n\n\n\n\n\nThe out-width and out-height options control physical space the plot will reside in. Let’s revisit our previous example and constrain the output area by specifying out-width: 500px and out-height: 500px.\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: output\n#| fig-width: 5\n#| fig-height: 5\n#| out-width: 500px\n#| out-height: 400px\ntinyplot::tinyplot(\n  ~ Petal.Length | Species,\n  data = iris,\n  type = \"density\",\n  palette = \"dark\", fill = \"by\",\n  grid = TRUE,\n  main = \"Distribution of petal lengths by species\"\n)\n```\n\n\n\n\n\n\nThese examples demonstrate the versatility of {webr-r} cell options in customizing code block behavior and output. By incorporating these options into your documents, you can enhance the interactivity and visual presentation of your R code.\nFeel free to experiment with different combinations of these options to suit your specific needs!"
+  },
+  {
+    "objectID": "demos/qwebr-code-cell-options.html#context-option",
+    "href": "demos/qwebr-code-cell-options.html#context-option",
+    "title": "Demo: Initial Code Cell Option Support",
+    "section": "",
+    "text": "The context option specifies how the cell should operate on the page. Let’s use it to create an interactive code editor:\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: interactive\n\n# Write your name here by replace ___\nname &lt;- \"_____\"\nprint(paste0(\"Hello, \", name, \"!\"))\n```\n\n\n\nIn this code block, the context: interactive option is applied, allowing users to interactively input their name.\nNext, let’s use the context: setup option to create a data set that can be used by later cells.\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: setup\n \n# Generating a simple table\ndata &lt;- data.frame(\n  Name = c(\"Alice\", \"Bob\", \"Charlie\"),\n  Age = c(25, 30, 22)\n)\n```\n\n\n\n\n\n\n\n\n\nNote\n\n\n\nOnce a context:setup is done running, the visual indicator will be removed from the document.\n\n\nIn a later block, we’ll see a context: output that will only display the results."
+  },
+  {
+    "objectID": "demos/qwebr-code-cell-options.html#results-option",
+    "href": "demos/qwebr-code-cell-options.html#results-option",
+    "title": "Demo: Initial Code Cell Option Support",
+    "section": "",
+    "text": "The results option controls how text results are displayed. Let’s use it to display raw text output:\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: interactive\n#| results: asis\nknitr::kable(data, \"html\")\n```\n\n\n\nIn the above code block, the results: asis option is used to display the raw text output of the data dataframe.\nIf we use results: markup, then we’ll end up seeing the HTML output:\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: interactive\n#| results: markup\n\nknitr::kable(data, \"html\")\n```"
+  },
+  {
+    "objectID": "demos/qwebr-code-cell-options.html#fig-width-and-fig-height-option",
+    "href": "demos/qwebr-code-cell-options.html#fig-width-and-fig-height-option",
+    "title": "Demo: Initial Code Cell Option Support",
+    "section": "",
+    "text": "The fig-width and fig-height options control the width and height of the plot generated in the code block. Let’s use it to create a plot with a specific width:\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: output\n#| fig-width: 6\n#| fig-height: 6\n\n# Generating a bar plot with a specific width\ntinyplot::tinyplot(\n  ~ Petal.Length | Species,\n  data = iris,\n  type = \"density\",\n  palette = \"dark\", fill = \"by\",\n  grid = TRUE,\n  main = \"Distribution of petal lengths by species\"\n)\n```\n\n\n\nHere, the fig-width: 6 and fig-height: 6 option is utilized to set the width of the bar plot.\nIn comparison, we have the default option of 7:\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: output\n\ntinyplot::tinyplot(\n  ~ Petal.Length | Species,\n  data = iris,\n  type = \"density\",\n  palette = \"dark\", fill = \"by\",\n  grid = TRUE,\n  main = \"Distribution of petal lengths by species\"\n)\n```"
+  },
+  {
+    "objectID": "demos/qwebr-code-cell-options.html#out-width-and-out-height-option",
+    "href": "demos/qwebr-code-cell-options.html#out-width-and-out-height-option",
+    "title": "Demo: Initial Code Cell Option Support",
+    "section": "",
+    "text": "The out-width and out-height options control physical space the plot will reside in. Let’s revisit our previous example and constrain the output area by specifying out-width: 500px and out-height: 500px.\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| context: output\n#| fig-width: 5\n#| fig-height: 5\n#| out-width: 500px\n#| out-height: 400px\ntinyplot::tinyplot(\n  ~ Petal.Length | Species,\n  data = iris,\n  type = \"density\",\n  palette = \"dark\", fill = \"by\",\n  grid = TRUE,\n  main = \"Distribution of petal lengths by species\"\n)\n```"
+  },
+  {
+    "objectID": "demos/qwebr-code-cell-options.html#conclusion",
+    "href": "demos/qwebr-code-cell-options.html#conclusion",
+    "title": "Demo: Initial Code Cell Option Support",
+    "section": "",
+    "text": "These examples demonstrate the versatility of {webr-r} cell options in customizing code block behavior and output. By incorporating these options into your documents, you can enhance the interactivity and visual presentation of your R code.\nFeel free to experiment with different combinations of these options to suit your specific needs!"
+  },
+  {
+    "objectID": "demos/qwebr-editor-options.html",
+    "href": "demos/qwebr-editor-options.html",
+    "title": "Demo: Editor Options",
+    "section": "",
+    "text": "Important\n\n\n\nThese features were implemented in 0.4.2 of {quarto-webr}."
+  },
+  {
+    "objectID": "demos/qwebr-editor-options.html#editor-code-line-numbers-option",
+    "href": "demos/qwebr-editor-options.html#editor-code-line-numbers-option",
+    "title": "Demo: Editor Options",
+    "section": "editor-code-line-numbers Option",
+    "text": "editor-code-line-numbers Option\nLines inside of the editor may be highlighted through the editor-code-line-numbers option. Specifying the highlighting of a line is done by providing a range of line numbers separated by a hyphen or a comma. For example:\n\neditor-code-line-numbers: 2-6 will highlight lines 2 to 6.\neditor-code-line-numbers: 1,3,5 will highlight lines 1, 3, and 5.\neditor-code-line-numbers: 1-3,5 will highlight lines 1 to 3 and 5.\n\nThis feature is useful for drawing attention to specific line. You may wish to combine it with readonly: true.\n\nSpecifying Ranges\nThe following cell demonstrates the use of the editor-code-line-numbers option to highlight a range of lines in the editor. Lines 2-6 should be highlighted in the editor below.\n\nquarto-webr OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| label: editor-line-numbers\n#| editor-code-line-numbers: 2-6\n\nhello_world &lt;- function(age) {\n  if (age &gt; 30) {\n    print('You are old')\n  } else { \n    print('You are young!')\n  }\n}\nhello_age(22)\n```\n\n\n\n\n\nSpecifying Single Line\nThe following cell demonstrates the use of the editor-code-line-numbers option to highlight a single line in the editor. Line 2 should be highlighted in the editor below.\n\nquarto-webr OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| label: editor-line-number\n#| editor-code-line-numbers: 2\n\nhello_world &lt;- function(age) {\n  if (age &gt; 30) {\n    print('You are old')\n  } else { \n    print('You are young!')\n  }\n}\nhello_age(22)\n```\n\n\n\n\n\nSpecifying Multiple Lines\nThe following cell demonstrates the use of the editor-code-line-numbers option to highlight multiple lines in the editor. Lines 1 - 3 and 5 should be highlighted in the editor below.\n\nquarto-webr OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| label: editor-multiple-line-numbers\n#| editor-code-line-numbers: 1-3,5\n\nhello_world &lt;- function(age) {\n  if (age &gt; 30) {\n    print('You are old')\n  } else { \n    print('You are young!')\n  }\n}\nhello_age(22)\n```"
+  },
+  {
+    "objectID": "demos/qwebr-editor-options.html#editor-word-wrap-option",
+    "href": "demos/qwebr-editor-options.html#editor-word-wrap-option",
+    "title": "Demo: Editor Options",
+    "section": "editor-word-wrap Option",
+    "text": "editor-word-wrap Option\nThe editor area allows for text to wrap to the next line when it reaches the end of the editor window. This feature is enabled by setting the editor-word-wrap option to true.\n\nWrapped Long Code Lines\nIn the following cell, the editor window is set to wrap long lines of code to the next line.\n\nquarto-webr OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| label: editor-word-wrap-enabled\n#| editor-word-wrap: true\n\n# A long line of code that will wrap to the next line in the editor window to avoid horizontal scrolling\n```\n\n\n\n\n\nUnwrapped Long Code Lines\nIn the following cell, the editor window is set to not wrap long lines of code to the next line.\n\nquarto-webr OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| label: editor-word-wrap-disabled\n#| editor-word-wrap: false\n\n# A long line of code that will **NOT** wrap to the next line in the editor window and will require horizontal scrolling\n```"
+  },
+  {
+    "objectID": "demos/qwebr-editor-options.html#editor-quick-suggestions-option",
+    "href": "demos/qwebr-editor-options.html#editor-quick-suggestions-option",
+    "title": "Demo: Editor Options",
+    "section": "editor-quick-suggestions Option",
+    "text": "editor-quick-suggestions Option\nSuggestions based on autocompletion can be enabled by setting the editor-quick-suggestions option to true. Enabling autocompletion means that the name of variables and functions will be viewable in a pop-up menu after pausing for a while on a line of code.\n\nEnabled Suggestions\nIn the following cell, you should be able to access on a new line of code the variable “supercalifragilisticexpialidocious” by pausing after typing super.\n\nquarto-webr OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| label: editor-suggestions-enabled\n#| editor-quick-suggestions: true\n\nsupercalifragilisticexpialidocious = 42L\n\n# Try typing super ...\nsu\n\n```\n\n\n\n\n\n\n\n\n\nNote\n\n\n\nWe’ve temporarily disabled editor quick suggestions by default as the options presented were often more confusing than intended."
+  },
+  {
+    "objectID": "demos/qwebr-editor-options.html#editor-max-height-option",
+    "href": "demos/qwebr-editor-options.html#editor-max-height-option",
+    "title": "Demo: Editor Options",
+    "section": "editor-max-height Option",
+    "text": "editor-max-height Option\nThe editor maximum line height is now controlable through the editor-max-height option. By default, the editor is set to grow infinitely as new lines of code are added. By specifying a pixel value, all lines up to the threshold will be shown while later lines will require the use of the scroll bar in the editor window to access.\n\nFixed Height\nThe following editor has a fixed height of 55 pixels.\n\nquarto-webr OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| label: editor-fixed-growth\n#| editor-max-height: 55\n1 + 1\n\nprint(\"hello\")\n```\n\n\n\n\n\nInfinite Height\nThe following editor will automatically grow as new lines of code are added.\n\nquarto-webr OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| label: editor-infinite-growth\n1 + 1\n\nprint(\"hello\")\n```"
+  },
+  {
+    "objectID": "demos/qwebr-editor-options.html#editor-font-scale-option",
+    "href": "demos/qwebr-editor-options.html#editor-font-scale-option",
+    "title": "Demo: Editor Options",
+    "section": "editor-font-scale Option",
+    "text": "editor-font-scale Option\nThe editor area now inherits font size from Quarto’s fontsize theme option, ensuring consistency with other elements on the page. You can adjust the font size for the editor relative to Quarto’s output by setting the editor-font-scale option. When editor-font-scale is:\n\nEqual to 1 (= 1), the editor’s font size matches the fontsize value.\nLess than 1 (&lt; 1), the editor’s font size is smaller than the fontsize value.\nGreater than 1 (&gt; 1), the editor’s font size is larger than the fontsize value.\n\n\nDefault Size\nBy default, we set editor-font-scale to 1, aligning the editor font size with the fontsize value.\nLet’s consider a standard code cell that fits a linear model and obtains the confidence intervals for one or more parameters in a fitted model:\n\nfit = lm(mpg ~ am, data = mtcars)\n\nconfint(fit)\n\n               2.5 %   97.5 %\n(Intercept) 14.85062 19.44411\nam           3.64151 10.84837\n\n\nNow, let’s observe the effect with editor-font-scale: 1:\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\nNotice the consistency in font sizes.\n\n\nReducing Editor Size\nTo decrease the font size, we set a value between 0 &lt; editor-font-size &lt; 1. For example, let’s set editor-font-scale to 0.5:\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\nIncreasing Editor Size\nTo increase the font size, we set a value between editor-font-size &gt; 1. For example, let’s set editor-font-scale to 2:\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\nScaling Content Areas\nIn this example, we create a custom area using a Div block in Quarto and set the div’s font size to 150%. Consequently, the editor inherits the font size within the area.\n\n{quarto-webr} OutputCell Code\n\n\n\n\nQuarto code cell for R\n\nfit = lm(mpg ~ am, data = mtcars)\n\nconfint(fit)\n\n               2.5 %   97.5 %\n(Intercept) 14.85062 19.44411\nam           3.64151 10.84837\n\n\n\n\nwebR code cell under quarto-webr\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n\n\n\n::: {#big-text style=\"font-size: 150%\"}\n\nQuarto code cell for R\n\n\n::: {.cell}\n\n```{.r .cell-code}\nfit = lm(mpg ~ am, data = mtcars)\n\nconfint(fit)\n```\n\n::: {.cell-output .cell-output-stdout}\n\n```\n               2.5 %   97.5 %\n(Intercept) 14.85062 19.44411\nam           3.64151 10.84837\n```\n\n\n:::\n:::\n\n\nwebR code cell under quarto-webr\n\n```{webr-r}\n#| autorun: true\nfit = lm(mpg ~ am, data = mtcars)\n\nconfint(fit)\n```\n:::"
+  },
+  {
+    "objectID": "demos/qwebr-global-cell-defaults.html",
+    "href": "demos/qwebr-global-cell-defaults.html",
+    "title": "Demo: Set Global Cell Options",
+    "section": "",
+    "text": "Important\n\n\n\nThis feature is currently experimental and is included in 0.4.2-dev.1 build of {quarto-webr}."
+  },
+  {
+    "objectID": "demos/qwebr-global-cell-defaults.html#cell-options-document-key",
+    "href": "demos/qwebr-global-cell-defaults.html#cell-options-document-key",
+    "title": "Demo: Set Global Cell Options",
+    "section": "cell-options Document Key",
+    "text": "cell-options Document Key\nTo establish default cell behavior, you can utilize the cell-options subkey in webr. For instance, consider the following structure:\nwebr:\n  cell-options:\n    &lt;cell-option&gt;: &lt;value&gt;\nHere, &lt;cell-option&gt; and &lt;value&gt; represent one of the supported cell options."
+  },
+  {
+    "objectID": "demos/qwebr-global-cell-defaults.html#restricting-access",
+    "href": "demos/qwebr-global-cell-defaults.html#restricting-access",
+    "title": "Demo: Set Global Cell Options",
+    "section": "Restricting Access",
+    "text": "Restricting Access\nAn example use case is to prevent modifications to interactive code cells while ensuring their content is executed. In this document, we’ve defined the global behavior with:\n---\ntitle: \"Demo: Set Global Cell Options\"\nengine: knitr\nwebr:\n  cell-options:\n    out-width: \"100%\"\n    autorun: true\n    read-only: true\nfilters:\n  - webr\n---\nLet’s observe the outcome with a cell like this:\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\nfit = lm(mpg ~ am, data = mtcars)\nsummary(fit)\n```\n\n\n\nAttempting to modify the cell will be ineffective. However, in the subsequent cell, we’ve specified a local option that overrides the document’s default, allowing modification. Feel free to try modifying the cell below.\n\n{quarto-webr} OutputCell Code\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n```{webr-r}\n#| read-only: false\nplot(fit)\n```"
+  },
+  {
+    "objectID": "demos/qwebr-non-interactive-areas.html",
+    "href": "demos/qwebr-non-interactive-areas.html",
+    "title": "Demo: Revamped Noninteractive Areas",
+    "section": "",
+    "text": "Important\n\n\n\nWe’ve slowed down each cell’s execution time by about 1/2 of a second to show how the document is responding.\n\n\n\nPackage dependencies\nThe quarto-webr extension is set to automatically install and load the ggplot2 and dplyr packages by specifying a packages key in the document’s header.\n\n\nSetup a hidden ggplot2 object\nFrom there, we’re going to use the context: setup hidden cell to create a ggplot2 object that uses the mtcars data set with the aesthetic mappings of x = wt and y = mpg called g.\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\nGenerate a graph\nLet’s move from setup to generating and displaying results by using g object created in setup within an output context:\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\nRe-use prior graph object\nLet’s also re-use the base g but change the aesthetics so that colour is now present.\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\nWork with a hidden setup object\nFinally, let’s make sure we can do some interesting things with the interactive session.\n\n\n\n\n\n\nNote\n\n\n\nChanges inside of interactive cells do not propagate backwards in the document.\n\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n\n\n\n\n\n\n\n\nImportant\n\n\n\nThis Quarto extension is open source software and is not affiliated with Posit, Quarto, or webR. The extension is at best a community effort to simplify the integration of webR inside of Quarto generated documents."
+  },
+  {
+    "objectID": "demos/qwebr-setting-options-in-document-yaml.html",
+    "href": "demos/qwebr-setting-options-in-document-yaml.html",
+    "title": "Demo: Setting Options in Document Header",
+    "section": "",
+    "text": "Demo\nwebR-enabled code cells are established by using {webr-r} in a Quarto HTML document.\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\n\n\n\n\n\n\n\n\n\n\nImportant\n\n\n\nThis Quarto extension is open source software and is not affiliated with Posit, Quarto, or webR. The extension is at best a community effort to simplify the integration of webR inside of Quarto generated documents."
+  },
+  {
+    "objectID": "qwebr-cell-options.html",
+    "href": "qwebr-cell-options.html",
+    "title": "Code Cell Options",
+    "section": "",
+    "text": "This article provides an in-depth overview of cell options supported in {webr-r} code blocks. These options play a crucial role in influencing the execution and output of executable code blocks. It’s important to note that these cell options are specified within comments at the top of a code block by using a hashpipe #| option: value.\nHere’s an example of how you can use these options:\nIn this example, the cell options results is set to 'asis', and fig-width is set to 5 inches.\nThese options can be customized to tailor the behavior of the code block based on your specific requirements. Understanding and using these options effectively can enhance the overall control and presentation of your code outputs.",
     "crumbs": [
-      "Extra Information",
-      "Developer Resources"
+      "Options Reference",
+      "Code Cell Options"
     ]
   },
   {
-    "objectID": "qwebr-developer-resources.html#mastering-webr",
-    "href": "qwebr-developer-resources.html#mastering-webr",
-    "title": "Developer Resources",
-    "section": "Mastering webR",
-    "text": "Mastering webR\nUnderstanding webR, which powers the interactivity, is crucial for developing quarto-webr. Review these resources:\n\nwebR Documentation: Comprehensive guides and examples to deepen your webR knowledge.\nwebR Source Code: For the technically curious, explore the official webR project’s development on GitHub.\nBob Rudis’ Experiments with webR: Discover diverse projects using the webR JavaScript API.\n\nThese resources will help you master webR and, subsequently, your ability to create interactive code cells in HTML documents. Remember, webR is a versatile tool that can be used independently or alongside the community Quarto extension to unlock the magic of interactive code cells in HTML documents.\nWant to contribute to the quarto-webr extension or customize it? This resource page guides you with essential tools and references.",
+    "objectID": "qwebr-cell-options.html#quarto-webr",
+    "href": "qwebr-cell-options.html#quarto-webr",
+    "title": "Code Cell Options",
+    "section": "quarto-webr",
+    "text": "quarto-webr\n\n\n\n\n\n\nNote\n\n\n\nOptions listed here are unique to the {quarto-webr} extension and do not have a Quarto equivalent.\n\n\n\nRun Options\n\n\n\n\n\n\n\n\nOption\nDefault Value\nDescription\n\n\n\n\ncontext\ninteractive\nDescribe how the cell should operate on the page through either interactive (Runnable code editor), output (Output only of executed at runtime), or setup (execute code without seeing output at runtime).\n\n\nautorun\nfalse\nAllow interactive cells to be run during document initialization without a user pressing run code.\n\n\n\n\n\n\n\n\n\nNote\n\n\n\nFor details regarding run options, please see Hiding and Executing Code.\n\n\n\n\nMonaco Editor Options\n\n\n\n\n\n\n\n\nOption\nDefault Value\nDescription\n\n\n\n\nread-only\nfalse\nPrevent code in interactive cells from being modified by disallowing code input.\n\n\neditor-max-height\n0\nSet a threshold to prevent infinite growth of the editor window.\n\n\neditor-quick-suggestions\nfalse\nShow a list of autocomplete variables and/or functions based on what was typed.\n\n\neditor-font-scale\n1\nModify the size of code cell and output relative to the page font size. Values less than 1 shrink the text size and values greater than 1 increase the text size.\n\n\neditor-word-wrap\ntrue\nAllow long lines to be wrapped to avoid code going off the screen causing a scroll bar to appear.",
     "crumbs": [
-      "Extra Information",
-      "Developer Resources"
+      "Options Reference",
+      "Code Cell Options"
     ]
   },
   {
-    "objectID": "qwebr-developer-resources.html#quarto-development-ecosystem",
-    "href": "qwebr-developer-resources.html#quarto-development-ecosystem",
-    "title": "Developer Resources",
-    "section": "Quarto Development Ecosystem",
-    "text": "Quarto Development Ecosystem\nFor those interested in extending the quarto-webr extension or exploring broader extension development within the Quarto ecosystem, we recommend exploring the following supplementary resources.\n\nQuarto Documentation\nGet acquainted with Quarto’s official extension documentation to deepen your understanding.\n\nFilters Documentation: Learn the art of creating filters for Quarto documents, enabling you to customize content generation.\nLua Development Tips: Access development tips specific to Lua scripting within Quarto extensions.\nLua API: Explore the Lua API documentation to understand how to interact with Quarto’s core functionality programmatically.\n\n\n\nRelated Extensions\nFor those intrigued by the broader world of extension development, we suggest the following Quarto extensions that can inspire your journey into extension development and functionality:\n\nquarto-ext/shinylive: Explore the shinylive extension’s codebase to understand how interactive content is implemented within Quarto documents.\nmcanouil/quarto-elevator: Delve into the quarto-elevator extension to gain insights into adding new features to Quarto documents.\nshafayetShafee/downloadthis: Investigate the downloadthis extension to see how it facilitates downloads within Quarto documents.\n\nThere are many more Quarto extensions to explore and learn from. For an up-to-date list, visit: https://quarto.org/docs/extensions/\n\n\nPandoc Essentials\nPandoc plays a pivotal role in Quarto’s document conversion process. To deepen your knowledge of Quarto, consider these Pandoc resources:\n\nExample Filters: Draw inspiration from Pandoc’s example filters to see how custom filters can be applied to your Quarto documents.\nCodeBlock: Understand the significance of the CodeBlock element in Pandoc, often used for implementing extensions and custom functionality.",
+    "objectID": "qwebr-cell-options.html#attributes",
+    "href": "qwebr-cell-options.html#attributes",
+    "title": "Code Cell Options",
+    "section": "Attributes",
+    "text": "Attributes\n\n\n\n\n\n\n\n\nOption\nDefault Value\nDescription\n\n\n\n\nlabel\n''\nUnique label for code cell. Useful for debugging.\n\n\nclasses\n''\nClasses to apply to cell container",
     "crumbs": [
-      "Extra Information",
-      "Developer Resources"
+      "Options Reference",
+      "Code Cell Options"
+    ]
+  },
+  {
+    "objectID": "qwebr-cell-options.html#variables",
+    "href": "qwebr-cell-options.html#variables",
+    "title": "Code Cell Options",
+    "section": "Variables",
+    "text": "Variables\nEnvironments has examples of both.\n\n\n\nOption\nDefault Value\nDescription\n\n\n\n\nenvir\nglobal\nThe environment the cell keeps its variables in. Cells with the same name share one, and can read the variables of global.\n\n\ninherit\ntrue\nWhether that environment can read the variables of global. With false, a cell without an envir gets one named after its label.\n\n\nexercise\ndetected\nWhether the cell is an exercise. Without this option, it is one if a hint, a solution, a check or a mistake is named after it.\n\n\ncheck\ntrue\nLet readers check their answer to an exercise against its solution or your own check.",
+    "crumbs": [
+      "Options Reference",
+      "Code Cell Options"
+    ]
+  },
+  {
+    "objectID": "qwebr-cell-options.html#cell-output",
+    "href": "qwebr-cell-options.html#cell-output",
+    "title": "Code Cell Options",
+    "section": "Cell Output",
+    "text": "Cell Output\n\n\n\n\n\n\n\n\nOption\nDefault Value\nDescription\n\n\n\n\nresults\nmarkup\nControls how to display the text results through either: markup (Mark up text output with appropriate environments), asis (Write text output as-is, raw text results directly into the output document), or hide (Hide text output).\n\n\noutput\ntrue\nControls inclusion of results: true (all results), false (no results), or 'asis' (output as-is, raw text results directly into the output document).\n\n\nwarning\ntrue\nShow warnings and messages (warning() and message()) in the output.\n\n\nmessage\ntrue\nSee prior entry.\n\n\n\n\n\n\n\n\n\nImportant\n\n\n\nR sends warnings and messages to the same place, so setting either warning or message to false hides both. Errors are always shown.",
+    "crumbs": [
+      "Options Reference",
+      "Code Cell Options"
+    ]
+  },
+  {
+    "objectID": "qwebr-cell-options.html#figures",
+    "href": "qwebr-cell-options.html#figures",
+    "title": "Code Cell Options",
+    "section": "Figures",
+    "text": "Figures\n\n\n\n\n\n\n\n\nOption\nDefault Value\nDescription\n\n\n\n\nfig-cap\n\"\"\nFigure caption that should appear under the canvas\n\n\nfig-alt\n\"\"\nDescription of the plot for people who use a screen reader. Without one, they hear the caption.\n\n\ndpi\n72\nDots per inch to use in calculating pixel values for fig-height and fig-width, e.g. dpi * inches = pixels.\n\n\nfig-width\n7\nWidth of the plot (in inches)\n\n\nfig-height\n5\nHeight of the plot (in inches)\n\n\nout-width\n700px\nWidth of the plot in the output document, which can be different from its physical fig-width such as \"100%\" or \"250px\".\n\n\nout-height\n\"\"\nHeight of the plot in the output document, similar to out-width.\n\n\n\nPoint at a plot to download it as an image. The file is named after the cell’s label, such as scatter-1.png.",
+    "crumbs": [
+      "Options Reference",
+      "Code Cell Options"
+    ]
+  },
+  {
+    "objectID": "qwebr-communication-channels.html",
+    "href": "qwebr-communication-channels.html",
+    "title": "Communication Channels",
+    "section": "",
+    "text": "As you dive deeper into using webR, it’s crucial to grasp how webR manages communication between R and your web browser. Think of it as a conversation between two active workers or “threads”:\nNow, here’s why this separation is so important: webR’s special version of R can tackle complicated and time-consuming calculations without causing your web browser to freeze or become unresponsive when you’re on a web page that uses webR.\nImagine trying to watch a video online while your computer is running a heavy software update. Without separating them, your video might start buffering, freeze, or even crash. But by putting the update in the background (on a separate worker, like webR), your video can continue to play smoothly. It’s the same concept with webR and your web browser – keeping things running smoothly without hiccups.\nFor more details, please see the official webR documentation on Worker Communication and Serving Web Pages with webR.",
+    "crumbs": [
+      "Deployment",
+      "Communication Channels"
+    ]
+  },
+  {
+    "objectID": "qwebr-communication-channels.html#specifying-how-webr-communicates",
+    "href": "qwebr-communication-channels.html#specifying-how-webr-communicates",
+    "title": "Communication Channels",
+    "section": "Specifying How webR Communicates",
+    "text": "Specifying How webR Communicates\nIn a Quarto document’s YAML header, you can tell webR which communication channel to use by setting the channel-type option. It’s like telling webR how you want it to talk with your web browser. For example, if you want to use the \"post-message\" channel, you can do it like this:\n---\ntitle: \"Setting Up webR to use the PostMessage Channel\"\nformat: html\nwebr:\n  channel-type: \"post-message\"\nfilters:\n- webr\n---",
+    "crumbs": [
+      "Deployment",
+      "Communication Channels"
+    ]
+  },
+  {
+    "objectID": "qwebr-communication-channels.html#sec-automatic",
+    "href": "qwebr-communication-channels.html#sec-automatic",
+    "title": "Communication Channels",
+    "section": "Using “automatic” for Communication (Default)",
+    "text": "Using “automatic” for Communication (Default)\nBy default, the quarto-webr extension guides webR to use the \"automatic\" option for channel-type, if you don’t specify the channel-type in your document’s YAML header. Let’s break down how this default setting works:\n\nCommunication Attempts: webR will try two different communication channels in order:\n\nFirst, it attempts to establish a communication channel using \"shared-array-buffer\".\nIf that doesn’t work, it will then try to use \"post-message\".\n\nFallback Behavior: If both of these attempts are unsuccessful, webR code cells in your document will be shown in a deactivated state. This means they won’t run or execute any R code.\n\n\n\n\n\n\n\nNote\n\n\n\nIt’s important to note that the \"automatic\" option doesn’t try to use the \"service-worker\" option for communication.\n\n\nIn summary, when you leave the channel-type unspecified, webR will follow the \"automatic\" option, attempting to use \"shared-array-buffer\" and then \"post-message\". If both attempts fail, your webR code cells will be inactive.",
+    "crumbs": [
+      "Deployment",
+      "Communication Channels"
+    ]
+  },
+  {
+    "objectID": "qwebr-communication-channels.html#sec-shared-array-buffer",
+    "href": "qwebr-communication-channels.html#sec-shared-array-buffer",
+    "title": "Communication Channels",
+    "section": "Using “shared-array-buffer” for Communication",
+    "text": "Using “shared-array-buffer” for Communication\nNow, let’s explore the \"shared-array-buffer\" option for communication. When you specify channel-type as \"shared-array-buffer\", webR aims to use something called SharedArrayBuffer. This choice, however, comes with some specific requirements and benefits:\nRequirements:\n\nYour web server needs to send web pages with webR using specific HTTP headers. This is to ensure that the page is cross-origin isolated. In simple terms, your server must be set up to allow this kind of communication otherwise webR will not work.\n\nBenefits:\n\nThe benefit of using this approach is that webR runs notably faster. It’s like giving webR a high-speed lane for its operations.\n\n\n\n\n\n\n\nNote\n\n\n\nPlatforms like GitHub Pages and Quarto Pub can’t send these headers. There, the cross-origin-isolation option adds them in the reader’s browser, which is on by default.\n\n\nTo help you set up the necessary headers for cross-origin isolation, we provide some guidance for both Netlify and nginx web server administrators:\nFor Netlify Configuration:\nIf you’re hosting your website with Netlify, you can add the following code to your netlify.toml configuration file:\n[[headers]]\n  for = \"/directory/with/webr/content/*\"\n\n  [headers.values]\n    Cross-Origin-Opener-Policy = \"same-origin\"\n    Cross-Origin-Embedder-Policy = \"require-corp\"\nFor nginx Web Server Administrators:\nIf you’re managing a server with nginx, you can use the add_header directive in your server’s configuration file, which is usually found at /etc/nginx/nginx.conf. Here’s an example:\nserver {\n  # Enable headers for the webr directory\n  location ^~ /directory/with/webr/content {\n    add_header \"Cross-Origin-Opener-Policy\" \"same-origin\";\n    add_header \"Cross-Origin-Embedder-Policy\" \"require-corp\";\n  }\n}\nBy following these instructions, you’ll ensure that your web server is set up to display web pages with a cross-origin isolated status, allowing you to use the \"shared-array-buffer\" option effectively.",
+    "crumbs": [
+      "Deployment",
+      "Communication Channels"
+    ]
+  },
+  {
+    "objectID": "qwebr-communication-channels.html#sec-service-worker",
+    "href": "qwebr-communication-channels.html#sec-service-worker",
+    "title": "Communication Channels",
+    "section": "Using “service-worker” for Communication",
+    "text": "Using “service-worker” for Communication\nHere, we’ll dive into the \"service-worker\" option for communication.\n\n\n\n\n\n\nWarning\n\n\n\nThe \"service-worker\" option doesn’t work with Quarto Pub. If you’re hosting documents with Quarto Pub, please use the channel-type: \"post-message\" option instead. There’s an ongoing effort to address the service worker upload issue with the Quarto team, which you can track here.\n\n\nWhen you set channel-type to \"service-worker\", webR changes its communication channel to use the Service Worker API. This means you need two worker scripts, webr-worker.js and webr-serviceworker.js, hosted on the same website as the page using webR.\nHere’s what you need to ensure:\n1. Worker Scripts: The quarto-webr extension will automatically create and register these workers when your Quarto document is rendered.\n2. Directory Structure: Your initial directory structure should include these files:\n.\n├── _extensions/coatless/webr\n└── demo-quarto-webr.qmd\nAfter rendering the Quarto document with the \"service-worker\" option, your directory will look like this:\n.\n├── _extensions/coatless/webr\n├── demo-quarto-webr.qmd\n├── demo-quarto-webr.html  # Rendered document\n├── webr-serviceworker.js  # Service workers\n└── webr-worker.js\n3. Hosting: When hosting your rendered document, you need to make sure the rendered HTML document and the service worker files (webr-serviceworker.js and webr-worker.js) are present on the server. This is important for everything to work correctly:\n.\n├── demo-quarto-webr.html  # Rendered document\n├── webr-serviceworker.js  # Service workers\n└── webr-worker.js\nIf you want to change where the service workers are located, you can set the service-worker-url option in the document YAML. By default, the rendered document will search for the service workers in its current directory.\nIn a nutshell, the “service-worker” option is a powerful choice for communication with webR, but you need to ensure the correct setup and hosting to make it work smoothly.",
+    "crumbs": [
+      "Deployment",
+      "Communication Channels"
+    ]
+  },
+  {
+    "objectID": "qwebr-communication-channels.html#sec-post-message",
+    "href": "qwebr-communication-channels.html#sec-post-message",
+    "title": "Communication Channels",
+    "section": "Using “post-message” for Communication",
+    "text": "Using “post-message” for Communication\nNow, let’s delve into the \"post-message\" option. This sets up a communication channel using something called Post Message. It’s a good choice when you can’t use cross-isolation or service workers. This option is simpler to set up and works in more places, like RStudio’s preview pane or the built-in browser in VSCode.\nHowever, there are some trade-offs. While it’s easier to get started, certain R features that need to pause and wait for input (like readline(), menu(), browser(), etc.) won’t work as expected. Instead, they’ll return empty values like \"\" or c('', ''). Also, you won’t have the option to stop or interrupt long-running R code. In those cases, you’ll need to refresh the page to regain control.\nFeel free to experiment with the \"post-message\" interface in this webR code cell:\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.",
+    "crumbs": [
+      "Deployment",
+      "Communication Channels"
+    ]
+  },
+  {
+    "objectID": "qwebr-deployment-templates.html",
+    "href": "qwebr-deployment-templates.html",
+    "title": "Deployment Templates",
+    "section": "",
+    "text": "Discover a range of sample deployment templates for the community quarto-webr extension at our GitHub repository. These templates serve as convenient starting points for various web-based projects that harness the power of the quarto-webr extension, enabling interactive data analysis inside of a web browser. Whether you’re embarking on an individual report, creating an interactive website, or compiling a digital book, these templates simplify the process, making it effortless to kickstart your own projects.\n\nHTML Document Template\nThis template is designed for creating standalone HTML documents with interactive webR functionality. It’s suitable for individual reports or interactive documents.\n\nExample: You can find an example of an HTML document template here.\nSource Code: Access the source code for this template here.\n\n\n\nRevealJS Presentation Template\nThis template is designed for creating standalone RevealJS presentations with interactive webR functionality. It’s suitable for creating lecture slides.\n\n\n\n\n\n\nImportant\n\n\n\nThis template requires Quarto 1.11 or later.\n\n\n\nExample: You can find an example of a RevealJS presentation template here.\nSource Code: Access the source code for this template here.\n\n\n\nWebsite Template\nThis template is meant for building interactive websites with multiple webR-powered pages. It’s ideal for websites that have multiple piece of web content that requires interactive data analysis at the “top-level”.\n\nExample: Explore an example of a website template here.\nSource Code: Access the source code for this template here.\n\n\n\nBlog Template\nFor users who want to periodically use webR on their Quarto blog, please use the following template.\n\nExample: Explore an example of a blog website template here.\nSource Code: Access the source code for this template here.\n\n\n\nBook Template\nThe book template is designed for creating interactive web-based books or documentation. It allows you to compile a collection of chapters, sections, and interactive content into a cohesive digital book.\n\nExample: You can view an example of a book template here.\nSource Code: Access the source code for this template here.\n\n\n\n\n\n\n\n\n\n\n\nImportant\n\n\n\nThis Quarto extension is open source software and is not affiliated with Posit, Quarto, or webR. The extension is at best a community effort to simplify the integration of webR inside of Quarto generated documents.",
+    "crumbs": [
+      "Deployment",
+      "Templates"
+    ]
+  },
+  {
+    "objectID": "qwebr-exercises.html",
+    "href": "qwebr-exercises.html",
+    "title": "Exercises",
+    "section": "",
+    "text": "An exercise is a code cell with help attached: hints that show one at a time, and a solution to check the answer against. Give the cell a label. Everything that belongs to it carries that label plus an ending, as in the R package learnr, and that is what makes the cell an exercise.\nThey can stand anywhere in the document. The page shows them only when a reader asks.\nFor an exercise without a hint, a solution, a mistake or a check, set exercise: true on the cell. If a cell shouldn’t be an exercise although another one is named like its help, such as plot and plot-check, set exercise: false on it.",
+    "crumbs": [
+      "Getting Started",
+      "Exercises"
+    ]
+  },
+  {
+    "objectID": "qwebr-exercises.html#an-example",
+    "href": "qwebr-exercises.html#an-example",
+    "title": "Exercises",
+    "section": "An Example",
+    "text": "An Example\nStore the sum of prices in total, and show it.\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\nHint\n\nR has a function that adds up everything in a vector, so you don’t need a loop.\n\n\nHint\ntotal &lt;- sum(...)\n\nSolution\nprices &lt;- c(3, 5, 8)\ntotal &lt;- sum(prices)\ntotal\n\nThis is how it is written:\n```{webr-r}\n#| label: ex01\nprices &lt;- c(3, 5, 8)\ntotal &lt;- 0\ntotal\n```\n\n::: {#ex01-hint-1}\nR has a function that adds up everything in a vector, so you don't need a loop.\n:::\n\n```{webr-r}\n#| label: ex01-hint-2\ntotal &lt;- sum(...)\n```\n\n```{webr-r}\n#| label: ex01-solution\nprices &lt;- c(3, 5, 8)\ntotal &lt;- sum(prices)\ntotal\n```\nA hint or a solution can be code, as a cell with the label, or text, as a div with the label as its id.",
+    "crumbs": [
+      "Getting Started",
+      "Exercises"
+    ]
+  },
+  {
+    "objectID": "qwebr-exercises.html#markdown-in-hints",
+    "href": "qwebr-exercises.html#markdown-in-hints",
+    "title": "Exercises",
+    "section": "Markdown in Hints",
+    "text": "Markdown in Hints\nA div can hold any Markdown that Quarto understands: formulas, lists, tables, callouts, pictures and code.\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\nHint\n\nThe mean is the sum of the values, divided by how many there are:\n\\[\\bar{x} = \\frac{1}{n} \\sum_{i=1}^{n} x_i\\]\n\n\nHint\n\nTwo functions do most of the work:\n\nsum(values) adds them up\nlength(values) counts them\n\n\n\nSolution\n\naverage &lt;- function(values) {\n  sum(values) / length(values)\n}\n\naverage(c(3, 5, 8))\nmean(), which comes with R, does the same.\n\n\nThese are its hints:\n::: {#ex02-hint-1}\nThe mean is the **sum** of the values, divided by how many there are:\n\n$$\\bar{x} = \\frac{1}{n} \\sum_{i=1}^{n} x_i$$\n:::\n\n::: {#ex02-hint-2}\nTwo functions do most of the work:\n\n- `sum(values)` adds them up\n- `length(values)` counts them\n:::",
+    "crumbs": [
+      "Getting Started",
+      "Exercises"
+    ]
+  },
+  {
+    "objectID": "qwebr-exercises.html#checking-answers",
+    "href": "qwebr-exercises.html#checking-answers",
+    "title": "Exercises",
+    "section": "Checking Answers",
+    "text": "Checking Answers\nAn exercise with a solution has a “Check” button. It runs the reader’s code, then runs the solution out of sight, and compares what comes out. How readers get there doesn’t matter: in the first exercise above, a loop is as correct as sum().\nWhat counts is what the solution ends with.\n\n\n\n\n\n\n\nThe solution\nWhat is compared\n\n\n\n\nends with a value, such as total\nThe value on the last line.\n\n\nprints something, as with cat()\nThe printed text.\n\n\nends with an assignment, such as total &lt;- 16\nThe variable of that name.\n\n\n\nNumbers may differ by rounding errors. Tables are compared column by column, whichever package made them, and names count only if the solution’s value has some. If the answer is wrong, the page says how it differs where it can, such as a vector that is too short, without giving the answer away. Random numbers match, as the solution draws the same ones as the reader’s code.\nA few answers can’t be compared, such as plots, or functions that are never called. The page then asks readers to compare with the solution themselves. To check a function, call it on the last line of the solution, as the second exercise above does, or write a check.\nThe table of contents keeps score. An exercise gets a green dot when its answer is correct and an amber diamond when it is wrong.\nTo leave the button out, give the exercise the option check: false.\n\nCommon Mistakes\nIf you know what readers tend to get wrong, you can say more than “Not yet.” Add the wrong answer in a cell with the ending -mistake, and put what readers should know in its message, which can use Markdown. The first exercise above has two. Press “Check” before you change anything, then try length(prices).\n```{webr-r}\n#| label: ex01-mistake-1\n#| message: \"`total` is still 0. Add up the prices first.\"\n0\n```\n\n```{webr-r}\n#| label: ex01-mistake-2\n#| message: \"That is **how many** prices there are. You need their sum.\"\nprices &lt;- c(3, 5, 8)\nlength(prices)\n```\nWrite a mistake like a solution, as complete code. If an answer is wrong, it is compared with each mistake in turn, by the same rules as with the solution, and the first match shows its message. Other wrong answers get the usual one.\n\n\nYour Own Checks\nTo decide yourself what is correct, add a cell with the ending -check. It runs out of sight after the reader’s code and can use everything that code has defined. It replaces the comparison with the solution. Try to leave out the second if of the function below.\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\nA stopifnot() or stop() shows its message. If the check gets to its end, the answer is correct, unless it ends with FALSE.\n```{webr-r}\n#| label: ex03-check\nstopifnot(\n  \"Values below `low` should become `low`.\" = clamp(-1, 0, 10) == 0,\n  \"Values above `high` should become `high`.\" = clamp(99, 0, 10) == 10,\n  \"Values in between should stay as they are.\" = clamp(5, 0, 10) == 5\n)\n```\nA check knows three more names. Those of learnr and quarto-live, which start with a dot, work as well.\n\n\n\nName\nWhat it holds\n\n\n\n\nresult\nThe value on the last line of the reader’s code.\n\n\noutput\nThe text that the code has printed.\n\n\nuser_code\nThe code itself.\n\n\n\nFor a message with a correct answer, end the check with a list, as in quarto-live:\nlist(correct = result == 16, message = \"The prices add up to 16.\")\nIf a check itself stops with an error, the page says so, and the details are in the browser’s console.",
+    "crumbs": [
+      "Getting Started",
+      "Exercises"
+    ]
+  },
+  {
+    "objectID": "qwebr-exercises.html#variables",
+    "href": "qwebr-exercises.html#variables",
+    "title": "Exercises",
+    "section": "Variables",
+    "text": "Variables\nEach exercise has an environment of its own, named after its label. Two exercises can both use total without getting in each other’s way, and both can read what ordinary cells define. Readers can click that name above the code to see what their code has created and what else it can use.\nEvery run and every check starts over, so what the reader’s earlier tries have left is gone. Only a single line or a selection, which  runs, goes on where the last run ended.\n\n\n\n\n\n\n\n\nOption\nReads what ordinary cells define\nChanges it\n\n\n\n\nnone\nYes\nNo\n\n\nenvir: shop on several exercises\nYes\nNo, but these exercises share their own variables, so one can build on another.\n\n\nenvir: global\nYes\nYes\n\n\ninherit: false\nNo\nNo\n\n\n\n\n\n\n\n\n\nNote\n\n\n\nHints, solutions, mistakes and checks are part of the page, so a curious reader can find them in its source. In formats without interactive cells, such as PDF, they show as ordinary code and text.",
+    "crumbs": [
+      "Getting Started",
+      "Exercises"
     ]
   },
   {
@@ -1575,7 +1663,7 @@
     "href": "qwebr-theming.html#css-class-and-id-identifiers",
     "title": "Theming Elements",
     "section": "CSS Class and ID Identifiers",
-    "text": "CSS Class and ID Identifiers\nTo effectively style web-based documents created with the extension, you’ll need to understand the unique id and class attributes associated with different content areas. There are two key areas to every Quarto document that uses the quarto-webr extension: header and code cells. The header is where status and debug information can be found whereas the code cell portion is where R code is actively run using webR.\nLet’s turn our attention to the document’s header. On narrow screens, the webR initialization state is displayed in the header. Slides show it in the bottom right corner instead, in an element with the class .qwebr-toast. This can be changed with the show-startup-message meta option..\n\nStatus Area: This represents the area we dynamic add to the document using JavaScript and stores the Status Title and Status Message\n\nid: #qwebr-status-message-area\n\nStatus Title: This element contains the header of the status text.\n\nid: #qwebr-status-message-title\n\nStatus Message: This element is updated with the document status updates.\n\nid: #qwebr-status-message-body\n\n\nThe right margin holds links that act on the whole page. Your theme styles them like Quarto’s other links.\n\nR Links: The heading with the status dot, “Run all cells” and “View history”.\n\nclass: .qwebr-panel\n\nSection Marks: These show in the table of contents whether a section’s cells are yet to run, running, done or ended with an error.\n\nclass: .qwebr-toc-mark\n\nHistory Window: The code that has run so far.\n\nid: #qwebr-history-dialog\n\n\nWith this in mind, we next focus on improving how content is being displayed through code cells. There are two primary context types where code content is displayed to users:\n\nInteractive Area: This area encompasses the Code Editor, Code Output, and the Graph Output Area under the interactive context.\n\nid: #qwebr-interactive-area-{{ID}}\nclass: .qwebr-interactive-area\n\nNon-Interactive Area: This includes the Code Output and the Graph Output Area under the output context.\n\nid: #qwebr-noninteractive-area-{{ID}}\nclass: .qwebr-noninteractive-area\n\n\nWithin the interactive section, you’ll find elements that are displayed when users request results:\n\nRun Button: This button triggers the execution of your R code.\n\nid: #qwebr-button-run-{{ID}}\nclass: .qwebr-button-run\n\nCell Status: This says how the last run went: how long it took, “Error” or “Not run”.\n\nid: #qwebr-cell-status-{{ID}}\nclass: .qwebr-cell-status\n\nActivity Line: This shows under the code while the cell is queued or running.\n\nclass: .qwebr-activity\n\nConsole Area: This area contains the Code Editor and Code Output.\n\nid: #qwebr-console-area-{{ID}}\nclass: .qwebr-console-area\n\nCode Editor: You use this area to input and edit your R code.\n\nid: #qwebr-editor-{{ID}}\nclass: .qwebr-editor\n\n\nAcross both contexts, you’ll find shared output element classes and names:\n\nCode Output Area: This is where the results and output of your R code are displayed.\n\nid: #qwebr-output-code-area-{{ID}}\nclass: .qwebr-output-code-area\n\nCode Output Standard Output: Results from standard output (STDOUT) are stored here.\n\nid: #qwebr-output-code-stdout-{{ID}}\nclass: .qwebr-output-code-stdout\n\nCode Output Standard Error: Each line of results from standard error (STDERR) when running your code is stored here.\n\nid: #qwebr-output-code-stderr-{{ID}}\nclass: .qwebr-output-code-stderr, along with .qwebr-output-code-message, .qwebr-output-code-warning or .qwebr-output-code-error\n\nError Box: The error that ended the code.\n\nclass: .qwebr-output-error\n\nGraph Output Area: Any graphical output of your R code is displayed in this area.\n\nid: #qwebr-output-graph-area-{{ID}}\nclass: .qwebr-output-graph-area\n\nPlot: One plot and its download button.\n\nclass: .qwebr-canvas-image-plot and .qwebr-canvas-image-download-btn\n\nBrowse Output Area: Any HTML widgets generated by your R code is displayed in this area.\n\nid: #qwebr-output-code-browse-{{ID}}\nclass: .qwebr-output-code-browse\n\n\nThe {ID} in these identifiers represents the instance of the element on the page, whether it’s the first, second, or nth occurrence. You can customize their appearance by targeting the specific id or class attributes in your document’s CSS, or you can include a separate CSS file to align with your design preferences.",
+    "text": "CSS Class and ID Identifiers\nTo effectively style web-based documents created with the extension, you’ll need to understand the unique id and class attributes associated with different content areas. There are two key areas to every Quarto document that uses the quarto-webr extension: header and code cells. The header is where status and debug information can be found whereas the code cell portion is where R code is actively run using webR.\nLet’s turn our attention to the document’s header. On narrow screens, the webR initialization state is displayed in the header. Slides show it in the bottom right corner instead, in an element with the class .qwebr-toast. This can be changed with the show-startup-message meta option..\n\nStatus Area: This represents the area we dynamic add to the document using JavaScript and stores the Status Title and Status Message\n\nid: #qwebr-status-message-area\n\nStatus Title: This element contains the header of the status text.\n\nid: #qwebr-status-message-title\n\nStatus Message: This element is updated with the document status updates.\n\nid: #qwebr-status-message-body\n\n\nThe right margin holds links that act on the whole page. Your theme styles them like Quarto’s other links.\n\nR Links: The heading with the status dot, “Run all cells”, “View variables” and “View history”.\n\nclass: .qwebr-panel\n\nSection Marks: These show in the table of contents whether a section’s cells are yet to run, running, done or ended with an error.\n\nclass: .qwebr-toc-mark\n\nHistory Window: The code that has run so far.\n\nid: #qwebr-history-dialog\n\nVariables Window: What the code has defined, or the rows of one data frame.\n\nid: #qwebr-variables\n\n\nWith this in mind, we next focus on improving how content is being displayed through code cells. There are two primary context types where code content is displayed to users:\n\nInteractive Area: This area encompasses the Code Editor, Code Output, and the Graph Output Area under the interactive context.\n\nid: #qwebr-interactive-area-{{ID}}\nclass: .qwebr-interactive-area\n\nNon-Interactive Area: This includes the Code Output and the Graph Output Area under the output context.\n\nid: #qwebr-noninteractive-area-{{ID}}\nclass: .qwebr-noninteractive-area\n\n\nWithin the interactive section, you’ll find elements that are displayed when users request results:\n\nRun Button: This button triggers the execution of your R code.\n\nid: #qwebr-button-run-{{ID}}\nclass: .qwebr-button-run\n\nCell Status: This says how the last run went: how long it took, “Error” or “Not run”.\n\nid: #qwebr-cell-status-{{ID}}\nclass: .qwebr-cell-status\n\nActivity Line: This shows under the code while the cell is queued or running.\n\nclass: .qwebr-activity\n\nConsole Area: This area contains the Code Editor and Code Output.\n\nid: #qwebr-console-area-{{ID}}\nclass: .qwebr-console-area\n\nCode Editor: You use this area to input and edit your R code.\n\nid: #qwebr-editor-{{ID}}\nclass: .qwebr-editor\n\n\nAcross both contexts, you’ll find shared output element classes and names:\n\nCode Output Area: This is where the output of your R code is displayed, up to the first plot.\n\nid: #qwebr-output-code-area-{{ID}}\nclass: .qwebr-output-code-area\n\nCode Output Standard Output: Results from standard output (STDOUT) are stored here.\n\nid: #qwebr-output-code-stdout-{{ID}}\nclass: .qwebr-output-code-stdout\n\nCode Output Standard Error: Each line of results from standard error (STDERR) when running your code is stored here.\n\nid: #qwebr-output-code-stderr-{{ID}}\nclass: .qwebr-output-code-stderr, along with .qwebr-output-code-message, .qwebr-output-code-warning or .qwebr-output-code-error\n\nError Box: The error that ended the code.\n\nclass: .qwebr-output-error\n\nGraph Output Area: The first plot of your R code and everything after it is displayed in this area. Text between and after the plots has a .qwebr-output-code-area of its own.\n\nid: #qwebr-output-graph-area-{{ID}}\nclass: .qwebr-output-graph-area\n\nPlot: One plot and its download button.\n\nclass: .qwebr-canvas-image-plot and .qwebr-canvas-image-download-btn\n\nBrowse Output Area: Any HTML widgets generated by your R code is displayed in this area.\n\nid: #qwebr-output-code-browse-{{ID}}\nclass: .qwebr-output-code-browse\n\n\nThe {ID} in these identifiers represents the instance of the element on the page, whether it’s the first, second, or nth occurrence. You can customize their appearance by targeting the specific id or class attributes in your document’s CSS, or you can include a separate CSS file to align with your design preferences.",
     "crumbs": [
       "Deployment",
       "Theming Elements"
@@ -1586,7 +1674,7 @@
     "href": "qwebr-theming.html#css-html-structure",
     "title": "Theming Elements",
     "section": "CSS & HTML Structure",
-    "text": "CSS & HTML Structure\n\nInteractive Area Structure\n&lt;div id=\"qwebr-interactive-area-{{ID}}\" class=\"qwebr-interactive-area\" data-phase=\"done\"&gt;\n  &lt;div id=\"qwebr-editor-toolbar-{{ID}}\" class=\"qwebr-editor-toolbar\"&gt;\n    &lt;div class=\"qwebr-editor-toolbar-left-buttons\"&gt;\n      &lt;button id=\"qwebr-button-run-{{ID}}\" class=\"qwebr-button qwebr-button-run\"&gt;&lt;/button&gt;\n    &lt;/div&gt;\n    &lt;div class=\"qwebr-editor-toolbar-right-buttons\"&gt;\n      &lt;span class=\"qwebr-cell-loading\"&gt;&lt;/span&gt;\n      &lt;span id=\"qwebr-cell-status-{{ID}}\" class=\"qwebr-cell-status\"&gt;&lt;/span&gt;\n      &lt;button id=\"qwebr-button-reset-{{ID}}\" class=\"qwebr-button qwebr-button-reset\"&gt;&lt;/button&gt;\n      &lt;button id=\"qwebr-button-copy-{{ID}}\" class=\"qwebr-button qwebr-button-copy\"&gt;&lt;/button&gt;\n    &lt;/div&gt;\n  &lt;/div&gt;\n  &lt;div id=\"qwebr-console-area-{{ID}}\" class=\"qwebr-console-area\"&gt;\n    &lt;div id=\"qwebr-editor-{{ID}}\" class=\"qwebr-editor\"&gt;\n      &lt;div class=\"monaco-editor ...\"&gt;&lt;/div&gt;\n    &lt;/div&gt;\n    &lt;div class=\"qwebr-activity\" hidden&gt;&lt;/div&gt;\n    &lt;div id=\"qwebr-output-code-area-{{ID}}\" class=\"qwebr-output-code-area\" aria-live=\"polite\"&gt;\n      &lt;pre&gt;&lt;/pre&gt;\n      &lt;div class=\"qwebr-output-error\"&gt;&lt;pre&gt;&lt;/pre&gt;&lt;/div&gt;\n    &lt;/div&gt;\n  &lt;/div&gt;\n  &lt;div id=\"qwebr-output-graph-area-{{ID}}\" class=\"qwebr-output-graph-area\"&gt;\n    &lt;figure class=\"qwebr-canvas-image\"&gt;\n      &lt;div class=\"qwebr-canvas-image-plot\"&gt;\n        &lt;canvas&gt;&lt;/canvas&gt;\n        &lt;button class=\"qwebr-canvas-image-download-btn\"&gt;&lt;/button&gt;\n      &lt;/div&gt;\n      &lt;figcaption&gt;&lt;/figcaption&gt;\n    &lt;/figure&gt;\n  &lt;/div&gt;\n&lt;/div&gt;\nThe output areas are empty until the cell has run. The data-phase attribute is queued, running, done, error or skipped.\n\n\nNon-interactive Area Structure\n&lt;div id=\"qwebr-noninteractive-area-{{ID}}\" class=\"qwebr-noninteractive-area\"&gt;\n  &lt;div id=\"qwebr-output-code-area-{{ID}}\" class=\"qwebr-output-code-area\" aria-live=\"polite\"&gt;\n  &lt;/div&gt;\n  &lt;div id=\"qwebr-output-graph-area-{{ID}}\" class=\"qwebr-output-graph-area\"&gt;\n  &lt;/div&gt;\n&lt;/div&gt;",
+    "text": "CSS & HTML Structure\n\nInteractive Area Structure\n&lt;div id=\"qwebr-interactive-area-{{ID}}\" class=\"qwebr-interactive-area\" data-phase=\"done\"&gt;\n  &lt;div id=\"qwebr-editor-toolbar-{{ID}}\" class=\"qwebr-editor-toolbar\"&gt;\n    &lt;div class=\"qwebr-editor-toolbar-left-buttons\"&gt;\n      &lt;button id=\"qwebr-button-run-{{ID}}\" class=\"qwebr-button qwebr-button-run\"&gt;&lt;/button&gt;\n    &lt;/div&gt;\n    &lt;div class=\"qwebr-editor-toolbar-right-buttons\"&gt;\n      &lt;span class=\"qwebr-cell-loading\"&gt;&lt;/span&gt;\n      &lt;span id=\"qwebr-cell-status-{{ID}}\" class=\"qwebr-cell-status\"&gt;&lt;/span&gt;\n      &lt;button id=\"qwebr-button-reset-{{ID}}\" class=\"qwebr-button qwebr-button-reset\"&gt;&lt;/button&gt;\n      &lt;button id=\"qwebr-button-copy-{{ID}}\" class=\"qwebr-button qwebr-button-copy\"&gt;&lt;/button&gt;\n    &lt;/div&gt;\n  &lt;/div&gt;\n  &lt;div id=\"qwebr-console-area-{{ID}}\" class=\"qwebr-console-area\"&gt;\n    &lt;div id=\"qwebr-editor-{{ID}}\" class=\"qwebr-editor\"&gt;\n      &lt;div class=\"monaco-editor ...\"&gt;&lt;/div&gt;\n    &lt;/div&gt;\n    &lt;div class=\"qwebr-activity\" hidden&gt;&lt;/div&gt;\n    &lt;div id=\"qwebr-output-code-area-{{ID}}\" class=\"qwebr-output-code-area\" aria-live=\"polite\"&gt;\n      &lt;pre&gt;&lt;/pre&gt;\n      &lt;div class=\"qwebr-output-error\"&gt;&lt;pre&gt;&lt;/pre&gt;&lt;/div&gt;\n    &lt;/div&gt;\n  &lt;/div&gt;\n  &lt;div id=\"qwebr-output-graph-area-{{ID}}\" class=\"qwebr-output-graph-area\"&gt;\n    &lt;figure class=\"qwebr-canvas-image\"&gt;\n      &lt;div class=\"qwebr-canvas-image-plot\"&gt;\n        &lt;canvas&gt;&lt;/canvas&gt;\n        &lt;button class=\"qwebr-canvas-image-download-btn\"&gt;&lt;/button&gt;\n      &lt;/div&gt;\n      &lt;figcaption&gt;&lt;/figcaption&gt;\n    &lt;/figure&gt;\n    &lt;div class=\"qwebr-output-code-area\"&gt;\n      &lt;pre&gt;&lt;/pre&gt;\n    &lt;/div&gt;\n  &lt;/div&gt;\n&lt;/div&gt;\nThe output areas are empty until the cell has run. The data-phase attribute is queued, running, done, error or skipped.\n\n\nNon-interactive Area Structure\n&lt;div id=\"qwebr-noninteractive-area-{{ID}}\" class=\"qwebr-noninteractive-area\"&gt;\n  &lt;div id=\"qwebr-output-code-area-{{ID}}\" class=\"qwebr-output-code-area\" aria-live=\"polite\"&gt;\n  &lt;/div&gt;\n  &lt;div id=\"qwebr-output-graph-area-{{ID}}\" class=\"qwebr-output-graph-area\"&gt;\n  &lt;/div&gt;\n&lt;/div&gt;",
     "crumbs": [
       "Deployment",
       "Theming Elements"
