@@ -17,16 +17,6 @@ const qwebrMarkTitles = {
 const qwebrMarginIcons = { run: 'bi bi-play', stop: 'bi bi-stop-fill', history: 'bi bi-clock-history', restart: 'bi bi-arrow-clockwise' };
 const qwebrSlideIcons = { run: 'fa-solid fa-play', stop: 'fa-solid fa-stop', history: 'fa-solid fa-clock-rotate-left', restart: 'fa-solid fa-rotate-right' };
 
-// What to call a cell: its label, or "cell 3" if the author gave it none.
-const qwebrCellName = (cell) => (cell.options.label || `cell ${cell.id}`).replace(/^unnamed-chunk-(\d+)$/, 'cell $1');
-
-function qwebrElement(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
-
 // An action that looks like the links Quarto puts in the margin.
 function qwebrActionLink(id, iconClass, label, title, onClick) {
   const link = qwebrElement('a');
@@ -287,7 +277,7 @@ class QwebrPanel {
     const phase = cell ? 'running' : this.phase;
     this.heading.dataset.phase = phase;
     this.heading.title = phase === 'ready' ? 'Ready' : '';
-    this.headline.textContent = cell ? `Running ${qwebrCellName(cell)}` : this.message;
+    this.headline.textContent = cell ? `Running ${qwebrCellName(cell.options.label, cell.id)}` : this.message;
     if (cell) this.headline.href = `#${cell.element.id}`;
     else this.headline.removeAttribute('href');
     // While busy, the note finishes the sentence. Otherwise it stands alone.
@@ -301,7 +291,7 @@ class QwebrPanel {
   noteFor(cell) {
     if (cell) return this.queue.length ? [`, ${this.queue.length} waiting`] : [];
     if (!this.stoppedAt || this.busy) return [];
-    const link = qwebrElement('a', '', qwebrCellName(this.stoppedAt));
+    const link = qwebrElement('a', '', qwebrCellName(this.stoppedAt.options.label, this.stoppedAt.id));
     link.href = `#${this.stoppedAt.element.id}`;
     return ['Stopped at an error in ', link];
   }

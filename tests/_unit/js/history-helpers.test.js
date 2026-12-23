@@ -44,22 +44,65 @@ describe('the history window', () => {
   }
   const settle = () => new Promise((resolve) => setTimeout(resolve))
   let page
+  const OK = { error: false, stopped: false, ms: 12 }
+  const load = (globals) => {
+    page = loadBrowserScript(['qwebr-cell-elements.js', 'qwebr-document-history.js'], '<div id="qwebr-insertion-location-1"></div>', {
+      require: (_, done) => done(), monaco, ...globals,
+    })
+    return page
+  }
   const open = (globals) => {
-    page = loadBrowserScript('qwebr-document-history.js', '', { require: (_, done) => done(), monaco, ...globals })
-    page.qwebrRCommandHistory.push(
-      { label: 'fit', code: `${CODE}\nx`, date: new Date(2026, 7, 23, 9, 5, 3) },
-      { label: 'unnamed-chunk-2', code: 'y <- 2', date: new Date(2026, 7, 23, 9, 6, 0) },
-    )
+    load(globals)
+    const at = (minute) => new Date(2026, 7, 23, 9, minute, 3)
+    page.qwebrLogRun({ label: 'data', context: 'setup' }, 'z <- 0', { date: at(4) })
+    page.qwebrFinishRun(page.qwebrLogRun({ label: 'fit', context: 'interactive' }, `${CODE}\nx`, { id: 1, number: 1, date: at(5) }), OK)
+    page.qwebrFinishRun(page.qwebrLogRun({ label: 'unnamed-chunk-2', context: 'interactive' }, 'y <- 2', { id: 2, number: 2, date: at(6) }), { ...OK, error: true })
     page.qwebrOpenHistory()
     return page.document.getElementById('qwebr-history-dialog')
   }
+  const texts = (root, selector) => [...root.querySelectorAll(selector)].map((node) => node.textContent)
+
+  it('shows the number of each run and how it went', () => {
+    const dialog = open()
+    expect(dialog.querySelector('h2').textContent).toBe('R history 3 runs')
+    expect(texts(dialog, '.qwebr-run-number')).toEqual(['Setup', 'Run [1]', 'Run [2]'])
+    expect(texts(dialog, '.qwebr-cell-status')).toEqual(['', 'Done in 12 ms', 'Error'])
+    expect(dialog.querySelectorAll('[data-phase="error"]')).toHaveLength(1)
+    const links = [...dialog.querySelectorAll('.qwebr-history-label a')]
+    expect(links.map((link) => [link.textContent, link.getAttribute('href')]), 'to cells on the page').toEqual([['fit', '#qwebr-insertion-location-1']])
+    links[0].addEventListener('click', (event) => event.preventDefault())
+    links[0].click()
+    expect(dialog.hasAttribute('open')).toBe(false)
+  })
+
+  it('goes on while it is open', () => {
+    const dialog = open()
+    const entry = page.qwebrLogRun({ label: 'slow', context: 'interactive' }, 'Sys.sleep(9)', { number: 3 })
+    expect(texts(dialog, '.qwebr-cell-status').at(-1)).toBe('Running')
+    page.qwebrFinishRun(entry, { error: false, stopped: true, ms: 0 })
+    expect(texts(dialog, '.qwebr-cell-status').at(-1)).toBe('Stopped')
+    page.qwebrLogRestart()
+    page.qwebrLogRestart()
+    expect(texts(dialog, '.qwebr-history-restart'), 'once in a row').toEqual([expect.stringMatching(/^R restarted /)])
+    expect(dialog.querySelector('h2').textContent).toBe('R history 4 runs')
+  })
+
+  it('copies the code of a run', async () => {
+    const copied = []
+    const dialog = open()
+    Object.defineProperty(page.navigator, 'clipboard', { value: { writeText: async (text) => { copied.push(text) } } })
+    dialog.querySelector('[aria-label="Copy the code of run 2"]').click()
+    await settle()
+    expect(copied).toEqual(['y <- 2'])
+    expect(dialog.querySelectorAll('.fa-check').length, 'and says so').toBeGreaterThan(0)
+  })
 
   it('shows each run with its cell and time, coloured like the editors', async () => {
     const dialog = open()
     await settle()
     expect(dialog.hasAttribute('open')).toBe(true)
-    expect([...dialog.querySelectorAll('.qwebr-history-label')].map((label) => label.textContent)).toEqual(['fit', 'unnamed-chunk-2'])
-    const [first] = dialog.querySelectorAll('pre')
+    expect([...dialog.querySelectorAll('.qwebr-history-label')].map((label) => label.textContent)).toEqual(['data', 'fit', 'cell 2'])
+    const [, first] = dialog.querySelectorAll('pre')
     // Copying it gives the code back, and HTML in it stays text.
     expect(first.textContent).toBe(`${CODE}\nx`)
     expect([...first.querySelectorAll('span')].map((span) => [span.className, span.textContent])).toEqual([
@@ -70,11 +113,11 @@ describe('the history window', () => {
   it('shows plain code when the editor library did not load', async () => {
     const dialog = open({ require: undefined, monaco: undefined })
     await settle()
-    expect(dialog.querySelector('pre').innerHTML).toBe('if (TRUE) "&lt;b&gt;" # note\nx')
+    expect(dialog.querySelectorAll('pre')[1].innerHTML).toBe('if (TRUE) "&lt;b&gt;" # note\nx')
   })
 
   it('says so when nothing has run, and offers no download', () => {
-    page = loadBrowserScript('qwebr-document-history.js')
+    load().qwebrLogRestart()
     page.qwebrOpenHistory()
     const dialog = page.document.getElementById('qwebr-history-dialog')
     expect(dialog.textContent).toContain('No code has been run yet.')
@@ -83,9 +126,13 @@ describe('the history window', () => {
 
   it('downloads the runs as an R script', () => {
     open()
+    page.qwebrLogRestart(new Date(2026, 7, 23, 9, 7, 3))
+    const at = (minute) => new Date(2026, 7, 23, 9, minute, 3).toLocaleString()
     expect(page.qwebrFormatRHistory()).toBe([
-      `# Ran code in fit at ${new Date(2026, 7, 23, 9, 5, 3).toLocaleString()} ----\n${CODE}\nx`,
-      `# Ran code in unnamed-chunk-2 at ${new Date(2026, 7, 23, 9, 6, 0).toLocaleString()} ----\ny <- 2`,
+      `# Setup: data, ${at(4)} ----\nz <- 0`,
+      `# Run 1: fit, ${at(5)} ----\n${CODE}\nx`,
+      `# Run 2: cell 2, ${at(6)}, ended with an error ----\ny <- 2`,
+      `# R restarted, ${at(7)} ----`,
     ].join('\n\n'))
   })
 })

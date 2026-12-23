@@ -24,11 +24,6 @@ globalThis.qwebrPrefixComment = function(x, comment) {
     return `${comment}${x}`;
 };
 
-// Function to store the code in the history
-globalThis.qwebrLogCodeToHistory = function(codeToRun, options) {
-    qwebrRCommandHistory.push({ label: options.label, code: codeToRun, date: new Date() });
-};
-
 // Function to sort R's output lines into "stdout", "message", "warning" and
 // "error". R prints all but the first kind to the same place.
 globalThis.qwebrSortOutput = function(events) {
@@ -212,9 +207,6 @@ globalThis.qwebrComputeEngine = async function(
         // Disable generating graphics
         captureOutputOptions.captureGraphics = false;
     }
-
-    // Store the code to run in history
-    qwebrLogCodeToHistory(codeToRun, options);
 
     // Setup a webR canvas by making a namespace call into the {webr} package
     // Evaluate the R code
@@ -548,7 +540,7 @@ async function qwebrRunCode(
     });
 
     // Evaluate the code and parse the output into the document
-    qwebrNumberRun(id);
+    const entry = qwebrLogRun(options, codeToRun, { id, number: qwebrNumberRun(id) });
     qwebrCellStarted(id);
     // A webR that gets replaced never answers, so the restart ends the run.
     const restarted = new Promise((resolve) => {
@@ -576,6 +568,7 @@ async function qwebrRunCode(
                 btn.disabled = false;
             });
         }
+        qwebrFinishRun(entry, { error, stopped, ms });
         qwebrCellFinished(id, error, ms, stopped);
         if (hadFocus && [document.body, stopButton].includes(document.activeElement)) {
             elements.runButton.focus({ preventScroll: true });

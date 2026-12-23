@@ -65,6 +65,8 @@ test('Run all stops at an error, on a page that is always dark', async ({ page }
   await page.getByRole('button', { name: 'View history' }).click()
   const history = page.getByRole('dialog', { name: 'R history' })
   await expect(history.locator('.qwebr-history-label')).toHaveText(['works', 'fails'])
+  await expect(history.locator('.qwebr-run-number')).toHaveText(['Run [1]', 'Run [2]'])
+  await expect(history.locator('.qwebr-cell-status')).toHaveText([/^Done in /, 'Error'])
   await expect(history.locator('.qwebr-code-comment')).toHaveText('# a comment')
   await page.keyboard.press('Escape')
   await expect(history).toBeHidden()

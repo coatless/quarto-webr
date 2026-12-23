@@ -83,6 +83,12 @@ globalThis.qwebrShowCellPhase = function(id, phase, ms = 0) {
   clearTimeout(timers.show);
   qwebrActivityTimers.delete(id);
   activity.hidden = true;
+  qwebrFillStatus(status, phase, ms);
+}
+
+// Function to say how a run went, in a cell's toolbar or in the history
+globalThis.qwebrFillStatus = function(status, phase, ms = 0) {
+  status.replaceChildren();
   if (phase === 'done') {
     const prefix = document.createElement('span');
     prefix.className = 'qwebr-visually-hidden';

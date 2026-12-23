@@ -427,6 +427,13 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   border-bottom: 1px solid var(--qwebr-border);
 }
 
+.qwebr-dialog h2 small {
+  margin-left: 0.35rem;
+  color: var(--qwebr-muted);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
 .qwebr-dialog-actions {
   display: flex;
   justify-content: flex-end;
@@ -464,13 +471,33 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
 
 .qwebr-history-run header {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1rem;
-  padding: 0.3rem 0.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.15rem 0.25rem 0.15rem 0.75rem;
   font-size: 0.85rem;
   background-color: var(--qwebr-header-bg);
   border-bottom: 1px solid var(--qwebr-border);
+}
+
+.qwebr-history-run header :is(.qwebr-run-number, .qwebr-cell-status) {
+  flex: none;
+  margin-left: 0;
+}
+
+.qwebr-history-context {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+.qwebr-history-label a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--qwebr-border);
+  text-underline-offset: 0.2em;
+}
+
+.qwebr-history-label a:hover {
+  text-decoration-color: currentColor;
 }
 
 .qwebr-history-label {
@@ -478,10 +505,39 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   overflow-wrap: anywhere;
 }
 
-.qwebr-history-run time {
+.qwebr-history-list time {
   flex: none;
   color: var(--qwebr-muted);
   font-variant-numeric: tabular-nums;
+}
+
+.qwebr-history-run time {
+  margin-left: auto;
+}
+
+/* Runs after this line could not use anything from before it. */
+.qwebr-history-restart {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--qwebr-muted);
+  font-size: 0.85rem;
+}
+
+.qwebr-history-restart::before,
+.qwebr-history-restart::after {
+  flex: 1;
+  border-top: 1px solid var(--qwebr-border);
+  content: "";
+}
+
+.qwebr-history-restart::before {
+  margin-right: 0.4rem;
+}
+
+.qwebr-history-restart::after {
+  margin-left: 0.4rem;
 }
 
 .qwebr-history-run pre {
