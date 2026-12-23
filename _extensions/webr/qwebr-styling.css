@@ -598,8 +598,8 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   border-radius: 50%;
 }
 
-/* Next to text of any size, down to a title slide's. */
-#qwebr-status-message-text .qwebr-mark {
+/* Next to text of any size. */
+#qwebr-status-message-area .qwebr-mark {
   width: 0.6em;
   height: 0.6em;
   margin-right: 0.15em;
@@ -668,6 +668,7 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   }
 
   .qwebr-button,
+  .qwebr-toast,
   .qwebr-canvas-image-download-btn {
     transition: none;
   }
@@ -735,6 +736,7 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
 }
 
 @media print {
+  .qwebr-toast,
   .qwebr-panel {
     display: none;
   }
@@ -802,6 +804,112 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
 /* Custom styling for RevealJS Presentations*/
 
 /* Reset the style of the interactive area */
+/* The corner for what R is doing while it starts, on every slide. It keeps
+   its size, like the footer, and stays clear of the slide number and the logo
+   below it. quarto-pyodide has the same rules, as either can come first. */
+.quarto-startup-messages {
+  position: fixed;
+  right: 1rem;
+  bottom: 3rem;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  /* Always as wide, so it stays put when the words change. */
+  width: min(20rem, calc(100vw - 2rem));
+}
+
+/* These arrows take up the same corner. */
+.reveal:has(> .controls[data-controls-layout="bottom-right"]) .quarto-startup-messages {
+  bottom: 8.5rem;
+}
+
+.qwebr-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem 0.6rem 0.8rem 1rem;
+  color: var(--qwebr-text);
+  font-size: 1rem;
+  line-height: 1.5;
+  text-align: left;
+  background-color: var(--r-background-color, #ffffff);
+  border: 1px solid var(--qwebr-border);
+  border-radius: 0.6rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 8px 24px rgba(0, 0, 0, 0.14);
+  transition: opacity 0.25s, transform 0.25s, display 0.25s allow-discrete;
+}
+
+.qwebr-toast[hidden] {
+  display: none;
+  opacity: 0;
+  transform: translateY(0.5rem);
+}
+
+.qwebr-toast > div {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Everything below the headline starts where its words do. */
+.reveal .qwebr-toast p {
+  margin: 0.15rem 0 0 calc(11px + 0.6rem);
+  color: var(--qwebr-muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.reveal .qwebr-toast p[data-phase] {
+  display: flex;
+  gap: 0.6rem;
+  margin: 0;
+  color: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.qwebr-toast .qwebr-mark {
+  margin-top: 0.45rem;
+}
+
+.qwebr-toast button {
+  color: var(--qwebr-muted);
+  font: inherit;
+  background: none;
+  border: none;
+  border-radius: 0.3rem;
+  cursor: pointer;
+}
+
+.qwebr-toast > button {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.qwebr-toast > button:hover {
+  color: var(--qwebr-text);
+  background-color: var(--qwebr-button-hover);
+}
+
+.qwebr-toast-hint button {
+  padding: 0;
+  color: var(--r-link-color, var(--qwebr-focus));
+}
+
+.qwebr-toast-hint button:hover {
+  text-decoration: underline;
+}
+
+.qwebr-toast button:focus-visible {
+  outline: 2px solid var(--qwebr-focus);
+}
+
 .reveal div.qwebr-interactive-area {
   display: block;
   box-shadow: none;
