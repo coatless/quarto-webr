@@ -495,6 +495,7 @@ gtag('config', 'G-S8CXP9TZG0', { 'anonymize_ip': true});
   <li><a href="#stability-and-long-term-support" id="toc-stability-and-long-term-support" class="nav-link active" data-scroll-target="#stability-and-long-term-support">Stability and Long Term Support</a></li>
   <li><a href="#improving-performance" id="toc-improving-performance" class="nav-link" data-scroll-target="#improving-performance">Improving Performance</a></li>
   <li><a href="#webr-limitations" id="toc-webr-limitations" class="nav-link" data-scroll-target="#webr-limitations">webR Limitations</a></li>
+  <li><a href="#stopping-code" id="toc-stopping-code" class="nav-link" data-scroll-target="#stopping-code">Stopping Code</a></li>
   <li><a href="#state-of-accessibility" id="toc-state-of-accessibility" class="nav-link" data-scroll-target="#state-of-accessibility">State of Accessibility</a></li>
   <li><a href="#package-usage" id="toc-package-usage" class="nav-link" data-scroll-target="#package-usage">Package Usage</a></li>
   <li><a href="#debugging" id="toc-debugging" class="nav-link" data-scroll-target="#debugging">Debugging</a></li>
@@ -527,7 +528,7 @@ gtag('config', 'G-S8CXP9TZG0', { 'anonymize_ip': true});
     <div>
     <div class="quarto-title-meta-heading">Modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date-modified">December 22, 2026</p>
+      <p class="date-modified">December 23, 2026</p>
     </div>
   </div>
     
@@ -573,9 +574,18 @@ gtag('config', 'G-S8CXP9TZG0', { 'anonymize_ip': true});
 <li><p><strong>Package Installation</strong>: Installing packages from source within <code>webR</code> is not currently supported. This limitation is unlikely to change in the near future as it would require a complete C and Fortran compiler toolchain to run within the browser. As a result, the only supported way to install R packages in <code>webR</code> is by providing pre-compiled WebAssembly binaries.</p></li>
 <li><p><strong>Graphics Device</strong>: The <code>webr::canvas()</code> graphics device relies on OffscreenCanvas support in the web browser or JavaScript engine running <code>webR</code>. This means that a modern and up-to-date browser is required for plotting with this device. Older browsers without OffscreenCanvas support can still create plots using the Cairo-based graphics devices, such as <code>png()</code>.</p></li>
 <li><p><strong>Communication Channels</strong>: <code>webR</code> relies on communication channels for interaction. Without cross-origin isolation, it falls back to the ServiceWorker communication channel, which may result in reduced performance or require additional setup.</p></li>
-<li><p><strong>Interruption of Running Code</strong>: Interruption of running R code and the use of nested R REPLs (such as <code>readline()</code>, <code>menu()</code>, <code>browser()</code>, etc.) are unsupported when using the PostMessage communication channel.</p></li>
+<li><p><strong>Interruption of Running Code</strong>: R can’t be interrupted when using the PostMessage communication channel, so <a href="#stopping-code">Stop</a> restarts it. Nested R REPLs (such as <code>readline()</code>, <code>menu()</code>, <code>browser()</code>, etc.) are unsupported there as well.</p></li>
 <li><p><strong>System Command</strong>: The <code>system()</code> command is not implemented in webR, which means that executing system-level commands from within R code or packages is not possible.</p></li>
 </ol>
+</section>
+<section id="stopping-code" class="level1">
+<h1>Stopping Code</h1>
+<blockquote class="blockquote">
+<p>Q. What does the Stop button do?</p>
+</blockquote>
+<p>It depends on how the page is served. On a <a href="https://developer.mozilla.org/en-US/docs/Web/API/crossOriginIsolated">cross-origin isolated</a> page, Stop interrupts R as if you pressed Esc in the console. Your variables are kept, and the cell shows what it had printed and plotted so far. If R doesn’t respond, for example during one long matrix calculation, pressing Stop a second time restarts it.</p>
+<p>On any other page there is no way to interrupt R, so Stop restarts it. Your variables are cleared, the setup cells run again and the cell says so. Two <a href="./qwebr-communication-channels.html#sec-shared-array-buffer">HTTP headers</a> make a page cross-origin isolated.</p>
+<p>Pressing Stop on a cell that is only queued removes it from the queue.</p>
 </section>
 <section id="state-of-accessibility" class="level1">
 <h1>State of Accessibility</h1>

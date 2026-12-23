@@ -136,6 +136,7 @@ body {
   --qwebr-muted: #6c757d;
   --qwebr-ready: #0d7a20;
   --qwebr-error: #b3261e;
+  --qwebr-stop: #b3261e;
   --qwebr-focus: #0d6efd;
   --qwebr-stdout: #111111;
   --qwebr-warning: #7a5200;
@@ -163,6 +164,7 @@ body:is(.quarto-dark, .qwebr-dark) {
   --qwebr-muted: #adb5bd;
   --qwebr-ready: #5cd17a;
   --qwebr-error: #ff8a80;
+  --qwebr-stop: #ff8a80;
   --qwebr-focus: #6ea8fe;
   --qwebr-stdout: #eeeeee;
   --qwebr-warning: #e5c07b;
@@ -258,14 +260,25 @@ body:is(.quarto-dark, .qwebr-dark) {
   display: none;
 }
 
-/* The button that does something to R looks pressable; the rest are quiet. */
-.qwebr-button-run {
+/* The buttons that do something to R look pressable; the rest are quiet. */
+.qwebr-button-run,
+.qwebr-button-stop {
   background-color: var(--qwebr-button-bg);
   border-color: var(--qwebr-button-border);
 }
 
-.qwebr-button-run:not(:disabled):hover {
+.qwebr-button-run:not(:disabled):hover,
+.qwebr-button-stop:hover {
   border-color: var(--qwebr-muted);
+}
+
+.qwebr-button-stop i {
+  font-size: 0.8em;
+  color: var(--qwebr-stop);
+}
+
+.qwebr-activity .qwebr-button-stop {
+  margin-left: auto;
 }
 
 .qwebr-button-run i {
@@ -288,7 +301,9 @@ body:is(.quarto-dark, .qwebr-dark) {
   font-variant-numeric: tabular-nums;
 }
 
-.qwebr-cell-loading:empty {
+/* One note at a time: how the last run went can wait until R is back. */
+.qwebr-cell-loading:empty,
+.qwebr-cell-loading:not(:empty) + .qwebr-cell-status {
   display: none;
 }
 
@@ -371,6 +386,14 @@ body:is(.quarto-dark, .qwebr-dark) {
   border: none;
 }
 
+/* Why there isn't more of it */
+.qwebr-output-notice {
+  padding: 0.5rem 0.75rem;
+  color: var(--qwebr-muted);
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
 /* Help pages and files. Other output gets its size with its text. */
 .qwebr-output-code-pager {
   font-size: 0.875em;
@@ -429,7 +452,8 @@ body:is(.quarto-dark, .qwebr-dark) {
   border-top: none;
 }
 
-.qwebr-interactive-area .qwebr-output-code-area pre {
+.qwebr-interactive-area .qwebr-output-code-area pre,
+.qwebr-interactive-area .qwebr-output-notice {
   padding-left: var(--qwebr-output-left);
 }
 
@@ -663,6 +687,10 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
 /* Drawn smaller than the other icons. */
 .qwebr-panel .bi-play::before {
   transform: scale(1.35);
+}
+
+.qwebr-panel .bi-stop-fill {
+  color: var(--qwebr-stop);
 }
 
 .qwebr-panel-status {
@@ -908,6 +936,11 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   font-size: 0.5em;
 }
 
+/* The line it is on is that small already. */
+.reveal .qwebr-activity .qwebr-button {
+  font-size: inherit;
+}
+
 .reveal .qwebr-cell-status,
 .reveal .qwebr-cell-loading,
 .reveal .qwebr-activity {
@@ -915,6 +948,7 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
 }
 
 .reveal .slide figure.qwebr-canvas-image > figcaption,
+.reveal .qwebr-output-notice,
 .reveal .qwebr-non-interactive-loading-container,
 .reveal .qwebr-output-code-pager {
   font-size: 0.5em;
@@ -1396,6 +1430,11 @@ function qwebrActionLink(id, iconClass, label, title, onClick) {
   return link;
 }
 
+function qwebrDisable(link, disabled) {
+  if (disabled) link.setAttribute('aria-disabled', 'true');
+  else link.removeAttribute('aria-disabled');
+}
+
 // The right margin, which Quarto leaves out of pages that have nothing in it.
 function qwebrMarginSidebar() {
   let sidebar = document.getElementById('quarto-margin-sidebar');
@@ -1461,10 +1500,18 @@ class QwebrPanel {
 
   mount() {
     const history = (label) => qwebrActionLink('qwebrRHistoryButton', 'bi-clock-history', label, 'View R history', () => qwebrOpenHistory());
-    this.runLink = qwebrActionLink('qwebr-run-all', 'bi-play', 'Run all cells', 'Run every R cell in order', () => this.runAll());
+    const restart = (label) => qwebrActionLink('qwebr-restart', 'bi-arrow-clockwise', label, 'Restart R (clears variables)', () => {
+      if (this.phase === 'ready') qwebrRestartR();
+    });
+    this.runLink = qwebrActionLink('qwebr-run-all', 'bi-play', 'Run all cells', 'Run every R cell in order', () => {
+      // On slides the menu numbers its items, so this one does both.
+      if (!this.stopLink && this.runLink.hasAttribute('data-stops')) this.stopAll();
+      else this.runAll();
+    });
 
     if (qwebrIsRevealJS()) {
-      const links = [...(this.cells.length ? [this.runLink] : []), history('View R history')];
+      this.restartLink = restart('Restart R');
+      const links = [...(this.cells.length ? [this.runLink] : []), history('View R history'), this.restartLink];
       const Reveal = globalThis.Reveal;
       if (Reveal && typeof Reveal.isReady === 'function' && !Reveal.isReady()) Reveal.on('ready', () => qwebrAddToRevealMenu(links));
       else qwebrAddToRevealMenu(links);
@@ -1487,10 +1534,14 @@ class QwebrPanel {
     this.note = qwebrElement('span', 'qwebr-panel-note');
     this.status.append(this.headline, this.gap, this.note);
 
+    this.stopLink = qwebrActionLink('qwebr-stop-all', 'bi-stop-fill', 'Stop all cells', 'Stop the running cell and empty the queue', () => this.stopAll());
+    this.stopLink.hidden = true;
+    this.restartLink = restart('Restart');
+
     const list = qwebrElement('ul');
-    for (const link of [...(this.cells.length ? [this.runLink] : []), history('View history')]) {
+    for (const links of [...(this.cells.length ? [[this.runLink, this.stopLink]] : []), [history('View history')], [this.restartLink]]) {
       const item = qwebrElement('li');
-      item.append(link);
+      item.append(...links);
       list.append(item);
     }
     root.append(this.heading, this.status, list);
@@ -1518,15 +1569,37 @@ class QwebrPanel {
     this.update();
   }
 
-  finished(id, error, ms) {
+  finished(id, error, ms, stopped = false) {
     const cell = this.cells.find((each) => each.id === id);
-    if (cell) cell.result = error ? 'error' : 'done';
+    const phase = error ? 'error' : stopped ? 'stopped' : 'done';
+    if (cell) cell.result = phase;
     if (this.running === cell) this.running = null;
-    qwebrShowCellPhase(id, error ? 'error' : 'done', ms);
+    qwebrShowCellPhase(id, phase, ms);
     this.update();
   }
 
-  /** Run what is in each editor, in order, ending at the first error. */
+  /** R lost its variables, so no section counts as done any more. */
+  restarting() {
+    for (const cell of this.cells) if (cell.result === 'done') cell.result = '';
+    this.update();
+  }
+
+  /** Take a cell out of Run all. Tells whether it was waiting there. */
+  withdraw(id) {
+    const cell = this.queue.find((each) => each.id === id);
+    if (!cell) return false;
+    this.queue = this.queue.filter((each) => each !== cell);
+    qwebrShowCellPhase(id, 'skipped');
+    this.update();
+    return true;
+  }
+
+  stopAll() {
+    for (const cell of [...this.queue]) this.withdraw(cell.id);
+    qwebrStopAll();
+  }
+
+  /** Run what is in each editor, in order, ending at the first that fails or is stopped. */
   async runAll() {
     if (this.phase !== 'ready' || this.busy) return;
     this.queue = [...this.cells];
@@ -1534,15 +1607,15 @@ class QwebrPanel {
     while (this.queue.length) {
       const cell = this.queue.shift();
       const editor = globalThis.qwebrEditorInstances?.[cell.id];
-      let failed = true;
+      let error = true, stopped = false;
       try {
-        failed = (await qwebrExecuteCode(editor ? editor.getValue() : cell.code, cell.id, cell.options)).error;
+        ({ error, stopped } = await qwebrExecuteCode(editor ? editor.getValue() : cell.code, cell.id, cell.options));
       } finally {
         // Also when webR itself fails, which throws.
-        if (failed) {
+        if (error || stopped) {
           for (const other of this.queue) qwebrShowCellPhase(other.id, 'skipped');
           this.queue = [];
-          this.stoppedAt = cell;
+          if (error) this.stoppedAt = cell;
           this.update();
         }
       }
@@ -1557,9 +1630,21 @@ class QwebrPanel {
   update() {
     this.noticeBusy();
     const blocked = this.phase !== 'ready' || this.busy;
-    if (blocked) this.runLink.setAttribute('aria-disabled', 'true');
-    else this.runLink.removeAttribute('aria-disabled');
-    if (!this.heading) return;
+    const stops = this.busy && this.showBusy;
+    this.runLink.toggleAttribute('data-stops', stops);
+    qwebrDisable(this.runLink, blocked && !stops);
+    qwebrDisable(this.restartLink, this.phase !== 'ready');
+    if (!this.heading) {
+      this.runLink.querySelector('i').className = `bi ${stops ? 'bi-stop-fill' : 'bi-play'}`;
+      this.runLink.lastChild.data = stops ? 'Stop all cells' : 'Run all cells';
+      return;
+    }
+    // One replaces the other, so the reader's focus moves along with it.
+    const [shown, gone] = stops ? [this.stopLink, this.runLink] : [this.runLink, this.stopLink];
+    const hadFocus = document.activeElement === gone;
+    shown.hidden = false;
+    gone.hidden = true;
+    if (hadFocus) shown.focus({ preventScroll: true });
 
     // While R starts, its own news comes first.
     const cell = this.phase === 'ready' && this.showBusy ? this.running : null;
@@ -1652,7 +1737,7 @@ qwebrPanel.mount();
 
 // The compute engine reports every run here.
 globalThis.qwebrCellStarted = (id) => qwebrPanel.started(id);
-globalThis.qwebrCellFinished = (id, error = false, ms = 0) => qwebrPanel.finished(id, error, ms);
+globalThis.qwebrCellFinished = (id, error = false, ms = 0, stopped = false) => qwebrPanel.finished(id, error, ms, stopped);
 
 </script>
 <script type="module">
@@ -1708,7 +1793,8 @@ const qwebrActivityTimers = new Map();
 
 // Function to show what an interactive cell is doing. While it is "queued" or
 // "running", a line under the code says so. After that, a note in the toolbar
-// says how it went: "done", "error", or "skipped" if it never got its turn.
+// says how it went: "done", "error", "stopped", or "skipped" if it never got
+// its turn.
 globalThis.qwebrShowCellPhase = function(id, phase, ms = 0) {
   const cell = document.getElementById(`qwebr-interactive-area-${id}`);
   if (!cell) return;
@@ -1724,6 +1810,7 @@ globalThis.qwebrShowCellPhase = function(id, phase, ms = 0) {
 
   if (phase === 'queued' || phase === 'running') {
     cell.querySelector('.qwebr-activity-message').textContent = phase === 'queued' ? 'Queued' : 'Running';
+    cell.querySelector('.qwebr-button-stop').title = qwebrStopTitle(phase);
     timers.show ??= setTimeout(() => { activity.hidden = false; }, qwebrActivityDelay);
     if (phase === 'running') {
       const start = Date.now();
@@ -1746,9 +1833,17 @@ globalThis.qwebrShowCellPhase = function(id, phase, ms = 0) {
     status.append(qwebrIcon('fa-solid fa-check'), prefix, qwebrFormatDuration(ms));
   } else if (phase === 'error') {
     status.append(qwebrIcon('fa-solid fa-xmark'), 'Error');
+  } else if (phase === 'stopped') {
+    status.append('Stopped');
   } else if (phase === 'skipped') {
     status.append('Not run');
   }
+}
+
+// Function to say what Stop would do
+function qwebrStopTitle(phase) {
+  if (phase === 'queued') return 'Take this cell out of the queue';
+  return globalThis.qwebrCanInterrupt?.() ? 'Stop' : 'Stop (restarts R and clears variables)';
 }
 
 // Function to create an icon, which screen readers skip
@@ -1886,7 +1981,12 @@ globalThis.qwebrCreateInteractiveElement = function (qwebrCounter, qwebrOptions)
   // Apart from the message, so screen readers don't read out every second
   var timeSpan = document.createElement('span');
   timeSpan.className = 'qwebr-activity-time';
-  activityDiv.append(spinnerSpan, messageSpan, ' ', timeSpan);
+  // Create Stop button, which is there only while there is something to stop
+  var stopButton = qwebrToolbarButton('stop', qwebrCounter, 'Stop', qwebrIcon('fa-solid fa-stop'), 'Stop');
+  stopButton.addEventListener('click', () => {
+    if (!qwebrPanel.withdraw(qwebrCounter)) qwebrStopCell(qwebrCounter);
+  });
+  activityDiv.append(spinnerSpan, messageSpan, ' ', timeSpan, ' ', stopButton);
 
   // Create output code area div
   var outputCodeAreaDiv = document.createElement('div');
@@ -2061,53 +2161,105 @@ async function qwebrProcessRPackagesWithStatus(packages, processType) {
 // Start a timer
 const initializeWebRTimerStart = performance.now();
 
-// Encase with a dynamic import statement
-globalThis.qwebrInstance = import(qwebrCustomizedWebROptions.baseURL + "webr.mjs").then(
-  async ({ WebR, ChannelType }) => {
-    // Populate WebR options with defaults or new values based on `webr` meta
-    globalThis.mainWebR = new WebR(qwebrCustomizedWebROptions);
+// webR's own script, which a restart uses again
+const qwebrModule = import(qwebrCustomizedWebROptions.baseURL + "webr.mjs");
 
-    // Initialization WebR
-    await mainWebR.init();
+// Function to start webR with the packages the document asks for
+async function qwebrStartWebR() {
+  const { WebR } = await qwebrModule;
 
-    // Setup a shelter
-    globalThis.mainWebRCodeShelter = await new mainWebR.Shelter();
+  // Populate WebR options with defaults or new values based on `webr` meta
+  globalThis.mainWebR = new WebR(qwebrCustomizedWebROptions);
 
-    // Setup a pager to allow processing help documentation
-    await mainWebR.evalRVoid('webr::pager_install()');
+  // Initialization WebR
+  await mainWebR.init();
 
-    // Setup a viewer to allow processing htmlwidgets.
-    // This might not be available in old webr version
-    await mainWebR.evalRVoid('try({ webr::viewer_install() })');
+  // Setup a shelter
+  globalThis.mainWebRCodeShelter = await new mainWebR.Shelter();
 
-    // Override the existing install.packages() to use webr::install()
-    await mainWebR.evalRVoid('webr::shim_install()');
+  // Setup a pager to allow processing help documentation
+  await mainWebR.evalRVoid('webr::pager_install()');
 
-    // Specify the repositories to pull from
-    // Note: webR does not use the `repos` option, but instead uses `webr_pkg_repos`
-    // inside of `install()`. However, other R functions still pull from `repos`.
-    await mainWebR.evalRVoid(`
-      options(
-        webr_pkg_repos = c(${qwebrPackageRepoURLS.map(repoURL => `'${repoURL}'`).join(',')}),
-        repos = c(${qwebrPackageRepoURLS.map(repoURL => `'${repoURL}'`).join(',')})
-      )
-    `);
+  // Setup a viewer to allow processing htmlwidgets.
+  // This might not be available in old webr version
+  await mainWebR.evalRVoid('try({ webr::viewer_install() })');
 
-    // Check to see if any packages need to be installed
-    if (qwebrSetupRPackages) {
-      // Obtain only a unique list of packages
-      const uniqueRPackageList = Array.from(new Set(qwebrInstallRPackagesList));
+  // Override the existing install.packages() to use webr::install()
+  await mainWebR.evalRVoid('webr::shim_install()');
 
-      // Install R packages one at a time (either silently or with a status update)
-      await qwebrProcessRPackagesWithStatus(uniqueRPackageList, 'install');
+  // Specify the repositories to pull from
+  // Note: webR does not use the `repos` option, but instead uses `webr_pkg_repos`
+  // inside of `install()`. However, other R functions still pull from `repos`.
+  await mainWebR.evalRVoid(`
+    options(
+      webr_pkg_repos = c(${qwebrPackageRepoURLS.map(repoURL => `'${repoURL}'`).join(',')}),
+      repos = c(${qwebrPackageRepoURLS.map(repoURL => `'${repoURL}'`).join(',')})
+    )
+  `);
 
-      if (qwebrAutoloadRPackages) {
-        // Load R packages one at a time (either silently or with a status update)
-        await qwebrProcessRPackagesWithStatus(uniqueRPackageList, 'load');
-      }
+  // Check to see if any packages need to be installed
+  if (qwebrSetupRPackages) {
+    // Obtain only a unique list of packages
+    const uniqueRPackageList = Array.from(new Set(qwebrInstallRPackagesList));
+
+    // Install R packages one at a time (either silently or with a status update)
+    await qwebrProcessRPackagesWithStatus(uniqueRPackageList, 'install');
+
+    if (qwebrAutoloadRPackages) {
+      // Load R packages one at a time (either silently or with a status update)
+      await qwebrProcessRPackagesWithStatus(uniqueRPackageList, 'load');
     }
   }
-);
+}
+
+globalThis.qwebrInstance = qwebrStartWebR();
+
+// The setup cells that have run, which R needs again after a restart
+const qwebrFinishedSetup = new Set();
+
+// Function to run a setup cell, with all of its output thrown away
+globalThis.qwebrRunSetupCell = async function(entry) {
+  qwebrLogCodeToHistory(entry.code, entry.options);
+  await mainWebR.evalRVoid(`${entry.code}`);
+  qwebrFinishedSetup.add(entry);
+}
+
+// Whether the hidden cells have run, and the page has said that R is ready
+globalThis.qwebrStarted = false;
+
+// The restart in progress, if there is one. Resolves to whether R came back,
+// and stays if it didn't.
+globalThis.qwebrRestarting = null;
+
+// Function to replace webR. It is the only way to end code on a page where R
+// can't be interrupted, and it clears every variable.
+globalThis.qwebrRestart = function() {
+  qwebrRestarting ??= (async () => {
+    qwebrUpdateStatusHeader("Restarting R…");
+    qwebrSetInteractiveButtonState("Restarting R…", false);
+    qwebrPanel.restarting();
+    try {
+      mainWebR.close();
+      await qwebrStartWebR();
+      for (const entry of [...qwebrFinishedSetup]) {
+        await qwebrRunSetupCell(entry);
+      }
+      // During startup there are still hidden cells to run.
+      if (qwebrStarted) {
+        qwebrMarkReady();
+        qwebrSetInteractiveButtonState("");
+      }
+      qwebrRestarting = null;
+      return true;
+    } catch (error) {
+      console.error(error);
+      qwebrUpdateStatusHeader("webR couldn't restart", "failed");
+      qwebrSetInteractiveButtonState("webR couldn't restart", false);
+      return false;
+    }
+  })();
+  return qwebrRestarting;
+}
 
 // Stop timer
 const initializeWebRTimerEnd = performance.now();
@@ -2272,7 +2424,8 @@ globalThis.qwebrParseTypeBrowse = async function (msg) {
 globalThis.qwebrComputeEngine = async function(
     codeToRun,
     elements,
-    options) {
+    options,
+    run = {}) {
 
     // Call into the R compute engine that persists within the document scope.
     // To be prepared for all scenarios, the following happens:
@@ -2306,7 +2459,7 @@ globalThis.qwebrComputeEngine = async function(
 
     // Configure capture output
     let captureOutputOptions = {
-        withAutoprint: true,
+        withAutoprint: false, // done in `qwebrInterruptible()`
         captureStreams: true,
         captureConditions: false,
         // env: webR.objs.emptyEnv, // maintain a global environment for webR v0.2.0
@@ -2335,10 +2488,28 @@ globalThis.qwebrComputeEngine = async function(
     // Evaluate the R code
     // Remove the active canvas silently
     const start = performance.now();
-    const result = await mainWebRCodeShelter.captureR(
-        `${codeToRun}`,
-        captureOutputOptions
-    );
+    let result = { output: [], images: [] };
+    let stopped = run.asked !== undefined;
+    if (!stopped) {
+        run.evaluating = true;
+        try {
+            result = await mainWebRCodeShelter.captureR(
+                qwebrInterruptible(codeToRun),
+                captureOutputOptions
+            );
+        } catch (error) {
+            // Interrupted just outside the reader's code
+            if (run.asked === undefined) throw error;
+            stopped = true;
+        } finally {
+            run.evaluating = false;
+            run.ended = true;
+        }
+        if (run.asked !== undefined) {
+            await qwebrClearInterrupt();
+            stopped ||= await result.result.toBoolean();
+        }
+    }
     const ms = performance.now() - start;
 
     // An R error doesn't throw here. R only prints it.
@@ -2419,6 +2590,10 @@ globalThis.qwebrComputeEngine = async function(
             elements.outputCodeDiv.appendChild(errorDiv);
         }
 
+        if (stopped) {
+            elements.outputCodeDiv.appendChild(qwebrNotice("Execution interrupted."));
+        }
+
         // Determine if we have graphs to display
         if (result.images.length > 0) {
 
@@ -2476,36 +2651,140 @@ globalThis.qwebrComputeEngine = async function(
         mainWebRCodeShelter.purge();
     }
 
-    return { error, ms };
+    return { error: error && !stopped, stopped, ms };
 };
 
-// The runs that have not finished, and the last of them
-let qwebrUnfinishedRuns = 0;
-let qwebrLastRun = Promise.resolve();
+// Function to wrap code so that an interrupt ends it without taking along what
+// it has printed and plotted. Inside is the call webR itself makes to print
+// each result. The value tells whether the code was interrupted.
+function qwebrInterruptible(code) {
+    return `tryCatch({
+      withAutoprint(parse(text = ${JSON.stringify(`${code}`)}), local = globalenv(), echo = FALSE, evaluated = TRUE)
+      FALSE
+    }, interrupt = function(cnd) TRUE)`;
+}
 
-// Function to execute the code (accepts code as an argument). Tells whether it
-// ended with an R error. R does one thing at a time, and the keyboard can start
-// a cell during another run, so this one may have to wait.
-globalThis.qwebrExecuteCode = async function (codeToRun, id, options = {}) {
-    const start = () => qwebrRunCode(codeToRun, id, options);
-    let run;
-    if (qwebrUnfinishedRuns++ === 0) {
-        run = start();
-    } else {
-        if (document.getElementById(`qwebr-interactive-area-${id}`)?.dataset.phase !== "running") {
-            qwebrShowCellPhase(id, "queued");
+// Function to use up an interrupt that reached R after the code had ended. R
+// would drop the next thing it is asked to do, and never answer.
+async function qwebrClearInterrupt() {
+    const nothing = mainWebR.evalRVoid("NULL").catch(() => {});
+    await Promise.race([nothing, new Promise((resolve) => setTimeout(resolve, 250))]);
+}
+
+// Function to say in a cell's output why there isn't more of it
+function qwebrNotice(text) {
+    const notice = document.createElement("div");
+    notice.className = "qwebr-output-notice";
+    notice.textContent = text;
+    return notice;
+}
+
+// Whether R can be interrupted, which takes a cross-origin isolated page.
+// Elsewhere the only way to stop it is to restart it.
+globalThis.qwebrCanInterrupt = () => globalThis.crossOriginIsolated === true;
+
+// R does one thing at a time, and the keyboard can start a cell during another
+// run. So every run waits here for its turn.
+const qwebrWaiting = [];
+let qwebrActiveRun = null;
+let qwebrIsWorking = false;
+
+// Function to do everything that waits, in order
+async function qwebrWork() {
+    if (qwebrIsWorking) return;
+    qwebrIsWorking = true;
+    try {
+        await globalThis.qwebrInstance;
+        while (qwebrWaiting.length) {
+            if (await globalThis.qwebrRestarting === false) {
+                qwebrWithdraw([...qwebrWaiting]);
+                break;
+            }
+            const run = qwebrWaiting.shift();
+            // Taken out of the queue in the meantime
+            if (!run) break;
+            qwebrActiveRun = run;
+            await run.start(run).then(run.resolve, run.reject);
+            qwebrActiveRun = null;
         }
-        run = qwebrLastRun.then(start);
+    } catch {
+        // webR didn't load, which the page says already.
+        qwebrWithdraw([...qwebrWaiting]);
+    } finally {
+        qwebrIsWorking = false;
     }
-    qwebrLastRun = run.catch(() => {}).then(() => { qwebrUnfinishedRuns--; });
-    return run;
+}
+
+function qwebrEnqueue(run) {
+    return new Promise((resolve, reject) => {
+        qwebrWaiting.push(Object.assign(run, { resolve, reject }));
+        qwebrWork();
+    });
+}
+
+// Function to run a task without a cell to show for it, once it is its turn
+globalThis.qwebrRunHidden = (task) => qwebrEnqueue({ id: null, start: task });
+
+// Function to execute the code (accepts code as an argument) once it is its
+// turn. Tells whether it ended with an R error, and whether it was stopped.
+globalThis.qwebrExecuteCode = async function (codeToRun, id, options = {}) {
+    if (document.getElementById(`qwebr-interactive-area-${id}`)?.dataset.phase !== "running") {
+        qwebrShowCellPhase(id, "queued");
+    }
+    return qwebrEnqueue({ id, start: (run) => qwebrRunCode(codeToRun, id, options, run) });
+}
+
+// Function to take runs out of the queue
+function qwebrWithdraw(runs) {
+    for (const run of runs) {
+        const place = qwebrWaiting.indexOf(run);
+        if (place === -1) continue;
+        qwebrWaiting.splice(place, 1);
+        if (qwebrActiveRun?.id !== run.id) qwebrShowCellPhase(run.id, "skipped");
+        run.resolve({ error: false, stopped: true });
+    }
+}
+
+// Function to end the run in progress. Code that R can't leave, such as one
+// long calculation, takes a second try.
+function qwebrStopActiveRun() {
+    const run = qwebrActiveRun;
+    if (!run?.restart || run.ended) return;
+    // The second click of a double click doesn't count.
+    if (run.asked !== undefined && Date.now() - run.asked < 500) return;
+    if (!qwebrCanInterrupt() || run.asked !== undefined) {
+        run.restart();
+        return;
+    }
+    run.asked = Date.now();
+    if (run.evaluating) mainWebR.interrupt();
+}
+
+// Function behind a cell's Stop button
+globalThis.qwebrStopCell = function (id) {
+    qwebrWithdraw(qwebrWaiting.filter((run) => run.id === id));
+    if (qwebrActiveRun?.id === id) qwebrStopActiveRun();
+}
+
+// Function to stop everything. What waits goes first, so that nothing starts
+// in place of the run that ends.
+globalThis.qwebrStopAll = function () {
+    qwebrWithdraw(qwebrWaiting.filter((run) => run.id !== null));
+    qwebrStopActiveRun();
+}
+
+// Function to restart R, whether or not it is busy
+globalThis.qwebrRestartR = function () {
+    if (qwebrActiveRun?.restart && !qwebrActiveRun.ended) qwebrActiveRun.restart();
+    else qwebrRestart();
 }
 
 // Function to execute the code once it is its turn
 async function qwebrRunCode(
     codeToRun,
     id,
-    options = {}) {
+    options,
+    run) {
 
     // If options are not passed, we fall back on the bare minimum to handle the computation
     if (qwebrIsObjectEmpty(options)) {
@@ -2527,8 +2806,9 @@ async function qwebrRunCode(
         id: id,
     }
 
-    // A disabled button loses the keyboard
-    const hadFocus = elements.runButton !== null && document.activeElement === elements.runButton;
+    // A disabled button loses the keyboard, and so does Stop once it is gone.
+    const stopButton = document.getElementById(`qwebr-button-stop-${id}`);
+    let hadFocus = elements.runButton !== null && document.activeElement === elements.runButton;
 
     // Disallowing execution of other code cells
     document.querySelectorAll(".qwebr-button-run").forEach((btn) => {
@@ -2537,20 +2817,38 @@ async function qwebrRunCode(
 
     // Evaluate the code and parse the output into the document
     qwebrCellStarted(id);
-    let error = true, ms = 0;
+    // A webR that gets replaced never answers, so the restart ends the run.
+    const restarted = new Promise((resolve) => {
+        run.restart = () => {
+            run.ended = true;
+            qwebrRestart();
+            elements.outputGraphDiv.replaceChildren();
+            elements.outputCodeDiv.replaceChildren(qwebrNotice(
+                "Stopped. R was restarted, so variables from earlier cells were cleared. Setup cells were run again."
+            ));
+            resolve({ error: false, stopped: true, ms: 0 });
+        };
+    });
+    let error = true, stopped = false, ms = 0;
     try {
-        ({ error, ms } = await qwebrComputeEngine(codeToRun, elements, options));
+        ({ error, stopped, ms } = await Promise.race([
+            qwebrComputeEngine(codeToRun, elements, options, run),
+            restarted
+        ]));
     } finally {
-        // Switch to allowing execution of code
-        document.querySelectorAll(".qwebr-button-run").forEach((btn) => {
-            btn.disabled = false;
-        });
-        if (hadFocus && document.activeElement === document.body) {
+        hadFocus ||= stopButton !== null && document.activeElement === stopButton;
+        // Switch to allowing execution of code, unless R has to come back first
+        if (!globalThis.qwebrRestarting) {
+            document.querySelectorAll(".qwebr-button-run").forEach((btn) => {
+                btn.disabled = false;
+            });
+        }
+        qwebrCellFinished(id, error, ms, stopped);
+        if (hadFocus && [document.body, stopButton].includes(document.activeElement)) {
             elements.runButton.focus({ preventScroll: true });
         }
-        qwebrCellFinished(id, error, ms);
     }
-    return { error };
+    return { error, stopped };
 }
 
 </script>
@@ -4109,13 +4407,7 @@ qwebrInstance.then(
           await qwebrExecuteCode(`${cellCode}`, qwebrCounter, entry.options);
           break;
         case 'setup':
-          const activeDiv = document.getElementById(`qwebr-noninteractive-setup-area-${qwebrCounter}`);
-
-          // Store code in history
-          qwebrLogCodeToHistory(cellCode, entry.options);
-
-          // Run the code in a non-interactive state with all output thrown away
-          await mainWebR.evalRVoid(`${cellCode}`);
+          await qwebrRunHidden(() => qwebrRunSetupCell(entry));
           break;
         default: 
           break; 
@@ -4133,6 +4425,7 @@ qwebrInstance.then(
 ).then(
   () => {
     // Release document status as ready
+    qwebrStarted = true;
     qwebrMarkReady();
 
     qwebrSetInteractiveButtonState("");
