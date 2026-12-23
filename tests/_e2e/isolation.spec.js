@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { startServer } from '../_harness/serve.js'
 import { renderFixture } from '../_harness/render.js'
 
@@ -8,7 +9,7 @@ let server
 let baseURL
 
 test.beforeAll(async () => {
-  for (const name of ['stop', 'embed', 'isolation-false']) renderFixture(name)
+  for (const name of ['stop', 'embed', 'isolation-false', 'isolation-one-file']) renderFixture(name)
   renderFixture('slides', 'revealjs')
   const started = await startServer(path.resolve('tests/_fixtures'), { isolated: false })
   server = started.server
@@ -59,4 +60,10 @@ test('the speaker view of an isolated deck shows its slides', async ({ page }) =
   expect(await isolated(page)).toBe(true)
   const [notes] = await Promise.all([page.waitForEvent('popup'), page.keyboard.press('s')])
   await expect(notes.frameLocator('#current-slide iframe').locator('.reveal .slides')).toBeAttached()
+})
+
+test('a document opened from disk runs R', { tag: '@every-browser' }, async ({ page }) => {
+  await page.goto(pathToFileURL(path.resolve('tests/_fixtures/isolation-one-file.html')).href)
+  await page.locator('#qwebr-button-run-1').click()
+  await expect(page.locator('#qwebr-output-code-area-1')).toHaveText('[1] 2')
 })
