@@ -52,7 +52,7 @@ In this section, we'll explore the built-in keyboard shortcuts for executing cod
   - macOS: <kbd>⌘</kbd> + <kbd>↩/Return</kbd>
   - Windows/Linux: <kbd>Ctrl</kbd> + <kbd>↩/Enter</kbd>
 
-- To run the entire code cell, you can simply click the "Run code" button, or use the keyboard shortcut:
+- To run the entire code cell, you can simply click the "Run" button, or use the keyboard shortcut:
   - <kbd>Shift</kbd> + <kbd>↩</kbd>
 
 Feel free to try it out in the following code cell:
@@ -92,7 +92,7 @@ Code cells can be locked to their initial state by specifying `#| read-only: tru
 :::
 
 :::{.callout-note}
-This option can be paired with `autorun: true` to avoid having the user press the "Run code" button to see the output.
+This option can be paired with `autorun: true` to avoid having the user press the "Run" button to see the output.
 :::
 
 
@@ -327,6 +327,27 @@ Define an empty code cell by simply leaving it blank.
 ```{webr-r}
 
 ```
+
+## Stopping a Cell
+
+A running cell has a Stop button. Run this one, then press it:
+
+```{webr-r}
+for (second in 1:60) {
+  cat(second, "seconds\n")
+  Sys.sleep(1)
+}
+```
+
+In most browsers Stop interrupts R and keeps your variables. In Safari it restarts R, which clears them. The [FAQ](qwebr-faq.qmd#stopping-code) explains when it does which. "Restart" in the right margin restarts R at any time.
+
+## Running Every Cell
+
+"Run all cells" in the right margin runs each interactive cell on the page in order and stops at the first error. The table of contents marks the sections with cells as they go: a ring until they have run, then a green dot, or a red square if a cell ended with an error. On slides, the same links are in the "Tools" menu.
+
+## Looking Back at Your Runs
+
+"View history" in the right margin opens a window with the code of every run and the time it ran. You can download it all as a `.R` file.
 
 ## Pre-rendered Code Cell
 
