@@ -47,15 +47,77 @@ const initializeWebRTimerStart = performance.now();
 // webR's own script, which a restart uses again
 const qwebrModule = import(qwebrCustomizedWebROptions.baseURL + "webr.mjs");
 
+// Now and then a download gets stuck, and webR waits for it forever. This is how
+// long it may take, in milliseconds, before the page looks into it.
+globalThis.qwebrPatience ??= 20000;
+
+// How often webR may start before it is left to finish
+const qwebrMaxStarts = 3;
+
+// The size of webR's largest file, and how much of it tells the speed
+const qwebrWasmSize = 19e6;
+const qwebrSampleSize = 25e4;
+
+function qwebrAfter(ms, value) {
+  return new Promise((resolve) => setTimeout(resolve, ms, value));
+}
+
+// Function to estimate how long the download of webR takes at the moment
+async function qwebrDownloadTime() {
+  const sample = new AbortController();
+  const measure = async () => {
+    const response = await fetch(`${qwebrCustomizedWebROptions.baseURL}R.wasm`, { cache: 'no-store', signal: sample.signal });
+    const reader = response.body.getReader();
+    let { value, done } = await reader.read();
+    const start = performance.now();
+    let size = 0;
+    while (!done && size < qwebrSampleSize) {
+      ({ value, done } = await reader.read());
+      size += value?.length ?? 0;
+    }
+    return size ? (performance.now() - start) * qwebrWasmSize / size : Infinity;
+  };
+  try {
+    return await Promise.race([measure(), qwebrAfter(qwebrPatience / 2, Infinity)]);
+  } catch {
+    return Infinity;
+  } finally {
+    sample.abort();
+  }
+}
+
+// Function to start webR, and start it again if it got stuck on the way. The
+// page can't see webR's downloads. But if a connection that is fast enough
+// hasn't been, then nothing is coming anymore.
+async function qwebrInitialize(WebR) {
+  for (let starts = 1; ; starts += 1) {
+    // Populate WebR options with defaults or new values based on `webr` meta
+    globalThis.mainWebR = new WebR(qwebrCustomizedWebROptions);
+    const begun = performance.now();
+    const started = mainWebR.init().then(() => true);
+    // Slow computers need longer too.
+    const patience = qwebrPatience * starts;
+    const last = starts === qwebrMaxStarts;
+    let stuck = false;
+    while (!stuck) {
+      if (await Promise.race([started, qwebrAfter(patience, false)])) return;
+      qwebrUpdateStatusHeader(`Still loading webR: ${last ? 'Reload the page to try again' : 'The connection seems slow'}`);
+      if (last) continue;
+      const needed = await qwebrDownloadTime();
+      stuck = performance.now() - begun > 2 * needed;
+    }
+    // It may have made it in the meantime.
+    if (await Promise.race([started, false])) return;
+    mainWebR.close();
+  }
+}
+
 // Function to start webR with the packages the document asks for
 async function qwebrStartWebR() {
   const { WebR } = await qwebrModule;
 
-  // Populate WebR options with defaults or new values based on `webr` meta
-  globalThis.mainWebR = new WebR(qwebrCustomizedWebROptions);
-
   // Initialization WebR
-  await mainWebR.init();
+  await qwebrInitialize(WebR);
 
   // Setup a shelter
   globalThis.mainWebRCodeShelter = await new mainWebR.Shelter();
