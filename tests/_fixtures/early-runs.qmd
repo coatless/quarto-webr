@@ -1,0 +1,28 @@
+---
+title: Early runs
+format: html
+engine: markdown
+filters:
+  - webr
+---
+
+```{webr-r}
+#| label: early
+c(seen, "the reader's")
+```
+
+```{webr-r}
+#| context: setup
+seen <- "setup"
+```
+
+```{webr-r}
+#| label: by-itself
+#| autorun: true
+seen <- c(seen, "autorun")
+```
+
+```{webr-r}
+#| label: unwanted
+seen
+```

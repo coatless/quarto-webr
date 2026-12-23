@@ -9,6 +9,7 @@ qwebrCellDetails.map(
     }
   }
 );
+qwebrPanel.lineUp();
 
 // Identify non-interactive cells (in order)
 const filteredEntries = qwebrCellDetails.filter(entry => {
@@ -22,10 +23,6 @@ qwebrInstance.then(
     const nHiddenCells = filteredEntries.length;
     var currentHiddenCell = 0;
 
-
-    // Modify button state
-    qwebrSetInteractiveButtonState("Running hidden cells…", false);
-
     // Begin processing non-interactive sections
     // Due to the iteration policy, we must use a for() loop.
     // Otherwise, we would need to switch to using reduce with an empty
@@ -34,7 +31,9 @@ qwebrInstance.then(
 
       // Determine cell being examined
       currentHiddenCell = currentHiddenCell + 1;
-      const formattedMessage = `Evaluating hidden cell ${currentHiddenCell} out of ${nHiddenCells}`;
+      // The reader may have stopped it in the meantime.
+      if (entry.options.context === 'interactive' && !qwebrPanel.isNext(entry.id)) continue;
+      const formattedMessage = `Running setup cells (${currentHiddenCell} of ${nHiddenCells})`;
 
       // Update the document status
       qwebrUpdateStatusHeader(formattedMessage);
@@ -55,7 +54,7 @@ qwebrInstance.then(
 
         // Update status on the code cell
         const activeStatus = document.getElementById(`qwebr-status-text-${qwebrCounter}`);
-        activeStatus.innerText = " Evaluating hidden code cell...";
+        activeStatus.innerText = "Running…";
         activeStatus.classList.remove('qwebr-cell-needs-evaluation');
         activeStatus.classList.add('qwebr-cell-evaluated');
       }
@@ -67,14 +66,14 @@ qwebrInstance.then(
           // output-like. 
           const tempOptions = { ...entry.options, context: "output" };
           // Run the code in a non-interactive state that is geared to displaying output
-          await qwebrExecuteCode(`${cellCode}`, qwebrCounter, tempOptions);
+          await qwebrExecuteCode(`${cellCode}`, qwebrCounter, tempOptions, { startup: true });
           break;
         case 'output':
           // Run the code in a non-interactive state that is geared to displaying output
-          await qwebrExecuteCode(`${cellCode}`, qwebrCounter, entry.options);
+          await qwebrExecuteCode(`${cellCode}`, qwebrCounter, entry.options, { startup: true });
           break;
         case 'setup':
-          await qwebrRunHidden(() => qwebrRunSetupCell(entry));
+          await qwebrRunHidden(() => qwebrRunSetupCell(entry), { startup: true });
           break;
         default: 
           break; 
@@ -92,15 +91,14 @@ qwebrInstance.then(
 ).then(
   () => {
     // Release document status as ready
-    qwebrStarted = true;
     qwebrMarkReady();
-
-    qwebrSetInteractiveButtonState("");
+    qwebrBegin();
   }
 ).catch(
   (error) => {
-    qwebrUpdateStatusHeader("webR couldn't finish loading", "failed");
-    qwebrSetInteractiveButtonState("webR couldn't finish loading", false);
+    qwebrUpdateStatusHeader("R couldn't start", "failed");
+    qwebrPanel.stopAll();
+    qwebrSetInteractiveButtonState("R couldn't start", false);
     // Leave the reason in the browser's console
     throw error;
   }

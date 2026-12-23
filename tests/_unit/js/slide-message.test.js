@@ -33,17 +33,17 @@ describe('what R is doing, on slides', () => {
   it('sits outside the slides, so it shows on all of them', () => {
     load()
     expect(toast().hidden).toBe(false)
-    expect(headline()).toBe('Loading webR…')
+    expect(headline()).toBe('Loading R…')
     expect($('#title-slide').childElementCount).toBe(0)
   })
 
-  it('names the package below the headline', () => {
+  it('says the rest of longer news below the headline', () => {
     load()
-    ctx.qwebrUpdateStatusHeader('Installing package 1 out of 2: dplyr')
-    expect(headline()).toBe('Installing package 1 out of 2')
-    expect(toast().textContent).toContain('dplyr')
-    ctx.qwebrUpdateStatusHeader('Evaluating hidden cell 1 out of 1')
-    expect(toast().textContent).not.toContain('dplyr')
+    const detail = () => toast().querySelectorAll('p[aria-live]')[1]
+    ctx.qwebrUpdateStatusHeader('Installing dplyr (1 of 2)')
+    expect([headline(), detail().hidden]).toEqual(['Installing dplyr (1 of 2)', true])
+    ctx.qwebrUpdateStatusHeader('Still loading R. The connection seems slow.')
+    expect([headline(), detail().hidden, detail().textContent]).toEqual(['Still loading R', false, 'The connection seems slow.'])
   })
 
   it('goes away by itself once R is ready, but not from under the pointer', () => {
@@ -64,7 +64,7 @@ describe('what R is doing, on slides', () => {
   it('stays closed for the rest of that start, and comes back for a restart', () => {
     load()
     toast().querySelector('[aria-label="Close"]').click()
-    ctx.qwebrUpdateStatusHeader('Loading package 1 out of 1: dplyr')
+    ctx.qwebrUpdateStatusHeader('Loading dplyr (1 of 1)')
     ctx.qwebrMarkReady()
     expect(toast().hidden).toBe(true)
     ctx.qwebrUpdateStatusHeader('Restarting R…')
@@ -75,7 +75,7 @@ describe('what R is doing, on slides', () => {
   it('stays when R could not start, also after the reader closed it', () => {
     load()
     toast().querySelector('[aria-label="Close"]').click()
-    ctx.qwebrUpdateStatusHeader("webR couldn't finish loading", 'failed')
+    ctx.qwebrUpdateStatusHeader("R couldn't start", 'failed')
     vi.advanceTimersByTime(60000)
     expect(toast().hidden).toBe(false)
     expect(toast().textContent).toContain('Reload the page to try again.')

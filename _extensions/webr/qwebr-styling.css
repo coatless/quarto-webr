@@ -88,6 +88,33 @@ body:is(.quarto-dark, .qwebr-dark),
   border-bottom: 1px solid var(--qwebr-border);
 }
 
+/* Until R has loaded, a line moves below the buttons, and Run is grey. It can be
+   pressed all the same. Then the cell says itself what it waits for. */
+.qwebr-interactive-area[data-starting] .qwebr-editor-toolbar {
+  position: relative;
+}
+
+.qwebr-interactive-area[data-starting]:not([data-phase="queued"], [data-phase="running"], [data-phase="waiting"]) .qwebr-editor-toolbar::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background-color: var(--qwebr-muted);
+  opacity: 0.6;
+  animation: qwebr-loading 2.4s ease-in-out infinite;
+}
+
+@keyframes qwebr-loading {
+  from { transform: translateX(-50%) scaleX(0); }
+  50% { transform: translateX(0) scaleX(0.4); }
+  to { transform: translateX(50%) scaleX(0); }
+}
+
+.qwebr-interactive-area[data-starting] .qwebr-button-run,
+.qwebr-interactive-area[data-starting] .qwebr-button-check {
+  color: var(--qwebr-muted);
+}
+
 .qwebr-editor-toolbar-left-buttons,
 .qwebr-editor-toolbar-right-buttons {
   display: flex;
@@ -270,14 +297,16 @@ body:is(.quarto-dark, .qwebr-dark),
 }
 
 /* In line, but not working: a still ring. */
-[data-phase="queued"] .qwebr-activity .qwebr-icon-spinner,
+[data-phase="queued"]:not([data-starting]) .qwebr-activity .qwebr-icon-spinner,
 [data-phase="waiting"] .qwebr-activity .qwebr-icon-spinner {
   animation: none;
   border-right-color: currentColor;
 }
 
+.qwebr-activity-message small,
 .qwebr-activity-time {
   color: var(--qwebr-muted);
+  font-size: inherit;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1256,6 +1285,7 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .qwebr-interactive-area[data-starting] .qwebr-editor-toolbar::after,
   .qwebr-mark,
   .qwebr-toc-mark,
   .qwebr-changed {

@@ -13,6 +13,7 @@ test.beforeAll(async () => {
   renderFixture('variables')
   renderFixture('environments')
   renderFixture('data-frames')
+  renderFixture('early-runs')
   renderFixture('exercise')
   renderFixture('slides', 'revealjs')
   renderFixture('dashboard', 'dashboard')
@@ -23,6 +24,9 @@ test.beforeAll(async () => {
   baseURL = `http://127.0.0.1:${started.port}`
 })
 
+/** Wait for R. Cells can be run before that, but then they wait. */
+const ready = (page) => expect(page.locator('.qwebr-panel > h2')).toHaveAttribute('data-phase', 'ready')
+
 test.afterAll(async () => {
   await new Promise((resolve) => server.close(resolve))
 })
@@ -30,17 +34,28 @@ test.afterAll(async () => {
 test('webR boots and executes a cell', async ({ page }) => {
   await page.goto(`${baseURL}/basic-cell.html`)
 
-  // The run button is disabled until webR finishes booting. Waiting on the
-  // button rather than the status text works even when the startup message
-  // is suppressed.
-  const runButton = page.locator('#qwebr-button-run-1')
-  await expect(runButton).toBeEnabled({ timeout: 120000 })
-
-  await runButton.click()
+  // Readers don't have to wait until webR has booted. The cell does.
+  await page.locator('#qwebr-button-run-1').click()
 
   await expect(page.locator('#qwebr-output-code-area-1')).toContainText('[1] 2', {
     timeout: 60000,
   })
+})
+
+test('cells that a reader starts early wait for R, and for what the page runs by itself', async ({ page }) => {
+  let letGo
+  const readerIsDone = new Promise((resolve) => { letGo = resolve })
+  await page.route('**/webr.mjs', async (route) => { await readerIsDone; await route.continue() })
+  await page.goto(`${baseURL}/early-runs.html`)
+  for (const cell of [1, 4]) await page.locator(`#qwebr-button-run-${cell}`).click()
+  await expect(page.locator('.qwebr-panel-status')).toHaveText('Loading R… 3 waiting')
+  await expect(page.locator('#qwebr-interactive-area-1 .qwebr-activity-message')).toHaveText('Loading R… Runs when ready.')
+  await page.locator('#qwebr-button-stop-4').click()
+  await expect(page.locator('#qwebr-cell-status-4')).toHaveText('Not run', { timeout: 1000 })
+  letGo()
+  await expect(page.locator('#qwebr-output-code-area-1')).toHaveText('[1] "setup"        "autorun"      "the reader\'s"')
+  await expect(page.locator('#qwebr-interactive-area-3 .qwebr-run-number')).toHaveText('Run [1]')
+  await expect(page.locator('#qwebr-output-code-area-4')).toHaveText('')
 })
 
 test('the status indicator reaches ready', async ({ page }) => {
@@ -102,7 +117,7 @@ test('every slide says what R is doing until it is ready', async ({ page }) => {
   const message = page.locator('.qwebr-toast')
   for (const slide of [0, 1]) {
     await page.evaluate((index) => globalThis.Reveal.slide(index), slide)
-    await expect(message).toContainText('Loading webR…')
+    await expect(message).toContainText('Loading R…')
     await expect(message).toBeInViewport({ ratio: 1 })
   }
   download()
@@ -152,7 +167,7 @@ test('a phone shows the whole error and all of a plot', async ({ page }) => {
 
 test('a cell shows its text, plots and widgets in the order of the code', async ({ page }) => {
   await page.goto(`${baseURL}/output-order.html`)
-  await expect(page.locator('#qwebr-button-run-1')).toBeEnabled({ timeout: 120000 })
+  await ready(page)
   /** What a cell shows from top to bottom. */
   const shown = async (id) => {
     await page.locator(`#qwebr-button-run-${id}`).click()
@@ -182,7 +197,7 @@ test('a stuck download of webR is started again', async ({ browser }) => {
   await page.addInitScript(() => { globalThis.qwebrPatience = 3000 })
   await page.goto(`${baseURL}/basic-cell.html`)
   await expect(page.locator('#qwebr-status-message-text')).toHaveText(/The connection seems slow/)
-  await expect(page.locator('#qwebr-button-run-1')).toBeEnabled({ timeout: 90000 })
+  await ready(page)
   // The one that got stuck, the look at the speed, and the one that made it
   expect(requests).toBeGreaterThanOrEqual(3)
   await page.locator('#qwebr-button-run-1').click()
@@ -192,7 +207,7 @@ test('a stuck download of webR is started again', async ({ browser }) => {
 
 test('data frames show as tables where the document or the cell says so', async ({ page }) => {
   await page.goto(`${baseURL}/data-frames.html`)
-  await expect(page.locator('#qwebr-button-run-1')).toBeEnabled({ timeout: 120000 })
+  await ready(page)
   const output = (id) => page.locator(`#qwebr-output-code-area-${id}`)
   for (const id of [1, 2, 3]) await page.locator(`#qwebr-button-run-${id}`).click()
 
@@ -210,7 +225,7 @@ test('the variables follow the cells, and data frames open', async ({ page }) =>
     await page.locator(`#qwebr-button-run-${id}`).click()
     await expect(page.locator(`#qwebr-cell-status-${id}`)).toHaveText(/^Done/)
   }
-  await expect(page.locator('#qwebr-button-run-1')).toBeEnabled({ timeout: 120000 })
+  await ready(page)
   await run(1)
   await page.getByRole('button', { name: 'View variables' }).click()
   const dialog = page.getByRole('dialog', { name: 'R variables' })
@@ -244,7 +259,7 @@ test('cells keep their variables to those that name the same environment', async
   const cell = (id) => page.locator(`#qwebr-interactive-area-${id}`)
   const list = (id) => cell(id).getByRole('group', { name: 'Variables in ' })
   const output = (id) => page.locator(`#qwebr-output-code-area-${id}`)
-  await expect(page.locator('#qwebr-button-run-2')).toBeEnabled({ timeout: 120000 })
+  await ready(page)
   await expect(page.locator('.qwebr-button-envir')).toHaveText(['exercise-1', 'exercise-1', 'clean'])
   await cell(4).getByRole('button', { name: 'Environment exercise-1' }).click()
   await expect(list(4).locator('tbody tr')).toHaveText(['openingnumeric10'])
@@ -282,7 +297,7 @@ test('an exercise has hints and a solution, and starts over with every run', asy
   await cell.getByRole('button', { name: 'Solution' }).click()
   await expect(cell.getByRole('group', { name: 'Solution' })).toContainText('total <- sum(c(prices, 8))')
 
-  await expect(page.locator('#qwebr-button-run-1')).toBeEnabled({ timeout: 120000 })
+  await ready(page)
   await run(1)
   for (let i = 0; i < 2; i += 1) {
     await run(2)
@@ -312,7 +327,7 @@ test('edits survive a reload until Reset', async ({ page }) => {
 
 test('Check compares an answer with the solution', async ({ page }) => {
   await page.goto(`${baseURL}/exercise.html`)
-  await expect(page.locator('#qwebr-button-run-1')).toBeEnabled({ timeout: 120000 })
+  await ready(page)
   await page.locator('#qwebr-button-run-1').click()
   await expect(page.locator('#qwebr-cell-status-1')).toHaveText(/^Done/)
   const check = async (id, code, verdict) => {
@@ -337,7 +352,7 @@ test('Check compares an answer with the solution', async ({ page }) => {
 test('an exercise starts from its setup', async ({ page }) => {
   await page.goto(`${baseURL}/exercise.html`)
   const cell = page.locator('#qwebr-interactive-area-10')
-  await expect(page.locator('#qwebr-button-run-10')).toBeEnabled({ timeout: 120000 })
+  await ready(page)
   await cell.getByRole('button', { name: 'Environment ex05' }).click()
   await expect(cell.locator('.qwebr-cell-variables')).toContainText('Some are ready for you once you run the code.')
   for (let i = 0; i < 2; i += 1) {

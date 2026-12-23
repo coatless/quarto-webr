@@ -77,7 +77,7 @@ describe('the R panel', () => {
     expect([panel.getAttribute('role'), panel.getAttribute('aria-label')]).toEqual(['group', 'R'])
     expect(text('.qwebr-panel > h2')).toBe('R')
     // Always there, so that news never moves the links below it.
-    expect(text('.qwebr-panel > h2 + .qwebr-panel-status')).toBe('Loading webR…')
+    expect(text('.qwebr-panel > h2 + .qwebr-panel-status')).toBe('Loading R…')
     expect(links()).toEqual(['Run all cells', 'View variables', 'View history', 'Restart'])
   })
 
@@ -111,10 +111,10 @@ describe('the R panel', () => {
   it('follows R from loading to ready, in place of the line under the title', () => {
     load()
     expect($('.qwebr-panel > h2').dataset.phase).toBe('starting')
-    expect(text('.qwebr-panel-status')).toBe('Loading webR…')
-    expect($('#qwebr-run-all').getAttribute('aria-disabled')).toBe('true')
-    ctx.qwebrUpdateStatusHeader('Installing package 1 out of 2: dplyr')
-    expect(text('.qwebr-panel-status')).toBe('Installing package 1 out of 2: dplyr')
+    expect(text('.qwebr-panel-status')).toBe('Loading R…')
+    expect($('#qwebr-run-all').hasAttribute('aria-disabled')).toBe(false)
+    ctx.qwebrUpdateStatusHeader('Installing dplyr (1 of 2)')
+    expect(text('.qwebr-panel-status')).toBe('Installing dplyr (1 of 2)')
     ctx.qwebrMarkReady()
     expect($('.qwebr-panel > h2').dataset.phase).toBe('ready')
     expect(text('.qwebr-panel-status')).toBe('Ready')
@@ -123,9 +123,9 @@ describe('the R panel', () => {
 
   it('says so when webR cannot finish loading', () => {
     load()
-    ctx.qwebrUpdateStatusHeader("webR couldn't finish loading", 'failed')
+    ctx.qwebrUpdateStatusHeader("R couldn't start", 'failed')
     expect($('.qwebr-panel > h2').dataset.phase).toBe('failed')
-    expect(text('.qwebr-panel-status')).toBe("webR couldn't finish loading")
+    expect(text('.qwebr-panel-status')).toBe("R couldn't start")
     expect($('#qwebr-run-all').getAttribute('aria-disabled')).toBe('true')
   })
 
@@ -134,7 +134,7 @@ describe('the R panel', () => {
     load(PAGE, { qwebrShowStartupMessage: option })
     expect(text('#qwebr-status-message-title')).toBe('WebR Status')
     expect($('#title-block-header .quarto-title-meta').classList.contains('qwebr-narrow-only')).toBe(narrow)
-    expect(text('#qwebr-status-message-text')).toBe('Loading webR…')
+    expect(text('#qwebr-status-message-text')).toBe('Loading R…')
     ctx.qwebrMarkReady()
     expect(text('#qwebr-status-message-text')).toBe('Ready')
     expect($('#qwebr-status-message-text').dataset.phase).toBe('ready')
@@ -307,7 +307,7 @@ describe('the R panel', () => {
     load(SLIDES)
     fakeEngine()
     const status = () => text('.qwebr-menu-status')
-    expect(status()).toBe('R Loading webR…')
+    expect(status()).toBe('R Loading R…')
     expect($('.qwebr-menu-status > span').dataset.phase).toBe('starting')
     ctx.qwebrMarkReady()
     expect(status()).toBe('R Ready')

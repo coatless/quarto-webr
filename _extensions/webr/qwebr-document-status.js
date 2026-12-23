@@ -12,11 +12,27 @@ globalThis.qwebrOffScreenCanvasSupport = function() {
   return typeof OffscreenCanvas !== 'undefined'
 }
 
-// Function to let cells run, or to say next to their buttons why they can't yet
-globalThis.qwebrSetInteractiveButtonState = function(message, enableCodeButton = true) {
-  document.querySelectorAll(".qwebr-button-run, .qwebr-button-check").forEach((btn) => {
-    btn.disabled = !enableCodeButton;
+// Whether cells can run, now or once R has loaded. They can't on a page that is
+// about to reload, nor if R couldn't start.
+globalThis.qwebrCellsCanRun = false;
+
+// Function to let a cell run, unless it does already or waits for its turn. Until R
+// has loaded, the cell looks like that will take a while.
+globalThis.qwebrUpdateRunButtons = function(cell) {
+  const busy = ["queued", "running", "waiting"].includes(cell.dataset.phase);
+  const starting = globalThis.qwebrPanel?.phase === "starting";
+  cell.toggleAttribute("data-starting", starting);
+  cell.querySelectorAll(".qwebr-button-run, .qwebr-button-check").forEach((btn) => {
+    btn.disabled = busy || !qwebrCellsCanRun;
+    btn.dataset.title ??= btn.title;
+    btn.title = starting ? "Runs when R is ready" : btn.dataset.title;
   });
+}
+
+// Function to let cells run, or to say next to their buttons why they can't
+globalThis.qwebrSetInteractiveButtonState = function(message, enableCodeButton = true) {
+  qwebrCellsCanRun = enableCodeButton;
+  document.querySelectorAll(".qwebr-interactive-area").forEach(qwebrUpdateRunButtons);
   document.querySelectorAll(".qwebr-cell-loading").forEach((elem) => {
     elem.textContent = message;
   });
@@ -63,8 +79,8 @@ globalThis.qwebrIsRevealJS = function() {
 function qwebrToastText(message, phase) {
   if (phase === "ready") return ["R is ready", ""];
   if (phase === "failed") return [message, "Reload the page to try again."];
-  const [headline, detail = ""] = message.split(": ");
-  return [headline, detail];
+  const [headline, ...rest] = message.split(". ");
+  return [headline, rest.join(". ")];
 }
 
 function qwebrToastButton(label, onClick) {
@@ -259,7 +275,7 @@ function displayStartupMessage(showStartupMessage, showHeaderMessage) {
   // Slides show it in the corner, whichever slide the reader is on
   if (qwebrIsRevealJS()) {
     qwebrToast = new QwebrToast(document.querySelector(".reveal"), lines);
-    qwebrUpdateStatusHeader("Loading webR…");
+    qwebrUpdateStatusHeader("Loading R…");
     return;
   }
 
@@ -289,7 +305,7 @@ function displayStartupMessage(showStartupMessage, showHeaderMessage) {
   secondInnerDivContents.classList.add("quarto-title-meta-contents");
 
   // Describe the WebR state
-  qwebrUpdateStatusHeader("Loading webR…");
+  qwebrUpdateStatusHeader("Loading R…");
   secondInnerDivContents.append(...lines);
 
   // Combine the inner divs and contents

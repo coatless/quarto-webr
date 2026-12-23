@@ -12,7 +12,7 @@ async function open(page, isolated) {
   const { server, port } = await startServer(path.resolve('tests/_fixtures'), { isolated })
   page.on('close', () => server.close())
   await page.goto(`http://127.0.0.1:${port}/stop.html`)
-  await expect(page.locator('.qwebr-button-run').first()).toBeEnabled()
+  await expect(page.locator('.qwebr-panel > h2')).toHaveAttribute('data-phase', 'ready')
 }
 
 const status = (page, id) => page.locator(`#qwebr-cell-status-${id}`)
@@ -79,7 +79,7 @@ test('Stop all ends the running cell, and nothing after it runs', async ({ page 
 
   await page.getByRole('button', { name: 'Restart' }).click()
   await expect(page.locator('.qwebr-panel-status')).toHaveText('Restarting R…')
-  await expect(page.locator('.qwebr-button-run').first()).toBeEnabled()
+  // Cells can be run right away, and wait for R.
   await runCell(page, 4)
   await expect(output(page, 4)).toHaveText('[1] 0 1')
 })

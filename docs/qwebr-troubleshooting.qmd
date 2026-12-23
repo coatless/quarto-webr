@@ -121,9 +121,9 @@ This warning occurs because the `knitr` engine is not initially aware of the `we
 
 While the warning is not critical, it may be addressed in future updates for aesthetic reasons. Nevertheless, you can safely disregard this warning message as it does not interfere with the functionality of your webR documents.
 
-# Stuck at Loading webR...
+# Stuck at Loading R...
 
-**Problem**: If you encounter the message `Loading webR...` above your code cell instead of `Run`, it's likely due to missing worker files (`webr-worker.js` and `webr-serviceworker.js`) in the document's root or a relative directory.
+**Problem**: If a cell keeps saying `Loading R… Runs when ready.` once you press `Run`, it's likely due to missing worker files (`webr-worker.js` and `webr-serviceworker.js`) in the document's root or a relative directory.
 
 **Solution**: To resolve this issue, make sure that these worker files are located in the same directory as your Quarto document. Here's the recommended directory structure:
 

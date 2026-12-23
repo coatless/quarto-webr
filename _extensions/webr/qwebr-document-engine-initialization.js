@@ -13,13 +13,10 @@ async function qwebrProcessRPackagesWithStatus(packages, processType) {
   // Switch between contexts
   const messagePrefix = processType === 'install' ? 'Installing' : 'Loading';
 
-  // Modify button state
-  qwebrSetInteractiveButtonState(`${messagePrefix} packages…`, false);
-
   // Iterate over packages
   for (let i = 0; i < packages.length; i++) {
     const activePackage = packages[i];
-    const formattedMessage = `${messagePrefix} package ${i + 1} out of ${packages.length}: ${activePackage}`;
+    const formattedMessage = `${messagePrefix} ${activePackage} (${i + 1} of ${packages.length})`;
 
     // Display the update in the document status
     qwebrUpdateStatusHeader(formattedMessage);
@@ -101,7 +98,7 @@ async function qwebrInitialize(WebR) {
     let stuck = false;
     while (!stuck) {
       if (await Promise.race([started, qwebrAfter(patience, false)])) return;
-      qwebrUpdateStatusHeader(`Still loading webR: ${last ? 'Reload the page to try again' : 'The connection seems slow'}`);
+      qwebrUpdateStatusHeader(`Still loading R. ${last ? 'Reload the page to try again.' : 'The connection seems slow.'}`);
       if (last) continue;
       const needed = await qwebrDownloadTime();
       stuck = performance.now() - begun > 2 * needed;
@@ -168,6 +165,8 @@ async function qwebrStartWebR() {
 // Function to start webR, unless the page is about to reload
 async function qwebrFirstStart() {
   if (qwebrIsolationWorker && await qwebrIsolate(qwebrIsolationWorker)) await new Promise(() => {});
+  // From here on, cells wait for R.
+  qwebrSetInteractiveButtonState("");
   await qwebrStartWebR();
 }
 
@@ -183,7 +182,7 @@ globalThis.qwebrRunSetupCell = async function(entry) {
   qwebrFinishedSetup.add(entry);
 }
 
-// Whether the hidden cells have run, and the page has said that R is ready
+// Whether the cells that the page runs by itself have run, and it has said that R is ready
 globalThis.qwebrStarted = false;
 
 // The restart in progress, if there is one. Resolves to whether R came back,
@@ -195,7 +194,6 @@ globalThis.qwebrRestarting = null;
 globalThis.qwebrRestart = function() {
   qwebrRestarting ??= (async () => {
     qwebrUpdateStatusHeader("Restarting R…");
-    qwebrSetInteractiveButtonState("Restarting R…", false);
     qwebrPanel.restarting();
     qwebrClearRunNumbers();
     qwebrLogRestart();
@@ -208,14 +206,13 @@ globalThis.qwebrRestart = function() {
       // During startup there are still hidden cells to run.
       if (qwebrStarted) {
         qwebrMarkReady();
-        qwebrSetInteractiveButtonState("");
       }
       qwebrRestarting = null;
       return true;
     } catch (error) {
       console.error(error);
-      qwebrUpdateStatusHeader("webR couldn't restart", "failed");
-      qwebrSetInteractiveButtonState("webR couldn't restart", false);
+      qwebrUpdateStatusHeader("R couldn't restart", "failed");
+      qwebrSetInteractiveButtonState("R couldn't restart", false);
       return false;
     }
   })();

@@ -116,8 +116,7 @@ describe('exercises', () => {
     it('has a button next to Run that runs what is in the editor against the solution', () => {
       loadCheck({ solution: '6' })
       const check = $('.qwebr-button-run + .qwebr-button-check')
-      expect([check.textContent, check.disabled]).toEqual(['Check', true])
-      check.disabled = false
+      expect(check.textContent).toBe('Check')
       check.click()
       ctx.qwebrEditorInstances[3] = { getValue: () => 'edited' }
       check.click()
