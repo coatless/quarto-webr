@@ -27,6 +27,7 @@ describe('restarting R', () => {
       qwebrMarkReady: () => messages.push(['Ready', 'ready']),
       qwebrLogCodeToHistory: () => {},
       qwebrPanel: { restarting: () => messages.push('marks cleared') },
+      qwebrClearRunNumbers: () => messages.push('numbers cleared'),
     })
     ctx.webRModule = Promise.resolve({
       WebR: class {
@@ -56,7 +57,7 @@ describe('restarting R', () => {
     expect(ctx.mainWebR).toBe(instances[1])
     expect(instances[1].code.slice(-3)).toEqual(["webr::install('dplyr');", 'a <- 1', 'b <- 2'])
     expect(messages[0]).toEqual(['Restarting R…', 'starting'])
-    expect(messages).toContain('marks cleared')
+    expect(messages).toEqual(expect.arrayContaining(['marks cleared', 'numbers cleared']))
     expect(messages.at(-1)).toEqual(['Ready', 'ready'])
     expect(ctx.qwebrRestarting).toBe(null)
     // Not once more for every restart.

@@ -548,6 +548,7 @@ async function qwebrRunCode(
     });
 
     // Evaluate the code and parse the output into the document
+    qwebrNumberRun(id);
     qwebrCellStarted(id);
     // A webR that gets replaced never answers, so the restart ends the run.
     const restarted = new Promise((resolve) => {
