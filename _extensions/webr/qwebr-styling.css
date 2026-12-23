@@ -396,6 +396,92 @@ body:is(.quarto-dark, .qwebr-dark),
   border-bottom: none;
 }
 
+/* Data frames, if the document or the cell has them as tables. */
+.qwebr-output-table {
+  padding: 0.35rem 0;
+  color: var(--qwebr-stdout);
+}
+
+.qwebr-output-table-holder {
+  overflow-x: auto;
+}
+
+.qwebr-interactive-area :is(.qwebr-output-table-holder, .qwebr-output-table .qwebr-table-pages) {
+  margin-left: var(--qwebr-output-left);
+}
+
+.qwebr-interactive-area .qwebr-output-table .qwebr-table-pages {
+  margin-right: 0.75rem;
+}
+
+.qwebr-output-table table {
+  margin: 0;
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+  border: none;
+  border-collapse: collapse;
+}
+
+.qwebr-output-table :is(th, td) {
+  padding: 0.25rem 0.6rem;
+  text-align: left;
+  white-space: nowrap;
+  border: none;
+  border-bottom: 1px solid var(--qwebr-border);
+}
+
+.qwebr-output-table :is(th, td):first-child {
+  padding-left: 0;
+}
+
+.qwebr-output-table .qwebr-number {
+  text-align: right;
+}
+
+/* Names break at a space or a dot if the table is short of room. */
+.qwebr-output-table thead th {
+  line-height: 1.25;
+  white-space: normal;
+  vertical-align: bottom;
+}
+
+.qwebr-output-table thead small {
+  display: block;
+  color: var(--qwebr-muted);
+  font-size: 0.875em;
+  font-weight: 400;
+}
+
+.qwebr-output-table tbody th {
+  color: var(--qwebr-muted);
+  font-weight: 400;
+}
+
+.qwebr-output-table tbody tr:last-child > * {
+  border-bottom: none;
+}
+
+/* Fade the side that hides part of a wide table: many systems only show a
+   scrollbar while scrolling. */
+.qwebr-more-left,
+.qwebr-more-right {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade-left, 0px),
+    #000 calc(100% - var(--fade-right, 0px)),
+    transparent
+  );
+}
+
+.qwebr-more-left {
+  --fade-left: 3.5rem;
+}
+
+.qwebr-more-right {
+  --fade-right: 3.5rem;
+}
+
 /* A question of R's, with a box for the answer. */
 .qwebr-output-input {
   font-family: var(--bs-font-monospace, monospace);

@@ -145,6 +145,13 @@ describe('cell options', () => {
     expect(html).toContain('"context":"setup"')
   })
 
+  it('follows the document in how data frames show, unless the cell has its own way', () => {
+    const page = renderFixture('data-frames')
+    expect([...page.matchAll(/"df-print":"(\w+)"/g)].map(([, value]) => value)).toEqual(['paged', 'kable', 'default'])
+    expect(page).toContain('qwebrOutputTable = ')
+    expect(html, 'only where there are tables').not.toContain('qwebrOutputTable = ')
+  })
+
   it('carries the declared autorun value into the emitted config', () => {
     expect(html).toContain('"autorun":"true"')
   })

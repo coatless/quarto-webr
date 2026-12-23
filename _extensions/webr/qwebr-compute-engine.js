@@ -47,17 +47,20 @@ globalThis.qwebrPlaceOf = function({ envir = "", inherit = "true" }) {
 // over each time, unless only a part of its code is to run. R remembers what a
 // `check` needs.
 function qwebrRunCall(code, options, { id, part = false, check = false }) {
-    if (options.exercise !== "true") return qwebrCallR("run", code, ...qwebrPlaceOf(options));
-    return qwebrCallR("attempt", code, options.label, ...qwebrPlaceOf(options), part, check, qwebrSetupOf(id));
+    // Data frames print as text unless the author wants tables.
+    const dfPrint = ["kable", "paged"].includes(options["df-print"]) ? [options["df-print"]] : [];
+    if (options.exercise !== "true") return qwebrCallR("run", code, ...qwebrPlaceOf(options), ...dfPrint);
+    return qwebrCallR("attempt", code, options.label, ...qwebrPlaceOf(options), part, check, qwebrSetupOf(id), ...dfPrint);
 }
 
 // The buttons that run code
 globalThis.qwebrRunButtons = () => document.querySelectorAll(".qwebr-button-run, .qwebr-button-check");
 
-// webR hands over plots, help pages and widgets apart from the text. So R leaves
-// a mark in its output where one belongs, see `with_marks()` in qwebr-runtime.R.
-// For plots, it tells how many there are so far.
-const qwebrMark = /\u0002qwebr:(plot|pager|viewer):(\d+)\u0003/;
+// webR hands over plots, help pages and widgets apart from the text, and so do we with
+// data frames that show as tables. So R leaves a mark in its output where one
+// belongs, see `with_marks()` in qwebr-runtime.R. For plots and tables, it tells how
+// many there are so far.
+const qwebrMark = /\u0002qwebr:(plot|pager|viewer|table):(\d+)\u0003/;
 
 // Function to make a line of their own out of the marks in the output
 function qwebrSplitMarks(events) {
@@ -339,6 +342,12 @@ globalThis.qwebrComputeEngine = async function(
         const read = (type, parse) => Promise.all(messages.filter((msg) => msg.type === type).map(parse));
         const [pager, viewer] = await Promise.all([read("pager", qwebrParseTypePager), read("browse", qwebrParseTypeBrowse)]);
 
+        // Read the data frames that show as tables
+        const tables = [];
+        for (const { type, kind, count } of shown) {
+            if (type === "mark" && kind === "table") tables.push(await mainWebR.evalRRaw(qwebrCallR("shown_table", count), "string[]"));
+        }
+
         // Nullify the output area of content
         elements.outputCodeDiv.replaceChildren();
         elements.outputGraphDiv.replaceChildren();
@@ -407,7 +416,16 @@ globalThis.qwebrComputeEngine = async function(
             iframe.contentWindow.document.write(data);
             iframe.contentWindow.document.close();
         };
-        const others = { pager: { data: pager, add: addPager, next: 0 }, viewer: { data: viewer, add: addViewer, next: 0 } };
+        const addTable = (fields) => {
+            const table = qwebrOutputTable(fields, options["df-print"]);
+            table.style.fontSize = `${fontSize}px`;
+            addText(table);
+        };
+        const others = {
+            pager: { data: pager, add: addPager, next: 0 },
+            viewer: { data: viewer, add: addViewer, next: 0 },
+            table: { data: tables, add: addTable, next: 0 }
+        };
         const addOther = (kind) => {
             const other = others[kind];
             if (other.next >= other.data.length) return;

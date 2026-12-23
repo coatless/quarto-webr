@@ -101,6 +101,16 @@ describe('R cells', () => {
     expect(list.hidden).toBe(false)
   })
 
+  it('tells R how to show data frames if that is not as text', async () => {
+    for (const [dfPrint, call] of [['default', '.qwebr$run("x", "", TRUE)'], ['tibble', '.qwebr$run("x", "", TRUE)'], ['paged', '.qwebr$run("x", "", TRUE, "paged")']]) {
+      const calls = []
+      const ran = run(load({ 'df-print': dfPrint }))
+      ctx.mainWebRCodeShelter.captureR = async (code) => { calls.push(code); return { output: [], images: [] } }
+      await ran
+      expect(calls).toEqual([call])
+    }
+  })
+
   it('starts an exercise over, unless only a part of its code runs', async () => {
     const cell = load({ label: 'ex01', envir: 'shop' })
     cell.options.exercise = 'true'
@@ -251,7 +261,7 @@ describe('R cells', () => {
 
   describe('order of the output', () => {
     /** What the cell shows from top to bottom, with plots by their width. */
-    const shown = () => [...ctx.document.querySelectorAll('#qwebr-interactive-area-1 :is(.qwebr-output-code-area > pre, .qwebr-output-error, .qwebr-output-notice, canvas, iframe, figcaption)')]
+    const shown = () => [...ctx.document.querySelectorAll('#qwebr-interactive-area-1 :is(.qwebr-output-code-area > pre, .qwebr-output-error, .qwebr-output-notice, canvas, iframe, figcaption, table)')]
       .map((node) => (node.tagName === 'CANVAS' ? `plot ${node.width}` : node.tagName === 'IFRAME' ? 'widget' : node.textContent.trim()))
     const plots = (...widths) => widths.map((width) => ({ width, height: 1 }))
 
@@ -292,6 +302,17 @@ describe('R cells', () => {
       await run(load(), { output: [mark('plot', 1), out('a'), err('Error: boom')], images: plots(1) })
       expect(shown()).toEqual(['plot 1', 'a', 'Error: boom'])
       expect(text('.qwebr-output-error')).toBe('Error: boom')
+    })
+
+    it('holds for data frames that show as tables', async () => {
+      const cell = load({ 'df-print': 'kable' })
+      const asked = []
+      ctx.qwebrOutputTable = (fields, dfPrint) => Object.assign(ctx.document.createElement('table'), { textContent: `${fields} ${dfPrint}` })
+      const ran = run(cell, { output: [out('a'), mark('table', 1), mark('plot', 1), mark('table', 2), out('b')], images: plots(1) })
+      ctx.mainWebR.evalRRaw = async (call, type) => { asked.push([call, type]); return [`table ${asked.length}`] }
+      await ran
+      expect(shown()).toEqual(['a', 'table 1 kable', 'plot 1', 'table 2 kable', 'b'])
+      expect(asked).toEqual([['.qwebr$shown_table(1)', 'string[]'], ['.qwebr$shown_table(2)', 'string[]']])
     })
 
     it('holds for help pages and widgets, however long they take to read', async () => {

@@ -23,6 +23,7 @@ local M = {}
 ---@field exercise string `true` or `false`; empty until webr.lua finds out
 ---@field check string `false` if readers can't check their answer
 ---@field ["builds-on"] string The label of the cell that the exercise starts from
+---@field ["df-print"] string How data frames show: as tables with `kable` and `paged`; empty for what the document says
 ---@field ["read-only"] string
 ---@field ["save-edits"] string `false` if the reader's browser doesn't keep their edits
 ---@field classes string
@@ -156,6 +157,7 @@ function M.buildDefaultCellOptions(isRevealJS)
     ["results"] = "markup",
     ["output"] = "true",
     ["comment"] = "",
+    ["df-print"] = "",
     ["label"] = "",
     ["envir"] = "",
     ["inherit"] = "true",
@@ -234,14 +236,18 @@ end
 --- its own, and an environment of its own if it is an exercise or starts clean.
 ---@param options QwebrCellOptions
 ---@param counter integer
+---@param dfPrint string? What the document says about data frames
 ---@return QwebrCellOptions
-function M.resolveCellDefaults(options, counter)
+function M.resolveCellDefaults(options, counter, dfPrint)
   local resolved = M.shallowcopy(options)
   if M.isVariableEmpty(resolved["label"]) then
     resolved["label"] = "unnamed-chunk-" .. counter
   end
   if M.isVariableEmpty(resolved["autorun"]) then
     resolved["autorun"] = resolved["context"] == "interactive" and "false" or "true"
+  end
+  if M.isVariableEmpty(resolved["df-print"]) then
+    resolved["df-print"] = dfPrint or "default"
   end
   local alone = resolved["exercise"] == "true" or resolved["inherit"] == "false"
   if alone and M.isVariableEmpty(resolved["envir"]) then

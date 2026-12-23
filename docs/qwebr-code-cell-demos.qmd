@@ -187,6 +187,25 @@ head(modified_vs_data)
 ```
 
 
+## Data Frames as Tables
+
+Data frames print as text, as they do in the R console. With `df-print: paged` they become tables that show ten rows at a time, and with `df-print: kable` tables with all of their rows:
+
+```{webr-r}
+#| df-print: paged
+mtcars
+```
+
+To have this for every cell, set [Quarto's `df-print` option](https://quarto.org/docs/computations/r.html#data-frames) for the document. It then covers `{r}` and `{webr-r}` cells alike:
+
+```yaml
+format:
+  html:
+    df-print: paged
+```
+
+What you `print()` yourself stays text, and so do results that have more to say than their table, such as that of `anova()`. A table ends after 1,000 rows and 100 columns.
+
 ## Working with R Packages
 
 You can incorporate R packages available in webR by installing them interactively using `webr::install()` within a `{webr-r}` code cell or by specifying them in the document's YAML. Once you've installed a package, you can harness its power just as you would in a traditional R environment. For more details, please refer to [Using R Packages](qwebr-using-r-packages.qmd).
@@ -352,7 +371,7 @@ drinks <- c("tea", "coffee")
 drinks[menu(drinks, title = "What would you like?")]
 ```
 
-Plots only appear once the code has ended. The [FAQ](qwebr-faq.qmd#stopping-code) lists the pages on which R can't wait, such as those in Safari. There, and in setup and output cells, `readline()` returns an empty text and says so.
+Plots and tables only appear once the code has ended. The [FAQ](qwebr-faq.qmd#stopping-code) lists the pages on which R can't wait, such as those in Safari. There, and in setup and output cells, `readline()` returns an empty text and says so.
 
 ## Saved Edits
 
