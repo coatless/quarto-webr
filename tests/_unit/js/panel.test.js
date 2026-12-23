@@ -14,7 +14,8 @@ const PAGE = `
   </main>`
 
 const SLIDES = `
-  <div class="reveal"><div class="slides"><section id="title-slide"></section></div></div>
+  <div class="reveal"><div class="slides"><section id="title-slide"></section><section id="one">
+    <div id="qwebr-insertion-location-1"></div><div id="qwebr-insertion-location-2"></div><div id="qwebr-insertion-location-3"></div></section></div></div>
   <div data-panel="Custom0"><ul class="slide-menu-items"><li class="slide-tool-item" data-item="0"><a>Tool</a></li></ul></div>`
 
 const cell = (id, context = 'interactive', label = `unnamed-chunk-${id}`) => ({ id, code: `code ${id}`, options: { context, label } })
@@ -263,10 +264,30 @@ describe('the R panel', () => {
 
   it('on slides, adds its links to the tools menu', () => {
     load(SLIDES)
-    expect([...ctx.document.querySelectorAll('.slide-menu-items a')].map((link) => link.textContent.trim())).toEqual(['Tool', 'Run all cells', 'View R history', 'Restart R'])
-    expect([...ctx.document.querySelectorAll('.slide-menu-items li')].map((item) => item.dataset.item)).toEqual(['0', '1', '2', '3'])
+    expect([...ctx.document.querySelectorAll('.slide-tool-item a')].map((link) => link.textContent.trim())).toEqual(['Tool', 'Run all cells', 'View history', 'Restart'])
+    // Bootstrap's icons, which the margin uses, are not on slides.
+    expect([...ctx.document.querySelectorAll('.slide-menu-items kbd > i')].map((icon) => icon.className))
+      .toEqual(['fa-solid fa-play', 'fa-solid fa-clock-rotate-left', 'fa-solid fa-rotate-right'])
+    expect([...ctx.document.querySelectorAll('.slide-menu-items li')].map((item) => item.dataset.item)).toEqual(['0', undefined, '1', '2', '3'])
     expect($('.qwebr-panel')).toBe(null)
     expect(() => ctx.qwebrMarkReady()).not.toThrow()
+  })
+
+  it('on slides, the menu says what R is doing', async () => {
+    load(SLIDES)
+    fakeEngine()
+    const status = () => text('.qwebr-menu-status')
+    expect(status()).toBe('R Loading webR…')
+    expect($('.qwebr-menu-status > span').dataset.phase).toBe('starting')
+    ctx.qwebrMarkReady()
+    expect(status()).toBe('R Ready')
+    $('#qwebr-run-all').click()
+    await settle()
+    expect(status()).toBe('R Running cell 1, 2 waiting')
+    expect($('.qwebr-menu-status > span').dataset.phase).toBe('running')
+    runs[0].end({ error: true })
+    await settle()
+    expect(text('.qwebr-menu-status .qwebr-panel-note')).toBe('Stopped at an error in cell 1')
   })
 
   it('on slides, Run all turns into Stop all', async () => {
@@ -276,6 +297,7 @@ describe('the R panel', () => {
     $('#qwebr-run-all').click()
     await settle()
     expect(text('#qwebr-run-all')).toBe('Stop all cells')
+    expect($('#qwebr-run-all i').className).toBe('fa-solid fa-stop')
     $('#qwebr-run-all').click()
     await settle()
     expect(runs).toHaveLength(1)

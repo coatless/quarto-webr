@@ -29,7 +29,9 @@ body {
   --qwebr-code-tag: #800000;
 }
 
-body:is(.quarto-dark, .qwebr-dark) {
+/* The menu on slides is dark in every theme. */
+body:is(.quarto-dark, .qwebr-dark),
+.slide-menu-wrapper {
   --qwebr-border: #3d4247;
   --qwebr-header-bg: #2b2f33;
   --qwebr-text: #e9ecef;
@@ -674,6 +676,7 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   }
 }
 
+.slide-tool-item a[aria-disabled="true"],
 .qwebr-panel a[aria-disabled="true"] {
   opacity: 0.5;
   pointer-events: none;
@@ -804,6 +807,39 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
 /* Custom styling for RevealJS Presentations*/
 
 /* Reset the style of the interactive area */
+/* What R is doing, above its tools in the menu. */
+.qwebr-menu-status {
+  padding: 10px 18px;
+  color: #aaa;
+  text-align: left;
+  border-top: solid 1px #555;
+}
+
+.qwebr-menu-status > [data-phase] {
+  color: #fff;
+}
+
+.qwebr-menu-status .qwebr-mark {
+  margin: 0 0.35rem;
+}
+
+.qwebr-menu-status .qwebr-panel-status {
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.qwebr-menu-status a:not([href]) {
+  text-decoration: none;
+}
+
+/* As wide as a letter in the boxes above. */
+.slide-tool-item kbd > i {
+  width: 1em;
+  font-size: 0.6em;
+  text-align: center;
+}
+
 /* The corner for what R is doing while it starts, on every slide. It keeps
    its size, like the footer, and stays clear of the slide number and the logo
    below it. quarto-pyodide has the same rules, as either can come first. */
