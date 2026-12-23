@@ -72,7 +72,7 @@ test('Run all stops at an error, on a page that is always dark', async ({ page }
 
 test('slides have the links in the menu, and a history window in their fonts', async ({ page }) => {
   await page.goto(`${baseURL}/slides.html`)
-  await expect(page.locator('#title-slide #qwebr-status-message-text')).toHaveText(/Ready/, { timeout: 120000 })
+  await expect(page.locator('#qwebr-status-message-text')).toHaveText('R is ready', { timeout: 120000 })
   await page.locator('#qwebr-run-all').evaluate((link) => link.click())
   await expect(page.locator('#qwebr-output-code-area-1')).toContainText('[1] 2')
 
@@ -81,6 +81,29 @@ test('slides have the links in the menu, and a history window in their fonts', a
   const slideFont = await page.locator('.reveal').evaluate((node) => getComputedStyle(node).fontFamily)
   await expect(dialog.locator('h2')).toHaveCSS('font-family', slideFont, { timeout: 5000 })
   await expect(dialog.locator('pre')).toHaveCSS('font-family', /mono/i, { timeout: 5000 })
+})
+
+test('every slide says what R is doing until it is ready', async ({ page }) => {
+  let download
+  const held = new Promise((resolve) => { download = resolve })
+  await page.route('**/webr.mjs', async (route) => {
+    await held
+    await route.continue()
+  })
+  await page.goto(`${baseURL}/slides.html`, { waitUntil: 'commit' })
+  await page.waitForFunction(() => globalThis.Reveal?.isReady?.())
+  const message = page.locator('.qwebr-toast')
+  for (const slide of [0, 1]) {
+    await page.evaluate((index) => globalThis.Reveal.slide(index), slide)
+    await expect(message).toContainText('Loading webR…')
+    await expect(message).toBeInViewport({ ratio: 1 })
+  }
+  download()
+  await expect(message).toContainText('R is ready', { timeout: 120000 })
+
+  await message.getByRole('button', { name: 'menu under Tools' }).click()
+  await expect(page.locator('#qwebr-restart')).toBeInViewport({ ratio: 1 })
+  await expect(message).toBeHidden()
 })
 
 test('every plot can be downloaded, and none covers the next cell of a dashboard', async ({ page }) => {

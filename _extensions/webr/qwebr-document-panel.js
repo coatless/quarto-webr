@@ -91,6 +91,13 @@ function qwebrAddToRevealMenu(links) {
     item.append(link);
     list.append(item);
   }
+
+  // The message that R is starting leads here. The tools of the deck come first.
+  const panel = list.parentElement;
+  qwebrOfferTools(() => {
+    globalThis.Reveal?.getPlugin?.('menu')?.openPanel?.(null, panel.dataset.panel);
+    panel.scrollTop += links[0].getBoundingClientRect().top - panel.getBoundingClientRect().top;
+  });
 }
 
 class QwebrPanel {

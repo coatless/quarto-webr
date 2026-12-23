@@ -261,11 +261,10 @@ describe('the R panel', () => {
     expect([mark('two'), mark('two-a')]).toEqual([undefined, 'running'])
   })
 
-  it('on slides, adds its links to the tools menu and keeps the status on the title slide', () => {
+  it('on slides, adds its links to the tools menu', () => {
     load(SLIDES)
     expect([...ctx.document.querySelectorAll('.slide-menu-items a')].map((link) => link.textContent.trim())).toEqual(['Tool', 'Run all cells', 'View R history', 'Restart R'])
     expect([...ctx.document.querySelectorAll('.slide-menu-items li')].map((item) => item.dataset.item)).toEqual(['0', '1', '2', '3'])
-    expect($('#title-slide .quarto-title-meta').className).toBe('quarto-title-meta')
     expect($('.qwebr-panel')).toBe(null)
     expect(() => ctx.qwebrMarkReady()).not.toThrow()
   })

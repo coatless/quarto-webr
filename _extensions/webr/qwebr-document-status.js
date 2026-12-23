@@ -1,6 +1,12 @@
 // Declare startupMessageQWebR globally
 globalThis.qwebrStartupMessage = document.createElement("p");
 
+// The message in the corner of the slides, if the document has any
+let qwebrToast = null;
+
+// Long enough to read that R is ready, and where the tools are
+const qwebrToastDuration = 6000;
+
 // Verify if OffScreenCanvas is supported
 globalThis.qwebrOffScreenCanvasSupport = function() {
   return typeof OffscreenCanvas !== 'undefined'
@@ -29,8 +35,10 @@ globalThis.qwebrUpdateStatusHeader = function(message, phase = "starting") {
   const mark = document.createElement("span");
   mark.className = "qwebr-mark";
   mark.setAttribute("aria-hidden", "true");
+  const [headline, detail] = qwebrToast ? qwebrToastText(message, phase) : [message];
   qwebrStartupMessage.dataset.phase = phase;
-  qwebrStartupMessage.replaceChildren(mark, ` ${message}`);
+  qwebrStartupMessage.replaceChildren(mark, ` ${headline}`);
+  qwebrToast?.update(phase, detail);
   globalThis.qwebrPanel?.progress(message, phase);
 }
 
@@ -49,6 +57,108 @@ globalThis.qwebrCheckHTMLElementExists = function(selector) {
 globalThis.qwebrIsRevealJS = function() {
   // If the '.reveal .slides' selector exists, RevealJS is likely present
   return qwebrCheckHTMLElementExists('.reveal .slides');
+}
+
+// Function to split a status message into a headline and what goes below it
+function qwebrToastText(message, phase) {
+  if (phase === "ready") return ["R is ready", ""];
+  if (phase === "failed") return [message, "Reload the page to try again."];
+  const [headline, detail = ""] = message.split(": ");
+  return [headline, detail];
+}
+
+function qwebrToastButton(label, onClick) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = label;
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+// The message in the corner of a deck, whichever slide is showing. It leaves
+// once R is ready.
+class QwebrToast {
+  constructor(deck, lines) {
+    this.timer = null;
+    this.starting = false;
+    this.hint = null;
+    this.root = document.createElement("div");
+    this.root.className = "qwebr-toast";
+
+    this.detail = document.createElement("p");
+    this.detail.setAttribute("aria-live", "polite");
+    this.detail.hidden = true;
+
+    this.body = document.createElement("div");
+    const [headline, ...rest] = lines;
+    this.body.append(headline, this.detail, ...rest);
+
+    const closer = qwebrToastButton("×", () => this.hide());
+    closer.setAttribute("aria-label", "Close");
+
+    // Slides move on at the space bar, and would leave the button unpressed.
+    this.root.addEventListener("keydown", (event) => {
+      if (event.key === " " || event.key === "Enter") event.stopPropagation();
+    });
+
+    this.root.append(this.body, closer);
+
+    // The corner is shared with quarto-pyodide, which adds its own message.
+    let corner = deck.querySelector(":scope > .quarto-startup-messages");
+    if (!corner) {
+      corner = document.createElement("div");
+      corner.className = "quarto-startup-messages";
+      deck.append(corner);
+    }
+    corner.append(this.root);
+  }
+
+  addHint(openTools) {
+    this.hint = document.createElement("p");
+    this.hint.className = "qwebr-toast-hint";
+    const link = qwebrToastButton("menu under Tools", () => {
+      this.hide();
+      openTools();
+    });
+    this.hint.append("Find history and restart in the ", link, ".");
+    this.body.append(this.hint);
+  }
+
+  // Once closed, it stays away until R starts anew or can't start.
+  update(phase, detail) {
+    clearTimeout(this.timer);
+    this.detail.textContent = detail;
+    this.detail.hidden = !detail;
+    const starting = phase === "starting";
+    const failed = phase === "failed";
+    if (failed || (starting && !this.starting)) {
+      // The reader has seen it, or has something more important to read.
+      if (failed || this.root.hidden) this.hint?.remove();
+      this.root.hidden = false;
+    }
+    this.starting = starting;
+    if (phase === "ready") this.leave();
+  }
+
+  // Go away in a moment, but not from under the reader's pointer.
+  leave() {
+    this.timer = setTimeout(() => {
+      if (this.root.matches(":hover, :focus-within")) this.leave();
+      else this.hide();
+    }, qwebrToastDuration);
+  }
+
+  hide() {
+    clearTimeout(this.timer);
+    this.root.hidden = true;
+    // Otherwise the next key would still be for its button.
+    if (this.root.contains(document.activeElement)) document.activeElement.blur();
+  }
+}
+
+// Function for the panel to say that the deck's menu has tools for R
+globalThis.qwebrOfferTools = function(openTools) {
+  qwebrToast?.addHint(openTools);
 }
 
 function qwebrPlaceMessageContents(content, html_location = "title-block-header", revealjs_location = "title-slide") {
@@ -133,13 +243,33 @@ function displayStartupMessage(showStartupMessage, showHeaderMessage) {
     return;
   }
 
+  qwebrStartupMessage.setAttribute("id", "qwebr-status-message-text");
+  // Add `aria-live` to auto-announce the startup status to screen readers
+  qwebrStartupMessage.setAttribute("aria-live", "assertive");
+  const lines = [qwebrStartupMessage];
+
+  // Add a status indicator for COOP and COEP Headers if needed
+  if (showHeaderMessage) {
+    const crossOriginMessage = document.createElement("p");
+    crossOriginMessage.innerText = `${crossOriginIsolated ? '🟢' : '🟡'} COOP & COEP Headers`;
+    crossOriginMessage.setAttribute("id", "qwebr-coop-coep-header");
+    lines.push(crossOriginMessage);
+  }
+
+  // Slides show it in the corner, whichever slide the reader is on
+  if (qwebrIsRevealJS()) {
+    qwebrToast = new QwebrToast(document.querySelector(".reveal"), lines);
+    qwebrUpdateStatusHeader("Loading webR…");
+    return;
+  }
+
   // Create the outermost div element for metadata
   const quartoTitleMeta = document.createElement("div");
   quartoTitleMeta.classList.add("quarto-title-meta");
 
   // Unless the document asks for the message, it's for screens too narrow for
-  // the margin, which says the same. Slides have no margin.
-  if (showStartupMessage === null && !qwebrIsRevealJS()) {
+  // the margin, which says the same.
+  if (showStartupMessage === null) {
     quartoTitleMeta.classList.add("qwebr-narrow-only");
   }
 
@@ -160,20 +290,7 @@ function displayStartupMessage(showStartupMessage, showHeaderMessage) {
 
   // Describe the WebR state
   qwebrUpdateStatusHeader("Loading webR…");
-  qwebrStartupMessage.setAttribute("id", "qwebr-status-message-text");
-  // Add `aria-live` to auto-announce the startup status to screen readers
-  qwebrStartupMessage.setAttribute("aria-live", "assertive");
-
-  // Append the startup message to the contents
-  secondInnerDivContents.appendChild(qwebrStartupMessage);
-
-  // Add a status indicator for COOP and COEP Headers if needed
-  if (showHeaderMessage) {
-    const crossOriginMessage = document.createElement("p");
-    crossOriginMessage.innerText = `${crossOriginIsolated ? '🟢' : '🟡'} COOP & COEP Headers`;
-    crossOriginMessage.setAttribute("id", "qwebr-coop-coep-header");
-    secondInnerDivContents.appendChild(crossOriginMessage);
-  }
+  secondInnerDivContents.append(...lines);
 
   // Combine the inner divs and contents
   firstInnerDiv.appendChild(secondInnerDiv);
