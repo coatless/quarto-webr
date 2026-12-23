@@ -253,7 +253,7 @@ Every run and every check starts over, so what the reader's earlier tries have l
 | none | Yes | No |
 | `envir: shop` on several exercises | Yes | No, but these exercises share their own variables, so one can build on another. |
 | `envir: global` | Yes | Yes |
-| `inherit: false` | No | No. The exercise only knows what its [setup](#a-setup) defines. |
+| `inherit: false` | No | No. The exercise only knows what its [setup](#a-setup) defines and what it [builds on](#building-on-another-exercise). |
 
 ### A Setup
 
@@ -300,6 +300,33 @@ prices
 The setup runs out of sight when readers first run the exercise. Every run, the solution and your checks start from what it made. It runs again only if the result could be different, for example because it uses a variable from another cell. If it stops with an error, readers see it, with the advice to run the cells above first.
 
 With `set.seed()` in the setup, the exercise gets the same random numbers each time.
+
+### Building on Another Exercise
+
+An exercise can go on where another one ends. Name that one in the option `builds-on`. This exercise starts with the new price of the soup, whether or not the reader got that far above.
+
+Which item costs the most?
+
+```{webr-r}
+#| label: ex05
+#| builds-on: ex04
+prices
+```
+
+```{webr-r}
+#| label: ex05-solution
+names(which.max(prices))
+```
+
+````markdown
+```{{webr-r}}
+#| label: ex05
+#| builds-on: ex04
+prices
+```
+````
+
+It starts from the setup and the **solution** of the other exercise, not from what the reader wrote there, so a wrong answer doesn't spoil the next exercise. That one can build on others in turn. An exercise can also build on an ordinary cell, and then readers don't have to run that cell first.
 
 ::: {.callout-note}
 Hints, solutions, mistakes and checks are part of the page, so a curious reader can find them in its source. In formats without interactive cells, such as PDF, they show as ordinary code and text.

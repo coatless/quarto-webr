@@ -58,8 +58,10 @@ describe('environments', () => {
 describe('exercises', () => {
   let $
   let cells
+  let log
   beforeAll(() => {
-    const html = renderFixture('exercise')
+    const { html, log: said } = renderFixtureWithLog('exercise')
+    log = said
     $ = load(html)
     cells = JSON.parse(html.match(/qwebrCellDetails\s*=\s*(\[.*\]);?\n/)[1])
   })
@@ -69,7 +71,7 @@ describe('exercises', () => {
       [1, 'unnamed-chunk-1', 'false', ''], [2, 'ex01', 'true', 'ex01'], [3, 'shared', 'true', 'global'], [4, 'other-hint', 'false', ''],
       [5, 'ex02', 'true', 'ex02'], [6, 'plot', 'false', ''], [7, 'plot-hint', 'false', ''],
       [8, 'ex03', 'true', 'ex03'], [9, 'ex04', 'true', 'ex04'],
-      [10, 'ex05', 'true', 'ex05'],
+      [10, 'ex05', 'true', 'ex05'], [11, 'ex06', 'true', 'ex06'], [12, 'ex07', 'true', 'ex07'],
     ])
   })
 
@@ -93,13 +95,19 @@ describe('exercises', () => {
 
   it('hands a check the code of the solution, unless readers are not to check', () => {
     expect(cells.map(({ solution }) => solution)).toEqual([
-      undefined, 'total <- sum(c(prices, 8))\ntotal', undefined, undefined, 'one <- function() 1\n\none()', undefined, undefined, undefined, undefined, 'stock[["cake"]] <- 6\ntotal()',
+      undefined, 'total <- sum(c(prices, 8))\ntotal', undefined, undefined, 'one <- function() 1\n\none()', undefined, undefined, undefined, undefined, 'stock[["cake"]] <- 6\ntotal()', undefined, undefined,
     ])
   })
 
+  it('says so when there is nothing to build on', () => {
+    expect(log).toContain('The exercise `ex07` builds on `nowhere`, but no cell has that label.')
+  })
+
   it('keeps what prepares an exercise off the page', () => {
-    expect(cells.map(({ setup }) => setup).filter(Boolean)).toEqual([
-      [{ label: 'ex05-setup', code: 'stock <- c(tea = 3)\ncat("hidden")\ntotal <- function() sum(stock)' }],
+    const setup = { label: 'ex05-setup', code: 'stock <- c(tea = 3)\ncat("hidden")\ntotal <- function() sum(stock)' }
+    expect(cells.map((cell) => cell.setup).filter(Boolean)).toEqual([
+      [setup],
+      [setup, { label: 'ex05-solution', code: 'stock[["cake"]] <- 6\ntotal()' }],
     ])
     expect($('main').text()).not.toContain('c(tea = 3)')
   })

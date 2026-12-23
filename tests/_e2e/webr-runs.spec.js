@@ -316,3 +316,10 @@ test('an exercise starts from its setup', async ({ page }) => {
   await cell.getByRole('button', { name: 'Check' }).click()
   await expect(cell.locator('.qwebr-verdict')).toHaveText('Correct!')
 })
+
+test('an exercise goes on where another one ends', async ({ page }) => {
+  await page.goto(`${baseURL}/exercise.html`)
+  await page.locator('#qwebr-button-run-11').click({ timeout: 120000 })
+  await expect(page.locator('#qwebr-output-code-area-11')).toHaveText(/tea cake\s+3 {4}6/)
+  await expect(page.locator('#qwebr-cell-status-10'), 'nobody ran that one').toHaveText('')
+})

@@ -25,6 +25,7 @@ do
   local interactive = function(options)
     options.context = options.context or "interactive"
     options.exercise = options.exercise or ""
+    options["builds-on"] = options["builds-on"] or ""
     return options
   end
   local cells = {
@@ -32,6 +33,7 @@ do
     interactive({ label = "prose" }),
     interactive({ label = "clamp" }), interactive({ label = "clamp-check" }),
     interactive({ label = "fit" }), interactive({ label = "fit-setup" }),
+    interactive({ label = "next", ["builds-on"] = "fit" }),
     interactive({ label = "alone", exercise = "true" }),
     interactive({ label = "plot", exercise = "false" }), interactive({ label = "plot-hint" }),
     interactive({ label = "ex02" }), interactive({ label = "ex020-hint" }),
@@ -39,8 +41,8 @@ do
     interactive({ label = "" }), interactive({ label = "-hint" }),
   }
   tap.eq(utils.findExercises(cells, { "prose-solution", "nothing-solution", "" }),
-         { ex01 = true, prose = true, clamp = true, alone = true },
-         "exercises: cells that help is named after, or that say so")
+         { ex01 = true, prose = true, clamp = true, next = true, alone = true },
+         "exercises: cells that help is named after, that say so, or that build on others")
   tap.eq(utils.findExercises({ interactive({ label = "", exercise = "true" }) }, {}), { [""] = true },
          "exercises: one without a label counts too, as the page needs its scripts")
 
@@ -50,4 +52,35 @@ do
          { true, false, true }, "exercises: found by label or option")
   tap.eq({ isExercise({ label = "ex01", exercise = "false" }), isExercise({ label = "ex01", context = "setup" }), isExercise({ label = "" }) },
          { false, false, false }, "exercises: not against the author's word, nor others without a label")
+end
+
+-- startOf
+do
+  local cells = {
+    load = { code = "prices <- 3" },
+    ex01 = { exercise = true, code = "?", setup = "a = 1", solution = "b = a" },
+    ex02 = { exercise = true, code = "?", solution = "c = b", buildsOn = "ex01" },
+    ex03 = { exercise = true, code = "?", setup = "d = 1", buildsOn = "ex02" },
+    ex04 = { exercise = true, code = "?", solution = "e = d", buildsOn = "ex03" },
+    ex05 = { exercise = true, code = "?", buildsOn = "ex04" },
+    ex06 = { exercise = true, code = "?", buildsOn = "load" },
+    lost = { exercise = true, code = "?", setup = "e = 1", buildsOn = "nowhere" },
+    left = { exercise = true, code = "?", solution = "l", buildsOn = "right" },
+    right = { exercise = true, code = "?", solution = "r", buildsOn = "left" },
+  }
+  local start = function(label)
+    local pieces, problem = utils.startOf(label, cells)
+    local shown = {}
+    for i, piece in ipairs(pieces) do shown[i] = piece.label .. ": " .. piece.code end
+    return { table.concat(shown, ", "), problem }
+  end
+  tap.eq(start("load"), { "" }, "start: nothing")
+  tap.eq(start("ex01"), { "ex01-setup: a = 1" }, "start: its setup")
+  tap.eq(start("ex03"), { "ex01-setup: a = 1, ex01-solution: b = a, ex02-solution: c = b, ex03-setup: d = 1" }, "start: a chain, then its setup")
+  tap.eq(start("ex06"), { "load: prices <- 3" }, "start: another cell")
+  tap.eq(start("ex04"), { "ex01-setup: a = 1, ex01-solution: b = a, ex02-solution: c = b, ex03-setup: d = 1",
+                          "The exercise `ex04` builds on `ex03`, which has no solution with code." }, "start: no solution to build on")
+  tap.eq(start("ex05")[2], start("ex04")[2], "start: the same problem further down")
+  tap.eq(start("lost"), { "lost-setup: e = 1", "The exercise `lost` builds on `nowhere`, but no cell has that label." }, "start: no such cell")
+  tap.eq(start("left"), { "right-solution: r", "The exercise `right` builds on `left`, which builds on `right` itself." }, "start: a circle")
 end
