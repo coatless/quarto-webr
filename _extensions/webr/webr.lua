@@ -120,6 +120,10 @@ local checks = {}
 ---@type table<string, { number: integer, code: string, message: string }[]>
 local mistakes = {}
 
+--- The code that prepares each exercise, by the label of the exercise
+---@type table<string, string>
+local setups = {}
+
 --- Initialize a table that contains the default cell-level options
 --- Mutable: document metadata (webr.cell-options) overwrites entries in place.
 local qwebRDefaultCellOptions = utils.buildDefaultCellOptions(quarto.doc.is_format("revealjs"))
@@ -623,6 +627,10 @@ local function enableWebRCodeCell(el)
       checks[help.exercise] = text
       return {}
     end
+    if help.kind == "setup" then
+      setups[help.exercise] = text
+      return {}
+    end
     if help.kind == "mistake" then
       collectMistake(help, text, cellOptions)
       return {}
@@ -667,9 +675,11 @@ local function stitchDocument(doc)
     return doc
   end
 
-  -- Hand each exercise what its answer is checked with
+  -- Hand each exercise what it starts from, and what its answer is checked with
   for _, cell in ipairs(qwebrCapturedCodeBlocks) do
     local options = cell.options
+    local setup = options["exercise"] == "true" and setups[options["label"]]
+    if setup then cell.setup = { { label = options["label"] .. "-setup", code = setup } } end
     if options["exercise"] == "true" and options["check"] ~= "false" then
       cell.checks = checks[options["label"]]
       if not cell.checks then cell.solution = solutions[options["label"]] end

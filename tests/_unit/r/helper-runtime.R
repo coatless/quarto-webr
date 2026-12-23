@@ -15,6 +15,8 @@ forget_later <- function(frame = parent.frame()) {
     rm(list = ls(.qwebr$environments), envir = .qwebr$environments)
     rm(list = ls(globalenv()), envir = globalenv())
     .qwebr$replaced <- list()
+    .qwebr$prepared <- list()
+    .qwebr$begun <- character()
   }, frame)
 }
 

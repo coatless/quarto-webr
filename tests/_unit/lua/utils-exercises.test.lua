@@ -13,8 +13,9 @@ do
   tap.eq(utils.helpFor("ex01-check", exercises), { exercise = "ex01", kind = "check", number = "" }, "help: a check")
   tap.eq(utils.helpFor("ex01-mistake", exercises), { exercise = "ex01", kind = "mistake", number = "" }, "help: a mistake")
   tap.eq(utils.helpFor("ex01-mistake-2", exercises), { exercise = "ex01", kind = "mistake", number = "2" }, "help: a numbered mistake")
+  tap.eq(utils.helpFor("ex01-setup", exercises), { exercise = "ex01", kind = "setup", number = "" }, "help: a setup")
   tap.eq(utils.helpFor("ex-hint-hint", exercises), { exercise = "ex-hint", kind = "hint", number = "" }, "help: the exercise may be called hint")
-  for _, label in ipairs({ "ex01", "ex02-hint", "ex01-hints", "ex01-solution-2", "ex01-check-1", "hint", "" }) do
+  for _, label in ipairs({ "ex01", "ex02-hint", "ex01-hints", "ex01-solution-2", "ex01-check-1", "ex01-setup-1", "hint", "" }) do
     tap.eq(utils.helpFor(label, exercises), nil, "help: not " .. label)
   end
 end
@@ -30,6 +31,7 @@ do
     interactive({ label = "ex01" }), interactive({ label = "ex01-hint-1" }), interactive({ label = "ex01-solution" }),
     interactive({ label = "prose" }),
     interactive({ label = "clamp" }), interactive({ label = "clamp-check" }),
+    interactive({ label = "fit" }), interactive({ label = "fit-setup" }),
     interactive({ label = "alone", exercise = "true" }),
     interactive({ label = "plot", exercise = "false" }), interactive({ label = "plot-hint" }),
     interactive({ label = "ex02" }), interactive({ label = "ex020-hint" }),

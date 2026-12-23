@@ -104,12 +104,13 @@ describe('R cells', () => {
   it('starts an exercise over, unless only a part of its code runs', async () => {
     const cell = load({ label: 'ex01', envir: 'shop' })
     cell.options.exercise = 'true'
+    cell.setup = [{ label: 'ex01-setup', code: 'n <- 1' }]
     const calls = []
     ctx.mainWebR = { init: async () => {}, flush: async () => [] }
     ctx.mainWebRCodeShelter = { captureR: async (code) => { calls.push(code); return { output: [], images: [] } }, purge() {} }
     await ctx.qwebrExecuteCode('x <- 1', 1, cell.options)
     await ctx.qwebrExecuteCode('x', 1, cell.options, { part: true })
-    expect(calls).toEqual(['.qwebr$attempt("x <- 1", "ex01", "shop", TRUE, FALSE, FALSE)', '.qwebr$attempt("x", "ex01", "shop", TRUE, TRUE, FALSE)'])
+    expect(calls).toEqual(['.qwebr$attempt("x <- 1", "ex01", "shop", TRUE, FALSE, FALSE, list("n <- 1"))', '.qwebr$attempt("x", "ex01", "shop", TRUE, TRUE, FALSE, list("n <- 1"))'])
   })
 
   describe('an exercise with a solution', () => {
@@ -143,7 +144,7 @@ describe('R cells', () => {
       answer = ['yes', '', '', '']
       expect($('.qwebr-button-check').disabled).toBe(false)
       await press('check')
-      expect(asked).toEqual(['.qwebr$attempt("x", "ex01", "ex01", TRUE, FALSE, TRUE)', '.qwebr$judge("\\"6\\"", NULL, list("0"))'])
+      expect(asked).toEqual(['.qwebr$attempt("x", "ex01", "ex01", TRUE, FALSE, TRUE, list())', '.qwebr$judge("\\"6\\"", NULL, list("0"))'])
       expect(verdict()).toBe('Correct!')
       expect(finished[0][4]).toEqual({ correct: true, message: '', detail: '', mistake: null })
       expect(ctx.document.activeElement).toBe($('.qwebr-button-check'))

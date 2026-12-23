@@ -20,6 +20,7 @@ An exercise is a code cell with help attached: hints that show one at a time, an
 | `ex01-solution` | The solution. |
 | `ex01-mistake` | A common wrong answer, and what to tell readers who give it. For several, number them like hints. |
 | `ex01-check` | Your own code to check the answer. It never shows on the page. |
+| `ex01-setup` | [Code to run first](#a-setup), such as loading a table. It never shows on the page either. |
 
 They can stand anywhere in the document. The page shows them only when a reader asks.
 
@@ -252,7 +253,53 @@ Every run and every check starts over, so what the reader's earlier tries have l
 | none | Yes | No |
 | `envir: shop` on several exercises | Yes | No, but these exercises share their own variables, so one can build on another. |
 | `envir: global` | Yes | Yes |
-| `inherit: false` | No | No |
+| `inherit: false` | No | No. The exercise only knows what its [setup](#a-setup) defines. |
+
+### A Setup
+
+An exercise doesn't have to begin with lines that aren't its point. Put them in a cell with the ending `-setup`, and the exercise starts from what that cell defines. The one below knows `prices` and `total()` although no cell on this page shows them.
+
+```{webr-r}
+#| label: ex04-setup
+prices <- c(tea = 3, cake = 5, soup = 8)
+total <- function() sum(prices)
+```
+
+Raise the price of the soup to 9, then call `total()`.
+
+```{webr-r}
+#| label: ex04
+prices
+```
+
+```{webr-r}
+#| label: ex04-hint
+prices[["soup"]] <- ...
+total()
+```
+
+```{webr-r}
+#| label: ex04-solution
+prices[["soup"]] <- 9
+total()
+```
+
+````markdown
+```{{webr-r}}
+#| label: ex04-setup
+prices <- c(tea = 3, cake = 5, soup = 8)
+total <- function() sum(prices)
+```
+
+```{{webr-r}}
+#| label: ex04
+prices
+```
+````
+
+The setup runs out of sight when readers first run the exercise. Every run, the solution and your checks start from what it made. It runs again only if the result could be different, for example because it uses a variable from another cell. If it stops with an error, readers see it, with the advice to run the cells above first.
+
+With `set.seed()` in the setup, the exercise gets the same random numbers each time.
 
 ::: {.callout-note}
 Hints, solutions, mistakes and checks are part of the page, so a curious reader can find them in its source. In formats without interactive cells, such as PDF, they show as ordinary code and text.

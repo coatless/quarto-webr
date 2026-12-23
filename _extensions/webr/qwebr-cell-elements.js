@@ -167,6 +167,12 @@ function qwebrToolbarButton(name, qwebrCounter, title, ...contents) {
   return button;
 }
 
+// Function to get the code that an exercise starts from, which runs out of sight
+globalThis.qwebrSetupOf = function(id) {
+  const cell = qwebrCellDetails.find((each) => each.id === id);
+  return (cell?.setup ?? []).map(({ code }) => code);
+}
+
 // Function to name the environment that keeps the cell's variables, if they aren't
 // shared by all. The name opens a list of them.
 function qwebrEnvironmentTag(qwebrCounter, { envir, inherit }) {
@@ -176,7 +182,11 @@ function qwebrEnvironmentTag(qwebrCounter, { envir, inherit }) {
   const title = `This cell keeps its variables in the environment “${envir}”. Click to view them.`;
   const tag = qwebrToolbarButton('envir', qwebrCounter, title, qwebrIcon('fa-solid fa-table'), name);
   tag.setAttribute('aria-label', `Environment ${envir}`);
-  const variables = new QwebrCellVariables(qwebrVariables, { id: `qwebr-variables-${qwebrCounter}`, envir, tag, inherit: inherit !== 'false' });
+  const variables = new QwebrCellVariables(qwebrVariables, {
+    id: `qwebr-variables-${qwebrCounter}`, envir, tag,
+    inherit: inherit !== 'false',
+    prepared: qwebrSetupOf(qwebrCounter).length > 0,
+  });
   return { tag, variables };
 }
 

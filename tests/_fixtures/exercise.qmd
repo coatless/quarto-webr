@@ -111,3 +111,22 @@ stopifnot("Try `twice(2)`." = twice(2) == 4)
 #| label: ex04-solution
 2
 ```
+
+```{webr-r}
+#| label: ex05-setup
+stock <- c(tea = 3)
+cat("hidden")
+total <- function() sum(stock)
+```
+
+```{webr-r}
+#| label: ex05
+stock[["cake"]] <- 5
+total()
+```
+
+```{webr-r}
+#| label: ex05-solution
+stock[["cake"]] <- 6
+total()
+```

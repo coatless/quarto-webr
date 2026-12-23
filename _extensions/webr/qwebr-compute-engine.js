@@ -46,9 +46,9 @@ globalThis.qwebrPlaceOf = function({ envir = "", inherit = "true" }) {
 // Function to write the call that runs the code of a cell. An exercise starts
 // over each time, unless only a part of its code is to run. R remembers what a
 // `check` needs.
-function qwebrRunCall(code, options, { part = false, check = false }) {
+function qwebrRunCall(code, options, { id, part = false, check = false }) {
     if (options.exercise !== "true") return qwebrCallR("run", code, ...qwebrPlaceOf(options));
-    return qwebrCallR("attempt", code, options.label, ...qwebrPlaceOf(options), part, check);
+    return qwebrCallR("attempt", code, options.label, ...qwebrPlaceOf(options), part, check, qwebrSetupOf(id));
 }
 
 // The buttons that run code
