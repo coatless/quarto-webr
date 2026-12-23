@@ -97,6 +97,7 @@ body {
   --qwebr-stop: #b3261e;
   --qwebr-caution: #9a5b00;
   --qwebr-focus: #0d6efd;
+  --qwebr-on-focus: #ffffff;
   --qwebr-stdout: #111111;
   --qwebr-warning: #7a5200;
   --qwebr-error-bg: #fdecea;
@@ -129,6 +130,7 @@ body:is(.quarto-dark, .qwebr-dark),
   --qwebr-stop: #ff8a80;
   --qwebr-caution: #f0b429;
   --qwebr-focus: #6ea8fe;
+  --qwebr-on-focus: #0b1a33;
   --qwebr-stdout: #eeeeee;
   --qwebr-warning: #e5c07b;
   --qwebr-error-bg: #3b1d1d;
@@ -169,6 +171,33 @@ body:is(.quarto-dark, .qwebr-dark),
   padding: 0.3rem 0.4rem;
   background-color: var(--qwebr-header-bg);
   border-bottom: 1px solid var(--qwebr-border);
+}
+
+/* Until R has loaded, a line moves below the buttons, and Run is grey. It can be
+   pressed all the same. Then the cell says itself what it waits for. */
+.qwebr-interactive-area[data-starting] .qwebr-editor-toolbar {
+  position: relative;
+}
+
+.qwebr-interactive-area[data-starting]:not([data-phase="queued"], [data-phase="running"], [data-phase="waiting"]) .qwebr-editor-toolbar::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background-color: var(--qwebr-muted);
+  opacity: 0.6;
+  animation: qwebr-loading 2.4s ease-in-out infinite;
+}
+
+@keyframes qwebr-loading {
+  from { transform: translateX(-50%) scaleX(0); }
+  50% { transform: translateX(0) scaleX(0.4); }
+  to { transform: translateX(50%) scaleX(0); }
+}
+
+.qwebr-interactive-area[data-starting] .qwebr-button-run,
+.qwebr-interactive-area[data-starting] .qwebr-button-check {
+  color: var(--qwebr-muted);
 }
 
 .qwebr-editor-toolbar-left-buttons,
@@ -353,13 +382,16 @@ body:is(.quarto-dark, .qwebr-dark),
 }
 
 /* In line, but not working: a still ring. */
-[data-phase="queued"] .qwebr-activity .qwebr-icon-spinner {
+[data-phase="queued"]:not([data-starting]) .qwebr-activity .qwebr-icon-spinner,
+[data-phase="waiting"] .qwebr-activity .qwebr-icon-spinner {
   animation: none;
   border-right-color: currentColor;
 }
 
+.qwebr-activity-message small,
 .qwebr-activity-time {
   color: var(--qwebr-muted);
+  font-size: inherit;
   font-variant-numeric: tabular-nums;
 }
 
@@ -476,6 +508,170 @@ body:is(.quarto-dark, .qwebr-dark),
 .qwebr-interactive-area .qwebr-console-area:has(+ .qwebr-output-graph-area:empty) .qwebr-output-error,
 .qwebr-interactive-area .qwebr-output-graph-area > :last-child > .qwebr-output-error:last-child {
   border-bottom: none;
+}
+
+/* Data frames, if the document or the cell has them as tables. */
+.qwebr-output-table {
+  padding: 0.35rem 0;
+  color: var(--qwebr-stdout);
+}
+
+.qwebr-output-table-holder {
+  overflow-x: auto;
+}
+
+.qwebr-interactive-area :is(.qwebr-output-table-holder, .qwebr-output-table .qwebr-table-pages) {
+  margin-left: var(--qwebr-output-left);
+}
+
+.qwebr-interactive-area .qwebr-output-table .qwebr-table-pages {
+  margin-right: 0.75rem;
+}
+
+.qwebr-output-table table {
+  margin: 0;
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+  border: none;
+  border-collapse: collapse;
+}
+
+.qwebr-output-table :is(th, td) {
+  padding: 0.25rem 0.6rem;
+  text-align: left;
+  white-space: nowrap;
+  border: none;
+  border-bottom: 1px solid var(--qwebr-border);
+}
+
+.qwebr-output-table :is(th, td):first-child {
+  padding-left: 0;
+}
+
+.qwebr-output-table .qwebr-number {
+  text-align: right;
+}
+
+/* Names break at a space or a dot if the table is short of room. */
+.qwebr-output-table thead th {
+  line-height: 1.25;
+  white-space: normal;
+  vertical-align: bottom;
+}
+
+.qwebr-output-table thead small {
+  display: block;
+  color: var(--qwebr-muted);
+  font-size: 0.875em;
+  font-weight: 400;
+}
+
+.qwebr-output-table tbody th {
+  color: var(--qwebr-muted);
+  font-weight: 400;
+}
+
+.qwebr-output-table tbody tr:last-child > * {
+  border-bottom: none;
+}
+
+/* Fade the side that hides part of a wide table: many systems only show a
+   scrollbar while scrolling. */
+.qwebr-more-left,
+.qwebr-more-right {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade-left, 0px),
+    #000 calc(100% - var(--fade-right, 0px)),
+    transparent
+  );
+}
+
+.qwebr-more-left {
+  --fade-left: 3.5rem;
+}
+
+.qwebr-more-right {
+  --fade-right: 3.5rem;
+}
+
+/* A question of R's, with a box for the answer. */
+.qwebr-output-input {
+  font-family: var(--bs-font-monospace, monospace);
+  white-space: pre-wrap;
+}
+
+.qwebr-output-input form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.75rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem 0.5rem var(--qwebr-output-left, 0.75rem);
+  background-color: var(--qwebr-activity-bg);
+  border: 1px solid var(--qwebr-border);
+  border-width: 1px 0;
+}
+
+.qwebr-output-input:first-child form {
+  margin-top: 0;
+}
+
+.qwebr-output-input label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.qwebr-output-input label:empty {
+  display: none;
+}
+
+/* The box and its button stay together when a long question pushes them to
+   the next line. */
+.qwebr-output-input-field {
+  display: flex;
+  flex: 1 1 10rem;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.qwebr-output-input input {
+  flex: 1 1 auto;
+  width: 0;
+  padding: 0.25rem 0.5rem;
+  font: inherit;
+  color: inherit;
+  background-color: var(--bs-body-bg, transparent);
+  border: 1px solid var(--qwebr-muted);
+  border-radius: 0.25rem;
+}
+
+.qwebr-output-input button {
+  flex: none;
+  padding: 0.25rem 0.75rem;
+  font-family: var(--bs-body-font-family, sans-serif);
+  font-size: inherit;
+  color: var(--qwebr-on-focus);
+  background-color: var(--qwebr-focus);
+  border: 1px solid var(--qwebr-focus);
+  border-radius: 0.25rem;
+  cursor: pointer;
+}
+
+.qwebr-output-input input:focus-visible {
+  outline: 2px solid var(--qwebr-focus);
+  outline-offset: -1px;
+}
+
+.qwebr-output-input button:focus-visible {
+  outline: 2px solid var(--qwebr-focus);
+  outline-offset: 2px;
+}
+
+.qwebr-output-answer {
+  color: var(--qwebr-focus);
+  font-weight: 600;
 }
 
 /* Where the result of an output or setup cell will be */
@@ -1141,6 +1337,12 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   animation: qwebr-spin 0.8s linear infinite;
 }
 
+[data-phase="waiting"] > .qwebr-mark,
+.qwebr-toc-mark[data-phase="waiting"] {
+  background-color: var(--qwebr-focus);
+  border-color: var(--qwebr-focus);
+}
+
 /* A shape of its own, as not everyone can tell the colors apart */
 .qwebr-toc-mark[data-phase="wrong"] {
   width: 7px;
@@ -1168,6 +1370,7 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .qwebr-interactive-area[data-starting] .qwebr-editor-toolbar::after,
   .qwebr-mark,
   .qwebr-toc-mark,
   .qwebr-changed {
@@ -1548,7 +1751,7 @@ globalThis.qwebrCustomizedWebROptions = {
 };
 
 // Store cell data
-globalThis.qwebrCellDetails = [{"code":"# This function converts a markdown link into HTML\n\"[Posit](https://posit.co)\" |> (\\(.) {\n  text \u003c- sub(\"\\\\].*\", \"\", sub(\".*\\\\[\", \"\", .))\n  url \u003c- sub(\"\\\\).*\", \"\", sub(\".*\\\\(\", \"\", .))\n  \n  writeLines(noquote(paste0('\u003ca href=\"', url, '\" target = \"_blank\">', text, '\u003c/a>')))\n})()","id":1,"options":{"autorun":"false","check":"true","classes":"","comment":"","context":"interactive","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-1","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","warning":"true"}},{"code":"# This function converts a markdown link into HTML\n\"[Posit](https://posit.co)\" |> (\\(.) {\n  text \u003c- sub(\"\\\\].*\", \"\", sub(\".*\\\\[\", \"\", .))\n  url \u003c- sub(\"\\\\).*\", \"\", sub(\".*\\\\(\", \"\", .))\n  \n  writeLines(noquote(paste0('\u003ca href=\"', url, '\" target = \"_blank\">', text, '\u003c/a>')))\n})()","id":2,"options":{"autorun":"true","check":"true","classes":"","comment":"","context":"output","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-2","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","warning":"true"}},{"code":"# This function converts a markdown link into HTML\n\"[Posit](https://posit.co)\" |> (\\(.) {\n  text \u003c- sub(\"\\\\].*\", \"\", sub(\".*\\\\[\", \"\", .))\n  url \u003c- sub(\"\\\\).*\", \"\", sub(\".*\\\\(\", \"\", .))\n  \n  writeLines(noquote(paste0('\u003ca href=\"', url, '\" target = \"_blank\">', text, '\u003c/a>')))\n})()","id":3,"options":{"autorun":"true","check":"true","classes":"","comment":"","context":"output","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-3","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"asis","warning":"true"}},{"code":"# This function converts a markdown link into HTML\n\"[Posit](https://posit.co)\" |> (\\(.) {\n  text \u003c- sub(\"\\\\].*\", \"\", sub(\".*\\\\[\", \"\", .))\n  url \u003c- sub(\"\\\\).*\", \"\", sub(\".*\\\\(\", \"\", .))\n  \n  writeLines(noquote(paste0('\u003ca href=\"', url, '\" target = \"_blank\">', text, '\u003c/a>')))\n})()","id":4,"options":{"autorun":"true","check":"true","classes":"","comment":"","context":"output","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-4","message":"true","out-height":"","out-width":"700px","output":"asis","read-only":"false","results":"markup","warning":"true"}}];
+globalThis.qwebrCellDetails = [{"code":"# This function converts a markdown link into HTML\n\"[Posit](https://posit.co)\" |> (\\(.) {\n  text \u003c- sub(\"\\\\].*\", \"\", sub(\".*\\\\[\", \"\", .))\n  url \u003c- sub(\"\\\\).*\", \"\", sub(\".*\\\\(\", \"\", .))\n  \n  writeLines(noquote(paste0('\u003ca href=\"', url, '\" target = \"_blank\">', text, '\u003c/a>')))\n})()","id":1,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-1","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","save-edits":"true","warning":"true"}},{"code":"# This function converts a markdown link into HTML\n\"[Posit](https://posit.co)\" |> (\\(.) {\n  text \u003c- sub(\"\\\\].*\", \"\", sub(\".*\\\\[\", \"\", .))\n  url \u003c- sub(\"\\\\).*\", \"\", sub(\".*\\\\(\", \"\", .))\n  \n  writeLines(noquote(paste0('\u003ca href=\"', url, '\" target = \"_blank\">', text, '\u003c/a>')))\n})()","id":2,"options":{"autorun":"true","builds-on":"","check":"true","classes":"","comment":"","context":"output","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-2","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","save-edits":"true","warning":"true"}},{"code":"# This function converts a markdown link into HTML\n\"[Posit](https://posit.co)\" |> (\\(.) {\n  text \u003c- sub(\"\\\\].*\", \"\", sub(\".*\\\\[\", \"\", .))\n  url \u003c- sub(\"\\\\).*\", \"\", sub(\".*\\\\(\", \"\", .))\n  \n  writeLines(noquote(paste0('\u003ca href=\"', url, '\" target = \"_blank\">', text, '\u003c/a>')))\n})()","id":3,"options":{"autorun":"true","builds-on":"","check":"true","classes":"","comment":"","context":"output","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-3","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"asis","save-edits":"true","warning":"true"}},{"code":"# This function converts a markdown link into HTML\n\"[Posit](https://posit.co)\" |> (\\(.) {\n  text \u003c- sub(\"\\\\].*\", \"\", sub(\".*\\\\[\", \"\", .))\n  url \u003c- sub(\"\\\\).*\", \"\", sub(\".*\\\\(\", \"\", .))\n  \n  writeLines(noquote(paste0('\u003ca href=\"', url, '\" target = \"_blank\">', text, '\u003c/a>')))\n})()","id":4,"options":{"autorun":"true","builds-on":"","check":"true","classes":"","comment":"","context":"output","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-4","message":"true","out-height":"","out-width":"700px","output":"asis","read-only":"false","results":"markup","save-edits":"true","warning":"true"}}];
 
 </script>
 <script type="module">
@@ -1566,11 +1769,27 @@ globalThis.qwebrOffScreenCanvasSupport = function() {
   return typeof OffscreenCanvas !== 'undefined'
 }
 
-// Function to let cells run, or to say next to their buttons why they can't yet
-globalThis.qwebrSetInteractiveButtonState = function(message, enableCodeButton = true) {
-  document.querySelectorAll(".qwebr-button-run, .qwebr-button-check").forEach((btn) => {
-    btn.disabled = !enableCodeButton;
+// Whether cells can run, now or once R has loaded. They can't on a page that is
+// about to reload, nor if R couldn't start.
+globalThis.qwebrCellsCanRun = false;
+
+// Function to let a cell run, unless it does already or waits for its turn. Until R
+// has loaded, the cell looks like that will take a while.
+globalThis.qwebrUpdateRunButtons = function(cell) {
+  const busy = ["queued", "running", "waiting"].includes(cell.dataset.phase);
+  const starting = globalThis.qwebrPanel?.phase === "starting";
+  cell.toggleAttribute("data-starting", starting);
+  cell.querySelectorAll(".qwebr-button-run, .qwebr-button-check").forEach((btn) => {
+    btn.disabled = busy || !qwebrCellsCanRun;
+    btn.dataset.title ??= btn.title;
+    btn.title = starting ? "Runs when R is ready" : btn.dataset.title;
   });
+}
+
+// Function to let cells run, or to say next to their buttons why they can't
+globalThis.qwebrSetInteractiveButtonState = function(message, enableCodeButton = true) {
+  qwebrCellsCanRun = enableCodeButton;
+  document.querySelectorAll(".qwebr-interactive-area").forEach(qwebrUpdateRunButtons);
   document.querySelectorAll(".qwebr-cell-loading").forEach((elem) => {
     elem.textContent = message;
   });
@@ -1617,8 +1836,8 @@ globalThis.qwebrIsRevealJS = function() {
 function qwebrToastText(message, phase) {
   if (phase === "ready") return ["R is ready", ""];
   if (phase === "failed") return [message, "Reload the page to try again."];
-  const [headline, detail = ""] = message.split(": ");
-  return [headline, detail];
+  const [headline, ...rest] = message.split(". ");
+  return [headline, rest.join(". ")];
 }
 
 function qwebrToastButton(label, onClick) {
@@ -1813,7 +2032,7 @@ function displayStartupMessage(showStartupMessage, showHeaderMessage) {
   // Slides show it in the corner, whichever slide the reader is on
   if (qwebrIsRevealJS()) {
     qwebrToast = new QwebrToast(document.querySelector(".reveal"), lines);
-    qwebrUpdateStatusHeader("Loading webR…");
+    qwebrUpdateStatusHeader("Loading R…");
     return;
   }
 
@@ -1843,7 +2062,7 @@ function displayStartupMessage(showStartupMessage, showHeaderMessage) {
   secondInnerDivContents.classList.add("quarto-title-meta-contents");
 
   // Describe the WebR state
-  qwebrUpdateStatusHeader("Loading webR…");
+  qwebrUpdateStatusHeader("Loading R…");
   secondInnerDivContents.append(...lines);
 
   // Combine the inner divs and contents
@@ -1939,6 +2158,7 @@ qwebrOffScreenCanvasSupportWarningMessage();
 
   const EMPTY = 'No variables yet. Run a cell that creates some.';
   const EMPTY_CELL = 'No variables yet. Run code that creates some.';
+  const EMPTY_PREPARED = 'No variables yet. Some are ready for you once you run the code.';
   const STARTING = 'R is starting.';
   const FAILED = "R couldn't start.";
   const WAITING = 'Waiting for the running cell.';
@@ -1968,14 +2188,14 @@ qwebrOffScreenCanvasSupportWarningMessage();
   const keyOf = ({ envir = '', name }) => JSON.stringify([envir, name]);
 
   /** The part of a table that R sent, as a table for the page. */
-  function tableElement({ names, types, labels, cells }) {
-    const table = element('table', 'qwebr-table-labeled');
+  function tableElement({ names, types, labels, cells }, { labeled = true, typed = true } = {}) {
+    const table = element('table', labeled ? 'qwebr-table-labeled' : '');
     const titles = element('tr');
-    titles.append(element('th'));
+    if (labeled) titles.append(element('th'));
     names.forEach((name, i) => {
       const title = element('th', '', name);
       title.scope = 'col';
-      title.append(element('small', '', types[i]));
+      if (typed) title.append(element('small', '', types[i]));
       titles.append(title);
     });
     const head = element('thead');
@@ -1986,7 +2206,7 @@ qwebrOffScreenCanvasSupportWarningMessage();
       const title = element('th', '', label);
       title.scope = 'row';
       // R sends the cells column by column.
-      line.append(title, ...names.map((_, column) => element('td', '', cells[column * labels.length + row])));
+      line.append(...(labeled ? [title] : []), ...names.map((_, column) => element('td', '', cells[column * labels.length + row])));
       body.append(line);
     });
     table.append(head, body);
@@ -2003,7 +2223,7 @@ qwebrOffScreenCanvasSupportWarningMessage();
     return variables;
   }
 
-  /** What `table_part()` in R returns, as an object, or null if the table is gone. */
+  /** What `part_of_table()` in R returns, as an object, or null if the table is gone. */
   function readTable(fields) {
     if (!fields.length) return null;
     const [type, size] = fields;
@@ -2081,6 +2301,9 @@ qwebrOffScreenCanvasSupportWarningMessage();
       this.emit('table', { view, envir, name, table });
     }
   }
+
+  // What a table in the output of a cell is made of, too
+  globalThis.qwebrTableParts = { element, iconButton, count, readTable, tableElement };
 
   let lastId = 0;
 
@@ -2400,11 +2623,13 @@ qwebrOffScreenCanvasSupportWarningMessage();
 
   /** The variables of one environment, inside a cell that uses it. The `tag` with its name opens and closes them. */
   class CellVariables extends VariablesView {
-    constructor(engine, { id, envir, tag, inherit = true }) {
+    constructor(engine, { id, envir, tag, inherit = true, prepared = false }) {
       super(engine, 'Back to the variables');
       this.envir = envir;
       // Whether the cell can use the variables that others share.
       this.inherit = inherit;
+      // Whether the exercise has a setup, which runs only with the reader's code.
+      this.prepared = prepared;
       this.home = tag;
       this.root = element('div', 'qwebr-cell-variables');
       this.root.id = id;
@@ -2457,7 +2682,7 @@ qwebrOffScreenCanvasSupportWarningMessage();
       const names = new Set(own.map(({ name }) => name));
       const shared = this.inherit ? variables.filter(({ envir, name }) => !envir && !names.has(name)) : [];
       const nodes = [
-        own.length ? this.tableOf(own.map((variable) => this.row(variable, changed))) : element('p', '', EMPTY_CELL),
+        own.length ? this.tableOf(own.map((variable) => this.row(variable, changed))) : element('p', '', this.prepared ? EMPTY_PREPARED : EMPTY_CELL),
       ];
       // What the columns are goes without saying next to so few.
       if (own.length) nodes[0].tHead.className = 'qwebr-visually-hidden';
@@ -2760,6 +2985,7 @@ globalThis.qwebrPanelDelay = 400;
 // What one cell is enough for to mark its section in the table of contents, most
 // urgent first.
 const qwebrMarkTitles = {
+  waiting: 'Waiting for your answer',
   running: 'Running',
   queued: 'Queued',
   error: 'Error',
@@ -2867,18 +3093,29 @@ class QwebrPanel {
       .filter((cell) => cell.options.context === 'interactive')
       .map(({ id, code, options, solution, checks }) => ({ id, code, options, checkable: (solution ?? checks) !== undefined, result: '', verdict: null, element: document.getElementById(`qwebr-insertion-location-${id}`) }));
     this.running = null;
+    // Whether the running cell waits for an answer
+    this.waiting = false;
+    // What Run all has yet to run
     this.queue = [];
+    // The cells that run by themselves when the page starts, as long as they haven't
+    this.first = [];
     // The cell whose error ended the last Run all.
     this.stoppedAt = null;
     this.phase = 'starting';
-    this.message = 'Loading webR…';
+    this.message = 'Loading R…';
     this.busyTimer = null;
     this.showBusy = false;
     this.marks = new Map();
   }
 
+  /** The cells that wait for their turn. */
+  get inLine() {
+    const ids = globalThis.qwebrWaitingCells?.() ?? [];
+    return this.cells.filter((cell) => cell !== this.running && (this.queue.includes(cell) || this.first.includes(cell) || ids.includes(cell.id)));
+  }
+
   get busy() {
-    return this.running !== null || this.queue.length > 0;
+    return this.running !== null || this.inLine.length > 0;
   }
 
   mount() {
@@ -2943,11 +3180,26 @@ class QwebrPanel {
     this.update();
   }
 
+  /** Put the cells in line that run by themselves. */
+  lineUp() {
+    this.first = this.cells.filter(({ options }) => options.autorun === 'true');
+    for (const { id } of this.first) qwebrShowCellPhase(id, 'queued');
+    this.update();
+  }
+
+  /** It is such a cell's turn. Tells whether the reader still wants it to run. */
+  isNext(id) {
+    const waits = this.first.some((cell) => cell.id === id);
+    this.first = this.first.filter((cell) => cell.id !== id);
+    return waits;
+  }
+
   /** Startup news: `phase` is starting, ready or failed. */
   progress(message, phase) {
     this.message = message;
     this.phase = phase;
     this.update();
+    globalThis.qwebrUpdateCells?.();
     if (phase === 'ready') qwebrVariables.emit('ready');
     if (phase === 'failed') qwebrVariables.emit('fatal');
   }
@@ -2959,7 +3211,15 @@ class QwebrPanel {
     this.update();
   }
 
+  /** R asks the reader a question in this cell, or has got the answer. */
+  asks(id, waiting) {
+    this.waiting = waiting;
+    qwebrShowCellPhase(id, waiting ? 'waiting' : 'running');
+    this.update();
+  }
+
   finished(id, error, ms, stopped = false, verdict = null) {
+    this.waiting = false;
     const cell = this.cells.find((each) => each.id === id);
     const phase = error ? 'error' : stopped ? 'stopped' : 'done';
     if (cell) Object.assign(cell, { result: phase, verdict });
@@ -2976,35 +3236,36 @@ class QwebrPanel {
     qwebrVariables.emit('restarting');
   }
 
-  /** Take a cell out of Run all. Tells whether it was waiting there. */
+  /** Take a cell out of the line, unless R's own has it. Tells whether it was waiting here. */
   withdraw(id) {
-    const cell = this.queue.find((each) => each.id === id);
+    const cell = [...this.queue, ...this.first].find((each) => each.id === id);
     if (!cell) return false;
     this.queue = this.queue.filter((each) => each !== cell);
+    this.first = this.first.filter((each) => each !== cell);
     qwebrShowCellPhase(id, 'skipped');
     this.update();
     return true;
   }
 
   stopAll() {
-    for (const cell of [...this.queue]) this.withdraw(cell.id);
+    for (const cell of [...this.queue, ...this.first]) this.withdraw(cell.id);
     qwebrStopAll();
   }
 
   /** Run what is in each editor, in order, ending at the first that fails or is stopped. */
   async runAll() {
-    if (this.phase !== 'ready' || this.busy) return;
+    if (this.phase === 'failed' || this.busy) return;
     this.queue = [...this.cells];
     for (const cell of this.queue) qwebrShowCellPhase(cell.id, 'queued');
     while (this.queue.length) {
       const cell = this.queue.shift();
-      const editor = globalThis.qwebrEditorInstances?.[cell.id];
-      let error = true, stopped = false;
+      let error = true, stopped = false, withdrawn = false;
       try {
-        ({ error, stopped } = await qwebrExecuteCode(editor ? editor.getValue() : cell.code, cell.id, cell.options));
+        ({ error, stopped, withdrawn = false } = await qwebrExecuteCode(qwebrCodeOf(cell), cell.id, cell.options));
       } finally {
         // Also when webR itself fails, which throws.
-        if (error || stopped) {
+        // Taking one cell out of the line doesn't end the rest.
+        if (error || (stopped && !withdrawn)) {
           for (const other of this.queue) qwebrShowCellPhase(other.id, 'skipped');
           this.queue = [];
           if (error) this.stoppedAt = cell;
@@ -3015,8 +3276,8 @@ class QwebrPanel {
   }
 
   phaseOf(cell) {
-    if (cell === this.running) return 'running';
-    return this.queue.includes(cell) ? 'queued' : cell.result;
+    if (cell === this.running) return this.waiting ? 'waiting' : 'running';
+    return this.inLine.includes(cell) ? 'queued' : cell.result;
   }
 
   /** What a cell adds to the mark of its section. */
@@ -3030,7 +3291,7 @@ class QwebrPanel {
 
   update() {
     this.noticeBusy();
-    const blocked = this.phase !== 'ready' || this.busy;
+    const blocked = this.phase === 'failed' || this.busy;
     const stops = this.busy && this.showBusy;
     this.runLink.toggleAttribute('data-stops', stops);
     qwebrDisable(this.runLink, blocked && !stops);
@@ -3049,10 +3310,11 @@ class QwebrPanel {
 
     // While R starts, its own news comes first.
     const cell = this.phase === 'ready' && this.showBusy ? this.running : null;
-    const phase = cell ? 'running' : this.phase;
+    const phase = cell ? this.phaseOf(cell) : this.phase;
     this.heading.dataset.phase = phase;
     this.heading.title = phase === 'ready' ? 'Ready' : '';
-    this.headline.textContent = cell ? `Running ${qwebrCellName(cell.options.label, cell.id)}` : this.message;
+    const name = cell && qwebrCellName(cell.options.label, cell.id);
+    this.headline.textContent = !cell ? this.message : this.waiting ? `${name.replace(/^cell /, 'Cell ')} needs an answer` : `Running ${name}`;
     if (cell) this.headline.href = `#${cell.element.id}`;
     else this.headline.removeAttribute('href');
     // While busy, the note finishes the sentence. Otherwise it stands alone.
@@ -3064,7 +3326,9 @@ class QwebrPanel {
   }
 
   noteFor(cell) {
-    if (cell) return this.queue.length ? [`, ${this.queue.length} waiting`] : [];
+    const waiting = this.inLine.length;
+    if (cell) return waiting ? [`, ${waiting} waiting`] : [];
+    if (waiting && this.showBusy) return [`${waiting} waiting`];
     if (!this.stoppedAt || this.busy) return [];
     const link = qwebrElement('a', '', qwebrCellName(this.stoppedAt.options.label, this.stoppedAt.id));
     link.href = `#${this.stoppedAt.element.id}`;
@@ -3077,7 +3341,7 @@ class QwebrPanel {
       clearTimeout(this.busyTimer);
       this.busyTimer = null;
       this.showBusy = false;
-    } else if (!qwebrPanelDelay) {
+    } else if (!qwebrPanelDelay || this.waiting) {
       this.showBusy = true;
     } else if (!this.showBusy && this.busyTimer === null) {
       this.busyTimer = setTimeout(() => {
@@ -3135,6 +3399,7 @@ qwebrPanel.mount();
 
 // The compute engine reports every run here.
 globalThis.qwebrCellStarted = (id) => qwebrPanel.started(id);
+globalThis.qwebrCellWaiting = (id, waiting) => qwebrPanel.asks(id, waiting);
 globalThis.qwebrCellFinished = (id, error = false, ms = 0, stopped = false, verdict = null) => qwebrPanel.finished(id, error, ms, stopped, verdict);
 
 </script>
@@ -3186,17 +3451,42 @@ globalThis.qwebrFormatDuration = function(ms) {
 // Cells quicker than this never show that they were busy.
 globalThis.qwebrActivityDelay = 400;
 
+const qwebrActivityMessages = { queued: 'Queued', running: 'Running', waiting: 'Waiting for your answer' };
+
 // The timers of each busy cell, by its id
 const qwebrActivityTimers = new Map();
 
-// Function to show what an interactive cell is doing. While it is "queued" or
-// "running", a line under the code says so. After that, a note in the toolbar
+// Function to say under the code what a cell is doing. Until R has loaded, that is
+// what the page is doing about it.
+function qwebrDescribeActivity(cell) {
+  const { phase } = cell.dataset;
+  const message = cell.querySelector('.qwebr-activity-message');
+  if (phase !== 'queued' || qwebrPanel.phase !== 'starting') {
+    message.textContent = qwebrActivityMessages[phase];
+    return;
+  }
+  const next = document.createElement('small');
+  next.textContent = 'Runs when ready.';
+  message.replaceChildren(qwebrPanel.message, ' ', next);
+}
+
+// Function to pass on the news from R's start to the cells
+globalThis.qwebrUpdateCells = function() {
+  document.querySelectorAll('.qwebr-interactive-area').forEach((cell) => {
+    qwebrUpdateRunButtons(cell);
+    if (cell.dataset.phase === 'queued') qwebrDescribeActivity(cell);
+  });
+}
+
+// Function to show what an interactive cell is doing. While it is "queued", "running"
+// or "waiting" for an answer, a line under the code says so. After that, a note in the toolbar
 // says how it went: "done", "error", "stopped", or "skipped" if it never got
 // its turn.
 globalThis.qwebrShowCellPhase = function(id, phase, ms = 0) {
   const cell = document.getElementById(`qwebr-interactive-area-${id}`);
   if (!cell) return;
   cell.dataset.phase = phase;
+  qwebrUpdateRunButtons(cell);
 
   const activity = cell.querySelector('.qwebr-activity');
   const time = cell.querySelector('.qwebr-activity-time');
@@ -3206,14 +3496,19 @@ globalThis.qwebrShowCellPhase = function(id, phase, ms = 0) {
   status.replaceChildren();
   time.textContent = '';
 
-  if (phase === 'queued' || phase === 'running') {
-    cell.querySelector('.qwebr-activity-message').textContent = phase === 'queued' ? 'Queued' : 'Running';
+  if (phase in qwebrActivityMessages) {
+    qwebrDescribeActivity(cell);
     cell.querySelector('.qwebr-button-stop').title = qwebrStopTitle(phase);
-    timers.show ??= setTimeout(() => { activity.hidden = false; }, qwebrActivityDelay);
+    timers.show ??= setTimeout(() => { activity.hidden = false; }, phase === 'waiting' ? 0 : qwebrActivityDelay);
+    if (phase === 'waiting') {
+      activity.hidden = false;
+      timers.before = Date.now() - timers.start;
+    }
     if (phase === 'running') {
-      const start = Date.now();
+      // Waiting for an answer doesn't count.
+      timers.start = Date.now() - (timers.before ?? 0);
       timers.tick = setInterval(() => {
-        const seconds = Math.floor((Date.now() - start) / 1000);
+        const seconds = Math.floor((Date.now() - timers.start) / 1000);
         if (seconds >= 1) time.textContent = `${seconds} s`;
       }, 250);
     }
@@ -3223,6 +3518,10 @@ globalThis.qwebrShowCellPhase = function(id, phase, ms = 0) {
 
   clearTimeout(timers.show);
   qwebrActivityTimers.delete(id);
+  // Stop goes away, so the keyboard moves on to Run.
+  if (phase === 'skipped' && activity.contains(document.activeElement)) {
+    cell.querySelector('.qwebr-button-run').focus({ preventScroll: true });
+  }
   activity.hidden = true;
   qwebrFillStatus(status, phase, ms);
 }
@@ -3286,6 +3585,7 @@ function qwebrLanguageLogo() {
 // Function to say what Stop would do
 function qwebrStopTitle(phase) {
   if (phase === 'queued') return 'Take this cell out of the queue';
+  if (phase === 'waiting') return 'Stop';
   return globalThis.qwebrCanInterrupt?.() ? 'Stop' : 'Stop (restarts R and clears variables)';
 }
 
@@ -3308,6 +3608,71 @@ function qwebrToolbarButton(name, qwebrCounter, title, ...contents) {
   return button;
 }
 
+// What a cell says as long as it shows what its reader wrote on an earlier visit
+const qwebrRestoredNote = 'Showing your saved edits';
+
+// Function to get the place where a reader's browser keeps their edits to a cell, by
+// page and label
+function qwebrSavedEditKey({ id, options }) {
+  const page = location.pathname.replace(/\/index\.html$/, '/');
+  return `quarto-webr:${page}:${options.label || `cell-${id}`}`;
+}
+
+// Function to tell whether the reader's edits to a cell are kept
+function qwebrSavesEdits({ options }) {
+  return options.context === EvalTypes.Interactive && options['save-edits'] !== 'false' && String(options['read-only']) !== 'true';
+}
+
+// Function to compare code. Running the last line adds an empty one below it, which is
+// not an edit.
+function qwebrIsSameCode(one, other) {
+  const plain = (code) => code.replace(/\r\n/g, '\n').trimEnd();
+  return plain(one) === plain(other);
+}
+
+// Function to get the edits that the reader's browser has kept, or null. The author's
+// code is kept along with them: once that changes, the edits don't fit anymore.
+function qwebrSavedEdit(cellData) {
+  if (!qwebrSavesEdits(cellData)) return null;
+  try {
+    const saved = JSON.parse(localStorage.getItem(qwebrSavedEditKey(cellData)));
+    return saved && saved.original === cellData.code && typeof saved.code === 'string' ? saved.code : null;
+  } catch {
+    return null;
+  }
+}
+
+// Function to get the code that a cell shows
+globalThis.qwebrCodeOf = function(cellData) {
+  const editor = globalThis.qwebrEditorInstances?.[cellData.id];
+  return editor ? editor.getValue() : qwebrSavedEdit(cellData) ?? cellData.code;
+}
+
+// Function to keep track of what the reader makes of a cell's code: whether there is
+// something to go back to, and what to show on the next visit
+globalThis.qwebrFollowEdits = function(cellData) {
+  const cell = document.getElementById(`qwebr-interactive-area-${cellData.id}`);
+  const status = cell.querySelector('.qwebr-cell-status');
+  const code = qwebrCodeOf(cellData);
+  const original = qwebrIsSameCode(code, cellData.code);
+  cell.querySelector('.qwebr-button-reset').hidden = original;
+  if (original && status.textContent === qwebrRestoredNote) status.textContent = '';
+  if (!qwebrSavesEdits(cellData)) return;
+  try {
+    const key = qwebrSavedEditKey(cellData);
+    if (original) localStorage.removeItem(key);
+    else localStorage.setItem(key, JSON.stringify({ original: cellData.code, code }));
+  } catch {
+    // Browsers can block or fill up their storage. Then there is nothing next time.
+  }
+}
+
+// Function to get the code that an exercise starts from, which runs out of sight
+globalThis.qwebrSetupOf = function(id) {
+  const cell = qwebrCellDetails.find((each) => each.id === id);
+  return (cell?.setup ?? []).map(({ code }) => code);
+}
+
 // Function to name the environment that keeps the cell's variables, if they aren't
 // shared by all. The name opens a list of them.
 function qwebrEnvironmentTag(qwebrCounter, { envir, inherit }) {
@@ -3317,7 +3682,11 @@ function qwebrEnvironmentTag(qwebrCounter, { envir, inherit }) {
   const title = `This cell keeps its variables in the environment “${envir}”. Click to view them.`;
   const tag = qwebrToolbarButton('envir', qwebrCounter, title, qwebrIcon('fa-solid fa-table'), name);
   tag.setAttribute('aria-label', `Environment ${envir}`);
-  const variables = new QwebrCellVariables(qwebrVariables, { id: `qwebr-variables-${qwebrCounter}`, envir, tag, inherit: inherit !== 'false' });
+  const variables = new QwebrCellVariables(qwebrVariables, {
+    id: `qwebr-variables-${qwebrCounter}`, envir, tag,
+    inherit: inherit !== 'false',
+    prepared: qwebrSetupOf(qwebrCounter).length > 0,
+  });
   return { tag, variables };
 }
 
@@ -3344,6 +3713,7 @@ globalThis.qwebrCreateHTMLElement = function (
         qwebrAddHelp(qwebrElement, qwebrCounter, cellData.options.label);
         qwebrAddCheck(qwebrElement, cellData);
       }
+      qwebrUpdateRunButtons(qwebrElement);
       break;
     case EvalTypes.Output: 
       qwebrElement = qwebrCreateNonInteractiveOutputElement(qwebrCounter, cellData.options);
@@ -3354,6 +3724,11 @@ globalThis.qwebrCreateHTMLElement = function (
     default: 
       qwebrElement = document.createElement('div');
       qwebrElement.textContent = 'Error creating `quarto-webr` element';
+  }
+
+  if (qwebrSavedEdit(cellData) !== null) {
+    qwebrElement.querySelector('.qwebr-cell-status').textContent = qwebrRestoredNote;
+    qwebrElement.querySelector('.qwebr-button-reset').hidden = false;
   }
 
   // Insert the dynamically generated object at the document location.
@@ -3391,16 +3766,14 @@ globalThis.qwebrCreateInteractiveElement = function (qwebrCounter, qwebrOptions)
 
   // Create Run button
   var runCodeButton = qwebrToolbarButton('run', qwebrCounter, 'Run code (Shift + Enter)', qwebrIcon('fa-solid fa-play'), 'Run');
-  runCodeButton.disabled = true;
 
   // Number the last run
   var runNumberSpan = document.createElement('span');
   runNumberSpan.className = 'qwebr-run-number';
 
-  // Say why the cell can't run yet
+  // Say why the cell can't run, if R couldn't start
   var loadingSpan = document.createElement('span');
   loadingSpan.className = 'qwebr-cell-loading';
-  loadingSpan.textContent = 'Loading webR…';
 
   // Say how the last run went
   var statusSpan = document.createElement('span');
@@ -3563,7 +3936,7 @@ globalThis.createLoadingContainer = function(qwebrCounter) {
   const statusText = document.createElement('p');
   statusText.id = `qwebr-status-text-${qwebrCounter}`;
   statusText.className = `qwebr-status-text qwebr-cell-needs-evaluation`;
-  statusText.textContent = 'Loading webR…';
+  statusText.textContent = 'Loading R…';
 
   // Incorporate an inner container
   const innerContainer = document.createElement('div');
@@ -3663,13 +4036,18 @@ attach(list(.qwebr = local({
   # Function to count the plots that webR keeps
   count_plots <- function() length(webr::canvas_cache())
 
+  # Where the marks go
+  marks <- NULL
+
+  # Function to leave a mark
+  mark <- function(what, count) {
+    try(cat("\002qwebr:", what, ":", count, "\003\n", sep = "", file = marks), silent = TRUE)
+  }
+
   # Function to do `work` while everything that shows up leaves its mark
   with_marks <- function(work) {
     # Not `stderr()`, which the reader's code may send somewhere else
-    con <- getConnection(sink.number("message"))
-    mark <- function(what, count) {
-      try(cat("\002qwebr:", what, ":", count, "\003\n", sep = "", file = con), silent = TRUE)
-    }
+    marks <<- getConnection(sink.number("message"))
 
     # Plots say how many there are so far, as not every drawing is a new one.
     before <- count_plots()
@@ -3701,13 +4079,16 @@ attach(list(.qwebr = local({
   # Function to find the environment for a cell's `envir` option
   environment_for <- function(name = "") {
     if (name %in% c("", "global")) return(globalenv())
-    if (is.null(environments[[name]])) {
-      env <- new.env(parent = globalenv())
-      # Classes and generics go where R finds this name, not to the shared variables.
-      assign(".packageName", ".GlobalEnv", env)
-      assign(name, env, environments)
-    }
+    if (is.null(environments[[name]])) assign(name, new_environment(), environments)
     environments[[name]]
+  }
+
+  # Function to make an environment to run code in
+  new_environment <- function() {
+    env <- new.env(parent = globalenv())
+    # Classes and generics go where R finds this name, not to the shared variables.
+    assign(".packageName", ".GlobalEnv", env)
+    env
   }
 
   # Cells --------------------------------------------------------------------
@@ -3728,9 +4109,156 @@ attach(list(.qwebr = local({
       if (!shown$visible || !show) next
       # From inside the environment, where the reader's own methods are
       call <- if (isS4(shown$value)) quote(methods::show(value)) else quote(base::print(value))
-      eval(call, list(value = shown$value), envir)
+      if (show_table(shown$value)) {
+        if (!is.null(copy)) {
+          text <- utils::capture.output(eval(call, list(value = shown$value), envir))
+          # `cat()` and `writeLines()` would write to the page as well.
+          writeBin(charToRaw(paste0(enc2utf8(text), "\n", collapse = "")), copy)
+        }
+      } else {
+        eval(call, list(value = shown$value), envir)
+      }
     }
     invisible(shown)
+  }
+
+  # Data frames in the output ------------------------------------------------
+
+  # How the run in progress shows data frames, after Quarto's `df-print`, and what the
+  # page needs for each that it has shown as a table
+  showing <- list(df_print = "default", tables = list())
+
+  # Where a copy of the output goes, which has the text of these too
+  copy <- NULL
+
+  # Data frames of these classes print without any words of their own. Others do have
+  # some, such as the result of `anova()`.
+  plain_frames <- c("data.frame", "tbl_df", "tbl", "grouped_df", "rowwise_df", "spec_tbl_df", "data.table")
+
+  # The most rows of one that the page gets
+  frame_rows <- 1000
+
+  # Function to have the page show a value as a table. Tells whether it does, as the
+  # value has to print otherwise.
+  show_table <- function(value) {
+    if (!showing$df_print %in% c("kable", "paged")) return(FALSE)
+    if (!is.data.frame(value) || !length(value) || !all(class(value) %in% plain_frames)) return(FALSE)
+    # The reader's code may send its output elsewhere.
+    if (sink.number() != asking$depth) return(FALSE)
+    tryCatch({
+      # The package's own way to be silent after `:=`
+      if (inherits(value, "data.table") && !utils::getFromNamespace("shouldPrint", "data.table")(value)) return(TRUE)
+      count <- length(showing$tables) + 1
+      showing$tables[[count]] <<- part_of_table(value, 0, frame_rows)
+      mark("table", count)
+      TRUE
+    }, error = function(cnd) FALSE)
+  }
+
+  # Function to hand over the table with that number, once
+  shown_table <- function(number) {
+    if (number > length(showing$tables)) return(character())
+    fields <- showing$tables[[number]]
+    showing$tables[[number]] <<- character()
+    fields
+  }
+
+  # Questions ----------------------------------------------------------------
+
+  # Where the run in progress prints, what readers have answered in it so far, and the
+  # answers to give instead of asking anyone
+  asking <- list(depth = 0, answers = character(), replay = NULL)
+
+  # What follows a question in the output. The page puts the answer there.
+  ask_mark <- "\002qwebr:ask:1\003"
+
+  # Function to write text as JavaScript
+  in_js <- function(text) {
+    codes <- utf8ToInt(iconv(enc2utf8(text), "UTF-8", "UTF-8", sub = "?"))
+    special <- codes < 32L | codes %in% c(34L, 92L, 0x2028L, 0x2029L)
+    letters <- intToUtf8(codes, multiple = TRUE)
+    letters[special] <- sprintf("\\u%04x", codes[special])
+    paste0('"', paste(letters, collapse = ""), '"')
+  }
+
+  # Function to get what webR has kept of the run's output so far, as `eval_r()` of the
+  # webr package has it. The lines are of R's internal kind of text, which only
+  # `deparse()` can read.
+  heard_by_webr <- function() {
+    as_text <- function(x) if (is.character(x)) x else paste(deparse(x), collapse = "")
+    for (frame in sys.frames()) {
+      out <- get0("out", frame, inherits = FALSE)
+      if (!is.list(out) || !all(c("stdout", "stderr", "vec", "n") %in% names(out))) next
+      return(lapply(utils::head(out$vec, out$n), function(line) list(type = line$type, data = as_text(line$data))))
+    }
+    list()
+  }
+
+  # Function to have the page ask the reader, below the `output` so far. The answer
+  # comes after a letter. Without one, the reader has stopped the code.
+  ask_page <- function(question, output) {
+    lines <- Filter(function(line) line$type %in% c("stdout", "stderr"), output)
+    part <- function(name) in_js(paste(vapply(lines, function(line) line[[name]], ""), collapse = "\n"))
+    reply <- webr::eval_js(paste0("qwebrAsk(", in_js(question), ", ", part("type"), ", ", part("data"), ")"), await = TRUE)
+    Encoding(reply) <- "UTF-8"
+    reply
+  }
+
+  # Function to ask a question. Returns nothing if there is nobody to answer it.
+  ask <- function(question) {
+    replay <- asking$replay
+    # The reader's code may send its output elsewhere.
+    visible <- sink.number() == asking$depth
+    if (visible) cat(question, if (is.null(replay)) ask_mark, if (is.null(replay)) "\n", sep = "")
+    if (is.null(replay)) {
+      reply <- tryCatch(ask_page(question, if (visible) heard_by_webr() else list()), error = function(cnd) "nobody")
+      if (reply == "") stop(structure(class = c("interrupt", "condition"), list(message = "", call = NULL)))
+      answer <- if (startsWith(reply, "a")) substring(reply, 2)
+    } else {
+      if (!length(replay)) stop("Code that runs out of sight can't ask questions.", call. = FALSE)
+      answer <- replay[1]
+      asking$replay <<- replay[-1]
+    }
+    if (visible) cat(answer, "\n", sep = "")
+    asking$answers <<- c(asking$answers, answer)
+    answer
+  }
+
+  # Function to take the place of R's own, which has nobody to ask
+  readline <- function(prompt = "") {
+    answer <- ask(paste(as.character(prompt), collapse = ""))
+    if (is.null(answer)) {
+      message("Questions can't be answered here, so `readline()` returns an empty text.")
+      return("")
+    }
+    gsub("^[ \t]+|[ \t]+$", "", answer)
+  }
+
+  # Function to take the place of R's own, which refuses if there is nobody to ask
+  menu <- function(choices, graphics = FALSE, title = NULL) {
+    choices <- as.character(choices)
+    if (length(title) && nzchar(title[1])) cat(title[1], "\n")
+    cat("", paste0(format(seq_along(choices)), ": ", choices), "", sep = "\n")
+    repeat {
+      answer <- ask("Selection: ")
+      if (is.null(answer)) stop("Questions can't be answered here, but `menu()` needs an answer.")
+      answer <- trimws(answer)
+      chosen <- if (grepl("^[0-9]+$", answer)) as.integer(answer) else match(answer, choices)
+      if (!is.na(chosen) && chosen <= length(choices)) return(chosen)
+      cat("Enter an item from the menu, or 0 to exit\n")
+    }
+  }
+
+  # Function to put these two where all code finds them
+  ask_readers <- function() {
+    put <- function(name, value, env) {
+      unlockBinding(name, env)
+      assign(name, value, env)
+      lockBinding(name, env)
+    }
+    put("readline", readline, baseenv())
+    put("menu", menu, asNamespace("utils"))
+    put("menu", menu, as.environment("package:utils"))
   }
 
   # Function to run the code of a setup cell
@@ -3742,12 +4270,16 @@ attach(list(.qwebr = local({
   # Function to run the code of a cell and tell whether it was interrupted. That
   # way, an interrupt doesn't take along what the code has printed and plotted.
   # An environment of its own reads the shared one, unless it doesn't `inherit`.
-  # Code that gets to its end leaves its last value to `done`.
-  run <- function(code, envir = "", inherit = TRUE, done = identity) {
-    with_marks(tryCatch({
-      done(evaluate(parse(text = code), environment_for(envir), inherit))
+  # What there is to do first goes into `start`, and code that gets to its end leaves
+  # its last value to `done`.
+  run <- function(code, envir = "", inherit = TRUE, df_print = "default", start = function() NULL, done = identity) {
+    asking <<- list(depth = sink.number(), answers = character(), replay = NULL)
+    showing <<- list(df_print = df_print, tables = list())
+    tryCatch({
+      start()
+      with_marks(done(evaluate(parse(text = code), environment_for(envir), inherit)))
       FALSE
-    }, interrupt = function(cnd) TRUE))
+    }, interrupt = function(cnd) TRUE)
   }
 
   # Variables ----------------------------------------------------------------
@@ -3880,18 +4412,22 @@ attach(list(.qwebr = local({
     ifelse(nchar(text) > table_text, paste0(substr(text, 1, table_text - 3), "..."), text)
   }
 
-  # Function to get the part of a table that has the row `start`, counted from 0.
-  # First come its type, size, rows, columns, first row, and how many rows and
-  # columns follow. Then the names and types of these columns, the names of the
-  # rows and the cells, column by column. Nothing if the table is gone.
+  # Function to get the part of a variable that has the row `start`, counted from 0.
+  # Nothing if the table is gone.
   table_part <- function(name, start = 0, envir = "") {
     env <- environment_for(envir)
     value <- if (name %in% ls(env, all.names = TRUE) && !bindingIsActive(as.name(name), env)) get(name, env)
-    if (!is_table(value)) return(character())
+    if (is_table(value)) part_of_table(value, start, table_rows) else character()
+  }
 
+  # Function to get the part of a table that has the row `start`, up to `most` rows.
+  # First come its type, size, rows, columns, first row, and how many rows and
+  # columns follow. Then the names and types of these columns, the names of the
+  # rows and the cells, column by column.
+  part_of_table <- function(value, start, most) {
     size <- dim(value)
-    start <- min(max(start, 0), max(size[1] - 1, 0)) %/% table_rows * table_rows
-    rows <- start + seq_len(min(table_rows, size[1] - start))
+    start <- min(max(start, 0), max(size[1] - 1, 0)) %/% most * most
+    rows <- start + seq_len(min(most, size[1] - start))
     # By column, as each kind of data frame has its own idea of `[`
     columns <- lapply(seq_len(min(table_columns, size[2])), function(i) {
       column <- if (is.data.frame(value)) .subset2(value, i) else value[, i]
@@ -3928,13 +4464,10 @@ async function qwebrProcessRPackagesWithStatus(packages, processType) {
   // Switch between contexts
   const messagePrefix = processType === 'install' ? 'Installing' : 'Loading';
 
-  // Modify button state
-  qwebrSetInteractiveButtonState(`${messagePrefix} packages…`, false);
-
   // Iterate over packages
   for (let i = 0; i < packages.length; i++) {
     const activePackage = packages[i];
-    const formattedMessage = `${messagePrefix} package ${i + 1} out of ${packages.length}: ${activePackage}`;
+    const formattedMessage = `${messagePrefix} ${activePackage} (${i + 1} of ${packages.length})`;
 
     // Display the update in the document status
     qwebrUpdateStatusHeader(formattedMessage);
@@ -4016,7 +4549,7 @@ async function qwebrInitialize(WebR) {
     let stuck = false;
     while (!stuck) {
       if (await Promise.race([started, qwebrAfter(patience, false)])) return;
-      qwebrUpdateStatusHeader(`Still loading webR: ${last ? 'Reload the page to try again' : 'The connection seems slow'}`);
+      qwebrUpdateStatusHeader(`Still loading R. ${last ? 'Reload the page to try again.' : 'The connection seems slow.'}`);
       if (last) continue;
       const needed = await qwebrDownloadTime();
       stuck = performance.now() - begun > 2 * needed;
@@ -4049,6 +4582,9 @@ async function qwebrStartWebR() {
   // This might not be available in old webr version
   await mainWebR.evalRVoid('try({ webr::viewer_install() })');
 
+  // Have readline() and menu() ask the reader
+  await mainWebR.evalRVoid('.qwebr$ask_readers()');
+
   // Override the existing install.packages() to use webr::install()
   await mainWebR.evalRVoid('webr::shim_install()');
 
@@ -4080,6 +4616,8 @@ async function qwebrStartWebR() {
 // Function to start webR, unless the page is about to reload
 async function qwebrFirstStart() {
   if (qwebrIsolationWorker && await qwebrIsolate(qwebrIsolationWorker)) await new Promise(() => {});
+  // From here on, cells wait for R.
+  qwebrSetInteractiveButtonState("");
   await qwebrStartWebR();
 }
 
@@ -4095,7 +4633,7 @@ globalThis.qwebrRunSetupCell = async function(entry) {
   qwebrFinishedSetup.add(entry);
 }
 
-// Whether the hidden cells have run, and the page has said that R is ready
+// Whether the cells that the page runs by itself have run, and it has said that R is ready
 globalThis.qwebrStarted = false;
 
 // The restart in progress, if there is one. Resolves to whether R came back,
@@ -4107,7 +4645,6 @@ globalThis.qwebrRestarting = null;
 globalThis.qwebrRestart = function() {
   qwebrRestarting ??= (async () => {
     qwebrUpdateStatusHeader("Restarting R…");
-    qwebrSetInteractiveButtonState("Restarting R…", false);
     qwebrPanel.restarting();
     qwebrClearRunNumbers();
     qwebrLogRestart();
@@ -4120,14 +4657,13 @@ globalThis.qwebrRestart = function() {
       // During startup there are still hidden cells to run.
       if (qwebrStarted) {
         qwebrMarkReady();
-        qwebrSetInteractiveButtonState("");
       }
       qwebrRestarting = null;
       return true;
     } catch (error) {
       console.error(error);
-      qwebrUpdateStatusHeader("webR couldn't restart", "failed");
-      qwebrSetInteractiveButtonState("webR couldn't restart", false);
+      qwebrUpdateStatusHeader("R couldn't restart", "failed");
+      qwebrSetInteractiveButtonState("R couldn't restart", false);
       return false;
     }
   })();
@@ -4187,18 +4723,18 @@ globalThis.qwebrPlaceOf = function({ envir = "", inherit = "true" }) {
 // Function to write the call that runs the code of a cell. An exercise starts
 // over each time, unless only a part of its code is to run. R remembers what a
 // `check` needs.
-function qwebrRunCall(code, options, { part = false, check = false }) {
-    if (options.exercise !== "true") return qwebrCallR("run", code, ...qwebrPlaceOf(options));
-    return qwebrCallR("attempt", code, options.label, ...qwebrPlaceOf(options), part, check);
+function qwebrRunCall(code, options, { id, part = false, check = false }) {
+    // Data frames print as text unless the author wants tables.
+    const dfPrint = ["kable", "paged"].includes(options["df-print"]) ? [options["df-print"]] : [];
+    if (options.exercise !== "true") return qwebrCallR("run", code, ...qwebrPlaceOf(options), ...dfPrint);
+    return qwebrCallR("attempt", code, options.label, ...qwebrPlaceOf(options), part, check, qwebrSetupOf(id), ...dfPrint);
 }
 
-// The buttons that run code
-globalThis.qwebrRunButtons = () => document.querySelectorAll(".qwebr-button-run, .qwebr-button-check");
-
-// webR hands over plots, help pages and widgets apart from the text. So R leaves
-// a mark in its output where one belongs, see `with_marks()` in qwebr-runtime.R.
-// For plots, it tells how many there are so far.
-const qwebrMark = /\u0002qwebr:(plot|pager|viewer):(\d+)\u0003/;
+// webR hands over plots, help pages and widgets apart from the text, and so do we with
+// data frames that show as tables. So R leaves a mark in its output where one
+// belongs, see `with_marks()` in qwebr-runtime.R. For plots and tables, it tells how
+// many there are so far.
+const qwebrMark = /\u0002qwebr:(plot|pager|viewer|table):(\d+)\u0003/;
 
 // Function to make a line of their own out of the marks in the output
 function qwebrSplitMarks(events) {
@@ -4211,18 +4747,37 @@ function qwebrSplitMarks(events) {
     });
 }
 
+// What R writes after a question, see `ask()` in qwebr-runtime.R
+const qwebrAskMark = "\u0002qwebr:ask:1\u0003";
+
+// Function to put each answer next to its question. R prints it on the line below.
+function qwebrJoinAnswers(events) {
+    const joined = [];
+    for (const event of events) {
+        const last = joined.at(-1);
+        if (event.type === "stdout" && event.data.endsWith(qwebrAskMark)) {
+            joined.push({ ...event, data: event.data.slice(0, -qwebrAskMark.length), asks: true });
+        } else if (event.type === "stdout" && last?.asks && last.answer === undefined) {
+            last.answer = event.data;
+        } else {
+            joined.push(event);
+        }
+    }
+    return joined;
+}
+
 // Function to sort R's output lines into "stdout", "message", "warning" and
 // "error". R prints all but the first kind to the same place.
 globalThis.qwebrSortOutput = function(events) {
     let warning = "";
-    const lines = qwebrSplitMarks(events)
+    const lines = qwebrSplitMarks(qwebrJoinAnswers(events))
         .filter(({ type }) => type === "stdout" || type === "stderr" || type === "mark")
         .map((event) => {
             const { type, data } = event;
             if (type === "mark") return event;
             if (type === "stdout") {
                 warning = "";
-                return { type, data, kind: "stdout" };
+                return { ...event, kind: "stdout" };
             }
             if (/^Warning messages?:/.test(data)) {
                 // R held these back until the code ended, so only they follow.
@@ -4241,6 +4796,29 @@ globalThis.qwebrSortOutput = function(events) {
     if (start !== -1) lines.slice(start).filter(({ type }) => type !== "mark").forEach((line) => { line.kind = "error"; });
     return lines;
 };
+
+// Function to pick the lines of output to show. Both `warning` and `message` have to
+// be true to display either. Errors always show: code that fails in silence helps
+// nobody.
+function qwebrShownLines(lines, options) {
+    const showConditions = options.warning === "true" && options.message === "true";
+    return lines.filter(({ type, kind }) => type !== "stderr" || kind === "error" || showConditions);
+}
+
+// Function to write one line of output as HTML
+function qwebrLineToHTML({ type, data, kind, answer }, index, id, options) {
+    const showMarkup = options.results === "markup" && options.output !== "asis";
+    const process = showMarkup ? qwebrEscapeHTMLCharacters : qwebrIdentity;
+    const className = `qwebr-output-code-${type}`;
+    const kindClass = type === "stderr" ? ` qwebr-output-code-${kind}` : "";
+    const given = answer === undefined ? "" : `<span class="qwebr-output-answer">${qwebrEscapeHTMLCharacters(answer)}</span>`;
+    return `<code id="${className}-editor-${id}-result-${index + 1}" class="${className}${kindClass}">${qwebrPrefixComment(process(data), options.comment)}${given}</code>`;
+}
+
+// Function to match the size of Quarto's own code blocks, or that of the editor on slides
+function qwebrOutputFontSize(area, options) {
+    return qwebrScaledFontSize(area, options) * (document.body.classList.contains("reveal") ? 1 : 0.875);
+}
 
 // Function to show lines of output, without a gap if there are none
 function qwebrOutputBlock(html, fontSize) {
@@ -4351,16 +4929,6 @@ globalThis.qwebrComputeEngine = async function(
     // 4. We disable the current device's image creation.
     // 5. Piece-wise parse the results into the different output areas
 
-    // Handle how output is processed
-    let showMarkup = options.results === "markup" && options.output !== "asis";
-    let processOutput;
-
-    if (showMarkup) {
-        processOutput = qwebrEscapeHTMLCharacters;
-    } else {
-        processOutput = qwebrIdentity;
-    }
-
     // ----
     // Convert from Inches to Pixels by using DPI (dots per inch)
     // for bitmap devices (dpi * inches = pixels)
@@ -4424,7 +4992,7 @@ globalThis.qwebrComputeEngine = async function(
             stopped ||= await result.result.toBoolean();
         }
     }
-    const ms = end - start;
+    const ms = end - start - (run.waited ?? 0);
     if (stopped) verdict = null;
 
     // An R error doesn't throw here. R only prints it.
@@ -4441,29 +5009,24 @@ globalThis.qwebrComputeEngine = async function(
             break processResultOutput;
         }
 
-        // Require both `warning` and `message` to be true to display either.
-        // Errors always show: code that fails in silence helps nobody.
-        const showConditions = options.warning === "true" && options.message === "true";
-        const toHTML = ({ type, data, kind }, index) => {
-            const className = `qwebr-output-code-${type}`;
-            const kindClass = type === "stderr" ? ` qwebr-output-code-${kind}` : "";
-            const outputResult = qwebrPrefixComment(processOutput(data), options.comment);
-            return `<code id="${className}-editor-${elements.id}-result-${index + 1}" class="${className}${kindClass}">${outputResult}</code>`;
-        };
-        const shown = lines.filter(({ type, kind }) => type !== "stderr" || kind === "error" || showConditions);
+        const shown = qwebrShownLines(lines, options);
 
         // Read the help pages and widgets, in the order R showed them
         const messages = await mainWebR.flush();
         const read = (type, parse) => Promise.all(messages.filter((msg) => msg.type === type).map(parse));
         const [pager, viewer] = await Promise.all([read("pager", qwebrParseTypePager), read("browse", qwebrParseTypeBrowse)]);
 
+        // Read the data frames that show as tables
+        const tables = [];
+        for (const { type, kind, count } of shown) {
+            if (type === "mark" && kind === "table") tables.push(await mainWebR.evalRRaw(qwebrCallR("shown_table", count), "string[]"));
+        }
+
         // Nullify the output area of content
         elements.outputCodeDiv.replaceChildren();
         elements.outputGraphDiv.replaceChildren();
 
-        // Match the size of Quarto's own code blocks, or that of the editor on slides
-        const fontSize = qwebrScaledFontSize(elements.outputCodeDiv, options)
-            * (document.body.classList.contains("reveal") ? 1 : 0.875);
+        const fontSize = qwebrOutputFontSize(elements.outputCodeDiv, options);
 
         // Everything up to the first plot goes to the code area, and the rest to
         // the graph area, where text has code areas of its own.
@@ -4527,7 +5090,16 @@ globalThis.qwebrComputeEngine = async function(
             iframe.contentWindow.document.write(data);
             iframe.contentWindow.document.close();
         };
-        const others = { pager: { data: pager, add: addPager, next: 0 }, viewer: { data: viewer, add: addViewer, next: 0 } };
+        const addTable = (fields) => {
+            const table = qwebrOutputTable(fields, options["df-print"]);
+            table.style.fontSize = `${fontSize}px`;
+            addText(table);
+        };
+        const others = {
+            pager: { data: pager, add: addPager, next: 0 },
+            viewer: { data: viewer, add: addViewer, next: 0 },
+            table: { data: tables, add: addTable, next: 0 }
+        };
         const addOther = (kind) => {
             const other = others[kind];
             if (other.next >= other.data.length) return;
@@ -4547,7 +5119,7 @@ globalThis.qwebrComputeEngine = async function(
             if (textKind && kind !== textKind) endText();
             textKind = kind;
             figure = null;
-            text.push(toHTML(line, index));
+            text.push(qwebrLineToHTML(line, index, elements.id, options));
         });
         endText();
 
@@ -4582,6 +5154,83 @@ async function qwebrClearInterrupt() {
     await Promise.race([nothing, new Promise((resolve) => setTimeout(resolve, 250))]);
 }
 
+// Function to build the line in which a reader answers a question of R's
+function qwebrAnswerForm(id, question, onAnswer) {
+    const line = document.createElement("div");
+    line.className = "qwebr-output-input";
+    const form = document.createElement("form");
+    const label = document.createElement("label");
+    const box = document.createElement("input");
+    box.type = "text";
+    box.id = `qwebr-output-input-${id}`;
+    box.autocomplete = "off";
+    box.spellcheck = false;
+    box.setAttribute("autocapitalize", "off");
+    if (!question.trim()) box.setAttribute("aria-label", "Input for R");
+    label.htmlFor = box.id;
+    label.textContent = question;
+    const button = document.createElement("button");
+    button.type = "submit";
+    button.textContent = "Enter";
+    const field = document.createElement("div");
+    field.className = "qwebr-output-input-field";
+    field.append(box, button);
+    form.append(label, field);
+    form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        onAnswer(box.value);
+    });
+    line.append(form);
+    return { line, box };
+}
+
+// Function that R calls to ask the reader a question, and then waits for. The output
+// so far comes as lines, with the type of each. The answer starts with an "a". No
+// answer at all stops the code, and "nobody" means that there is no cell to ask in.
+globalThis.qwebrAsk = function (question, types, text) {
+    const run = qwebrActiveRun;
+    const cell = run && run.id !== null && document.getElementById(`qwebr-interactive-area-${run.id}`);
+    if (!cell) return "nobody";
+    if (run.asked !== undefined) return "";
+
+    const data = text.split("\n");
+    const lines = qwebrSortOutput(types ? types.split("\n").map((type, index) => ({ type, data: data[index] })) : []);
+    // Text that waited for the rest of its line is part of the question.
+    const asked = lines.at(-1)?.asks ? lines.pop().data : question;
+    const area = document.getElementById(`qwebr-output-code-area-${run.id}`);
+    const html = qwebrShownLines(lines, run.options)
+        .filter(({ type }) => type !== "mark")
+        .map((line, index) => qwebrLineToHTML(line, index, run.id, run.options)).join("\n");
+    const fontSize = qwebrOutputFontSize(area, run.options);
+
+    return new Promise((resolve) => {
+        const start = performance.now();
+        run.answer = (given) => {
+            run.answer = null;
+            run.waited = (run.waited ?? 0) + performance.now() - start;
+            // The box takes the keyboard with it when it goes.
+            run.keepFocus ||= line.contains(document.activeElement);
+            line.replaceChildren(asked);
+            qwebrCellWaiting(run.id, false);
+            resolve(given === null ? "" : `a${given}`);
+        };
+        const { line, box } = qwebrAnswerForm(run.id, asked, (given) => run.answer?.(given));
+        line.style.fontSize = `${fontSize}px`;
+        document.getElementById(`qwebr-output-graph-area-${run.id}`).replaceChildren();
+        area.replaceChildren(...(html ? [qwebrOutputBlock(html, fontSize)] : []), line);
+        qwebrCellWaiting(run.id, true);
+
+        // Go to the box, unless the reader is busy elsewhere on the page.
+        const active = document.activeElement;
+        if (active && !active.contains(cell) && !cell.contains(active)) return;
+        box.focus({ preventScroll: true });
+        // The question can be below the fold, under a long cell. Slides stay put:
+        // scrolling inside one shifts the whole deck.
+        const { top, bottom } = cell.getBoundingClientRect();
+        if (bottom > 0 && top < window.innerHeight && !cell.closest(".reveal")) line.scrollIntoView?.({ block: "nearest" });
+    });
+};
+
 // Function to say in a cell's output why there isn't more of it
 function qwebrNotice(text) {
     const notice = document.createElement("div");
@@ -4600,7 +5249,11 @@ const qwebrWaiting = [];
 let qwebrActiveRun = null;
 let qwebrIsWorking = false;
 
-// Function to do everything that waits, in order
+// Function to list the cells whose code waits for its turn, by their ids
+globalThis.qwebrWaitingCells = () => qwebrWaiting.map(({ id }) => id);
+
+// Function to do everything that waits, in order. What the page runs by itself
+// when it starts comes before anything that its reader runs.
 async function qwebrWork() {
     if (qwebrIsWorking) return;
     qwebrIsWorking = true;
@@ -4611,9 +5264,10 @@ async function qwebrWork() {
                 qwebrWithdraw([...qwebrWaiting]);
                 break;
             }
-            const run = qwebrWaiting.shift();
-            // Taken out of the queue in the meantime
-            if (!run) break;
+            const next = qwebrWaiting.findIndex((run) => run.startup || globalThis.qwebrStarted !== false);
+            // Taken out of the queue in the meantime, or too early
+            if (next === -1) break;
+            const [run] = qwebrWaiting.splice(next, 1);
             qwebrActiveRun = run;
             await run.start(run).then(run.resolve, run.reject);
             qwebrActiveRun = null;
@@ -4624,6 +5278,12 @@ async function qwebrWork() {
     } finally {
         qwebrIsWorking = false;
     }
+}
+
+// Function to go on with what the reader runs, once the page is done with its own code
+globalThis.qwebrBegin = function () {
+    globalThis.qwebrStarted = true;
+    qwebrWork();
 }
 
 // Whether a cell is running
@@ -4637,16 +5297,20 @@ function qwebrEnqueue(run) {
 }
 
 // Function to run a task without a cell to show for it, once it is its turn
-globalThis.qwebrRunHidden = (task) => qwebrEnqueue({ id: null, start: task });
+globalThis.qwebrRunHidden = (task, { startup = false } = {}) => qwebrEnqueue({ id: null, startup, start: task });
 
 // Function to execute the code (accepts code as an argument) once it is its
 // turn. Tells whether it ended with an R error, and whether it was stopped. Say so
-// if it is only a `part` of the cell's code, or if it is an answer to `check`.
-globalThis.qwebrExecuteCode = async function (codeToRun, id, options = {}, { part = false, check = false } = {}) {
-    if (document.getElementById(`qwebr-interactive-area-${id}`)?.dataset.phase !== "running") {
-        qwebrShowCellPhase(id, "queued");
-    }
-    return qwebrEnqueue({ id, part, check, start: (run) => qwebrRunCode(codeToRun, id, options, run) });
+// if it is only a `part` of the cell's code, if it is an answer to `check`, or if
+// the page runs it by itself at its `startup`.
+globalThis.qwebrExecuteCode = async function (codeToRun, id, options = {}, { part = false, check = false, startup = false } = {}) {
+    const cell = document.getElementById(`qwebr-interactive-area-${id}`);
+    // A disabled button loses the keyboard, which it gets back in the end.
+    const pressed = [`qwebr-button-run-${id}`, `qwebr-button-check-${id}`].includes(document.activeElement?.id) ? document.activeElement : null;
+    if (!["running", "waiting"].includes(cell?.dataset.phase)) qwebrShowCellPhase(id, "queued");
+    const done = qwebrEnqueue({ id, part, check, startup, pressed, start: (run) => qwebrRunCode(codeToRun, id, options, run) });
+    qwebrPanel.update();
+    return done;
 }
 
 // Function to take runs out of the queue
@@ -4656,8 +5320,9 @@ function qwebrWithdraw(runs) {
         if (place === -1) continue;
         qwebrWaiting.splice(place, 1);
         if (qwebrActiveRun?.id !== run.id) qwebrShowCellPhase(run.id, "skipped");
-        run.resolve({ error: false, stopped: true });
+        run.resolve({ error: false, stopped: true, withdrawn: true });
     }
+    qwebrPanel.update();
 }
 
 // Function to end the run in progress. Code that R can't leave, such as one
@@ -4665,6 +5330,12 @@ function qwebrWithdraw(runs) {
 function qwebrStopActiveRun() {
     const run = qwebrActiveRun;
     if (!run?.restart || run.ended) return;
+    // R waits for the reader, so it hears of this at once.
+    if (run.answer) {
+        run.asked = Date.now();
+        run.answer(null);
+        return;
+    }
     // The second click of a double click doesn't count.
     if (run.asked !== undefined && Date.now() - run.asked < 500) return;
     if (!qwebrCanInterrupt() || run.asked !== undefined) {
@@ -4713,6 +5384,8 @@ async function qwebrRunCode(
         };
     }
 
+    run.options = options;
+
     // Next, we access the compute areas values
     const elements = {
         runButton: document.getElementById(`qwebr-button-run-${id}`),
@@ -4721,15 +5394,9 @@ async function qwebrRunCode(
         id: id,
     }
 
-    // A disabled button loses the keyboard, and so does Stop once it is gone.
+    // Stop loses the keyboard as well, once it is gone.
     const stopButton = document.getElementById(`qwebr-button-stop-${id}`);
-    const pressed = [...qwebrRunButtons()].find((button) => button === document.activeElement && [`qwebr-button-run-${id}`, `qwebr-button-check-${id}`].includes(button.id));
-    let hadFocus = pressed !== undefined;
-
-    // Disallowing execution of other code cells
-    qwebrRunButtons().forEach((btn) => {
-        btn.disabled = true;
-    });
+    let hadFocus = run.pressed !== null;
 
     // Evaluate the code and parse the output into the document
     const entry = qwebrLogRun(options, codeToRun, { id, number: qwebrNumberRun(id) });
@@ -4754,18 +5421,12 @@ async function qwebrRunCode(
             restarted
         ]));
     } finally {
-        hadFocus ||= stopButton !== null && document.activeElement === stopButton;
-        // Switch to allowing execution of code, unless R has to come back first
-        if (!globalThis.qwebrRestarting) {
-            qwebrRunButtons().forEach((btn) => {
-                btn.disabled = false;
-            });
-        }
+        hadFocus ||= run.keepFocus || (stopButton !== null && document.activeElement === stopButton);
         qwebrFinishRun(entry, { error, stopped, ms });
         qwebrCellFinished(id, error, ms, stopped, verdict);
         if (verdict) qwebrShowVerdict(id, verdict);
         if (hadFocus && [document.body, stopButton].includes(document.activeElement)) {
-            (pressed ?? elements.runButton).focus({ preventScroll: true });
+            (run.pressed ?? elements.runButton).focus({ preventScroll: true });
         }
     }
     return { error, stopped };
@@ -5266,7 +5927,7 @@ globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
   let editor;
   require(['vs/editor/editor.main'], function () {
     editor = monaco.editor.create(editorDiv, {
-      value: initialCode,
+      value: qwebrCodeOf(cellData),
       language: 'r',
       theme: qwebrMonacoTheme(),
       automaticLayout: true,           // Works wonderfully with RevealJS
@@ -5459,28 +6120,25 @@ globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
     editor.onDidLayoutChange(updateGutter);
     updateGutter();
 
-    // Offer to reset the code once there is something to go back to. Running
-    // the last line adds an empty one below it, which is not an edit.
-    const originalCode = initialCode.replace(/\r\n/g, '\n').trimEnd();
-    editor.onDidChangeModelContent(() => {
-      resetButton.hidden = editor.getValue().trimEnd() === originalCode;
-    });
-
     // Store the editor instance in the global dictionary
     qwebrEditorInstances[editor.__qwebrCounter] = editor;
+
+    // Offer to reset the code once there is something to go back to, and keep edits
+    editor.onDidChangeModelContent(() => qwebrFollowEdits(cellData));
 
   });
 
   // Add a click event listener to the run button
   runButton.onclick = function () {
-    qwebrExecuteCode(editor.getValue(), editor.__qwebrCounter, editor.__qwebrOptions);
+    // The editor may not have loaded yet.
+    qwebrExecuteCode(qwebrCodeOf(cellData), qwebrCounter, qwebrOptions);
   };
 
   // Add a click event listener to the copy button
   let copyTimer;
   copyButton.onclick = function () {
     // Retrieve current code data
-    const data = editor.getValue();
+    const data = qwebrCodeOf(cellData);
     
     // Write code data onto the clipboard, and show for a moment that it worked.
     navigator.clipboard?.writeText(data || "").then(() => {
@@ -6105,6 +6763,7 @@ qwebrCellDetails.map(
     }
   }
 );
+qwebrPanel.lineUp();
 
 // Identify non-interactive cells (in order)
 const filteredEntries = qwebrCellDetails.filter(entry => {
@@ -6118,10 +6777,6 @@ qwebrInstance.then(
     const nHiddenCells = filteredEntries.length;
     var currentHiddenCell = 0;
 
-
-    // Modify button state
-    qwebrSetInteractiveButtonState("Running hidden cells…", false);
-
     // Begin processing non-interactive sections
     // Due to the iteration policy, we must use a for() loop.
     // Otherwise, we would need to switch to using reduce with an empty
@@ -6130,7 +6785,9 @@ qwebrInstance.then(
 
       // Determine cell being examined
       currentHiddenCell = currentHiddenCell + 1;
-      const formattedMessage = `Evaluating hidden cell ${currentHiddenCell} out of ${nHiddenCells}`;
+      // The reader may have stopped it in the meantime.
+      if (entry.options.context === 'interactive' && !qwebrPanel.isNext(entry.id)) continue;
+      const formattedMessage = `Running setup cells (${currentHiddenCell} of ${nHiddenCells})`;
 
       // Update the document status
       qwebrUpdateStatusHeader(formattedMessage);
@@ -6140,7 +6797,7 @@ qwebrInstance.then(
 
       // Extract details on the active cell
       const evalType = entry.options.context;
-      const cellCode = entry.code;
+      const cellCode = qwebrCodeOf(entry);
       const qwebrCounter = entry.id;
 
       if (['output', 'setup'].includes(evalType)) {
@@ -6151,7 +6808,7 @@ qwebrInstance.then(
 
         // Update status on the code cell
         const activeStatus = document.getElementById(`qwebr-status-text-${qwebrCounter}`);
-        activeStatus.innerText = " Evaluating hidden code cell...";
+        activeStatus.innerText = "Running…";
         activeStatus.classList.remove('qwebr-cell-needs-evaluation');
         activeStatus.classList.add('qwebr-cell-evaluated');
       }
@@ -6163,14 +6820,14 @@ qwebrInstance.then(
           // output-like. 
           const tempOptions = { ...entry.options, context: "output" };
           // Run the code in a non-interactive state that is geared to displaying output
-          await qwebrExecuteCode(`${cellCode}`, qwebrCounter, tempOptions);
+          await qwebrExecuteCode(`${cellCode}`, qwebrCounter, tempOptions, { startup: true });
           break;
         case 'output':
           // Run the code in a non-interactive state that is geared to displaying output
-          await qwebrExecuteCode(`${cellCode}`, qwebrCounter, entry.options);
+          await qwebrExecuteCode(`${cellCode}`, qwebrCounter, entry.options, { startup: true });
           break;
         case 'setup':
-          await qwebrRunHidden(() => qwebrRunSetupCell(entry));
+          await qwebrRunHidden(() => qwebrRunSetupCell(entry), { startup: true });
           break;
         default: 
           break; 
@@ -6188,15 +6845,14 @@ qwebrInstance.then(
 ).then(
   () => {
     // Release document status as ready
-    qwebrStarted = true;
     qwebrMarkReady();
-
-    qwebrSetInteractiveButtonState("");
+    qwebrBegin();
   }
 ).catch(
   (error) => {
-    qwebrUpdateStatusHeader("webR couldn't finish loading", "failed");
-    qwebrSetInteractiveButtonState("webR couldn't finish loading", false);
+    qwebrUpdateStatusHeader("R couldn't start", "failed");
+    qwebrPanel.stopAll();
+    qwebrSetInteractiveButtonState("R couldn't start", false);
     // Leave the reason in the browser's console
     throw error;
   }

@@ -537,7 +537,7 @@ gtag('config', 'G-S8CXP9TZG0', { 'anonymize_ip': true});
   <li><a href="#directly-accessing-rendered-html" id="toc-directly-accessing-rendered-html" class="nav-link" data-scroll-target="#directly-accessing-rendered-html">Directly Accessing Rendered HTML</a></li>
   <li><a href="#speed-up-webr" id="toc-speed-up-webr" class="nav-link" data-scroll-target="#speed-up-webr">Speed Up webR</a></li>
   <li><a href="#engine-registration" id="toc-engine-registration" class="nav-link" data-scroll-target="#engine-registration">Engine Registration</a></li>
-  <li><a href="#stuck-at-loading-webr" id="toc-stuck-at-loading-webr" class="nav-link" data-scroll-target="#stuck-at-loading-webr">Stuck at Loading webR…</a></li>
+  <li><a href="#stuck-at-loading-r" id="toc-stuck-at-loading-r" class="nav-link" data-scroll-target="#stuck-at-loading-r">Stuck at Loading R…</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/coatless/quarto-webr/edit/main/docs/qwebr-troubleshooting.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/coatless/quarto-webr/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -661,9 +661,9 @@ Cross-Origin-Embedder-Policy: require-corp</code></pre>
 <p>This warning occurs because the <code>knitr</code> engine is not initially aware of the <code>webr</code> engine. However, this lack of awareness does not cause any functional problems. The <code>webr</code> filter will operate as expected despite this warning.</p>
 <p>While the warning is not critical, it may be addressed in future updates for aesthetic reasons. Nevertheless, you can safely disregard this warning message as it does not interfere with the functionality of your webR documents.</p>
 </section>
-<section id="stuck-at-loading-webr" class="level1">
-<h1>Stuck at Loading webR…</h1>
-<p><strong>Problem</strong>: If you encounter the message <code>Loading webR...</code> above your code cell instead of <code>Run</code>, it’s likely due to missing worker files (<code>webr-worker.js</code> and <code>webr-serviceworker.js</code>) in the document’s root or a relative directory.</p>
+<section id="stuck-at-loading-r" class="level1">
+<h1>Stuck at Loading R…</h1>
+<p><strong>Problem</strong>: If a cell keeps saying <code>Loading R… Runs when ready.</code> once you press <code>Run</code>, it’s likely due to missing worker files (<code>webr-worker.js</code> and <code>webr-serviceworker.js</code>) in the document’s root or a relative directory.</p>
 <p><strong>Solution</strong>: To resolve this issue, make sure that these worker files are located in the same directory as your Quarto document. Here’s the recommended directory structure:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="bu">.</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">├──</span> demo-quarto-webr.qmd</span>

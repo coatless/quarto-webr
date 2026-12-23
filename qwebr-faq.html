@@ -580,7 +580,7 @@ gtag('config', 'G-S8CXP9TZG0', { 'anonymize_ip': true});
 <li><p><strong>Package Installation</strong>: Installing packages from source within <code>webR</code> is not currently supported. This limitation is unlikely to change in the near future as it would require a complete C and Fortran compiler toolchain to run within the browser. As a result, the only supported way to install R packages in <code>webR</code> is by providing pre-compiled WebAssembly binaries.</p></li>
 <li><p><strong>Graphics Device</strong>: The <code>webr::canvas()</code> graphics device relies on OffscreenCanvas support in the web browser or JavaScript engine running <code>webR</code>. This means that a modern and up-to-date browser is required for plotting with this device. Older browsers without OffscreenCanvas support can still create plots using the Cairo-based graphics devices, such as <code>png()</code>.</p></li>
 <li><p><strong>Communication Channels</strong>: <code>webR</code> relies on communication channels for interaction. Without cross-origin isolation, it falls back to the ServiceWorker communication channel, which may result in reduced performance or require additional setup.</p></li>
-<li><p><strong>Interruption of Running Code</strong>: R can’t be interrupted when using the PostMessage communication channel, so <a href="#stopping-code">Stop</a> restarts it. Nested R REPLs (such as <code>readline()</code>, <code>menu()</code>, <code>browser()</code>, etc.) are unsupported there as well.</p></li>
+<li><p><strong>Interruption of Running Code</strong>: R can’t be interrupted when using the PostMessage communication channel, so <a href="#stopping-code">Stop</a> restarts it. <a href="./qwebr-code-cell-demos.html#asking-the-reader">Questions to the reader</a> with <code>readline()</code> and <code>menu()</code> don’t work there either. <code>browser()</code> and <code>scan()</code> can’t ask for input on any page.</p></li>
 <li><p><strong>System Command</strong>: The <code>system()</code> command is not implemented in webR, which means that executing system-level commands from within R code or packages is not possible.</p></li>
 </ol>
 </section>
@@ -592,6 +592,14 @@ gtag('config', 'G-S8CXP9TZG0', { 'anonymize_ip': true});
 <p>It interrupts R as if you pressed Esc in the console. Your variables are kept, and the cell shows what it had printed and plotted so far. If R doesn’t respond, for example during one long matrix calculation, pressing Stop a second time restarts it.</p>
 <p>Browsers only allow this on <em>cross-origin isolated</em> pages. Quarto-webr isolates pages by itself where it can, on GitHub Pages too, which is why a page may reload once on your first visit. On any other page Stop restarts R instead. Your variables are cleared, the setup cells run again and the cell says so. That is the case in Safari, on pages with embedded videos or comments, and on pages opened from disk. <a href="./qwebr-meta-options.html#cross-origin-isolation"><code>cross-origin-isolation</code></a> has the details and turns it off. If you can set <a href="./qwebr-communication-channels.html#sec-shared-array-buffer">HTTP headers</a> on your host, they do the same without the reload, and in Safari as well.</p>
 <p>Pressing Stop on a cell that is only queued removes it from the queue.</p>
+<blockquote class="blockquote">
+<p>Q. Can my code ask for input?</p>
+</blockquote>
+<p>Yes, with <code>readline()</code> and <code>menu()</code>, on the pages where Stop can interrupt R. See <a href="./qwebr-code-cell-demos.html#asking-the-reader">Asking the Reader</a>. Other cells wait too, so press Stop if you don’t want to answer.</p>
+<blockquote class="blockquote">
+<p>Q. Is my code still there after I reload the page?</p>
+</blockquote>
+<p>Yes. Your browser keeps what you change in a cell, but only on that device. R itself starts fresh, so run your cells again to get the variables back. Press Reset to return to the author’s code.</p>
 </section>
 <section id="state-of-accessibility" class="level1">
 <h1>State of Accessibility</h1>
