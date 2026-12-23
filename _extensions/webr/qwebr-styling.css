@@ -348,6 +348,11 @@ body:is(.quarto-dark, .qwebr-dark),
   padding-left: var(--qwebr-output-left);
 }
 
+/* Text below a plot follows it without a line, except around an error. */
+.qwebr-interactive-area .qwebr-output-graph-area .qwebr-output-code-area {
+  border-top: none;
+}
+
 /* Errors fill the card from edge to edge. */
 .qwebr-interactive-area .qwebr-output-error {
   margin: 0;
@@ -355,11 +360,12 @@ body:is(.quarto-dark, .qwebr-dark),
   border-radius: 0;
 }
 
-.qwebr-interactive-area .qwebr-output-error:first-child {
+.qwebr-interactive-area .qwebr-console-area .qwebr-output-error:first-child {
   border-top: none;
 }
 
-.qwebr-interactive-area .qwebr-console-area:has(+ .qwebr-output-graph-area:empty) .qwebr-output-error {
+.qwebr-interactive-area .qwebr-console-area:has(+ .qwebr-output-graph-area:empty) .qwebr-output-error,
+.qwebr-interactive-area .qwebr-output-graph-area > :last-child > .qwebr-output-error:last-child {
   border-bottom: none;
 }
 

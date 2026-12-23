@@ -9,6 +9,7 @@ let baseURL
 test.beforeAll(async () => {
   renderFixture('basic-cell')
   renderFixture('run-all')
+  renderFixture('output-order')
   renderFixture('slides', 'revealjs')
   renderFixture('dashboard', 'dashboard')
   const started = await startServer(path.resolve('tests/_fixtures'))
@@ -143,4 +144,25 @@ test('a phone shows the whole error and all of a plot', async ({ page }) => {
   expect(plot.x + plot.width).toBeLessThanOrEqual(390)
   // A note is calmer than an error.
   await expect(page.locator('.qwebr-output-code-message')).not.toHaveCSS('color', await error.evaluate((node) => getComputedStyle(node).color), { timeout: 5000 })
+})
+
+test('a cell shows its text, plots and widgets in the order of the code', async ({ page }) => {
+  await page.goto(`${baseURL}/output-order.html`)
+  await expect(page.locator('#qwebr-button-run-1')).toBeEnabled({ timeout: 120000 })
+  /** What a cell shows from top to bottom. */
+  const shown = async (id) => {
+    await page.locator(`#qwebr-button-run-${id}`).click()
+    await expect(page.locator(`#qwebr-cell-status-${id}`)).toHaveText(/Done|Error/)
+    return page.locator(`#qwebr-interactive-area-${id} :is(.qwebr-output-code-area code, figure canvas, iframe)`).evaluateAll((nodes) => nodes
+      .map((node) => ({ CANVAS: '(plot)', IFRAME: '(widget)' })[node.tagName] ?? node.textContent.trim()).filter(Boolean))
+  }
+
+  const model = await shown(1)
+  expect(model.slice(0, 4)).toEqual(['[1] "Hi"', '(plot)', 'Call:', 'lm(formula = mpg ~ wt, data = mtcars)'])
+  expect(model.at(-5)).toMatch(/^F-statistic/)
+  expect(model.slice(-4)).toEqual(Array(4).fill('(plot)'))
+
+  expect(await shown(2)).toEqual(['[1] 1', '(plot)', '[1] 2', '(plot)', '(plot)', 'Kept 1 line', '(plot)', 'Warning in eval(ei, envir) : careful', '(plot)', '(widget)', 'Hooks: 1 1', 'Error: boom'])
+  // Only the hooks of the current run are there, and nothing among the variables.
+  expect(await shown(3)).toEqual(['Hooks: 1 1 file i model text'])
 })

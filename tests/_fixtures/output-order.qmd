@@ -1,0 +1,40 @@
+---
+title: Output in order
+format: html
+engine: markdown
+filters:
+  - webr
+---
+
+```{webr-r}
+#| label: model
+print("Hi")
+# Fit a linear model
+model = lm(mpg ~ wt, data = mtcars)
+
+plot(1:10)
+
+# Obtain a summary
+summary(model)
+
+plot(model)
+```
+
+```{webr-r}
+#| label: rest
+for (i in 1:2) { print(i); plot(i) }
+text <- capture.output({ print("kept"); plot(3) })
+cat("Kept", length(text), "line\n")
+par(mfrow = c(1, 2)); plot(4); plot(4)
+warning("careful")
+grid::grid.newpage(); grid::grid.rect()
+file <- tempfile(fileext = ".html"); writeLines("<p>A map</p>", file)
+getOption("viewer")(file)
+cat("Hooks:", length(getHook("plot.new")), length(getHook("grid.newpage")), "\n")
+stop("boom")
+```
+
+```{webr-r}
+#| label: clean
+cat("Hooks:", length(getHook("plot.new")), length(getHook("grid.newpage")), ls(), "\n")
+```

@@ -24,13 +24,31 @@ globalThis.qwebrPrefixComment = function(x, comment) {
     return `${comment}${x}`;
 };
 
+// webR hands over plots, help pages and widgets apart from the text. So R leaves
+// a mark in its output where one belongs, see `qwebrRunnable()`. For plots, it
+// tells how many there are so far.
+const qwebrMark = /\u0002qwebr:(plot|pager|viewer):(\d+)\u0003/;
+
+// Function to make a line of their own out of the marks in the output
+function qwebrSplitMarks(events) {
+    return events.flatMap((event) => {
+        const mark = event.type === "stderr" && event.data.match(qwebrMark);
+        if (!mark) return [event];
+        const line = { type: "mark", kind: mark[1], count: Number(mark[2]) };
+        // Text that waited for the rest of its line
+        return mark.index ? [{ ...event, data: event.data.slice(0, mark.index) }, line] : [line];
+    });
+}
+
 // Function to sort R's output lines into "stdout", "message", "warning" and
 // "error". R prints all but the first kind to the same place.
 globalThis.qwebrSortOutput = function(events) {
     let warning = "";
-    const lines = events
-        .filter(({ type }) => type === "stdout" || type === "stderr")
-        .map(({ type, data }) => {
+    const lines = qwebrSplitMarks(events)
+        .filter(({ type }) => type === "stdout" || type === "stderr" || type === "mark")
+        .map((event) => {
+            const { type, data } = event;
+            if (type === "mark") return event;
             if (type === "stdout") {
                 warning = "";
                 return { type, data, kind: "stdout" };
@@ -49,7 +67,7 @@ globalThis.qwebrSortOutput = function(events) {
     // An error ends the code, so nothing else is printed after it.
     const end = lines.findLastIndex(({ type }) => type === "stdout") + 1;
     const start = lines.findIndex(({ data }, n) => n >= end && /^Error(:| in )/.test(data));
-    if (start !== -1) lines.slice(start).forEach((line) => { line.kind = "error"; });
+    if (start !== -1) lines.slice(start).filter(({ type }) => type !== "mark").forEach((line) => { line.kind = "error"; });
     return lines;
 };
 
@@ -162,9 +180,6 @@ globalThis.qwebrComputeEngine = async function(
     // 4. We disable the current device's image creation.
     // 5. Piece-wise parse the results into the different output areas
 
-    // Create a pager variable for help/file contents
-    let pager = [];
-
     // Handle how output is processed
     let showMarkup = options.results === "markup" && options.output !== "asis";
     let processOutput;
@@ -186,7 +201,7 @@ globalThis.qwebrComputeEngine = async function(
 
     // Configure capture output
     let captureOutputOptions = {
-        withAutoprint: false, // done in `qwebrInterruptible()`
+        withAutoprint: false, // done in `qwebrRunnable()`
         captureStreams: true,
         captureConditions: false,
         // env: webR.objs.emptyEnv, // maintain a global environment for webR v0.2.0
@@ -218,7 +233,7 @@ globalThis.qwebrComputeEngine = async function(
         run.evaluating = true;
         try {
             result = await mainWebRCodeShelter.captureR(
-                qwebrInterruptible(codeToRun),
+                qwebrRunnable(codeToRun),
                 captureOutputOptions
             );
         } catch (error) {
@@ -259,116 +274,122 @@ globalThis.qwebrComputeEngine = async function(
             const outputResult = qwebrPrefixComment(processOutput(data), options.comment);
             return `<code id="${className}-editor-${elements.id}-result-${index + 1}" class="${className}${kindClass}">${outputResult}</code>`;
         };
-        const shown = lines.filter(({ kind }) => kind === "stdout" || kind === "error" || showConditions);
-        const out = shown.filter(({ kind }) => kind !== "error").map(toHTML).join("\n");
-        const errorOut = shown.filter(({ kind }) => kind === "error").map(toHTML).join("\n");
+        const shown = lines.filter(({ type, kind }) => type !== "stderr" || kind === "error" || showConditions);
 
-
-        // Clean the state
-        // We're now able to process pager events.
-        // As a result, we cannot maintain a true 1-to-1 output order
-        // without individually feeding each line
-        const msgs = await mainWebR.flush();
-
-        // Use `map` to process the filtered "pager" events asynchronously
-        const pager = [];
-        const browse = [];
-
-        await Promise.all(
-            msgs.map(
-                async (msg) => {
-
-                    const msgType = msg.type || "unknown";
-
-                    switch(msgType) {
-                        case 'pager':
-                            const pager_data = await qwebrParseTypePager(msg);
-                            pager.push(pager_data);
-                            break;
-                        case 'browse':
-                            const browse_data = await qwebrParseTypeBrowse(msg);
-                            browse.push(browse_data);
-                            break;
-                    }
-                    return;
-                }
-            )
-        );
+        // Read the help pages and widgets, in the order R showed them
+        const messages = await mainWebR.flush();
+        const read = (type, parse) => Promise.all(messages.filter((msg) => msg.type === type).map(parse));
+        const [pager, viewer] = await Promise.all([read("pager", qwebrParseTypePager), read("browse", qwebrParseTypeBrowse)]);
 
         // Nullify the output area of content
-        elements.outputCodeDiv.innerHTML = "";
-        elements.outputGraphDiv.innerHTML = "";
+        elements.outputCodeDiv.replaceChildren();
+        elements.outputGraphDiv.replaceChildren();
 
         // Match the size of Quarto's own code blocks, or that of the editor on slides
         const fontSize = qwebrScaledFontSize(elements.outputCodeDiv, options)
             * (document.body.classList.contains("reveal") ? 1 : 0.875);
 
-        if (/\S/.test(out)) {
-            elements.outputCodeDiv.appendChild(qwebrOutputBlock(out, fontSize));
-        }
+        // Everything up to the first plot goes to the code area, and the rest to
+        // the graph area, where text has code areas of its own.
+        let area = elements.outputCodeDiv;
+        const addText = (node) => {
+            if (!area) {
+                area = document.createElement("div");
+                area.className = "qwebr-output-code-area";
+                elements.outputGraphDiv.append(area);
+            }
+            area.append(node);
+        };
 
-        if (errorOut) {
-            const errorDiv = document.createElement("div");
-            errorDiv.className = "qwebr-output-error";
-            errorDiv.appendChild(qwebrOutputBlock(errorOut, fontSize));
-            elements.outputCodeDiv.appendChild(errorDiv);
+        // Lines and plots wait here until something else follows them.
+        let text = [];
+        let textKind = "";
+        const endText = () => {
+            const html = text.join("\n");
+            text = [];
+            if (textKind === "error") {
+                const errorDiv = document.createElement("div");
+                errorDiv.className = "qwebr-output-error";
+                errorDiv.appendChild(qwebrOutputBlock(html, fontSize));
+                addText(errorDiv);
+            } else if (/\S/.test(html)) {
+                addText(qwebrOutputBlock(html, fontSize));
+            }
+            textKind = "";
+        };
+        let figure = null;
+        let plots = 0;
+        const addPlots = (count) => {
+            if (count <= plots) return;
+            endText();
+            if (!figure) {
+                figure = document.createElement("figure");
+                figure.className = "qwebr-canvas-image";
+                elements.outputGraphDiv.append(figure);
+                area = null;
+            }
+            for (const img of result.images.slice(plots, count)) {
+                plots += 1;
+                figure.append(qwebrPlot(img, plots, options, `${fig_width}px`));
+            }
+        };
+        const addPager = (data, index) => {
+            const pre = document.createElement("pre");
+            pre.id = `qwebr-output-code-pager-editor-${elements.id}-result-${index + 1}`;
+            pre.className = "qwebr-output-code-pager";
+            pre.textContent = data;
+            addText(pre);
+        };
+        const addViewer = (data, index) => {
+            const iframe = document.createElement("iframe");
+            iframe.id = `qwebr-output-code-browse-editor-${elements.id}-result-${index + 1}`;
+            iframe.className = "qwebr-output-code-browse";
+            iframe.style.width = "100%";
+            iframe.style.minHeight = "500px";
+            addText(iframe);
+            iframe.contentWindow.document.open();
+            iframe.contentWindow.document.write(data);
+            iframe.contentWindow.document.close();
+        };
+        const others = { pager: { data: pager, add: addPager, next: 0 }, viewer: { data: viewer, add: addViewer, next: 0 } };
+        const addOther = (kind) => {
+            const other = others[kind];
+            if (other.next >= other.data.length) return;
+            endText();
+            figure = null;
+            other.add(other.data[other.next], other.next);
+            other.next += 1;
+        };
+
+        shown.forEach((line, index) => {
+            if (line.type === "mark") {
+                if (line.kind === "plot") addPlots(Math.min(line.count, result.images.length));
+                else addOther(line.kind);
+                return;
+            }
+            const kind = line.kind === "error" ? "error" : "text";
+            if (textKind && kind !== textKind) endText();
+            textKind = kind;
+            figure = null;
+            text.push(toHTML(line, index));
+        });
+        endText();
+
+        // What R left no mark for, such as a drawing on the first page of {grid}
+        addPlots(result.images.length);
+        for (const kind of ["pager", "viewer"]) {
+            while (others[kind].next < others[kind].data.length) addOther(kind);
         }
 
         if (stopped) {
-            elements.outputCodeDiv.appendChild(qwebrNotice("Execution interrupted."));
+            addText(qwebrNotice("Execution interrupted."));
         }
 
-        // Determine if we have graphs to display
-        if (result.images.length > 0) {
-
-            // Create figure element
-            const figureElement = document.createElement("figure");
-            figureElement.className = "qwebr-canvas-image";
-
-            // Place each rendered graphic onto a canvas element
-            result.images.forEach((img, index) => {
-                figureElement.appendChild(qwebrPlot(img, index + 1, options, `${fig_width}px`));
-            });
-
-            if (options['fig-cap']) {
-                // Create figcaption element
-                const figcaptionElement = document.createElement('figcaption');
-                figcaptionElement.textContent = options['fig-cap'];
-                // Append figcaption to figure
-                figureElement.appendChild(figcaptionElement);
-            }
-
-            elements.outputGraphDiv.appendChild(figureElement);
-
-        }
-
-        // Display the pager data
-        if (pager.length > 0) {
-            // Use the `pre` element to preserve whitespace.
-            pager.forEach((paged_data, index) => {
-                const pre_pager = document.createElement("pre");
-                pre_pager.innerText = paged_data;
-                pre_pager.classList.add("qwebr-output-code-pager");
-                pre_pager.setAttribute("id", `qwebr-output-code-pager-editor-${elements.id}-result-${index + 1}`);
-                elements.outputCodeDiv.appendChild(pre_pager);
-            });
-        }
-
-        // Display the browse data
-        if (browse.length > 0) {
-            // Use the `pre` element to preserve whitespace.
-            browse.forEach((browse_data, index) => {
-                const iframe_browse = document.createElement('iframe');
-                iframe_browse.classList.add("qwebr-output-code-browse");
-                iframe_browse.setAttribute("id", `qwebr-output-code-browse-editor-${elements.id}-result-${index + 1}`);
-                iframe_browse.style.width = "100%";
-                iframe_browse.style.minHeight = "500px";
-                elements.outputCodeDiv.appendChild(iframe_browse);
-
-                iframe_browse.contentWindow.document.open();
-                iframe_browse.contentWindow.document.write(browse_data);
-                iframe_browse.contentWindow.document.close();
-            });
+        const lastFigure = [...elements.outputGraphDiv.querySelectorAll(":scope > figure")].at(-1);
+        if (lastFigure && options["fig-cap"]) {
+            const caption = document.createElement("figcaption");
+            caption.textContent = options["fig-cap"];
+            lastFigure.append(caption);
         }
     } finally {
         // Clean up the remaining code
@@ -378,14 +399,39 @@ globalThis.qwebrComputeEngine = async function(
     return { error: error && !stopped, stopped, ms };
 };
 
-// Function to wrap code so that an interrupt ends it without taking along what
-// it has printed and plotted. Inside is the call webR itself makes to print
-// each result. The value tells whether the code was interrupted.
-function qwebrInterruptible(code) {
-    return `tryCatch({
-      withAutoprint(parse(text = ${JSON.stringify(`${code}`)}), local = globalenv(), echo = FALSE, evaluated = TRUE)
-      FALSE
-    }, interrupt = function(cnd) TRUE)`;
+// Function to wrap code for a run. An interrupt then ends it without taking along
+// what it has printed and plotted, and the value tells whether that happened. And
+// R marks in its output where plots, help pages and widgets belong. Inside is the
+// call webR itself makes to print each result.
+function qwebrRunnable(code) {
+    return `(function() {
+      con <- getConnection(sink.number("message"))
+      before <- length(webr::canvas_cache())
+      mark <- function(what, count) {
+        try(cat("\\002qwebr:", what, ":", count, "\\003\\n", sep = "", file = con), silent = TRUE)
+      }
+
+      new_page <- function(...) mark("plot", length(webr::canvas_cache()) - before)
+      for (hook in c("plot.new", "grid.newpage")) setHook(hook, new_page)
+      on.exit(for (hook in c("plot.new", "grid.newpage")) {
+        setHook(hook, Filter(function(f) !identical(f, new_page), getHook(hook)), "replace")
+      })
+
+      shows <- lapply(c(pager = "pager", viewer = "viewer"), function(what) {
+        show <- getOption(what)
+        if (is.function(show)) function(...) { mark(what, 1); show(...) }
+      })
+      shows <- Filter(is.function, shows)
+      old <- options(shows)
+      on.exit(for (what in names(shows)) {
+        if (identical(getOption(what), shows[[what]])) options(old[what])
+      }, add = TRUE)
+
+      tryCatch({
+        withAutoprint(parse(text = ${JSON.stringify(`${code}`)}), local = globalenv(), echo = FALSE, evaluated = TRUE)
+        FALSE
+      }, interrupt = function(cnd) TRUE)
+    })()`;
 }
 
 // Function to use up an interrupt that reached R after the code had ended. R

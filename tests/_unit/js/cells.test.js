@@ -14,6 +14,7 @@ describe('R cells', () => {
     const cell = { id: 1, code: 'x', options: { ...OPTIONS, ...options } }
     ctx = loadBrowserScript(scripts, '<header id="title-block-header"></header><main id="quarto-document-content"><div id="qwebr-insertion-location-1"></div></main>', {
       OffscreenCanvas: class {},
+      TextDecoder,
       qwebrShowStartupMessage: null,
       qwebrShowHeaderMessage: false,
       qwebrCellDetails: [cell],
@@ -28,14 +29,17 @@ describe('R cells', () => {
   }
 
   /** Run the cell on an R that answers with `output` and `images`. */
-  const run = (cell, { output = [], images = [] } = {}) => {
-    ctx.mainWebR = { init: async () => {}, flush: async () => [] }
+  const run = (cell, { output = [], images = [], messages = [], files = {} } = {}) => {
+    const readFile = async (path) => { await wait(files[path].delay); return new TextEncoder().encode(files[path].text) }
+    ctx.mainWebR = { init: async () => {}, flush: async () => messages, FS: { readFile } }
     ctx.mainWebRCodeShelter = { captureR: async () => ({ output, images }), purge() {} }
     ctx.qwebrSetInteractiveButtonState('')
     return ctx.qwebrExecuteCode(cell.code, cell.id, cell.options)
   }
   const out = (data) => ({ type: 'stdout', data })
   const err = (data) => ({ type: 'stderr', data })
+  /** The mark R leaves where a plot, help page or widget belongs. */
+  const mark = (what, count = 1, before = '') => err(`${before}\u0002qwebr:${what}:${count}\u0003`)
 
   afterEach(() => vi.useRealTimers())
 
@@ -149,6 +153,59 @@ describe('R cells', () => {
     await run(cell, { images: [{ width: 1008, height: 720 }] })
     expect($('#qwebr-output-code-area-1').childElementCount).toBe(0)
     expect(text('.qwebr-cell-status')).toMatch(/^Done in \d+ ms$/)
+  })
+
+  describe('order of the output', () => {
+    /** What the cell shows from top to bottom, with plots by their width. */
+    const shown = () => [...ctx.document.querySelectorAll('#qwebr-interactive-area-1 :is(.qwebr-output-code-area > pre, .qwebr-output-error, .qwebr-output-notice, canvas, iframe, figcaption)')]
+      .map((node) => (node.tagName === 'CANVAS' ? `plot ${node.width}` : node.tagName === 'IFRAME' ? 'widget' : node.textContent.trim()))
+    const plots = (...widths) => widths.map((width) => ({ width, height: 1 }))
+
+    it('is the order of the code', async () => {
+      await run(load(), { output: [out('Hi'), mark('plot', 1), out('Summary'), mark('plot', 2)], images: plots(1, 2) })
+      expect(shown()).toEqual(['Hi', 'plot 1', 'Summary', 'plot 2'])
+      expect($('#qwebr-output-code-area-1').textContent.trim()).toBe('Hi')
+      expect(ctx.document.querySelectorAll('#qwebr-output-graph-area-1 canvas')).toHaveLength(2)
+    })
+
+    it('keeps plots without text in between together, with the caption under the last one', async () => {
+      const cell = load({ 'fig-cap': 'Mileage' })
+      await run(cell, { output: [mark('plot', 1), mark('plot', 1), mark('plot', 2), out('Done'), mark('plot', 3)], images: plots(1, 2, 3) })
+      expect(shown()).toEqual(['plot 1', 'plot 2', 'Done', 'plot 3', 'Mileage'])
+      expect(ctx.document.querySelectorAll('figure')).toHaveLength(2)
+    })
+
+    it('shows plots R did not announce before the next one or at the end', async () => {
+      await run(load(), { output: [out('a'), mark('plot', 2), out('b')], images: plots(1, 2, 3) })
+      expect(shown()).toEqual(['a', 'plot 1', 'plot 2', 'b', 'plot 3'])
+    })
+
+    it('never shows the marks, nor lets them split a warning from its text', async () => {
+      const cell = load()
+      await run(cell, { output: [err('Warning in f() :'), err('  careful'), mark('plot', 1, 'Drawing...'), err('Bye'), mark('plot', 1)], images: plots(1) })
+      expect(shown()).toEqual(['Warning in f() :\n  careful\nDrawing...', 'plot 1', 'Bye'])
+      await run(cell, { output: [mark('plot', 0)] })
+      expect(shown()).toEqual([])
+    })
+
+    it('leaves out what the cell hides, also between plots', async () => {
+      await run(load({ message: 'false' }), { output: [mark('plot', 1), err('Loading'), mark('plot', 2)], images: plots(1, 2) })
+      expect(shown()).toEqual(['plot 1', 'plot 2'])
+      expect(ctx.document.querySelectorAll('figure')).toHaveLength(1)
+    })
+
+    it('has an error and why it stopped last', async () => {
+      await run(load(), { output: [mark('plot', 1), out('a'), err('Error: boom')], images: plots(1) })
+      expect(shown()).toEqual(['plot 1', 'a', 'Error: boom'])
+      expect(text('.qwebr-output-error')).toBe('Error: boom')
+    })
+
+    it('holds for help pages and widgets, however long they take to read', async () => {
+      const messages = [{ type: 'pager', data: { path: 'slow' } }, { type: 'pager', data: { path: 'quick' } }, { type: 'browse', data: { url: 'widget' } }, { type: 'pager', data: { path: 'last' } }]
+      const files = { slow: { text: 'First', delay: 20 }, quick: { text: 'Second', delay: 0 }, widget: { text: '<p>Map</p>', delay: 0 }, last: { text: 'Third', delay: 0 } }
+      await run(load(), { output: [mark('pager'), out('a'), mark('pager'), mark('viewer'), out('b')], messages, files })
+      expect(shown()).toEqual(['First', 'a', 'Second', 'widget', 'b', 'Third'])
+    })
   })
 
   it('gives every plot its own download button, named after the cell', async () => {
