@@ -166,3 +166,22 @@ test('a cell shows its text, plots and widgets in the order of the code', async 
   // Only the hooks of the current run are there, and nothing among the variables.
   expect(await shown(3)).toEqual(['Hooks: 1 1 file i model text'])
 })
+
+test('a stuck download of webR is started again', async ({ browser }) => {
+  // Playwright doesn't see what goes through a service worker.
+  const page = await browser.newPage({ serviceWorkers: 'block' })
+  let requests = 0
+  await page.route('**/R.wasm', (route) => {
+    requests += 1
+    if (requests > 1) route.continue()
+  })
+  await page.addInitScript(() => { globalThis.qwebrPatience = 3000 })
+  await page.goto(`${baseURL}/basic-cell.html`)
+  await expect(page.locator('#qwebr-status-message-text')).toHaveText(/The connection seems slow/)
+  await expect(page.locator('#qwebr-button-run-1')).toBeEnabled({ timeout: 90000 })
+  // The one that got stuck, the look at the speed, and the one that made it
+  expect(requests).toBeGreaterThanOrEqual(3)
+  await page.locator('#qwebr-button-run-1').click()
+  await expect(page.locator('#qwebr-output-code-area-1')).toContainText('[1] 2')
+  await page.close()
+})

@@ -33,7 +33,7 @@ describe('restarting R', () => {
     ctx.webRModule = Promise.resolve({
       WebR: class {
         constructor() { this.code = []; this.closed = false; this.Shelter = class {}; instances.push(this) }
-        async init() {}
+        init() { return ctx.startWebR?.(instances.length) ?? Promise.resolve() }
         close() { this.closed = true }
         async flush() {}
         async evalRVoid(code) { if (ctx.broken) throw new Error('offline'); this.code.push(code) }
@@ -94,5 +94,53 @@ describe('restarting R', () => {
     expect(await ctx.qwebrRestart()).toBe(false)
     expect(messages.at(-1)).toEqual(["webR couldn't restart", 'failed'])
     expect(await ctx.qwebrRestarting).toBe(false)
+  })
+
+  describe('with a download that takes long', () => {
+    const forever = new Promise(() => {})
+    const after = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+    /** Start webR on a connection that needs `ms` for each of the 20 parts tried. */
+    const slowly = async (startWebR, ms = 0) => {
+      load()
+      ctx.qwebrPatience = 40
+      ctx.startWebR = startWebR
+      ctx.asked = []
+      ctx.fetch = async (url, options) => {
+        ctx.asked.push([url, options.cache])
+        if (ms === null) throw new TypeError('offline')
+        return { body: { getReader: () => ({ read: async () => { if (ms) await after(ms); return { done: false, value: { length: 12500 } } } }) } }
+      }
+      begin()
+      await ctx.qwebrInstance
+    }
+
+    it('starts again if the connection is fast, as then it is stuck', async () => {
+      await slowly((nth) => (nth === 1 ? forever : Promise.resolve()))
+      expect(instances.map((webR) => webR.closed)).toEqual([true, false])
+      expect(ctx.mainWebR).toBe(instances[1])
+      expect(ctx.asked[0]).toEqual(['https://webr.test/R.wasm', 'no-store'])
+      expect(messages[0]).toEqual(['Still loading webR: The connection seems slow', 'starting'])
+    })
+
+    it('leaves a slow connection the time it needs', async () => {
+      await slowly(() => after(150), 2)
+      expect(instances.map((webR) => webR.closed)).toEqual([false])
+    })
+
+    it('waits for a connection that is gone to come back', async () => {
+      await slowly(() => after(150), null)
+      expect(instances.map((webR) => webR.closed)).toEqual([false])
+    })
+
+    it('says what the reader can do once starting again did not help', async () => {
+      await slowly((nth) => (nth < 3 ? forever : after(200)))
+      expect(instances.map((webR) => webR.closed)).toEqual([true, true, false])
+      expect(messages.at(-1)).toEqual(['Still loading webR: Reload the page to try again', 'starting'])
+    })
+
+    it('reports a webR that cannot start at all', async () => {
+      await expect(slowly(() => Promise.reject(new Error('no worker')))).rejects.toThrow('no worker')
+      expect(ctx.asked).toEqual([])
+    })
   })
 })
