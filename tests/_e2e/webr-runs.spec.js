@@ -298,3 +298,21 @@ test('Check compares an answer with the solution', async ({ page }) => {
   await expect(page.locator('#qwebr-output-code-area-1')).toHaveText('')
   await expect(page.locator('#qwebr-button-check-9')).toHaveCount(0)
 })
+
+test('an exercise starts from its setup', async ({ page }) => {
+  await page.goto(`${baseURL}/exercise.html`)
+  const cell = page.locator('#qwebr-interactive-area-10')
+  await expect(page.locator('#qwebr-button-run-10')).toBeEnabled({ timeout: 120000 })
+  await cell.getByRole('button', { name: 'Environment ex05' }).click()
+  await expect(cell.locator('.qwebr-cell-variables')).toContainText('Some are ready for you once you run the code.')
+  for (let i = 0; i < 2; i += 1) {
+    await page.locator('#qwebr-button-run-10').click()
+    await expect(page.locator('#qwebr-output-code-area-10')).toHaveText('[1] 8')
+  }
+  await expect(cell.locator('.qwebr-cell-variables')).toContainText('stock')
+  await cell.getByRole('button', { name: 'Check' }).click()
+  await expect(cell.locator('.qwebr-verdict')).toHaveText("Not yet. Your answer doesn't match the solution.")
+  await page.evaluate(() => qwebrEditorInstances[10].setValue('stock["cake"] <- 6\ntotal()'))
+  await cell.getByRole('button', { name: 'Check' }).click()
+  await expect(cell.locator('.qwebr-verdict')).toHaveText('Correct!')
+})

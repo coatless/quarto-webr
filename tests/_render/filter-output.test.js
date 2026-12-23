@@ -69,6 +69,7 @@ describe('exercises', () => {
       [1, 'unnamed-chunk-1', 'false', ''], [2, 'ex01', 'true', 'ex01'], [3, 'shared', 'true', 'global'], [4, 'other-hint', 'false', ''],
       [5, 'ex02', 'true', 'ex02'], [6, 'plot', 'false', ''], [7, 'plot-hint', 'false', ''],
       [8, 'ex03', 'true', 'ex03'], [9, 'ex04', 'true', 'ex04'],
+      [10, 'ex05', 'true', 'ex05'],
     ])
   })
 
@@ -83,6 +84,7 @@ describe('exercises', () => {
       ['ex01', 'solution', '', 'Solution', undefined],
       ['ex02', 'solution', '', 'Solution', undefined],
       ['ex04', 'solution', '', 'Solution', undefined],
+      ['ex05', 'solution', '', 'Solution', undefined],
     ])
     expect(sources.eq(0).find('code.sourceCode.r').text().trim()).toBe('total <- sum(...)')
     expect(sources.eq(1).find('strong').text()).toBe('function')
@@ -91,8 +93,15 @@ describe('exercises', () => {
 
   it('hands a check the code of the solution, unless readers are not to check', () => {
     expect(cells.map(({ solution }) => solution)).toEqual([
-      undefined, 'total <- sum(c(prices, 8))\ntotal', undefined, undefined, 'one <- function() 1\n\none()', undefined, undefined, undefined, undefined,
+      undefined, 'total <- sum(c(prices, 8))\ntotal', undefined, undefined, 'one <- function() 1\n\none()', undefined, undefined, undefined, undefined, 'stock[["cake"]] <- 6\ntotal()',
     ])
+  })
+
+  it('keeps what prepares an exercise off the page', () => {
+    expect(cells.map(({ setup }) => setup).filter(Boolean)).toEqual([
+      [{ label: 'ex05-setup', code: 'stock <- c(tea = 3)\ncat("hidden")\ntotal <- function() sum(stock)' }],
+    ])
+    expect($('main').text()).not.toContain('c(tea = 3)')
   })
 
   it("keeps the author's own check and common mistakes off the page", () => {

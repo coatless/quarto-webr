@@ -49,13 +49,16 @@ attach(list(.qwebr = local({
   # Function to find the environment for a cell's `envir` option
   environment_for <- function(name = "") {
     if (name %in% c("", "global")) return(globalenv())
-    if (is.null(environments[[name]])) {
-      env <- new.env(parent = globalenv())
-      # Classes and generics go where R finds this name, not to the shared variables.
-      assign(".packageName", ".GlobalEnv", env)
-      assign(name, env, environments)
-    }
+    if (is.null(environments[[name]])) assign(name, new_environment(), environments)
     environments[[name]]
+  }
+
+  # Function to make an environment to run code in
+  new_environment <- function() {
+    env <- new.env(parent = globalenv())
+    # Classes and generics go where R finds this name, not to the shared variables.
+    assign(".packageName", ".GlobalEnv", env)
+    env
   }
 
   # Cells --------------------------------------------------------------------
@@ -90,12 +93,14 @@ attach(list(.qwebr = local({
   # Function to run the code of a cell and tell whether it was interrupted. That
   # way, an interrupt doesn't take along what the code has printed and plotted.
   # An environment of its own reads the shared one, unless it doesn't `inherit`.
-  # Code that gets to its end leaves its last value to `done`.
-  run <- function(code, envir = "", inherit = TRUE, done = identity) {
-    with_marks(tryCatch({
-      done(evaluate(parse(text = code), environment_for(envir), inherit))
+  # What there is to do first goes into `start`, and code that gets to its end leaves
+  # its last value to `done`.
+  run <- function(code, envir = "", inherit = TRUE, start = function() NULL, done = identity) {
+    tryCatch({
+      start()
+      with_marks(done(evaluate(parse(text = code), environment_for(envir), inherit)))
       FALSE
-    }, interrupt = function(cnd) TRUE))
+    }, interrupt = function(cnd) TRUE)
   }
 
   # Variables ----------------------------------------------------------------

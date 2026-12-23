@@ -338,6 +338,13 @@ describe('the variables inside a cell', () => {
   const button = (label) => view.root.querySelector(`button[aria-label="${label}"]`)
   const press = (key, target = ctx.document.activeElement) => target.dispatchEvent(new ctx.KeyboardEvent('keydown', { key, bubbles: true }))
 
+  it('say that a setup has some ready', () => {
+    engine.emit('variables', [])
+    expect(lines()).toEqual([EMPTY])
+    const other = new ctx.QwebrCellVariables(makeEngine(), { id: 'v2', envir: 'ex01', tag, prepared: true })
+    expect(other.contents([], new Set())[0].textContent).toBe('No variables yet. Some are ready for you once you run the code.')
+  })
+
   it('open and close with the name of the environment', () => {
     expect(view.root.hidden).toBe(false)
     expect(view.root.getAttribute('aria-label')).toBe('Variables in ex01')

@@ -48,21 +48,97 @@ local({
     replaced[[key]] <<- NULL
   }
 
+  # The exercises that have run in their environment since R started
+  begun <- character()
+
   # Function to run the code of the exercise `label`. It starts from what other cells
-  # have defined, unless it is to `go_on` where its last run ended. Afterwards,
-  # `judge()` can `check` the answer.
-  attempt <- function(code, label, envir = "", inherit = TRUE, go_on = FALSE, check = FALSE) {
+  # have defined and what the code in `setup` adds, unless it is to `go_on` where its
+  # last run ended. Afterwards, `judge()` can `check` the answer.
+  attempt <- function(code, label, envir = "", inherit = TRUE, go_on = FALSE, check = FALSE, setup = list()) {
     env <- environment_for(envir)
     key <- paste(envir, label)
-    if (check || !identical(env, globalenv()) && !go_on) start_over(env, key)
-    before <- snapshot(env)
-    on.exit(remember(env, key, before))
+    go_on <- go_on && key %in% begun
+    before <- seed <- NULL
+    start <- function() {
+      if (check || !go_on && !identical(env, globalenv())) start_over(env, key)
+      if (!go_on && length(setup)) {
+        ready <- prepare(label, setup, inherit)
+        put_into(env, ready)
+        if (!is.null(ready$seed)) assign(".Random.seed", ready$seed, globalenv())
+      }
+      begun <<- union(begun, key)
+      before <<- snapshot(env)
+      if (check) seed <<- random_state()
+    }
+    on.exit(if (!is.null(before)) remember(env, key, before))
     last_attempt <<- NULL
-    if (!check) return(run(code, envir, inherit))
-    seed <- random_state()
-    with_copy(function(heard) run(code, envir, inherit, done = function(last) {
-      last_attempt <<- c(last, printed = heard(), list(code = code, env = env, inherit = inherit, before = before, seed = seed))
+    if (!check) return(run(code, envir, inherit, start))
+    with_copy(function(heard) run(code, envir, inherit, start, done = function(last) {
+      about <- list(code = code, env = env, inherit = inherit, before = before, seed = seed, label = label, setup = setup)
+      last_attempt <<- c(last, printed = heard(), about)
     }))
+  }
+
+  # Preparing an exercise ----------------------------------------------------
+
+  setup_note <- paste(
+    "Your code hasn't run yet: the setup of this exercise stopped with an error.",
+    "If it builds on cells above, run those first."
+  )
+
+  # What the setup of each exercise has defined, if that can be used again
+  prepared <- list()
+
+  # Function to get what the exercise `label` starts from. The pieces of code in
+  # `setup` run in order, but only if the result could differ from the last time.
+  prepare <- function(label, setup, inherit) {
+    tryCatch({
+      pieces <- lapply(setup, function(code) parse(text = code, keep.source = FALSE))
+      names <- unlist(lapply(pieces, all.names))
+      shares <- inherit && any(names %in% ls(globalenv(), all.names = TRUE))
+      last <- prepared[[label]]
+      if (!shares && !is.null(last) && identical(last$setup, setup)) return(last)
+
+      env <- new_environment()
+      for (code in setup) out_of_sight(code, env, inherit)
+      # Those who set a seed want the same numbers each time.
+      ready <- list(setup = setup, env = env, values = snapshot(env), seed = if ("set.seed" %in% names) random_state())
+      lasts <- !shares && all(vapply(ready$values, fixed, NA, home = env))
+      prepared[[label]] <<- if (lasts) ready
+      ready
+    }, error = function(cnd) {
+      call <- conditionCall(cnd)
+      if (identical(call, quote(eval(ei, envir)))) call <- NULL
+      stop(simpleError(paste(conditionMessage(cnd), setup_note, sep = "\n\n"), call))
+    })
+  }
+
+  # Function to tell whether nobody can change a value in place, unlike an
+  # environment. Functions from `home` don't count, as they move out of there.
+  fixed <- function(value, home) {
+    if (is.function(value)) {
+      where <- environment(value)
+      return(is.null(where) || isNamespace(where) || any(vapply(list(home, globalenv(), baseenv()), identical, NA, where)))
+    }
+    if (is.environment(value) || typeof(value) %in% c("externalptr", "weakref") || inherits(value, "connection")) return(FALSE)
+    parts <- attributes(value)
+    if (identical(parts$.Environment, home)) parts$.Environment <- NULL
+    if (is.list(value)) parts <- c(unclass(value), parts)
+    all(vapply(parts, fixed, NA, home = home))
+  }
+
+  # Function to let functions and formulas use the variables around them after a move
+  move <- function(value, from, to) {
+    if (!is.null(value) && identical(environment(value), from)) environment(value) <- to
+    value
+  }
+
+  # Function to define what a setup has prepared
+  put_into <- function(env, ready) {
+    for (name in names(ready$values)) {
+      value <- ready$values[[name]]
+      if (length(value)) assign(name, move(value[[1]], ready$env, env), env)
+    }
   }
 
   # Comparing answers --------------------------------------------------------
@@ -211,34 +287,31 @@ local({
 
   # Function to make an environment that starts where the reader's code did
   same_start <- function(from) {
-    env <- new.env(parent = globalenv())
-    assign(".packageName", ".GlobalEnv", env)
-    for (name in names(from$before)) {
-      value <- from$before[[name]]
-      if (!length(value)) next
-      # Functions from there use the variables next to them.
-      if (is.function(value[[1]]) && identical(environment(value[[1]]), from$env)) environment(value[[1]]) <- env
-      assign(name, value[[1]], env)
-    }
+    env <- new_environment()
+    put_into(env, list(values = from$before, env = from$env))
+    # The reader's code may have changed some of it in place.
+    if (length(from$setup)) put_into(env, prepare(from$label, from$setup, from$inherit))
     env
   }
 
-  # Function to run code of the author's without a trace on the page. It draws the
-  # same random numbers as the reader's code did.
-  out_of_sight <- function(code, env, from) {
-    now <- random_state()
+  # Function to run code of the author's without a trace on the page
+  out_of_sight <- function(code, env, inherit) {
     device <- grDevices::dev.cur()
     grDevices::pdf(NULL)
     on.exit({
       grDevices::dev.off()
       if (device > 1) grDevices::dev.set(device)
-      assign(".Random.seed", now, globalenv())
     })
-    assign(".Random.seed", from$seed, globalenv())
     with_copy(split = FALSE, function(heard) {
-      last <- suppressWarnings(suppressMessages(evaluate(parse(text = code, keep.source = FALSE), env, from$inherit)))
+      last <- suppressWarnings(suppressMessages(evaluate(parse(text = code, keep.source = FALSE), env, inherit)))
       c(last, printed = heard())
     })
+  }
+
+  # Function to run code of the author's with the random numbers that the reader's got
+  replay <- function(code, env, inherit) {
+    assign(".Random.seed", last_attempt$seed, globalenv())
+    out_of_sight(code, env, inherit)
   }
 
   # Function to find the variable that the last assignment in the code changes. It
@@ -271,7 +344,7 @@ local({
     exprs <- parse(text = code, keep.source = FALSE)
     if (identical(as.list(parse(text = from$code, keep.source = FALSE)), as.list(exprs))) return(NULL)
     env <- same_start(from)
-    right <- out_of_sight(code, env, from)
+    right <- replay(code, env, from$inherit)
 
     if (right$visible) {
       if (from$visible) {
@@ -312,7 +385,7 @@ local({
 
     origin <- NULL
     outcome <- tryCatch(
-      withCallingHandlers(out_of_sight(checks, env, c(from[c("seed")], inherit = NA)), error = function(cnd) {
+      withCallingHandlers(replay(checks, env, inherit = NA), error = function(cnd) {
         if (is.null(origin)) origin <<- whose_error(lapply(seq_len(sys.nframe()), sys.function), from$env, env)
       }),
       error = identity
@@ -353,6 +426,9 @@ local({
   # or else the `solution`. A wrong answer may be one of the `mistakes`.
   judge <- function(solution = NULL, checks = NULL, mistakes = list()) {
     if (is.null(last_attempt)) return(character())
+    # Checking leaves no trace in the reader's next random numbers.
+    now <- random_state()
+    on.exit(assign(".Random.seed", now, globalenv()))
     if (!is.null(checks)) return(examine(checks))
     wrong <- tryCatch(compare(solution), qwebr_cannot_compare = identity, error = identity)
     if (inherits(wrong, "error")) {

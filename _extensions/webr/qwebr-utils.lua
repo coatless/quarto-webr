@@ -271,15 +271,15 @@ function M.extractCodeBlockOptions(block, defaults)
   return restructuredCodeCell, cellOptions
 end
 
---- What a label such as `ex01-hint`, `ex01-hint-2`, `ex01-solution`, `ex01-check` or
---- `ex01-mistake` belongs to.
+--- What a label such as `ex01-hint`, `ex01-hint-2`, `ex01-solution`, `ex01-check`,
+--- `ex01-mistake` or `ex01-setup` belongs to.
 ---@param label string
 ---@param exercises table<string, boolean> The labels of the page's exercises
 ---@return { exercise: string, kind: string, number: string }? help Nil unless it names an exercise
 function M.helpFor(label, exercises)
   local patterns = {
     "^(.+)%-(hint)$", "^(.+)%-(hint)%-(%d+)$", "^(.+)%-(solution)$", "^(.+)%-(check)$",
-    "^(.+)%-(mistake)$", "^(.+)%-(mistake)%-(%d+)$",
+    "^(.+)%-(mistake)$", "^(.+)%-(mistake)%-(%d+)$", "^(.+)%-(setup)$",
   }
   for _, pattern in ipairs(patterns) do
     local exercise, kind, number = label:match(pattern)
@@ -298,7 +298,8 @@ local function mayBeExercise(options)
 end
 
 --- The labels of the page's exercises: cells that say so, and cells that a hint, a
---- solution, a check or a mistake is named after.
+--- solution, a check or a mistake is named after. Names such as `plot-setup` are too
+--- common to tell.
 ---@param cells QwebrCellOptions[] The options of every cell
 ---@param ids string[] The ids of every div
 ---@return table<string, boolean>
@@ -316,7 +317,7 @@ function M.findExercises(cells, ids)
   for _, options in ipairs(cells) do names[#names + 1] = options["label"] end
   for _, name in ipairs(names) do
     local help = M.helpFor(name, candidates)
-    if help then exercises[help.exercise] = true end
+    if help and help.kind ~= "setup" then exercises[help.exercise] = true end
   end
   return exercises
 end
