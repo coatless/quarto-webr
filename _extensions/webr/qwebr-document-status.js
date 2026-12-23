@@ -120,7 +120,7 @@ class QwebrToast {
       this.hide();
       openTools();
     });
-    this.hint.append("Find history and restart in the ", link, ".");
+    this.hint.append("Find variables, history and restart in the ", link, ".");
     this.body.append(this.hint);
   }
 

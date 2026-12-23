@@ -30,7 +30,7 @@ describe('the R panel', () => {
   const links = () => [...$('.qwebr-panel').querySelectorAll('ul a[role="button"]')].filter((link) => !link.hidden).map((link) => link.textContent)
 
   const load = (body = PAGE, globals = {}) => {
-    const scripts = ['qwebr-document-status.js', 'qwebr-document-history.js', 'qwebr-cell-elements.js', 'qwebr-document-panel.js']
+    const scripts = ['qwebr-document-status.js', 'qwebr-document-dialog.js', 'qwebr-document-variables.js', 'qwebr-document-history.js', 'qwebr-cell-elements.js', 'qwebr-document-panel.js']
     ctx = loadBrowserScript(scripts, `${body}<script id="qwebr-monaco-editor-init" type="module"></script>`, {
       OffscreenCanvas: class {},
       qwebrShowStartupMessage: null,
@@ -64,7 +64,7 @@ describe('the R panel', () => {
     expect(text('.qwebr-panel > h2')).toBe('R')
     // Always there, so that news never moves the links below it.
     expect(text('.qwebr-panel > h2 + .qwebr-panel-status')).toBe('Loading webR…')
-    expect(links()).toEqual(['Run all cells', 'View history', 'Restart'])
+    expect(links()).toEqual(['Run all cells', 'View variables', 'View history', 'Restart'])
   })
 
   it('marks each section with cells, with a ring until all of them have run', () => {
@@ -91,7 +91,7 @@ describe('the R panel', () => {
 
   it('leaves out Run all on a page without cells to run', () => {
     load(PAGE, { qwebrCellDetails: [cell(1, 'output')] })
-    expect(links()).toEqual(['View history', 'Restart'])
+    expect(links()).toEqual(['View variables', 'View history', 'Restart'])
   })
 
   it('follows R from loading to ready, in place of the line under the title', () => {
@@ -199,12 +199,12 @@ describe('the R panel', () => {
     $('#qwebr-run-all').focus()
     $('#qwebr-run-all').click()
     await settle()
-    expect(links()).toEqual(['Stop all cells', 'View history', 'Restart'])
+    expect(links()).toEqual(['Stop all cells', 'View variables', 'View history', 'Restart'])
     expect(ctx.document.activeElement.id).toBe('qwebr-stop-all')
     $('#qwebr-stop-all').click()
     await settle()
     expect(runs.map(({ id }) => id), 'nothing starts in its place').toEqual([1])
-    expect(links()).toEqual(['Run all cells', 'View history', 'Restart'])
+    expect(links()).toEqual(['Run all cells', 'View variables', 'View history', 'Restart'])
     expect(text('.qwebr-panel-status')).toBe('Ready')
     expect([mark('one'), mark('two')]).toEqual(['idle', 'idle'])
   })
@@ -264,11 +264,11 @@ describe('the R panel', () => {
 
   it('on slides, adds its links to the tools menu', () => {
     load(SLIDES)
-    expect([...ctx.document.querySelectorAll('.slide-tool-item a')].map((link) => link.textContent.trim())).toEqual(['Tool', 'Run all cells', 'View history', 'Restart'])
+    expect([...ctx.document.querySelectorAll('.slide-tool-item a')].map((link) => link.textContent.trim())).toEqual(['Tool', 'Run all cells', 'View variables', 'View history', 'Restart'])
     // Bootstrap's icons, which the margin uses, are not on slides.
     expect([...ctx.document.querySelectorAll('.slide-menu-items kbd > i')].map((icon) => icon.className))
-      .toEqual(['fa-solid fa-play', 'fa-solid fa-clock-rotate-left', 'fa-solid fa-rotate-right'])
-    expect([...ctx.document.querySelectorAll('.slide-menu-items li')].map((item) => item.dataset.item)).toEqual(['0', undefined, '1', '2', '3'])
+      .toEqual(['fa-solid fa-play', 'fa-solid fa-table', 'fa-solid fa-clock-rotate-left', 'fa-solid fa-rotate-right'])
+    expect([...ctx.document.querySelectorAll('.slide-menu-items li')].map((item) => item.dataset.item)).toEqual(['0', undefined, '1', '2', '3', '4'])
     expect($('.qwebr-panel')).toBe(null)
     expect(() => ctx.qwebrMarkReady()).not.toThrow()
   })

@@ -46,7 +46,7 @@ describe('the history window', () => {
   let page
   const OK = { error: false, stopped: false, ms: 12 }
   const load = (globals) => {
-    page = loadBrowserScript(['qwebr-cell-elements.js', 'qwebr-document-history.js'], '<div id="qwebr-insertion-location-1"></div>', {
+    page = loadBrowserScript(['qwebr-cell-elements.js', 'qwebr-document-dialog.js', 'qwebr-document-history.js'], '<div id="qwebr-insertion-location-1"></div>', {
       require: (_, done) => done(), monaco, ...globals,
     })
     return page

@@ -426,6 +426,12 @@ local function ensureWebRSetup()
   -- Insert JS routine to add document status header
   includeFileInHTMLTag("in-header", "qwebr-document-status.js", "js")
 
+  -- Insert the windows in the middle of the page
+  includeFileInHTMLTag("in-header", "qwebr-document-dialog.js", "js")
+
+  -- Insert the list of variables
+  includeFileInHTMLTag("in-header", "qwebr-document-variables.js", "js")
+
   -- Insert the document history script
   includeFileInHTMLTag("in-header", "qwebr-document-history.js", "js")
 

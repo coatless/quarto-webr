@@ -450,6 +450,9 @@ async function qwebrWork() {
     }
 }
 
+// Whether a cell is running
+globalThis.qwebrIsBusy = () => qwebrActiveRun !== null && qwebrActiveRun.id !== null;
+
 function qwebrEnqueue(run) {
     return new Promise((resolve, reject) => {
         qwebrWaiting.push(Object.assign(run, { resolve, reject }));

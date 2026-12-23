@@ -14,8 +14,8 @@ const qwebrMarkTitles = {
 };
 
 // Bootstrap's icons match the other links in the margin, but slides lack them.
-const qwebrMarginIcons = { run: 'bi bi-play', stop: 'bi bi-stop-fill', history: 'bi bi-clock-history', restart: 'bi bi-arrow-clockwise' };
-const qwebrSlideIcons = { run: 'fa-solid fa-play', stop: 'fa-solid fa-stop', history: 'fa-solid fa-clock-rotate-left', restart: 'fa-solid fa-rotate-right' };
+const qwebrMarginIcons = { run: 'bi bi-play', stop: 'bi bi-stop-fill', variables: 'bi bi-table', history: 'bi bi-clock-history', restart: 'bi bi-arrow-clockwise' };
+const qwebrSlideIcons = { run: 'fa-solid fa-play', stop: 'fa-solid fa-stop', variables: 'fa-solid fa-table', history: 'fa-solid fa-clock-rotate-left', restart: 'fa-solid fa-rotate-right' };
 
 // An action that looks like the links Quarto puts in the margin.
 function qwebrActionLink(id, iconClass, label, title, onClick) {
@@ -125,6 +125,8 @@ class QwebrPanel {
   mount() {
     const slides = qwebrIsRevealJS();
     this.icons = slides ? qwebrSlideIcons : qwebrMarginIcons;
+    this.variables = new QwebrVariablesWindow(qwebrVariables);
+    const variables = qwebrActionLink('qwebr-view-variables', this.icons.variables, 'View variables', 'View R variables', () => this.variables.open());
     const history = qwebrActionLink('qwebrRHistoryButton', this.icons.history, 'View history', 'View R history', () => qwebrOpenHistory());
     this.restartLink = qwebrActionLink('qwebr-restart', this.icons.restart, 'Restart', 'Restart R (clears variables)', () => {
       if (this.phase === 'ready') qwebrRestartR();
@@ -148,7 +150,7 @@ class QwebrPanel {
     this.status.append(this.headline, this.gap, this.note);
 
     if (slides) {
-      const links = [...(this.cells.length ? [this.runLink] : []), history, this.restartLink];
+      const links = [...(this.cells.length ? [this.runLink] : []), variables, history, this.restartLink];
       const addToMenu = () => qwebrAddToRevealMenu([this.heading, ' ', this.status], links);
       const Reveal = globalThis.Reveal;
       if (Reveal && typeof Reveal.isReady === 'function' && !Reveal.isReady()) Reveal.on('ready', addToMenu);
@@ -165,7 +167,7 @@ class QwebrPanel {
     this.stopLink = qwebrActionLink('qwebr-stop-all', this.icons.stop, 'Stop all cells', 'Stop the running cell and empty the queue', () => this.stopAll());
     this.stopLink.hidden = true;
     const list = qwebrElement('ul');
-    for (const links of [...(this.cells.length ? [[this.runLink, this.stopLink]] : []), [history], [this.restartLink]]) {
+    for (const links of [...(this.cells.length ? [[this.runLink, this.stopLink]] : []), [variables], [history], [this.restartLink]]) {
       const item = qwebrElement('li');
       item.append(...links);
       list.append(item);
@@ -186,6 +188,8 @@ class QwebrPanel {
     this.message = message;
     this.phase = phase;
     this.update();
+    if (phase === 'ready') qwebrVariables.emit('ready');
+    if (phase === 'failed') qwebrVariables.emit('fatal');
   }
 
   started(id) {
@@ -202,12 +206,14 @@ class QwebrPanel {
     if (this.running === cell) this.running = null;
     qwebrShowCellPhase(id, phase, ms);
     this.update();
+    qwebrVariables.emit('ran');
   }
 
   /** R lost its variables, so no section counts as done any more. */
   restarting() {
     for (const cell of this.cells) if (cell.result === 'done') cell.result = '';
     this.update();
+    qwebrVariables.emit('restarting');
   }
 
   /** Take a cell out of Run all. Tells whether it was waiting there. */
