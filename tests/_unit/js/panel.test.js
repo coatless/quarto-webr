@@ -66,6 +66,18 @@ describe('the R panel', () => {
     expect(links()).toEqual(['Run all cells', 'View history', 'Restart'])
   })
 
+  it('marks each section with cells, with a ring until all of them have run', () => {
+    load()
+    const marks = () => [...ctx.document.querySelectorAll('.qwebr-toc-mark')].map(({ dataset, title }) => [dataset.phase, title])
+    expect(marks()).toEqual([['idle', 'Not run yet'], ['idle', 'Not run yet']])
+    ctx.qwebrCellStarted(1)
+    ctx.qwebrCellFinished(1, false, 5)
+    expect(marks()[0]).toEqual(['idle', 'Not finished'])
+    ctx.qwebrCellStarted(2)
+    ctx.qwebrCellFinished(2, false, 5)
+    expect(marks()).toEqual([['done', 'Done'], ['idle', 'Not run yet']])
+  })
+
   it('makes a margin sidebar on a page without one', () => {
     load('<div id="quarto-content"><main id="quarto-document-content" class="content column-page"><header id="title-block-header"><div class="quarto-title-meta column-page"></div></header></main></div>')
     expect($('#quarto-margin-sidebar').nextElementSibling.id).toBe('quarto-document-content')
@@ -159,7 +171,7 @@ describe('the R panel', () => {
     expect(text('.qwebr-panel-note')).toBe('Stopped at an error in fit')
     expect($('.qwebr-panel-status > a').classList.contains('qwebr-visually-hidden'), 'the error takes the place of "Ready"').toBe(true)
     expect($('.qwebr-panel-note a').getAttribute('href')).toBe('#qwebr-insertion-location-2')
-    expect([mark('one'), mark('two')]).toEqual(['error', undefined])
+    expect([mark('one'), mark('two')]).toEqual(['error', 'idle'])
     // The note goes once the reader runs something else.
     ctx.qwebrCellStarted(2)
     expect(text('.qwebr-panel-note')).toBe('')
@@ -176,7 +188,7 @@ describe('the R panel', () => {
     await expect(ctx.qwebrPanel.runAll()).rejects.toThrow('webR crashed')
     expect($('#qwebr-run-all').hasAttribute('aria-disabled')).toBe(false)
     expect(text('.qwebr-panel-note')).toBe('Stopped at an error in cell 1')
-    expect([mark('one'), mark('two')]).toEqual(['error', undefined])
+    expect([mark('one'), mark('two')]).toEqual(['error', 'idle'])
   })
 
   it('offers Stop all in place of Run all while R is busy', async () => {
@@ -193,7 +205,7 @@ describe('the R panel', () => {
     expect(runs.map(({ id }) => id), 'nothing starts in its place').toEqual([1])
     expect(links()).toEqual(['Run all cells', 'View history', 'Restart'])
     expect(text('.qwebr-panel-status')).toBe('Ready')
-    expect([mark('one'), mark('two')]).toEqual([undefined, undefined])
+    expect([mark('one'), mark('two')]).toEqual(['idle', 'idle'])
   })
 
   it('Run all ends without calling it an error when a cell is stopped', async () => {
@@ -237,7 +249,7 @@ describe('the R panel', () => {
     restart.click()
     expect(runs.restarted).toBe(true)
     ctx.qwebrPanel.restarting()
-    expect(mark('two')).toBe(undefined)
+    expect(mark('two')).toBe('idle')
   })
 
   it('moves a mark when the table of contents unfolds while scrolling', async () => {

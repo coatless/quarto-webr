@@ -545,8 +545,8 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
 }
 
 .qwebr-panel > h2 .qwebr-mark {
-  width: 0.55rem;
-  height: 0.55rem;
+  width: 9px;
+  height: 9px;
 }
 
 .qwebr-panel a[role="button"]:focus-visible,
@@ -591,8 +591,9 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   display: inline-block;
   flex: none;
   box-sizing: border-box;
-  width: 0.65rem;
-  height: 0.65rem;
+  /* In whole pixels, as it is not quite round otherwise. */
+  width: 11px;
+  height: 11px;
   border: 2px solid var(--qwebr-muted);
   border-radius: 50%;
 }
@@ -607,17 +608,24 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
 }
 
 .qwebr-toc-mark {
-  width: 0.55rem;
-  height: 0.55rem;
-  margin-left: 0.4rem;
+  width: 9px;
+  height: 9px;
+  margin-left: 6px;
 }
 
-/* Finished sections are the ones that matter least. */
-.qwebr-toc-mark[data-phase="done"] {
-  width: 0.4rem;
-  height: 0.4rem;
-  vertical-align: 0.05rem;
+/* Sections where nothing happens matter least: a ring until all their code has
+   run, then a dot of the same size. */
+.qwebr-toc-mark:is([data-phase="idle"], [data-phase="done"]) {
+  width: 8px;
+  height: 8px;
+  margin-right: 1px;
+  vertical-align: 1px;
+  border-width: 1px;
   opacity: 0.75;
+}
+
+.qwebr-toc-mark[data-phase="queued"] {
+  border-color: var(--qwebr-focus);
 }
 
 [data-phase="ready"] > .qwebr-mark,
