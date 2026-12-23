@@ -55,7 +55,8 @@ test('Run all stops at an error, on a page that is always dark', async ({ page }
   await expect(page.locator('#qwebr-output-code-area-1')).toContainText('[1] 42')
   await expect(page.locator('#qwebr-output-code-area-2')).toContainText('Error: boom')
   await expect(page.locator('#qwebr-output-code-area-3')).toHaveText('')
-  await expect(page.locator('#TOC .qwebr-toc-mark')).toHaveCount(2)
+  await expect(page.locator('#TOC .qwebr-toc-mark')).toHaveCount(3)
+  await expect(page.locator('#TOC a[href="#never-runs"] .qwebr-toc-mark')).toHaveAttribute('aria-label', 'Not run yet')
   await expect(page.locator('#TOC a[href="#fails"] .qwebr-toc-mark')).toHaveAttribute('aria-label', 'Error')
 
   // Dark text on a dark page can't be read.

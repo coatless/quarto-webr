@@ -5,12 +5,12 @@
 // Don't show the page as busy for cells that finish at once.
 globalThis.qwebrPanelDelay = 400;
 
-// Marks in the table of contents, most urgent first.
+// What one cell is enough for to mark its section in the table of contents, most
+// urgent first.
 const qwebrMarkTitles = {
   running: 'Running',
   queued: 'Queued',
   error: 'Error',
-  done: 'Done',
 };
 
 // What to call a cell: its label, or "cell 3" if the author gave it none.
@@ -327,14 +327,11 @@ class QwebrPanel {
       this.marks.delete(entry);
     }
     for (const [entry, list] of phases) {
-      const phase = Object.keys(qwebrMarkTitles)
-        .find((name) => (name === 'done' ? list.every((each) => each === 'done') : list.includes(name)));
+      const active = Object.keys(qwebrMarkTitles).find((name) => list.includes(name));
+      const finished = list.every((each) => each === 'done');
+      const phase = active ?? (finished ? 'done' : 'idle');
+      const title = qwebrMarkTitles[active] ?? (finished ? 'Done' : list.some(Boolean) ? 'Not finished' : 'Not run yet');
       let mark = this.marks.get(entry);
-      if (!phase) {
-        mark?.remove();
-        this.marks.delete(entry);
-        continue;
-      }
       if (!mark) {
         mark = qwebrElement('span', 'qwebr-toc-mark');
         mark.setAttribute('role', 'img');
@@ -342,8 +339,8 @@ class QwebrPanel {
         this.marks.set(entry, mark);
       }
       mark.dataset.phase = phase;
-      mark.title = qwebrMarkTitles[phase];
-      mark.setAttribute('aria-label', qwebrMarkTitles[phase]);
+      mark.title = title;
+      mark.setAttribute('aria-label', title);
     }
   }
 }
