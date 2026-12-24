@@ -1,0 +1,24 @@
+---
+title: Help on a page
+engine: markdown
+format: html
+filters: [webr]
+---
+
+```{webr-r}
+#| label: only
+?lm
+```
+
+```{webr-r}
+#| label: both
+?mean
+mean(1:10)
+```
+
+```{webr-r}
+#| label: file
+path <- tempfile()
+writeLines("Just a file", path)
+file.show(path)
+```

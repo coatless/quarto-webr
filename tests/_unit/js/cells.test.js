@@ -11,7 +11,7 @@ describe('R cells', () => {
   const wait = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms))
 
   const load = (options = {}) => {
-    const scripts = ['qwebr-document-status.js', 'qwebr-document-dialog.js', 'qwebr-document-variables.js', 'qwebr-document-history.js', 'qwebr-cell-elements.js', 'qwebr-document-panel.js', 'qwebr-compute-engine.js']
+    const scripts = ['qwebr-document-status.js', 'qwebr-document-dialog.js', 'qwebr-help-pages.js', 'qwebr-document-variables.js', 'qwebr-document-history.js', 'qwebr-cell-elements.js', 'qwebr-document-panel.js', 'qwebr-compute-engine.js']
     const cell = { id: 1, code: 'x', options: { ...OPTIONS, ...options } }
     ctx = loadBrowserScript(scripts, '<header id="title-block-header"></header><main id="quarto-document-content"><div id="qwebr-insertion-location-1"></div></main>', {
       OffscreenCanvas: class {},
@@ -355,6 +355,23 @@ describe('R cells', () => {
       const files = { slow: { text: 'First', delay: 20 }, quick: { text: 'Second', delay: 0 }, widget: { text: '<p>Map</p>', delay: 0 }, last: { text: 'Third', delay: 0 } }
       await run(load(), { output: [mark('pager'), out('a'), mark('pager'), mark('viewer'), out('b')], messages, files })
       expect(shown()).toEqual(['First', 'a', 'Second', 'widget', 'b', 'Third'])
+    })
+
+    it('holds for help pages with sections, which open if there is nothing else', async () => {
+      const cell = load()
+      const drawn = []
+      ctx.qwebrReadHelp = async (text) => (text === 'Notes' ? null : { title: text })
+      ctx.qwebrHelpPage = ({ title }, options) => {
+        drawn.push([title, options.open])
+        return Object.assign(ctx.document.createElement('div'), { textContent: title })
+      }
+      const files = { mean: { text: 'Mean', delay: 0 }, notes: { text: 'Notes', delay: 0 } }
+      const pages = Object.keys(files).map((path) => ({ type: 'pager', data: { path } }))
+      await run(cell, { output: [mark('pager')], messages: pages.slice(0, 1), files })
+      await run(cell, { output: [mark('pager'), out('a')], messages: pages.slice(0, 1), files })
+      await run(cell, { output: [mark('pager'), mark('pager')], messages: pages, files })
+      expect([...$('#qwebr-output-code-area-1').children].map((node) => [node.tagName, node.textContent])).toEqual([['DIV', 'Mean'], ['PRE', 'Notes']])
+      expect(drawn).toEqual([['Mean', true], ['Mean', false], ['Mean', false]])
     })
   })
 

@@ -382,6 +382,9 @@ globalThis.qwebrComputeEngine = async function(
         const messages = await mainWebR.flush();
         const read = (type, parse) => Promise.all(messages.filter((msg) => msg.type === type).map(parse));
         const [pager, viewer] = await Promise.all([read("pager", qwebrParseTypePager), read("browse", qwebrParseTypeBrowse)]);
+        const help = await Promise.all(pager.map((text) => qwebrReadHelp(text)));
+        const isOnlyHelp = pager.length === 1 && !viewer.length && !result.images.length && !stopped
+            && shown.every(({ type, kind }) => type === "mark" && kind === "pager");
 
         // Read the data frames that show as tables, and results in HTML
         const tables = [];
@@ -433,6 +436,13 @@ globalThis.qwebrComputeEngine = async function(
             }
         };
         const addPager = (data, index) => {
+            if (help[index]) {
+                const slide = Boolean(elements.outputCodeDiv.closest(".reveal .slides"));
+                // Phones show a deck as one long page, where help would take too much of it.
+                const window = slide && (!isOnlyHelp || Boolean(document.querySelector(".reveal-scroll")));
+                addText(qwebrHelpPage(help[index], { slide, window, open: isOnlyHelp }));
+                return;
+            }
             const pre = document.createElement("pre");
             pre.id = `qwebr-output-code-pager-editor-${elements.id}-result-${index + 1}`;
             pre.className = "qwebr-output-code-pager";
