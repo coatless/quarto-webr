@@ -23,6 +23,10 @@ describe('basic cell', () => {
     expect(html.split('</head>')).toHaveLength(2)
   })
 
+  it('has room for the links in the margin, although nothing else is there', () => {
+    expect(html).toContain('<script>document.body.classList.remove("fullcontent")</script>')
+  })
+
   it('points at the versioned webR base URL', () => {
     expect(normalizeVersion(html)).toContain('https://webr.r-wasm.org/vX.Y.Z/')
   })
