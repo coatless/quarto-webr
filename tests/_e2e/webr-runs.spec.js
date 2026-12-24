@@ -187,6 +187,21 @@ test('a cell shows its text, plots and widgets in the order of the code', async 
   expect(await shown(3)).toEqual(['Hooks: 1 1 file i model text'])
 })
 
+test('output that is HTML becomes part of the page', async ({ page }) => {
+  await page.goto(`${baseURL}/output-order.html`)
+  await ready(page)
+  await page.locator('#qwebr-button-run-4').click()
+  await expect(page.locator('#qwebr-cell-status-4')).toHaveText(/Done/)
+  const output = page.locator('#qwebr-interactive-area-4 .qwebr-output-code-area')
+  // Lines that belong together stay together, and look like the text of the page.
+  await expect(output.locator('ul > li')).toHaveText(['one', 'two'])
+  const font = (locator) => locator.evaluate((node) => getComputedStyle(node).fontFamily)
+  expect(await font(output.locator('em'))).toBe(await font(page.locator('body')))
+  // Messages are still text, at their place in the output.
+  await expect(output.locator('pre')).toHaveText('Not <b>bold</b>')
+  expect(await output.locator('ul, pre, p').evaluateAll((nodes) => nodes.map((node) => node.tagName))).toEqual(['UL', 'PRE', 'P'])
+})
+
 test('a stuck download of webR is started again', async ({ browser }) => {
   // Playwright doesn't see what goes through a service worker.
   const page = await browser.newPage({ serviceWorkers: 'block' })

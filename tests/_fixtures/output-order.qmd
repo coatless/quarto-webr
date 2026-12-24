@@ -38,3 +38,11 @@ stop("boom")
 #| label: clean
 cat("Hooks:", length(getHook("plot.new")), length(getHook("grid.newpage")), ls(), "\n")
 ```
+
+```{webr-r}
+#| label: asis
+#| results: asis
+cat("<ul>\n<li><em>one</em></li>\n<li>two</li>\n</ul>\n")
+message("Not <b>bold</b>")
+cat("<p>after</p>\n")
+```
