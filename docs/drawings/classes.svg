@@ -1,0 +1,96 @@
+<svg id="drawing-classes" xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 768 646" role="img" aria-label="The classes of the parts of a cell. .qwebr-interactive-area is the whole cell. .qwebr-editor-toolbar is the bar on top, with .qwebr-language, .qwebr-button-run, .qwebr-run-number, .qwebr-cell-status, .qwebr-button-reset and .qwebr-button-copy. Below it is .qwebr-editor. Then .qwebr-output-code-area holds .qwebr-output-code-stdout, and .qwebr-output-graph-area holds .qwebr-canvas-image-plot and .qwebr-output-error. A running cell also has .qwebr-activity, and its data-phase attribute is running.">
+  <style>
+    #drawing-classes { --text: var(--qwebr-text, #212529); --muted: var(--qwebr-muted, #6c757d); --border: var(--qwebr-border, #dee2e6); --toolbar-bg: var(--qwebr-header-bg, #f6f7f8); --button-bg: var(--qwebr-button-bg, #ffffff); --button-border: var(--qwebr-button-border, #c9ced4); --stop: var(--qwebr-stop, #b3261e); --stderr: var(--qwebr-error, #b3261e); --focus: var(--qwebr-focus, #0d6efd); --input-bg: var(--qwebr-activity-bg, #f0f6ff); --logo: var(--qwebr-logo, #276dc3); --code-string: var(--qwebr-code-string, #a31515); --code-number: var(--qwebr-code-number, #098658); --stdout: var(--qwebr-stdout, #111111); --error-bg: var(--qwebr-error-bg, #fdecea); --error-border: var(--qwebr-error-border, #f1aeb5); }
+    .quarto-dark #drawing-classes { --text: var(--qwebr-text, #e9ecef); --muted: var(--qwebr-muted, #adb5bd); --border: var(--qwebr-border, #3d4247); --toolbar-bg: var(--qwebr-header-bg, #2b2f33); --button-bg: var(--qwebr-button-bg, #363b40); --button-border: var(--qwebr-button-border, #545b62); --stop: var(--qwebr-stop, #ff8a80); --stderr: var(--qwebr-error, #ff8a80); --focus: var(--qwebr-focus, #6ea8fe); --input-bg: var(--qwebr-activity-bg, #262d38); --logo: var(--qwebr-logo, #6ea3dc); --code-string: var(--qwebr-code-string, #ce9178); --code-number: var(--qwebr-code-number, #b5cea8); --stdout: var(--qwebr-stdout, #eeeeee); --error-bg: var(--qwebr-error-bg, #3b1d1d); --error-border: var(--qwebr-error-border, #7a2e2e); }
+    #drawing-classes { display:block; width:100%; min-width:31rem; height:auto; margin:1rem 0; font-family:var(--bs-body-font-family,system-ui,sans-serif); font-size:13.5px }
+    #drawing-classes text { fill:var(--text); white-space:pre }
+    #drawing-classes .muted { fill:var(--muted) }
+    #drawing-classes .mono { font-family:var(--bs-font-monospace,ui-monospace,Menlo,Consolas,monospace); font-size:13px }
+    #drawing-classes .small { font-size:12px }
+    #drawing-classes .frame { fill:none; stroke:var(--border) }
+    #drawing-classes .bar { fill:var(--toolbar-bg) }
+    #drawing-classes .paper { fill:var(--bs-body-bg,#fff) }
+    #drawing-classes .button { fill:var(--button-bg); stroke:var(--button-border) }
+    #drawing-classes .icon { fill:var(--text) }
+    #drawing-classes .icon.muted { fill:var(--muted) }
+    #drawing-classes .str { fill:var(--code-string) }
+    #drawing-classes .num { fill:var(--code-number) }
+    #drawing-classes .bad { fill:var(--stderr) }
+    #drawing-classes .out { fill:var(--stdout) }
+    #drawing-classes .note text { fill:var(--logo) }
+    #drawing-classes .lead { fill:none; stroke:var(--logo); stroke-width:1.25 }
+    #drawing-classes .dot { fill:var(--logo) }
+    #drawing-classes .ring { fill:var(--logo); fill-opacity:.1; stroke:var(--logo); stroke-width:1.5; opacity:0; transition:opacity .15s }
+    #drawing-classes .note { transition:opacity .15s }
+    #drawing-classes .note:hover .ring { opacity:1 }
+    #drawing-classes:has(.note:hover) .note:not(:hover) { opacity:.25 }
+  </style>
+  <rect x="0.5" y="106.5" width="539" height="321" rx="8" class="paper"/>
+  <path d="M.5 146V114.5a8 8 0 0 1 8-8H531.5a8 8 0 0 1 8 8V146z" class="bar"/>
+  <path d="M.5 388h539v31.5a8 8 0 0 1-8 8H8.5a8 8 0 0 1-8-8z" style="fill:var(--error-bg)"/>
+  <path d="M0 388.5H540" fill="none" style="stroke:var(--error-border)"/>
+  <text x="48" y="412" class="mono small bad">Error: object 'stepz' not found</text>
+  <rect x="0.5" y="106.5" width="539" height="321" rx="8" class="frame"/>
+  <path d="M0 146.5L540 146.5" class="frame"/>
+  <path d="M0 242.5L540 242.5" class="frame"/>
+  <path d="M0 280.5L540 280.5" class="frame"/>
+  <g transform="translate(12 118) scale(0.0312)" class="icon" style="fill:var(--logo)"><!--! Font Awesome Free 6.5.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc. --><path d="M581 226.6C581 119.1 450.9 32 290.5 32S0 119.1 0 226.6C0 322.4 103.3 402 239.4 418.1V480h99.1v-61.5c24.3-2.7 47.6-7.4 69.4-13.9L448 480h112l-67.4-113.7c54.5-35.4 88.4-84.9 88.4-139.7zm-466.8 14.5c0-73.5 98.9-133 220.8-133s211.9 40.7 211.9 133c0 50.1-26.5 85-70.3 106.4-2.4-1.6-4.7-2.9-6.4-3.7-10.2-5.2-27.8-10.5-27.8-10.5s86.6-6.4 86.6-92.7-90.6-87.9-90.6-87.9h-199V361c-74.1-21.5-125.2-67.1-125.2-119.9zm225.1 38.3v-55.6c57.8 0 87.8-6.8 87.8 27.3 0 36.5-38.2 28.3-87.8 28.3zm-.9 72.5H365c10.8 0 18.9 11.7 24 19.2-16.1 1.9-33 2.8-50.6 2.9v-22.1z"/></g>
+  <rect x="40" y="112" width="64" height="28" rx="4" class="button"/>
+  <g transform="translate(48 118) scale(1.0)" class="icon"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"/></g>
+  <text x="68" y="130.8">Run</text>
+  <text x="118" y="131" class="mono muted">[1]</text>
+  <g transform="translate(151 120) scale(0.812)" class="icon bad"><path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/></g>
+  <text x="169" y="131" class="bad">Error</text>
+  <g transform="translate(436 119) scale(0.875)" class="icon muted"><path fill-rule="evenodd" d="M8 3a5 5 0 1 1-4.546 2.914.5.5 0 0 0-.908-.417A6 6 0 1 0 8 2z"/><path d="M8 4.466V.534a.25.25 0 0 0-.41-.192L5.23 2.308a.25.25 0 0 0 0 .384l2.36 1.966A.25.25 0 0 0 8 4.466"/></g>
+  <text x="454" y="131" class="muted">Reset</text>
+  <g transform="translate(510 119) scale(0.875)" class="icon muted"><path fill-rule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"/></g>
+  <text x="34" y="169" class="mono muted" text-anchor="end">1</text>
+  <text x="48" y="169" class="mono">steps &lt;- c(<tspan class="num">4</tspan>, <tspan class="num">7</tspan>, <tspan class="num">5</tspan>, <tspan class="num">9</tspan>)</text>
+  <text x="34" y="189" class="mono muted" text-anchor="end">2</text>
+  <text x="48" y="189" class="mono">sum(steps)</text>
+  <text x="34" y="209" class="mono muted" text-anchor="end">3</text>
+  <text x="48" y="209" class="mono">plot(steps, type = <tspan class="str">"b"</tspan>)</text>
+  <text x="34" y="229" class="mono muted" text-anchor="end">4</text>
+  <text x="48" y="229" class="mono">stepz</text>
+  <text x="48" y="266" class="mono out">[1] 25</text>
+  <path d="M48 290v88h200" fill="none" stroke-width="1" style="stroke:var(--muted)"/>
+  <path d="M74.8 360.9L113.2 332.1M126.8 330.4L165.2 349.6M178.8 346.2L217.2 307.8" fill="none" stroke-width="1.25" style="stroke:var(--text)"/>
+  <circle cx="68" cy="366" r="3.5" fill="none" stroke-width="1.25" style="stroke:var(--text)"/>
+  <circle cx="120" cy="327" r="3.5" fill="none" stroke-width="1.25" style="stroke:var(--text)"/>
+  <circle cx="172" cy="353" r="3.5" fill="none" stroke-width="1.25" style="stroke:var(--text)"/>
+  <circle cx="224" cy="301" r="3.5" fill="none" stroke-width="1.25" style="stroke:var(--text)"/>
+  <rect x="0.5" y="490.5" width="539" height="109" rx="8" class="paper"/>
+  <path d="M.5 530V498.5a8 8 0 0 1 8-8H531.5a8 8 0 0 1 8 8V530z" class="bar"/>
+  <path d="M.5 566h539v25.5a8 8 0 0 1-8 8H8.5a8 8 0 0 1-8-8z" style="fill:var(--input-bg)"/>
+  <rect x="0.5" y="490.5" width="539" height="109" rx="8" class="frame"/>
+  <path d="M0 530.5L540 530.5" class="frame"/>
+  <path d="M0 566.5L540 566.5" class="frame"/>
+  <g transform="translate(12 502) scale(0.0312)" class="icon" style="fill:var(--logo)"><!--! Font Awesome Free 6.5.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc. --><path d="M581 226.6C581 119.1 450.9 32 290.5 32S0 119.1 0 226.6C0 322.4 103.3 402 239.4 418.1V480h99.1v-61.5c24.3-2.7 47.6-7.4 69.4-13.9L448 480h112l-67.4-113.7c54.5-35.4 88.4-84.9 88.4-139.7zm-466.8 14.5c0-73.5 98.9-133 220.8-133s211.9 40.7 211.9 133c0 50.1-26.5 85-70.3 106.4-2.4-1.6-4.7-2.9-6.4-3.7-10.2-5.2-27.8-10.5-27.8-10.5s86.6-6.4 86.6-92.7-90.6-87.9-90.6-87.9h-199V361c-74.1-21.5-125.2-67.1-125.2-119.9zm225.1 38.3v-55.6c57.8 0 87.8-6.8 87.8 27.3 0 36.5-38.2 28.3-87.8 28.3zm-.9 72.5H365c10.8 0 18.9 11.7 24 19.2-16.1 1.9-33 2.8-50.6 2.9v-22.1z"/></g>
+  <g transform="translate(48 502) scale(1.0)" class="icon muted"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"/></g>
+  <text x="68" y="514.8" class="muted">Run</text>
+  <text x="118" y="515" class="mono muted">[2]</text>
+  <g transform="translate(510 503) scale(0.875)" class="icon muted"><path fill-rule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"/></g>
+  <text x="34" y="553" class="mono muted" text-anchor="end">1</text>
+  <text x="48" y="553" class="mono">Sys.sleep(<tspan class="num">5</tspan>)</text>
+  <path d="M20 577a6 6 0 1 0 6 6" fill="none" stroke-width="2" stroke-linecap="round" style="stroke:var(--focus)"/>
+  <text x="36" y="587.5">Running <tspan class="muted">3 s</tspan></text>
+  <rect x="466" y="570.5" width="66" height="25" rx="4" class="button"/>
+  <g transform="translate(473 575) scale(1.0)" class="icon" style="fill:var(--stop)"><path d="M5 3.5h6A1.5 1.5 0 0 1 12.5 5v6a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 11V5A1.5 1.5 0 0 1 5 3.5"/></g>
+  <text x="493" y="587.5">Stop</text>
+  <g class="note"><rect x="-3" y="103" width="546" height="328" rx="10" class="ring"/><path d="M.5 435v4H539.5v-4M270.0 439v7" class="lead"/><text x="270" y="459" class="mono small" text-anchor="middle">.qwebr-interactive-area</text></g>
+  <g class="note"><rect x="2" y="282" width="536" height="145" rx="5" class="ring"/><path d="M546 283.5h4V425.5h-4M550 354h8" class="lead"/><text x="562" y="358.3" class="mono small">.qwebr-output-graph-area</text></g>
+  <g class="note"><rect x="-3" y="487" width="546" height="116" rx="10" class="ring"/><path d="M.5 607v4H539.5v-4M270.0 611v7" class="lead"/><text x="270" y="631" class="mono small" text-anchor="middle">.qwebr-interactive-area[data-phase="running"]</text></g>
+  <g class="note"><rect x="2" y="148" width="536" height="93" rx="5" class="ring"/><path d="M546 149.5h4V239.5h-4M550 194h8" class="lead"/><text x="562" y="198.3" class="mono small">.qwebr-editor</text></g>
+  <g class="note"><rect x="40" y="284" width="212" height="100" rx="4" class="ring"/><path d="M254 334L344 334" class="lead"/><circle cx="254" cy="334" r="2.5" class="dot"/><text x="351" y="338.3" class="mono small">.qwebr-canvas-image-plot</text></g>
+  <g class="note"><rect x="2" y="108" width="536" height="37" rx="5" class="ring"/><path d="M546 109.5h4V143.5h-4M550 126h8" class="lead"/><text x="562" y="130.3" class="mono small">.qwebr-editor-toolbar</text></g>
+  <g class="note"><rect x="2" y="244" width="536" height="35" rx="5" class="ring"/><path d="M546 245.5h4V277.5h-4M550 261h8" class="lead"/><text x="562" y="265.3" class="mono small">.qwebr-output-code-area</text></g>
+  <g class="note"><rect x="3" y="391" width="534" height="34" rx="4" class="ring"/><path d="M279.8 408L344 408" class="lead"/><circle cx="279.8" cy="408" r="2.5" class="dot"/><text x="351" y="412.3" class="mono small">.qwebr-output-error</text></g>
+  <g class="note"><rect x="2" y="568" width="536" height="31" rx="5" class="ring"/><path d="M546 569.5h4V597.5h-4M550 583h8" class="lead"/><text x="562" y="587.3" class="mono small">.qwebr-activity</text></g>
+  <g class="note"><rect x="38" y="110" width="68" height="32" rx="4" class="ring"/><path d="M72 30L72 112" class="lead"/><circle cx="72" cy="112" r="2.5" class="dot"/><text x="80" y="40" class="mono small">.qwebr-button-run</text></g>
+  <g class="note"><rect x="430" y="112" width="64" height="28" rx="4" class="ring"/><path d="M443 30L443 115" class="lead"/><circle cx="443" cy="115" r="2.5" class="dot"/><text x="435" y="40" class="mono small" text-anchor="end">.qwebr-button-reset</text></g>
+  <g class="note"><rect x="146" y="113" width="60" height="26" rx="4" class="ring"/><path d="M157 78L157 117" class="lead"/><circle cx="157" cy="117" r="2.5" class="dot"/><text x="165" y="88" class="mono small">.qwebr-cell-status</text></g>
+  <g class="note"><rect x="42" y="249" width="60" height="25" rx="4" class="ring"/><path d="M104.8 261.5L344 261.5" class="lead"/><circle cx="104.8" cy="261.5" r="2.5" class="dot"/><text x="351" y="265.8" class="mono small">.qwebr-output-code-stdout</text></g>
+  <g class="note"><rect x="113" y="113" width="32" height="26" rx="4" class="ring"/><path d="M128 54L128 117" class="lead"/><circle cx="128" cy="117" r="2.5" class="dot"/><text x="136" y="64" class="mono small">.qwebr-run-number</text></g>
+  <g class="note"><rect x="503" y="112" width="28" height="28" rx="4" class="ring"/><path d="M517 6L517 115" class="lead"/><circle cx="517" cy="115" r="2.5" class="dot"/><text x="509" y="16" class="mono small" text-anchor="end">.qwebr-button-copy</text></g>
+  <g class="note"><rect x="8" y="114" width="24" height="24" rx="4" class="ring"/><path d="M20 6L20 115" class="lead"/><circle cx="20" cy="115" r="2.5" class="dot"/><text x="28" y="16" class="mono small">.qwebr-language</text></g>
+</svg>
