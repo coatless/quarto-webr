@@ -130,6 +130,18 @@ plot(
 
 By using `output` code cells, you maintain a streamlined and comprehensible document, focusing on the outcome rather than the intricate data processing steps. This approach will enhance the readability and clarity of your content, making it more accessible and informative to your audience.
 
+# Choosing When Code Runs
+
+```{=html}
+<div style="overflow-x: auto;">
+{{< include drawings/order.svg >}}
+</div>
+```
+
+Once R is there, it installs the [packages](qwebr-using-r-packages.qmd) that the document asks for. Then it runs the setup cells, the output cells and the ones with `autorun: true`, from the top of the page to the bottom. A cell can use what an earlier one made, so put a setup cell above the cells that need it.
+
+Readers can press Run in the meantime. Their cell waits its turn and runs once the others are done.
+
 # Sample Cases
 
 Let's explore some sample cases to see practical applications of the `quarto-webr` extension's `context` option. These examples demonstrate how to effectively hide code and output in your Quarto documents, enhancing readability and interactivity. Each case showcases a different use of the `context` option, offering valuable insights into its versatility. 

@@ -1,0 +1,84 @@
+<svg id="drawing-states" xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 768 386" role="img" aria-label="The states of a cell. While R loads, Run is grey and a line moves below the buttons. Once pressed, the cell waits for its turn. While it runs, it counts the seconds and offers a Stop button. Afterwards it shows how long it took, or that there was an error.">
+  <style>
+    #drawing-states { --text: var(--qwebr-text, #212529); --muted: var(--qwebr-muted, #6c757d); --border: var(--qwebr-border, #dee2e6); --toolbar-bg: var(--qwebr-header-bg, #f6f7f8); --button-bg: var(--qwebr-button-bg, #ffffff); --button-border: var(--qwebr-button-border, #c9ced4); --stop: var(--qwebr-stop, #b3261e); --stderr: var(--qwebr-error, #b3261e); --focus: var(--qwebr-focus, #0d6efd); --input-bg: var(--qwebr-activity-bg, #f0f6ff); --logo: var(--qwebr-logo, #276dc3); }
+    .quarto-dark #drawing-states { --text: var(--qwebr-text, #e9ecef); --muted: var(--qwebr-muted, #adb5bd); --border: var(--qwebr-border, #3d4247); --toolbar-bg: var(--qwebr-header-bg, #2b2f33); --button-bg: var(--qwebr-button-bg, #363b40); --button-border: var(--qwebr-button-border, #545b62); --stop: var(--qwebr-stop, #ff8a80); --stderr: var(--qwebr-error, #ff8a80); --focus: var(--qwebr-focus, #6ea8fe); --input-bg: var(--qwebr-activity-bg, #262d38); --logo: var(--qwebr-logo, #6ea3dc); }
+    #drawing-states { display:block; width:100%; min-width:31rem; height:auto; margin:1rem 0; font-family:var(--bs-body-font-family,system-ui,sans-serif); font-size:13.5px }
+    #drawing-states text { fill:var(--text); white-space:pre }
+    #drawing-states .muted { fill:var(--muted) }
+    #drawing-states .mono { font-family:var(--bs-font-monospace,ui-monospace,Menlo,Consolas,monospace); font-size:13px }
+    #drawing-states .load { fill:var(--muted); opacity:.6 }
+    #drawing-states .frame { fill:none; stroke:var(--border) }
+    #drawing-states .bar { fill:var(--toolbar-bg) }
+    #drawing-states .paper { fill:var(--bs-body-bg,#fff) }
+    #drawing-states .button { fill:var(--button-bg); stroke:var(--button-border) }
+    #drawing-states .icon { fill:var(--text) }
+    #drawing-states .icon.muted { fill:var(--muted) }
+    #drawing-states .bad { fill:var(--stderr) }
+    #drawing-states .note text { fill:var(--logo) }
+    #drawing-states .key { font-weight:600 }
+    #drawing-states .lead { fill:none; stroke:var(--logo); stroke-width:1.25 }
+    #drawing-states .dot { fill:var(--logo) }
+    #drawing-states .note { transition:opacity .15s }
+    #drawing-states:has(.note:hover) .note:not(:hover) { opacity:.25 }
+  </style>
+  <rect x="252.5" y="0.5" width="507" height="39" rx="8" class="paper"/>
+  <rect x="252.5" y="0.5" width="507" height="39" rx="8" class="bar"/>
+  <rect x="260" y="6" width="64" height="28" rx="4" class="button"/>
+  <g transform="translate(268 12) scale(1.0)" class="icon muted"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"/></g>
+  <text x="288" y="24.8" class="muted">Run</text>
+  <g transform="translate(728 13) scale(0.875)" class="icon muted"><path fill-rule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"/></g>
+  <rect x="402" y="38" width="190" height="2" class="load"/>
+  <rect x="252.5" y="0.5" width="507" height="39" rx="8" class="frame"/>
+  <g class="note"><text x="0" y="25"><tspan class="key">Page just opened</tspan></text><text x="0" y="44">Press Run right away</text><path d="M118 20.5L245 20.5" class="lead"/><circle cx="245" cy="20.5" r="2.5" class="dot"/></g>
+  <rect x="252.5" y="70.5" width="507" height="73" rx="8" class="paper"/>
+  <path d="M252.5 110V78.5a8 8 0 0 1 8-8H751.5a8 8 0 0 1 8 8V110z" class="bar"/>
+  <g transform="translate(268 82) scale(1.0)" class="icon muted"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"/></g>
+  <text x="288" y="94.8" class="muted">Run</text>
+  <g transform="translate(728 83) scale(0.875)" class="icon muted"><path fill-rule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"/></g>
+  <path d="M252.5 110h507v25.5a8 8 0 0 1-8 8H260.5a8 8 0 0 1-8-8z" style="fill:var(--input-bg)"/>
+  <path d="M252 110.5L760 110.5" class="frame"/>
+  <path d="M272 121a6 6 0 1 0 6 6" fill="none" stroke-width="2" stroke-linecap="round" style="stroke:var(--focus)"/>
+  <text x="288" y="131.5">Loading R… <tspan class="muted">Runs when ready.</tspan></text>
+  <rect x="686" y="114.5" width="66" height="25" rx="4" class="button"/>
+  <g transform="translate(693 119) scale(1.0)" class="icon" style="fill:var(--stop)"><path d="M5 3.5h6A1.5 1.5 0 0 1 12.5 5v6a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 11V5A1.5 1.5 0 0 1 5 3.5"/></g>
+  <text x="713" y="131.5">Stop</text>
+  <rect x="252.5" y="70.5" width="507" height="73" rx="8" class="frame"/>
+  <g class="note"><text x="0" y="95"><tspan class="key">Waiting</tspan></text><text x="0" y="114">Press Stop to cancel it</text><path d="M60 90.5L245 90.5" class="lead"/><circle cx="245" cy="90.5" r="2.5" class="dot"/></g>
+  <rect x="252.5" y="164.5" width="507" height="73" rx="8" class="paper"/>
+  <path d="M252.5 204V172.5a8 8 0 0 1 8-8H751.5a8 8 0 0 1 8 8V204z" class="bar"/>
+  <g transform="translate(268 176) scale(1.0)" class="icon muted"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"/></g>
+  <text x="288" y="188.8" class="muted">Run</text>
+  <text x="338" y="189" class="mono muted">[4]</text>
+  <g transform="translate(728 177) scale(0.875)" class="icon muted"><path fill-rule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"/></g>
+  <path d="M252.5 204h507v25.5a8 8 0 0 1-8 8H260.5a8 8 0 0 1-8-8z" style="fill:var(--input-bg)"/>
+  <path d="M252 204.5L760 204.5" class="frame"/>
+  <path d="M272 215a6 6 0 1 0 6 6" fill="none" stroke-width="2" stroke-linecap="round" style="stroke:var(--focus)"/>
+  <text x="288" y="225.5">Running <tspan class="muted">3 s</tspan></text>
+  <rect x="686" y="208.5" width="66" height="25" rx="4" class="button"/>
+  <g transform="translate(693 213) scale(1.0)" class="icon" style="fill:var(--stop)"><path d="M5 3.5h6A1.5 1.5 0 0 1 12.5 5v6a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 11V5A1.5 1.5 0 0 1 5 3.5"/></g>
+  <text x="713" y="225.5">Stop</text>
+  <rect x="252.5" y="164.5" width="507" height="73" rx="8" class="frame"/>
+  <g class="note"><text x="0" y="189"><tspan class="key">Running</tspan></text><text x="0" y="208">Press Stop to end it early</text><path d="M62 184.5L245 184.5" class="lead"/><circle cx="245" cy="184.5" r="2.5" class="dot"/></g>
+  <rect x="252.5" y="258.5" width="507" height="39" rx="8" class="paper"/>
+  <rect x="252.5" y="258.5" width="507" height="39" rx="8" class="bar"/>
+  <rect x="260" y="264" width="64" height="28" rx="4" class="button"/>
+  <g transform="translate(268 270) scale(1.0)" class="icon"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"/></g>
+  <text x="288" y="282.8">Run</text>
+  <text x="338" y="283" class="mono muted">[4]</text>
+  <g transform="translate(371 272) scale(0.812)" class="icon muted"><path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425z"/></g>
+  <text x="389" y="283" class="muted">3.2 s</text>
+  <g transform="translate(728 271) scale(0.875)" class="icon muted"><path fill-rule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"/></g>
+  <rect x="252.5" y="258.5" width="507" height="39" rx="8" class="frame"/>
+  <g class="note"><text x="0" y="283"><tspan class="key">Done</tspan></text><text x="0" y="302">Check how long it took</text><path d="M44 278.5L245 278.5" class="lead"/><circle cx="245" cy="278.5" r="2.5" class="dot"/></g>
+  <rect x="252.5" y="328.5" width="507" height="39" rx="8" class="paper"/>
+  <rect x="252.5" y="328.5" width="507" height="39" rx="8" class="bar"/>
+  <rect x="260" y="334" width="64" height="28" rx="4" class="button"/>
+  <g transform="translate(268 340) scale(1.0)" class="icon"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"/></g>
+  <text x="288" y="352.8">Run</text>
+  <text x="338" y="353" class="mono muted">[5]</text>
+  <g transform="translate(371 342) scale(0.812)" class="icon bad"><path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/></g>
+  <text x="389" y="353" class="bad">Error</text>
+  <g transform="translate(728 341) scale(0.875)" class="icon muted"><path fill-rule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"/></g>
+  <rect x="252.5" y="328.5" width="507" height="39" rx="8" class="frame"/>
+  <g class="note"><text x="0" y="353"><tspan class="key">Error</tspan></text><text x="0" y="372">Read the error below the code</text><path d="M42 348.5L245 348.5" class="lead"/><circle cx="245" cy="348.5" r="2.5" class="dot"/></g>
+</svg>

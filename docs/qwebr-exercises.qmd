@@ -22,7 +22,13 @@ An exercise is a code cell with help attached: hints that show one at a time, an
 | `ex01-check` | Your own code to check the answer. It never shows on the page. |
 | `ex01-setup` | [Code to run first](#a-setup), such as loading a table. It never shows on the page either. |
 
-They can stand anywhere in the document. The page shows them only when a reader asks.
+They can stand anywhere in the document. The page shows them only when a reader asks:
+
+```{=html}
+<div style="overflow-x: auto;">
+{{< include drawings/exercise.svg >}}
+</div>
+```
 
 For an exercise without a hint, a solution, a mistake or a check, set `exercise: true` on the cell. If a cell shouldn't be an exercise although another one is named like its help, such as `plot` and `plot-check`, set `exercise: false` on it.
 
