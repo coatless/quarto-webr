@@ -1,0 +1,63 @@
+<svg id="drawing-cell" xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 768 405" role="img" aria-label="A R cell and its parts. Run starts the cell. The number and the time belong to its last run. Reset brings back the original code and the button on the right copies it. The code can be changed. Text, plots and tables show below it, and a plot can be saved.">
+  <style>
+    #drawing-cell { --text: var(--qwebr-text, #212529); --muted: var(--qwebr-muted, #6c757d); --border: var(--qwebr-border, #dee2e6); --toolbar-bg: var(--qwebr-header-bg, #f6f7f8); --button-bg: var(--qwebr-button-bg, #ffffff); --button-border: var(--qwebr-button-border, #c9ced4); --logo: var(--qwebr-logo, #276dc3); --code-string: var(--qwebr-code-string, #a31515); --code-number: var(--qwebr-code-number, #098658); }
+    .quarto-dark #drawing-cell { --text: var(--qwebr-text, #e9ecef); --muted: var(--qwebr-muted, #adb5bd); --border: var(--qwebr-border, #3d4247); --toolbar-bg: var(--qwebr-header-bg, #2b2f33); --button-bg: var(--qwebr-button-bg, #363b40); --button-border: var(--qwebr-button-border, #545b62); --logo: var(--qwebr-logo, #6ea3dc); --code-string: var(--qwebr-code-string, #ce9178); --code-number: var(--qwebr-code-number, #b5cea8); }
+    #drawing-cell { display:block; width:100%; min-width:31rem; height:auto; margin:1rem 0; font-family:var(--bs-body-font-family,system-ui,sans-serif); font-size:13.5px }
+    #drawing-cell text { fill:var(--text); white-space:pre }
+    #drawing-cell .muted { fill:var(--muted) }
+    #drawing-cell .mono { font-family:var(--bs-font-monospace,ui-monospace,Menlo,Consolas,monospace); font-size:13px }
+    #drawing-cell .frame { fill:none; stroke:var(--border) }
+    #drawing-cell .bar { fill:var(--toolbar-bg) }
+    #drawing-cell .paper { fill:var(--bs-body-bg,#fff) }
+    #drawing-cell .button { fill:var(--button-bg); stroke:var(--button-border) }
+    #drawing-cell .icon { fill:var(--text) }
+    #drawing-cell .icon.muted { fill:var(--muted) }
+    #drawing-cell .str { fill:var(--code-string) }
+    #drawing-cell .num { fill:var(--code-number) }
+    #drawing-cell .note text { fill:var(--logo) }
+    #drawing-cell .key { font-weight:600 }
+    #drawing-cell .lead { fill:none; stroke:var(--logo); stroke-width:1.25 }
+    #drawing-cell .dot { fill:var(--logo) }
+    #drawing-cell .ring { fill:var(--logo); fill-opacity:.1; stroke:var(--logo); stroke-width:1.5; opacity:0; transition:opacity .15s }
+    #drawing-cell .note { transition:opacity .15s }
+    #drawing-cell .note:hover .ring { opacity:1 }
+    #drawing-cell:has(.note:hover) .note:not(:hover) { opacity:.25 }
+  </style>
+  <rect x="0.5" y="112.5" width="759" height="284" rx="8" class="paper"/>
+  <path d="M.5 152V120.5a8 8 0 0 1 8-8H751.5a8 8 0 0 1 8 8V152z" class="bar"/>
+  <rect x="0.5" y="112.5" width="759" height="284" rx="8" class="frame"/>
+  <path d="M0 152.5L760 152.5" class="frame"/>
+  <path d="M0 233.5L760 233.5" class="frame"/>
+  <rect x="8" y="118" width="64" height="28" rx="4" class="button"/>
+  <g transform="translate(16 124) scale(1.0)" class="icon"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"/></g>
+  <text x="36" y="136.8">Run</text>
+  <text x="86" y="137" class="mono muted">[3]</text>
+  <g transform="translate(119 126) scale(0.812)" class="icon muted"><path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425z"/></g>
+  <text x="136" y="137" class="muted">0.4 s</text>
+  <g transform="translate(646 125) scale(0.875)" class="icon muted"><path fill-rule="evenodd" d="M8 3a5 5 0 1 1-4.546 2.914.5.5 0 0 0-.908-.417A6 6 0 1 0 8 2z"/><path d="M8 4.466V.534a.25.25 0 0 0-.41-.192L5.23 2.308a.25.25 0 0 0 0 .384l2.36 1.966A.25.25 0 0 0 8 4.466"/></g>
+  <text x="665" y="137" class="muted">Reset</text>
+  <g transform="translate(728 125) scale(0.875)" class="icon muted"><path fill-rule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"/></g>
+  <text x="34" y="176" class="mono muted" text-anchor="end">1</text>
+  <text x="48" y="176" class="mono">steps &lt;- c(<tspan class="num">4</tspan>, <tspan class="num">7</tspan>, <tspan class="num">5</tspan>, <tspan class="num">9</tspan>)</text>
+  <text x="34" y="197" class="mono muted" text-anchor="end">2</text>
+  <text x="48" y="197" class="mono">sum(steps)</text>
+  <text x="34" y="218" class="mono muted" text-anchor="end">3</text>
+  <text x="48" y="218" class="mono">plot(steps, type = <tspan class="str">"b"</tspan>)</text>
+  <text x="48" y="258" class="mono">[1] 25</text>
+  <path d="M48 275v104h236" fill="none" stroke-width="1" style="stroke:var(--muted)"/>
+  <path d="M76.8 359.1L115.2 325.9M128.8 323.9L167.2 346.1M180.8 342.2L219.2 297.8" fill="none" stroke-width="1.25" style="stroke:var(--text)"/>
+  <circle cx="70" cy="365" r="3.5" fill="none" stroke-width="1.25" style="stroke:var(--text)"/>
+  <circle cx="122" cy="320" r="3.5" fill="none" stroke-width="1.25" style="stroke:var(--text)"/>
+  <circle cx="174" cy="350" r="3.5" fill="none" stroke-width="1.25" style="stroke:var(--text)"/>
+  <circle cx="226" cy="290" r="3.5" fill="none" stroke-width="1.25" style="stroke:var(--text)"/>
+  <rect x="260" y="273" width="24" height="24" rx="4" class="button"/>
+  <g transform="translate(265.5 278.5) scale(0.812)" class="icon"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/><path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708z"/></g>
+  <g class="note"><rect x="6" y="116" width="68" height="32" rx="4" class="ring"/><path d="M26 8L26 118" class="lead"/><circle cx="26" cy="118" r="2.5" class="dot"/><text x="34" y="18"><tspan class="key">Run</tspan> the cell, or press Shift + Enter</text></g>
+  <g class="note"><rect x="81" y="118" width="32" height="28" rx="4" class="ring"/><path d="M97 40L97 121" class="lead"/><circle cx="97" cy="121" r="2.5" class="dot"/><text x="105" y="50"><tspan class="key">Third run</tspan> on this page</text></g>
+  <g class="note"><rect x="114" y="118" width="62" height="28" rx="4" class="ring"/><path d="M126 72L126 121" class="lead"/><circle cx="126" cy="121" r="2.5" class="dot"/><text x="134" y="82"><tspan class="key">It worked</tspan>, and took this long</text></g>
+  <g class="note"><rect x="721" y="118" width="28" height="28" rx="4" class="ring"/><path d="M735 8L735 120" class="lead"/><circle cx="735" cy="120" r="2.5" class="dot"/><text x="727" y="18" text-anchor="end"><tspan class="key">Copy</tspan> the code</text></g>
+  <g class="note"><rect x="639" y="118" width="68" height="28" rx="4" class="ring"/><path d="M653 40L653 120" class="lead"/><circle cx="653" cy="120" r="2.5" class="dot"/><text x="645" y="50" text-anchor="end"><tspan class="key">Reset</tspan> brings back the original code</text></g>
+  <g class="note"><rect x="12" y="158" width="225.4" height="69" rx="4" class="ring"/><path d="M241.4 185L424 185" class="lead"/><circle cx="241.4" cy="185" r="2.5" class="dot"/><text x="432" y="189.5"><tspan class="key">Change the code</tspan> as you like. Your browser</text><text x="432" y="207">keeps your version for the next visit.</text></g>
+  <g class="note"><rect x="42" y="241" width="58" height="25" rx="4" class="ring"/><path d="M104.8 254L424 254" class="lead"/><circle cx="104.8" cy="254" r="2.5" class="dot"/><text x="432" y="258.5"><tspan class="key">Output</tspan> shows in the order of the code</text></g>
+  <g class="note"><rect x="257" y="270" width="30" height="30" rx="4" class="ring"/><path d="M288 285L424 285" class="lead"/><circle cx="288" cy="285" r="2.5" class="dot"/><text x="432" y="289.5"><tspan class="key">Save</tspan> a plot as an image</text></g>
+</svg>
