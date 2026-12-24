@@ -260,7 +260,21 @@ The `{{ID}}` in these identifiers represents the instance of the element on the 
 </div>
 ```
 
-The output areas are empty until the cell has run. The `data-phase` attribute is `queued`, `running`, `waiting`, `done`, `error`, `stopped` or `skipped`.
+The output areas are empty until the cell has run. From its first run on, the cell's `data-phase` attribute has the state it is in, so that you can style each one:
+
+```{=html}
+<div style="overflow-x: auto;">
+{{< include drawings/phases.svg >}}
+</div>
+```
+
+This rule outlines the cell that is running:
+
+```css
+.qwebr-interactive-area[data-phase="running"] {
+  outline: 2px solid var(--qwebr-focus);
+}
+```
 
 ### Non-interactive Area Structure
 
