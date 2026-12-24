@@ -48,9 +48,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-294c318918178e6644cc5b7826cf49fd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-67de81e92973872f83744183e72ec281.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-294c318918178e6644cc5b7826cf49fd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-eda6d349c1577040fd99b649042f7ccb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-9e64b39255f63df88307ea218a11abe6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-eda6d349c1577040fd99b649042f7ccb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -116,6 +116,8 @@ body {
   --qwebr-button-hover: #d9dce0;
   --qwebr-activity-bg: rgba(13, 110, 253, 0.06);
   --qwebr-highlight-line: rgba(255, 213, 79, 0.35);
+  --qwebr-table-header-bg: #eceef0;
+  --qwebr-table-stripe: rgba(33, 37, 41, 0.04);
   /* The colors of Monaco's `vs` theme, and `vs-dark` below. */
   --qwebr-code: #111111;
   --qwebr-code-keyword: #0000ff;
@@ -149,6 +151,8 @@ body:is(.quarto-dark, .qwebr-dark),
   --qwebr-button-hover: #3d4247;
   --qwebr-activity-bg: rgba(110, 168, 254, 0.1);
   --qwebr-highlight-line: rgba(255, 213, 79, 0.18);
+  --qwebr-table-header-bg: #343a40;
+  --qwebr-table-stripe: rgba(255, 255, 255, 0.045);
   --qwebr-code: #eeeeee;
   --qwebr-code-keyword: #569cd6;
   --qwebr-code-constant: #569cd6;
@@ -521,6 +525,22 @@ body:is(.quarto-dark, .qwebr-dark),
   border-bottom: none;
 }
 
+/* What all tables share: a band with the names, and stripes instead of lines.
+   Authors can bring the lines back with `--qwebr-table-line`. */
+.qwebr-output-table thead :is(th, td),
+.qwebr-table thead th,
+.qwebr-table thead tr::after {
+  color: var(--qwebr-table-header-text, inherit);
+  background-color: var(--qwebr-table-header-bg);
+}
+
+/* On the cells and as an image, to cover row names, which have a color of their
+   own to stay in view. Cells that belong to several rows have no stripe. */
+:is(.qwebr-output-table, .qwebr-table) tbody tr:nth-child(even) > :not([rowspan]),
+.qwebr-table tbody tr:nth-child(even)::after {
+  background-image: linear-gradient(var(--qwebr-table-stripe), var(--qwebr-table-stripe));
+}
+
 /* Data frames, if the document or the cell has them as tables. */
 .qwebr-output-table {
   padding: 0.35rem 0;
@@ -544,19 +564,23 @@ body:is(.quarto-dark, .qwebr-dark),
   color: inherit;
   font-variant-numeric: tabular-nums;
   border: none;
-  border-collapse: collapse;
+  border-bottom: 1px solid var(--qwebr-table-line, var(--qwebr-border));
+  border-spacing: 0;
+  border-collapse: separate;
+}
+
+.qwebr-output-table caption {
+  padding: 0 0.7rem 0.35rem;
+  text-align: left;
+  caption-side: top;
 }
 
 .qwebr-output-table :is(th, td) {
-  padding: 0.25rem 0.6rem;
+  padding: 0.3rem 0.7rem;
   text-align: left;
   white-space: nowrap;
   border: none;
-  border-bottom: 1px solid var(--qwebr-border);
-}
-
-.qwebr-output-table :is(th, td):first-child {
-  padding-left: 0;
+  border-bottom: 1px solid var(--qwebr-table-line, transparent);
 }
 
 .qwebr-output-table .qwebr-number {
@@ -572,7 +596,7 @@ body:is(.quarto-dark, .qwebr-dark),
 
 .qwebr-output-table thead small {
   display: block;
-  color: var(--qwebr-muted);
+  color: color-mix(in srgb, var(--qwebr-table-header-text, currentColor) 65%, transparent);
   font-size: 0.875em;
   font-weight: 400;
 }
@@ -580,6 +604,14 @@ body:is(.quarto-dark, .qwebr-dark),
 .qwebr-output-table tbody th {
   color: var(--qwebr-muted);
   font-weight: 400;
+}
+
+.qwebr-output-table thead tr:first-child th:first-child {
+  border-top-left-radius: 0.3rem;
+}
+
+.qwebr-output-table thead tr:first-child th:last-child {
+  border-top-right-radius: 0.3rem;
 }
 
 .qwebr-output-table tbody tr:last-child > * {
@@ -884,6 +916,13 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   margin-left: 0.4rem;
 }
 
+.qwebr-history-hidden {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  color: var(--qwebr-muted);
+  font-size: 0.875rem;
+}
+
 .qwebr-history-run pre {
   margin: 0;
   padding: 0.6rem 0.75rem;
@@ -1179,23 +1218,24 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
 }
 
 .qwebr-variables-list .qwebr-table :is(th, td) {
-  padding: 0.25rem 0.6rem;
+  padding: 0.3rem 0.7rem;
   text-align: right;
   white-space: nowrap;
   border: none;
-  border-bottom: 1px solid var(--qwebr-border);
+  border-bottom: 1px solid var(--qwebr-table-line, transparent);
 }
 
 /* Takes up the room that a narrow table leaves, to keep its columns together. */
 .qwebr-table tr::after {
   display: table-cell;
   width: 100%;
-  border-bottom: 1px solid var(--qwebr-border);
+  border-bottom: 1px solid var(--qwebr-table-line, transparent);
   content: "";
 }
 
-.qwebr-table thead tr::after {
-  background-color: var(--qwebr-header-bg);
+.qwebr-variables-list .qwebr-table thead tr:last-child th,
+.qwebr-table thead tr:last-child::after {
+  border-bottom-color: var(--qwebr-table-line, var(--qwebr-border));
 }
 
 .qwebr-variables-list .qwebr-table tbody tr:last-child > *,
@@ -1211,12 +1251,11 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
 
 .qwebr-table thead th {
   vertical-align: bottom;
-  background-color: var(--qwebr-header-bg);
 }
 
 .qwebr-table thead small {
   display: block;
-  color: var(--qwebr-muted);
+  color: color-mix(in srgb, var(--qwebr-table-header-text, currentColor) 65%, transparent);
   font-size: 0.875em;
   font-weight: 400;
 }
@@ -1739,6 +1778,30 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   overflow: auto;
 }
 
+/* Results in HTML. Widgets are made for light pages. */
+.qwebr-output-html {
+  padding: 0.35rem 0;
+  overflow-x: auto;
+}
+
+.qwebr-interactive-area .qwebr-output-html {
+  margin: 0 0.75rem 0 var(--qwebr-output-left);
+}
+
+.qwebr-output-html > :last-child {
+  margin-bottom: 0;
+}
+
+.qwebr-output-widget {
+  display: block;
+  width: calc(100% - 1.5rem);
+  height: 0;
+  margin: 0.5rem 0.75rem;
+  color-scheme: light;
+  background-color: #fff;
+  border: 0;
+}
+
 iframe.qwebr-output-code-browse {
   width: 100%;
 
@@ -1782,7 +1845,7 @@ globalThis.qwebrCustomizedWebROptions = {
 };
 
 // Store cell data
-globalThis.qwebrCellDetails = [{"code":"print(\"Hello {quarto-webr} world!\")\nSys.sleep(5) # Sleep for 5 seconds","id":1,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-1","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","save-edits":"true","warning":"true"}},{"code":"-3 + 5\nSys.sleep(5) # Sleep for 5 seconds","id":2,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-2","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","save-edits":"true","warning":"true"}},{"code":"?mean\nSys.sleep(5) # Sleep for 5 seconds","id":3,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-3","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","save-edits":"true","warning":"true"}}];
+globalThis.qwebrCellDetails = [{"code":"print(\"Hello {quarto-webr} world!\")\nSys.sleep(5) # Sleep for 5 seconds","id":1,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-1","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"-3 + 5\nSys.sleep(5) # Sleep for 5 seconds","id":2,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-2","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"?mean\nSys.sleep(5) # Sleep for 5 seconds","id":3,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-3","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}}];
 
 </script>
 <script type="module">
@@ -2742,13 +2805,16 @@ qwebrOffScreenCanvasSupportWarningMessage();
 <script type="module">
 // Define a global storage and retrieval solution ----
 
-// Everything that has run in R, as { label, code, date, number, context, target,
-// result }, with { restart, date } where R was restarted. `target` is the id
+// Everything that has run in R, as { label, code, hidden, date, number, context,
+// target, result }, with { restart, date } where R was restarted. `target` is the id
 // of the cell on the page, and `result` stays empty until the run is over.
 globalThis.qwebrRCommandHistory = [];
 
 // Setup and output cells run by themselves, which the numbers leave out.
 const qwebrUnnumbered = { setup: 'Setup', output: 'Output' };
+
+// Stands in for the code of cells with `history: false`
+const qwebrHiddenCode = 'The code of this cell is hidden.';
 
 // Function to name a cell: its label, or "cell 3" if the author gave it none
 globalThis.qwebrCellName = function(label, id = '') {
@@ -2764,8 +2830,9 @@ function qwebrAddToHistory(entry) {
 
 // Function to note a run that has just started. Returns its entry.
 globalThis.qwebrLogRun = function(options, code, { id = null, number = null, date = new Date() } = {}) {
+    const hidden = String(options.history) === 'false';
     return qwebrAddToHistory({
-        label: options.label, code, date, number,
+        label: options.label, code: hidden ? '' : code, hidden, date, number,
         context: options.context,
         target: id === null ? null : `qwebr-insertion-location-${id}`,
         result: null,
@@ -2788,12 +2855,12 @@ globalThis.qwebrLogRestart = function(date = new Date()) {
 // with "----" in the outline of a script.
 globalThis.qwebrFormatRHistory = function() {
    return qwebrRCommandHistory
-    .map(({ restart, label, code, date, number, context, result }) => {
+    .map(({ restart, label, code, hidden, date, number, context, result }) => {
         const at = date.toLocaleString();
         if (restart) return `# R restarted, ${at} ----`;
         const kind = number ? `Run ${number}` : qwebrUnnumbered[context] ?? 'Run';
         const end = result?.stopped ? ', stopped' : result?.error ? ', ended with an error' : '';
-        return `# ${kind}: ${qwebrCellName(label)}, ${at}${end} ----\n${code}`;
+        return `# ${kind}: ${qwebrCellName(label)}, ${at}${end} ----\n${hidden ? `# ${qwebrHiddenCode}` : code}`;
     })
     .join("\n\n");
 }
@@ -2929,7 +2996,7 @@ function qwebrShowResult({ element, number, result }) {
 
 // Function to show one entry: what ran and how it went, above its code
 function qwebrEntryElement(entry) {
-    const { restart, label, code, date, number, context, target } = entry;
+    const { restart, label, code, hidden, date, number, context, target } = entry;
     if (restart) return qwebrElement('div', 'qwebr-history-restart', 'R restarted ', qwebrTimeElement(date));
 
     const kind = qwebrElement('span', 'qwebr-run-number');
@@ -2950,10 +3017,10 @@ function qwebrEntryElement(entry) {
         name.append(qwebrCellName(label));
     }
 
-    const pre = qwebrElement('pre', '', code);
-    qwebrColourCode(pre, code);
+    const pre = hidden ? qwebrElement('p', 'qwebr-history-hidden', qwebrHiddenCode) : qwebrElement('pre', '', code);
+    if (!hidden) qwebrColourCode(pre, code);
     entry.element = qwebrElement('section', 'qwebr-history-run',
-        qwebrElement('header', '', kind, name, qwebrElement('span', 'qwebr-cell-status'), qwebrTimeElement(date), qwebrCopyRunButton(entry)),
+        qwebrElement('header', '', kind, name, qwebrElement('span', 'qwebr-cell-status'), qwebrTimeElement(date), ...(hidden ? [] : [qwebrCopyRunButton(entry)])),
         pre
     );
     qwebrShowResult(entry);
@@ -4160,7 +4227,7 @@ attach(list(.qwebr = local({
       if (!shown$visible || !show) next
       # From inside the environment, where the reader's own methods are
       call <- if (isS4(shown$value)) quote(methods::show(value)) else quote(base::print(value))
-      if (show_table(shown$value)) {
+      if (show_table(shown$value) || show_html(shown$value)) {
         if (!is.null(copy)) {
           text <- utils::capture.output(eval(call, list(value = shown$value), envir))
           # `cat()` and `writeLines()` would write to the page as well.
@@ -4176,8 +4243,8 @@ attach(list(.qwebr = local({
   # Data frames in the output ------------------------------------------------
 
   # How the run in progress shows data frames, after Quarto's `df-print`, and what the
-  # page needs for each that it has shown as a table
-  showing <- list(df_print = "default", tables = list())
+  # page needs for each that it has shown as a table. The same for results in HTML.
+  showing <- list(df_print = "default", tables = list(), html = list())
 
   # Where a copy of the output goes, which has the text of these too
   copy <- NULL
@@ -4212,6 +4279,91 @@ attach(list(.qwebr = local({
     fields <- showing$tables[[number]]
     showing$tables[[number]] <<- character()
     fields
+  }
+
+  # HTML in the output -------------------------------------------------------
+
+  # Function to have the page show a value that is made for one, such as a {gt} table
+  # or a widget. Tells whether it does, as the value has to print otherwise.
+  show_html <- function(value) {
+    if (is.null(oldClass(value)) || sink.number() != asking$depth) return(FALSE)
+    tryCatch({
+      html <- html_of(value)
+      if (is.null(html)) return(FALSE)
+      count <- length(showing$html) + 1
+      showing$html[[count]] <<- html
+      mark("html", count)
+      TRUE
+    }, error = function(cnd) FALSE)
+  }
+
+  # Function to hand over the HTML with that number, once
+  shown_html <- function(number) {
+    if (number > length(showing$html)) return(character())
+    html <- showing$html[[number]]
+    showing$html[[number]] <<- character()
+    html
+  }
+
+  # Function to get the HTML of a value after how to show it: a plain "table" in the
+  # looks of the page's own, a "part" of the page, or a "page" of its own for what
+  # comes with scripts. Nothing for values that aren't made for a page.
+  html_of <- function(value) {
+    if (inherits(value, "knitr_kable")) {
+      html <- switch(attr(value, "format"), html = paste(value, collapse = "\n"), pipe = pipe_table(value))
+      # {kableExtra} brings looks of its own.
+      return(if (!is.null(html)) c(if (inherits(value, "kableExtra")) "part" else "table", html))
+    }
+    if (inherits(value, "tinytable")) return(c("page", tinytable::save_tt(value, "html")))
+    if (inherits(value, "flextable")) value <- flextable::htmltools_value(value)
+    if (inherits(value, c("gt_tbl", "gt_group", "htmlwidget"))) value <- htmltools::as.tags(value)
+    if (!inherits(value, c("shiny.tag", "shiny.tag.list", "html"))) return(NULL)
+
+    tags <- htmltools::renderTags(value)
+    needs <- lapply(htmltools::resolveDependencies(tags$dependencies), read_dependency)
+    head <- paste(c(unlist(needs), if (nzchar(tags$head)) tags$head), collapse = "\n")
+    if (!grepl("<script", paste(head, tags$html))) return(c("part", paste0(head, if (nzchar(head)) "\n", tags$html)))
+    c("page", paste0("<!DOCTYPE html><html><head><meta charset=\"utf-8\">", head, "</head><body>", tags$html, "</body></html>"))
+  }
+
+  # Function to write an HTML element. This code is in a script of the page, which the
+  # end tag of a script would end if it were written out here.
+  html_tag <- function(name, text = "", attributes = "") {
+    paste0("<", name, attributes, ">", gsub(paste0("</", name), paste0("<\\/", name), text, fixed = TRUE), "</", name, ">")
+  }
+
+  # Function to get the styles and scripts of a dependency as HTML. The page can't
+  # read R's files.
+  read_dependency <- function(dependency) {
+    folder <- dependency$src$file
+    if (!is.null(folder) && !is.null(dependency$package)) folder <- system.file(folder, package = dependency$package)
+    files <- function(part) unlist(lapply(dependency[[part]], function(file) if (is.list(file)) file$src else file))
+    read <- function(file) paste(readLines(file.path(folder, file), warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+    style <- function(file) html_tag("style", read(file))
+    script <- function(file) html_tag("script", read(file))
+    if (is.null(folder)) {
+      url <- function(file) paste0(dependency$src$href, "/", file)
+      style <- function(file) sprintf("<link rel=\"stylesheet\" href=\"%s\">", url(file))
+      script <- function(file) html_tag("script", attributes = sprintf(" src=\"%s\"", url(file)))
+    }
+    c(vapply(files("stylesheet"), style, ""), vapply(files("script"), script, ""), dependency$head)
+  }
+
+  # Function to turn the table that `knitr::kable()` writes as text into HTML
+  pipe_table <- function(lines) {
+    escape <- function(text) gsub("<", "&lt;", gsub("&(?!#124;)", "&amp;", text, perl = TRUE), fixed = TRUE)
+    title <- sub("^Table: ", "", grep("^Table: ", lines, value = TRUE))
+    rows <- strsplit(gsub("^[|]|[|]$", "", grep("^[|]", lines, value = TRUE)), "|", fixed = TRUE)
+    align <- ifelse(grepl("^:.*:$", rows[[2]]), "center", ifelse(grepl(":$", rows[[2]]), "right", ""))
+    cells <- function(row, tag) {
+      row <- gsub("&#124;", "|", escape(trimws(row)), fixed = TRUE)
+      paste0("<", tag, ifelse(align == "", "", sprintf(" style=\"text-align: %s;\"", align)), ">", row, "</", tag, ">", collapse = "")
+    }
+    paste0(
+      "<table>", if (length(title)) paste0("<caption>", escape(title[1]), "</caption>"),
+      "<thead><tr>", cells(rows[[1]], "th"), "</tr></thead>",
+      "<tbody>", paste0("<tr>", vapply(rows[-(1:2)], cells, "", tag = "td"), "</tr>", collapse = ""), "</tbody></table>"
+    )
   }
 
   # Questions ----------------------------------------------------------------
@@ -4325,7 +4477,7 @@ attach(list(.qwebr = local({
   # its last value to `done`.
   run <- function(code, envir = "", inherit = TRUE, df_print = "default", start = function() NULL, done = identity) {
     asking <<- list(depth = sink.number(), answers = character(), replay = NULL)
-    showing <<- list(df_print = df_print, tables = list())
+    showing <<- list(df_print = df_print, tables = list(), html = list())
     tryCatch({
       start()
       with_marks(done(evaluate(parse(text = code), environment_for(envir), inherit)))
@@ -4788,11 +4940,6 @@ globalThis.qwebrEscapeHTMLCharacters = function(unsafe) {
       .replace(/'/g, "&#039;");
 };
 
-// Passthrough results
-globalThis.qwebrIdentity = function(x) {
-    return x;
-};
-
 // Append a comment
 globalThis.qwebrPrefixComment = function(x, comment) {
     return `${comment}${x}`;
@@ -4831,7 +4978,7 @@ function qwebrRunCall(code, options, { id, part = false, check = false }) {
 // data frames that show as tables. So R leaves a mark in its output where one
 // belongs, see `with_marks()` in qwebr-runtime.R. For plots and tables, it tells how
 // many there are so far.
-const qwebrMark = /\u0002qwebr:(plot|pager|viewer|table):(\d+)\u0003/;
+const qwebrMark = /\u0002qwebr:(plot|pager|viewer|table|html):(\d+)\u0003/;
 
 // Function to make a line of their own out of the marks in the output
 function qwebrSplitMarks(events) {
@@ -4902,14 +5049,15 @@ function qwebrShownLines(lines, options) {
     return lines.filter(({ type, kind }) => type !== "stderr" || kind === "error" || showConditions);
 }
 
+// Function to write what the reader answered as HTML
+const qwebrAnswerHTML = ({ answer }) => answer === undefined ? "" : `<span class="qwebr-output-answer">${qwebrEscapeHTMLCharacters(answer)}</span>`;
+
 // Function to write one line of output as HTML
-function qwebrLineToHTML({ type, data, kind, answer }, index, id, options) {
-    const showMarkup = options.results === "markup" && options.output !== "asis";
-    const process = showMarkup ? qwebrEscapeHTMLCharacters : qwebrIdentity;
+function qwebrLineToHTML(line, index, id, options) {
+    const { type, data, kind } = line;
     const className = `qwebr-output-code-${type}`;
     const kindClass = type === "stderr" ? ` qwebr-output-code-${kind}` : "";
-    const given = answer === undefined ? "" : `<span class="qwebr-output-answer">${qwebrEscapeHTMLCharacters(answer)}</span>`;
-    return `<code id="${className}-editor-${id}-result-${index + 1}" class="${className}${kindClass}">${qwebrPrefixComment(process(data), options.comment)}${given}</code>`;
+    return `<code id="${className}-editor-${id}-result-${index + 1}" class="${className}${kindClass}">${qwebrPrefixComment(qwebrEscapeHTMLCharacters(data), options.comment)}${qwebrAnswerHTML(line)}</code>`;
 }
 
 // Function to match the size of Quarto's own code blocks, or that of the editor on slides
@@ -4925,6 +5073,28 @@ function qwebrOutputBlock(html, fontSize) {
     pre.style.fontSize = `${fontSize}px`;
     pre.appendChild(div);
     return pre;
+}
+
+// Function to show lines of output that follow each other, each with its number. What
+// R printed is part of the page with `asis`, and a block of code otherwise.
+function qwebrTextBlocks(lines, id, options, fontSize) {
+    const asis = options.results === "asis" || options.output === "asis";
+    const blocks = [];
+    for (const [line, index] of lines) {
+        const kind = line.kind === "error" ? "error" : asis && line.type === "stdout" ? "asis" : "text";
+        const html = kind === "asis" ? line.data + qwebrAnswerHTML(line) : qwebrLineToHTML(line, index, id, options);
+        if (blocks.at(-1)?.kind === kind) blocks.at(-1).html += `\n${html}`;
+        else blocks.push({ kind, html });
+    }
+    return blocks.filter(({ html }) => /\S/.test(html)).map(({ kind, html }) => {
+        if (kind === "asis") return qwebrHTML("part", html);
+        const block = qwebrOutputBlock(html, fontSize);
+        if (kind !== "error") return block;
+        const error = document.createElement("div");
+        error.className = "qwebr-output-error";
+        error.append(block);
+        return error;
+    });
 }
 
 const qwebrDownloadIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/><path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708z"/></svg>`;
@@ -5010,6 +5180,31 @@ globalThis.qwebrParseTypeBrowse = async function (msg) {
     // Return extracted data as-is
     return browse_data;
 };
+
+// Function to show what `shown_html()` in R returns. Widgets and other HTML with
+// scripts get a frame, which is as high as what is in it.
+function qwebrHTML(kind, code, area) {
+    const node = document.createElement(kind === "page" ? "iframe" : "div");
+    if (kind === "page") {
+        node.className = "qwebr-output-widget";
+        const font = getComputedStyle(area.closest(".qwebr-interactive-area, .qwebr-noninteractive-area") ?? area).fontFamily.replaceAll("<", "");
+        node.srcdoc = code.replace("<head>", () => `<head><style>body { margin: 0; padding: 4px; font-family: ${font}; }</style>`);
+        node.addEventListener("load", () => {
+            const body = node.contentDocument.body;
+            const fit = () => { node.style.height = `${Math.ceil(Math.max(body.scrollHeight, body.getBoundingClientRect().height))}px`; };
+            fit();
+            const { ResizeObserver } = node.contentWindow;
+            if (ResizeObserver) new ResizeObserver(fit).observe(body);
+        });
+    } else if (kind === "table") {
+        node.className = "qwebr-output-table";
+        node.innerHTML = `<div class="qwebr-output-table-holder">${code}</div>`;
+    } else {
+        node.className = "qwebr-output-html";
+        node.innerHTML = code;
+    }
+    return node;
+}
 
 // Function to run the code using webR and parse the output
 globalThis.qwebrComputeEngine = async function(
@@ -5113,10 +5308,13 @@ globalThis.qwebrComputeEngine = async function(
         const read = (type, parse) => Promise.all(messages.filter((msg) => msg.type === type).map(parse));
         const [pager, viewer] = await Promise.all([read("pager", qwebrParseTypePager), read("browse", qwebrParseTypeBrowse)]);
 
-        // Read the data frames that show as tables
+        // Read the data frames that show as tables, and results in HTML
         const tables = [];
+        const html = [];
         for (const { type, kind, count } of shown) {
-            if (type === "mark" && kind === "table") tables.push(await mainWebR.evalRRaw(qwebrCallR("shown_table", count), "string[]"));
+            if (type !== "mark") continue;
+            if (kind === "table") tables.push(await mainWebR.evalRRaw(qwebrCallR("shown_table", count), "string[]"));
+            if (kind === "html") html.push(await mainWebR.evalRRaw(qwebrCallR("shown_html", count), "string[]"));
         }
 
         // Nullify the output area of content
@@ -5139,19 +5337,9 @@ globalThis.qwebrComputeEngine = async function(
 
         // Lines and plots wait here until something else follows them.
         let text = [];
-        let textKind = "";
         const endText = () => {
-            const html = text.join("\n");
+            qwebrTextBlocks(text, elements.id, options, fontSize).forEach(addText);
             text = [];
-            if (textKind === "error") {
-                const errorDiv = document.createElement("div");
-                errorDiv.className = "qwebr-output-error";
-                errorDiv.appendChild(qwebrOutputBlock(html, fontSize));
-                addText(errorDiv);
-            } else if (/\S/.test(html)) {
-                addText(qwebrOutputBlock(html, fontSize));
-            }
-            textKind = "";
         };
         let figure = null;
         let plots = 0;
@@ -5188,14 +5376,15 @@ globalThis.qwebrComputeEngine = async function(
             iframe.contentWindow.document.close();
         };
         const addTable = (fields) => {
-            const table = qwebrOutputTable(fields, options["df-print"]);
+            const table = qwebrOutputTable(fields, options);
             table.style.fontSize = `${fontSize}px`;
             addText(table);
         };
         const others = {
             pager: { data: pager, add: addPager, next: 0 },
             viewer: { data: viewer, add: addViewer, next: 0 },
-            table: { data: tables, add: addTable, next: 0 }
+            table: { data: tables, add: addTable, next: 0 },
+            html: { data: html, add: ([kind, code]) => code && addText(qwebrHTML(kind, code, elements.outputCodeDiv)), next: 0 }
         };
         const addOther = (kind) => {
             const other = others[kind];
@@ -5212,11 +5401,8 @@ globalThis.qwebrComputeEngine = async function(
                 else addOther(line.kind);
                 return;
             }
-            const kind = line.kind === "error" ? "error" : "text";
-            if (textKind && kind !== textKind) endText();
-            textKind = kind;
             figure = null;
-            text.push(qwebrLineToHTML(line, index, elements.id, options));
+            text.push([line, index]);
         });
         endText();
 
@@ -5295,10 +5481,9 @@ globalThis.qwebrAsk = function (question, types, text) {
     // Text that waited for the rest of its line is part of the question.
     const asked = lines.at(-1)?.asks ? lines.pop().data : question;
     const area = document.getElementById(`qwebr-output-code-area-${run.id}`);
-    const html = qwebrShownLines(lines, run.options)
-        .filter(({ type }) => type !== "mark")
-        .map((line, index) => qwebrLineToHTML(line, index, run.id, run.options)).join("\n");
     const fontSize = qwebrOutputFontSize(area, run.options);
+    const shown = qwebrShownLines(lines, run.options).filter(({ type }) => type !== "mark");
+    const soFar = qwebrTextBlocks(shown.map((line, index) => [line, index]), run.id, run.options, fontSize);
 
     return new Promise((resolve) => {
         const start = performance.now();
@@ -5314,7 +5499,7 @@ globalThis.qwebrAsk = function (question, types, text) {
         const { line, box } = qwebrAnswerForm(run.id, asked, (given) => run.answer?.(given));
         line.style.fontSize = `${fontSize}px`;
         document.getElementById(`qwebr-output-graph-area-${run.id}`).replaceChildren();
-        area.replaceChildren(...(html ? [qwebrOutputBlock(html, fontSize)] : []), line);
+        area.replaceChildren(...soFar, line);
         qwebrCellWaiting(run.id, true);
 
         // Go to the box, unless the reader is busy elsewhere on the page.

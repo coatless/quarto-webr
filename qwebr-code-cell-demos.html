@@ -85,9 +85,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-294c318918178e6644cc5b7826cf49fd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-67de81e92973872f83744183e72ec281.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-294c318918178e6644cc5b7826cf49fd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-eda6d349c1577040fd99b649042f7ccb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-9e64b39255f63df88307ea218a11abe6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-eda6d349c1577040fd99b649042f7ccb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -153,6 +153,8 @@ body {
   --qwebr-button-hover: #d9dce0;
   --qwebr-activity-bg: rgba(13, 110, 253, 0.06);
   --qwebr-highlight-line: rgba(255, 213, 79, 0.35);
+  --qwebr-table-header-bg: #eceef0;
+  --qwebr-table-stripe: rgba(33, 37, 41, 0.04);
   /* The colors of Monaco's `vs` theme, and `vs-dark` below. */
   --qwebr-code: #111111;
   --qwebr-code-keyword: #0000ff;
@@ -186,6 +188,8 @@ body:is(.quarto-dark, .qwebr-dark),
   --qwebr-button-hover: #3d4247;
   --qwebr-activity-bg: rgba(110, 168, 254, 0.1);
   --qwebr-highlight-line: rgba(255, 213, 79, 0.18);
+  --qwebr-table-header-bg: #343a40;
+  --qwebr-table-stripe: rgba(255, 255, 255, 0.045);
   --qwebr-code: #eeeeee;
   --qwebr-code-keyword: #569cd6;
   --qwebr-code-constant: #569cd6;
@@ -558,6 +562,22 @@ body:is(.quarto-dark, .qwebr-dark),
   border-bottom: none;
 }
 
+/* What all tables share: a band with the names, and stripes instead of lines.
+   Authors can bring the lines back with `--qwebr-table-line`. */
+.qwebr-output-table thead :is(th, td),
+.qwebr-table thead th,
+.qwebr-table thead tr::after {
+  color: var(--qwebr-table-header-text, inherit);
+  background-color: var(--qwebr-table-header-bg);
+}
+
+/* On the cells and as an image, to cover row names, which have a color of their
+   own to stay in view. Cells that belong to several rows have no stripe. */
+:is(.qwebr-output-table, .qwebr-table) tbody tr:nth-child(even) > :not([rowspan]),
+.qwebr-table tbody tr:nth-child(even)::after {
+  background-image: linear-gradient(var(--qwebr-table-stripe), var(--qwebr-table-stripe));
+}
+
 /* Data frames, if the document or the cell has them as tables. */
 .qwebr-output-table {
   padding: 0.35rem 0;
@@ -581,19 +601,23 @@ body:is(.quarto-dark, .qwebr-dark),
   color: inherit;
   font-variant-numeric: tabular-nums;
   border: none;
-  border-collapse: collapse;
+  border-bottom: 1px solid var(--qwebr-table-line, var(--qwebr-border));
+  border-spacing: 0;
+  border-collapse: separate;
+}
+
+.qwebr-output-table caption {
+  padding: 0 0.7rem 0.35rem;
+  text-align: left;
+  caption-side: top;
 }
 
 .qwebr-output-table :is(th, td) {
-  padding: 0.25rem 0.6rem;
+  padding: 0.3rem 0.7rem;
   text-align: left;
   white-space: nowrap;
   border: none;
-  border-bottom: 1px solid var(--qwebr-border);
-}
-
-.qwebr-output-table :is(th, td):first-child {
-  padding-left: 0;
+  border-bottom: 1px solid var(--qwebr-table-line, transparent);
 }
 
 .qwebr-output-table .qwebr-number {
@@ -609,7 +633,7 @@ body:is(.quarto-dark, .qwebr-dark),
 
 .qwebr-output-table thead small {
   display: block;
-  color: var(--qwebr-muted);
+  color: color-mix(in srgb, var(--qwebr-table-header-text, currentColor) 65%, transparent);
   font-size: 0.875em;
   font-weight: 400;
 }
@@ -617,6 +641,14 @@ body:is(.quarto-dark, .qwebr-dark),
 .qwebr-output-table tbody th {
   color: var(--qwebr-muted);
   font-weight: 400;
+}
+
+.qwebr-output-table thead tr:first-child th:first-child {
+  border-top-left-radius: 0.3rem;
+}
+
+.qwebr-output-table thead tr:first-child th:last-child {
+  border-top-right-radius: 0.3rem;
 }
 
 .qwebr-output-table tbody tr:last-child > * {
@@ -921,6 +953,13 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   margin-left: 0.4rem;
 }
 
+.qwebr-history-hidden {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  color: var(--qwebr-muted);
+  font-size: 0.875rem;
+}
+
 .qwebr-history-run pre {
   margin: 0;
   padding: 0.6rem 0.75rem;
@@ -1216,23 +1255,24 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
 }
 
 .qwebr-variables-list .qwebr-table :is(th, td) {
-  padding: 0.25rem 0.6rem;
+  padding: 0.3rem 0.7rem;
   text-align: right;
   white-space: nowrap;
   border: none;
-  border-bottom: 1px solid var(--qwebr-border);
+  border-bottom: 1px solid var(--qwebr-table-line, transparent);
 }
 
 /* Takes up the room that a narrow table leaves, to keep its columns together. */
 .qwebr-table tr::after {
   display: table-cell;
   width: 100%;
-  border-bottom: 1px solid var(--qwebr-border);
+  border-bottom: 1px solid var(--qwebr-table-line, transparent);
   content: "";
 }
 
-.qwebr-table thead tr::after {
-  background-color: var(--qwebr-header-bg);
+.qwebr-variables-list .qwebr-table thead tr:last-child th,
+.qwebr-table thead tr:last-child::after {
+  border-bottom-color: var(--qwebr-table-line, var(--qwebr-border));
 }
 
 .qwebr-variables-list .qwebr-table tbody tr:last-child > *,
@@ -1248,12 +1288,11 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
 
 .qwebr-table thead th {
   vertical-align: bottom;
-  background-color: var(--qwebr-header-bg);
 }
 
 .qwebr-table thead small {
   display: block;
-  color: var(--qwebr-muted);
+  color: color-mix(in srgb, var(--qwebr-table-header-text, currentColor) 65%, transparent);
   font-size: 0.875em;
   font-weight: 400;
 }
@@ -1776,6 +1815,30 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   overflow: auto;
 }
 
+/* Results in HTML. Widgets are made for light pages. */
+.qwebr-output-html {
+  padding: 0.35rem 0;
+  overflow-x: auto;
+}
+
+.qwebr-interactive-area .qwebr-output-html {
+  margin: 0 0.75rem 0 var(--qwebr-output-left);
+}
+
+.qwebr-output-html > :last-child {
+  margin-bottom: 0;
+}
+
+.qwebr-output-widget {
+  display: block;
+  width: calc(100% - 1.5rem);
+  height: 0;
+  margin: 0.5rem 0.75rem;
+  color-scheme: light;
+  background-color: #fff;
+  border: 0;
+}
+
 iframe.qwebr-output-code-browse {
   width: 100%;
 
@@ -1819,7 +1882,7 @@ globalThis.qwebrCustomizedWebROptions = {
 };
 
 // Store cell data
-globalThis.qwebrCellDetails = [{"code":"1 + 1","id":1,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-1","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","save-edits":"true","warning":"true"}},{"code":"fit \u003c- lm(mpg ~ vs, data = mtcars)\n\nsummary(fit)","id":2,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-2","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","save-edits":"true","warning":"true"}},{"code":"# Try running selected code at the start of the line\nprint(\"Hello quarto-webr World!\")\n\n# Try highlight only -3 or 5 and pressing the keys required\n# for the \"selected code\" approach\n-3 + 5\n\n# Finally, try running the entire code cell by using Shift + ↩","id":3,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-3","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","save-edits":"true","warning":"true"}},{"code":"1 + 1","id":4,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-4","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"true","results":"markup","save-edits":"true","warning":"true"}},{"code":"# This is a comment\n\n1 + 1\n2 + 2\n3 + 3\n\n# This is another comment","id":5,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-code-line-numbers":"1,3-5,7","editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-5","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"true","results":"markup","save-edits":"true","warning":"true"}},{"code":"plot(\n  mpg ~ wt,\n  data = mtcars,\n  col = \"blue\", \n  xlab = \"Miles/(US) gallon\",\n  ylab = \"Weight (1000 lbs)\",\n  main = \"Miles per Gallon and Weight of Cars\",\n  sub = \"Source: 1974 Motor Trend US magazine.\"\n)","id":6,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-6","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","save-edits":"true","warning":"true"}},{"code":"35 + ________","id":7,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-7","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","save-edits":"true","warning":"true"}},{"code":"# Create a copy of the data\nmtcars2 \u003c- mtcars\n\n# Change variable to a factor\nmtcars2$vs \u003c- factor(mtcars2$vs, labels = c(\"V\", \"S\"))\n\nmodified_vs_data = data.frame(\n  \"original_vs\" = mtcars$vs,\n  \"modified_vs\" = mtcars2$vs\n)\n\nhead(modified_vs_data)","id":8,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-8","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","save-edits":"true","warning":"true"}},{"code":"mtcars","id":9,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","comment":"","context":"interactive","df-print":"paged","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-9","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","save-edits":"true","warning":"true"}},{"code":"webr::install(\"ggplot2\")","id":10,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-10","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","save-edits":"true","warning":"true"}},{"code":"library(ggplot2)\n\np \u003c- ggplot(mpg, aes(class, hwy))\np + geom_boxplot()","id":11,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-11","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","save-edits":"true","warning":"true"}},{"code":"name \u003c- \"James\"\nage \u003c- 42","id":12,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-12","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","save-edits":"true","warning":"true"}},{"code":"message(name, \" is \", age, \" years old!\")","id":13,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-13","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","save-edits":"true","warning":"true"}},{"code":"say_hello = function(name) {\n  msg = paste0(\"Hello \", name, \"! Welcome to webR :)\")\n  return(msg)\n}\n\nsay_hello(\"James\")","id":14,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-14","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","save-edits":"true","warning":"true"}},{"code":"say_hello(\"Hulya\")","id":15,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-15","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","save-edits":"true","warning":"true"}},{"code":"stop(\"This is a hard error\")","id":16,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-16","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","save-edits":"true","warning":"true"}},{"code":"variable_not_defined","id":17,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-17","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","save-edits":"true","warning":"true"}},{"code":"warning(\"Uh-oh, there's a warning!\")\n\n# Compute a value\n1 + 1","id":18,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-18","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","save-edits":"true","warning":"true"}},{"code":"quadratic_roots \u003c- function(a, b, c) {\n\n  cat(paste0(\"Analyzing the quadratic equation: \", a, \"x^2 + \", b, \"x + \", c, \".\"))\n\n  discriminant \u003c- (b^2) - (4*a*c)\n\n  # Check if there are 2 solutions\n  if(discriminant != 0) {\n\n    # Are the solutions imaginary?\n    if(discriminant \u003c 0) {\n      warning(\"There are no real-numbered roots for this quadratic equation.\")\n      discriminant \u003c- as.complex(discriminant)\n    }\n    \n    # Compute the solutions\n    x_intercepts \u003c- (-b + c(-1, 1) * sqrt(discriminant)) / (2*a)\n\n    return(x_intercepts)\n  } \n\n  # When the discriminant is 0, compute a single solution.\n  x_intercept \u003c- (-b) / (2*a)\n\n  return(x_intercept)\n}\n\nquadratic_roots(1, 3, 7)","id":19,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-19","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","save-edits":"true","warning":"true"}},{"code":"seven_seas \u003c- \"Ahoy, matey!\\nLet's set sail for adventure!\\n\"\nseven_seas","id":20,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-20","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","save-edits":"true","warning":"true"}},{"code":"add_one \u003c- \\(x) x + 1\nadd_one(2)","id":21,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-21","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","save-edits":"true","warning":"true"}},{"code":"","id":22,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-22","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","save-edits":"true","warning":"true"}},{"code":"for (second in 1:60) {\n  cat(second, \"seconds\\n\")\n  Sys.sleep(1)\n}","id":23,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-23","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","save-edits":"true","warning":"true"}},{"code":"name \u003c- readline(\"What is your name? \")\ncat(\"Hi,\", name, \"\\n\")\ndrinks \u003c- c(\"tea\", \"coffee\")\ndrinks[menu(drinks, title = \"What would you like?\")]","id":24,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-24","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","save-edits":"true","warning":"true"}},{"code":"place \u003c- \"world\"\npaste(\"Hello,\", place)","id":25,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"saved-edits-demo","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","save-edits":"true","warning":"true"}},{"code":"prices \u003c- c(3, 5, 8)\ntotal \u003c- sum(prices)\ntotal","id":26,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-26","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","save-edits":"true","warning":"true"}},{"code":"total \u003c- sum(prices) * 0.9\ntotal","id":27,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"discount","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-27","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","save-edits":"true","warning":"true"}},{"code":"total","id":28,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"true","label":"unnamed-chunk-28","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","save-edits":"true","warning":"true"}},{"code":"prices","id":29,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"clean","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"inherit":"false","label":"clean","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","save-edits":"true","warning":"true"}}];
+globalThis.qwebrCellDetails = [{"code":"1 + 1","id":1,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-1","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"fit \u003c- lm(mpg ~ vs, data = mtcars)\n\nsummary(fit)","id":2,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-2","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"# Try running selected code at the start of the line\nprint(\"Hello quarto-webr World!\")\n\n# Try highlight only -3 or 5 and pressing the keys required\n# for the \"selected code\" approach\n-3 + 5\n\n# Finally, try running the entire code cell by using Shift + ↩︎","id":3,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-3","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"1 + 1","id":4,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-4","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"true","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"# This is a comment\n\n1 + 1\n2 + 2\n3 + 3\n\n# This is another comment","id":5,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-code-line-numbers":"1,3-5,7","editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-5","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"true","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"plot(\n  mpg ~ wt,\n  data = mtcars,\n  col = \"blue\", \n  xlab = \"Miles/(US) gallon\",\n  ylab = \"Weight (1000 lbs)\",\n  main = \"Miles per Gallon and Weight of Cars\",\n  sub = \"Source: 1974 Motor Trend US magazine.\"\n)","id":6,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-6","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"35 + ________","id":7,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-7","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"# Create a copy of the data\nmtcars2 \u003c- mtcars\n\n# Change variable to a factor\nmtcars2$vs \u003c- factor(mtcars2$vs, labels = c(\"V\", \"S\"))\n\nmodified_vs_data = data.frame(\n  \"original_vs\" = mtcars$vs,\n  \"modified_vs\" = mtcars2$vs\n)\n\nhead(modified_vs_data)","id":8,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-8","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"mtcars","id":9,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"paged","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-9","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"head(iris, 3)","id":10,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"true","comment":"","context":"interactive","df-print":"kable","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-10","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"true","save-edits":"true","warning":"true"}},{"code":"webr::install(\"knitr\")\nknitr::kable(head(mtcars[1:4], 3), caption = \"Three cars\")","id":11,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-11","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"webr::install(\"ggplot2\")","id":12,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-12","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"library(ggplot2)\n\np \u003c- ggplot(mpg, aes(class, hwy))\np + geom_boxplot()","id":13,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-13","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"name \u003c- \"James\"\nage \u003c- 42","id":14,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-14","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"message(name, \" is \", age, \" years old!\")","id":15,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-15","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"say_hello = function(name) {\n  msg = paste0(\"Hello \", name, \"! Welcome to webR :)\")\n  return(msg)\n}\n\nsay_hello(\"James\")","id":16,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-16","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"say_hello(\"Hulya\")","id":17,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-17","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"stop(\"This is a hard error\")","id":18,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-18","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"variable_not_defined","id":19,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-19","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"warning(\"Uh-oh, there's a warning!\")\n\n# Compute a value\n1 + 1","id":20,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-20","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"quadratic_roots \u003c- function(a, b, c) {\n\n  cat(paste0(\"Analyzing the quadratic equation: \", a, \"x^2 + \", b, \"x + \", c, \".\"))\n\n  discriminant \u003c- (b^2) - (4*a*c)\n\n  # Check if there are 2 solutions\n  if(discriminant != 0) {\n\n    # Are the solutions imaginary?\n    if(discriminant \u003c 0) {\n      warning(\"There are no real-numbered roots for this quadratic equation.\")\n      discriminant \u003c- as.complex(discriminant)\n    }\n    \n    # Compute the solutions\n    x_intercepts \u003c- (-b + c(-1, 1) * sqrt(discriminant)) / (2*a)\n\n    return(x_intercepts)\n  } \n\n  # When the discriminant is 0, compute a single solution.\n  x_intercept \u003c- (-b) / (2*a)\n\n  return(x_intercept)\n}\n\nquadratic_roots(1, 3, 7)","id":21,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-21","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"seven_seas \u003c- \"Ahoy, matey!\\nLet's set sail for adventure!\\n\"\nseven_seas","id":22,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-22","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"add_one \u003c- \\(x) x + 1\nadd_one(2)","id":23,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-23","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"","id":24,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-24","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"for (second in 1:60) {\n  cat(second, \"seconds\\n\")\n  Sys.sleep(1)\n}","id":25,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-25","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"name \u003c- readline(\"What is your name? \")\ncat(\"Hi,\", name, \"\\n\")\ndrinks \u003c- c(\"tea\", \"coffee\")\ndrinks[menu(drinks, title = \"What would you like?\")]","id":26,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-26","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"place \u003c- \"world\"\npaste(\"Hello,\", place)","id":27,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"saved-edits-demo","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"prices \u003c- c(3, 5, 8)\ntotal \u003c- sum(prices)\ntotal","id":28,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-28","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"total \u003c- sum(prices) * 0.9\ntotal","id":29,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"discount","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-29","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"total","id":30,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-30","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"prices","id":31,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"clean","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"false","label":"clean","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}}];
 
 </script>
 <script type="module">
@@ -2779,13 +2842,16 @@ qwebrOffScreenCanvasSupportWarningMessage();
 <script type="module">
 // Define a global storage and retrieval solution ----
 
-// Everything that has run in R, as { label, code, date, number, context, target,
-// result }, with { restart, date } where R was restarted. `target` is the id
+// Everything that has run in R, as { label, code, hidden, date, number, context,
+// target, result }, with { restart, date } where R was restarted. `target` is the id
 // of the cell on the page, and `result` stays empty until the run is over.
 globalThis.qwebrRCommandHistory = [];
 
 // Setup and output cells run by themselves, which the numbers leave out.
 const qwebrUnnumbered = { setup: 'Setup', output: 'Output' };
+
+// Stands in for the code of cells with `history: false`
+const qwebrHiddenCode = 'The code of this cell is hidden.';
 
 // Function to name a cell: its label, or "cell 3" if the author gave it none
 globalThis.qwebrCellName = function(label, id = '') {
@@ -2801,8 +2867,9 @@ function qwebrAddToHistory(entry) {
 
 // Function to note a run that has just started. Returns its entry.
 globalThis.qwebrLogRun = function(options, code, { id = null, number = null, date = new Date() } = {}) {
+    const hidden = String(options.history) === 'false';
     return qwebrAddToHistory({
-        label: options.label, code, date, number,
+        label: options.label, code: hidden ? '' : code, hidden, date, number,
         context: options.context,
         target: id === null ? null : `qwebr-insertion-location-${id}`,
         result: null,
@@ -2825,12 +2892,12 @@ globalThis.qwebrLogRestart = function(date = new Date()) {
 // with "----" in the outline of a script.
 globalThis.qwebrFormatRHistory = function() {
    return qwebrRCommandHistory
-    .map(({ restart, label, code, date, number, context, result }) => {
+    .map(({ restart, label, code, hidden, date, number, context, result }) => {
         const at = date.toLocaleString();
         if (restart) return `# R restarted, ${at} ----`;
         const kind = number ? `Run ${number}` : qwebrUnnumbered[context] ?? 'Run';
         const end = result?.stopped ? ', stopped' : result?.error ? ', ended with an error' : '';
-        return `# ${kind}: ${qwebrCellName(label)}, ${at}${end} ----\n${code}`;
+        return `# ${kind}: ${qwebrCellName(label)}, ${at}${end} ----\n${hidden ? `# ${qwebrHiddenCode}` : code}`;
     })
     .join("\n\n");
 }
@@ -2966,7 +3033,7 @@ function qwebrShowResult({ element, number, result }) {
 
 // Function to show one entry: what ran and how it went, above its code
 function qwebrEntryElement(entry) {
-    const { restart, label, code, date, number, context, target } = entry;
+    const { restart, label, code, hidden, date, number, context, target } = entry;
     if (restart) return qwebrElement('div', 'qwebr-history-restart', 'R restarted ', qwebrTimeElement(date));
 
     const kind = qwebrElement('span', 'qwebr-run-number');
@@ -2987,10 +3054,10 @@ function qwebrEntryElement(entry) {
         name.append(qwebrCellName(label));
     }
 
-    const pre = qwebrElement('pre', '', code);
-    qwebrColourCode(pre, code);
+    const pre = hidden ? qwebrElement('p', 'qwebr-history-hidden', qwebrHiddenCode) : qwebrElement('pre', '', code);
+    if (!hidden) qwebrColourCode(pre, code);
     entry.element = qwebrElement('section', 'qwebr-history-run',
-        qwebrElement('header', '', kind, name, qwebrElement('span', 'qwebr-cell-status'), qwebrTimeElement(date), qwebrCopyRunButton(entry)),
+        qwebrElement('header', '', kind, name, qwebrElement('span', 'qwebr-cell-status'), qwebrTimeElement(date), ...(hidden ? [] : [qwebrCopyRunButton(entry)])),
         pre
     );
     qwebrShowResult(entry);
@@ -4197,7 +4264,7 @@ attach(list(.qwebr = local({
       if (!shown$visible || !show) next
       # From inside the environment, where the reader's own methods are
       call <- if (isS4(shown$value)) quote(methods::show(value)) else quote(base::print(value))
-      if (show_table(shown$value)) {
+      if (show_table(shown$value) || show_html(shown$value)) {
         if (!is.null(copy)) {
           text <- utils::capture.output(eval(call, list(value = shown$value), envir))
           # `cat()` and `writeLines()` would write to the page as well.
@@ -4213,8 +4280,8 @@ attach(list(.qwebr = local({
   # Data frames in the output ------------------------------------------------
 
   # How the run in progress shows data frames, after Quarto's `df-print`, and what the
-  # page needs for each that it has shown as a table
-  showing <- list(df_print = "default", tables = list())
+  # page needs for each that it has shown as a table. The same for results in HTML.
+  showing <- list(df_print = "default", tables = list(), html = list())
 
   # Where a copy of the output goes, which has the text of these too
   copy <- NULL
@@ -4249,6 +4316,91 @@ attach(list(.qwebr = local({
     fields <- showing$tables[[number]]
     showing$tables[[number]] <<- character()
     fields
+  }
+
+  # HTML in the output -------------------------------------------------------
+
+  # Function to have the page show a value that is made for one, such as a {gt} table
+  # or a widget. Tells whether it does, as the value has to print otherwise.
+  show_html <- function(value) {
+    if (is.null(oldClass(value)) || sink.number() != asking$depth) return(FALSE)
+    tryCatch({
+      html <- html_of(value)
+      if (is.null(html)) return(FALSE)
+      count <- length(showing$html) + 1
+      showing$html[[count]] <<- html
+      mark("html", count)
+      TRUE
+    }, error = function(cnd) FALSE)
+  }
+
+  # Function to hand over the HTML with that number, once
+  shown_html <- function(number) {
+    if (number > length(showing$html)) return(character())
+    html <- showing$html[[number]]
+    showing$html[[number]] <<- character()
+    html
+  }
+
+  # Function to get the HTML of a value after how to show it: a plain "table" in the
+  # looks of the page's own, a "part" of the page, or a "page" of its own for what
+  # comes with scripts. Nothing for values that aren't made for a page.
+  html_of <- function(value) {
+    if (inherits(value, "knitr_kable")) {
+      html <- switch(attr(value, "format"), html = paste(value, collapse = "\n"), pipe = pipe_table(value))
+      # {kableExtra} brings looks of its own.
+      return(if (!is.null(html)) c(if (inherits(value, "kableExtra")) "part" else "table", html))
+    }
+    if (inherits(value, "tinytable")) return(c("page", tinytable::save_tt(value, "html")))
+    if (inherits(value, "flextable")) value <- flextable::htmltools_value(value)
+    if (inherits(value, c("gt_tbl", "gt_group", "htmlwidget"))) value <- htmltools::as.tags(value)
+    if (!inherits(value, c("shiny.tag", "shiny.tag.list", "html"))) return(NULL)
+
+    tags <- htmltools::renderTags(value)
+    needs <- lapply(htmltools::resolveDependencies(tags$dependencies), read_dependency)
+    head <- paste(c(unlist(needs), if (nzchar(tags$head)) tags$head), collapse = "\n")
+    if (!grepl("<script", paste(head, tags$html))) return(c("part", paste0(head, if (nzchar(head)) "\n", tags$html)))
+    c("page", paste0("<!DOCTYPE html><html><head><meta charset=\"utf-8\">", head, "</head><body>", tags$html, "</body></html>"))
+  }
+
+  # Function to write an HTML element. This code is in a script of the page, which the
+  # end tag of a script would end if it were written out here.
+  html_tag <- function(name, text = "", attributes = "") {
+    paste0("<", name, attributes, ">", gsub(paste0("</", name), paste0("<\\/", name), text, fixed = TRUE), "</", name, ">")
+  }
+
+  # Function to get the styles and scripts of a dependency as HTML. The page can't
+  # read R's files.
+  read_dependency <- function(dependency) {
+    folder <- dependency$src$file
+    if (!is.null(folder) && !is.null(dependency$package)) folder <- system.file(folder, package = dependency$package)
+    files <- function(part) unlist(lapply(dependency[[part]], function(file) if (is.list(file)) file$src else file))
+    read <- function(file) paste(readLines(file.path(folder, file), warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+    style <- function(file) html_tag("style", read(file))
+    script <- function(file) html_tag("script", read(file))
+    if (is.null(folder)) {
+      url <- function(file) paste0(dependency$src$href, "/", file)
+      style <- function(file) sprintf("<link rel=\"stylesheet\" href=\"%s\">", url(file))
+      script <- function(file) html_tag("script", attributes = sprintf(" src=\"%s\"", url(file)))
+    }
+    c(vapply(files("stylesheet"), style, ""), vapply(files("script"), script, ""), dependency$head)
+  }
+
+  # Function to turn the table that `knitr::kable()` writes as text into HTML
+  pipe_table <- function(lines) {
+    escape <- function(text) gsub("<", "&lt;", gsub("&(?!#124;)", "&amp;", text, perl = TRUE), fixed = TRUE)
+    title <- sub("^Table: ", "", grep("^Table: ", lines, value = TRUE))
+    rows <- strsplit(gsub("^[|]|[|]$", "", grep("^[|]", lines, value = TRUE)), "|", fixed = TRUE)
+    align <- ifelse(grepl("^:.*:$", rows[[2]]), "center", ifelse(grepl(":$", rows[[2]]), "right", ""))
+    cells <- function(row, tag) {
+      row <- gsub("&#124;", "|", escape(trimws(row)), fixed = TRUE)
+      paste0("<", tag, ifelse(align == "", "", sprintf(" style=\"text-align: %s;\"", align)), ">", row, "</", tag, ">", collapse = "")
+    }
+    paste0(
+      "<table>", if (length(title)) paste0("<caption>", escape(title[1]), "</caption>"),
+      "<thead><tr>", cells(rows[[1]], "th"), "</tr></thead>",
+      "<tbody>", paste0("<tr>", vapply(rows[-(1:2)], cells, "", tag = "td"), "</tr>", collapse = ""), "</tbody></table>"
+    )
   }
 
   # Questions ----------------------------------------------------------------
@@ -4362,7 +4514,7 @@ attach(list(.qwebr = local({
   # its last value to `done`.
   run <- function(code, envir = "", inherit = TRUE, df_print = "default", start = function() NULL, done = identity) {
     asking <<- list(depth = sink.number(), answers = character(), replay = NULL)
-    showing <<- list(df_print = df_print, tables = list())
+    showing <<- list(df_print = df_print, tables = list(), html = list())
     tryCatch({
       start()
       with_marks(done(evaluate(parse(text = code), environment_for(envir), inherit)))
@@ -4573,22 +4725,24 @@ attach(list(.qwebr = local({
     return { ...table, cells, labels: table.labels.slice(start, start + PAGE_ROWS) };
   }
 
-  /** Function to show what `shown_table()` in R returns, all at once or in pages */
-  globalThis.qwebrOutputTable = function (fields, dfPrint) {
+  /** Function to show what `shown_table()` in R returns, all at once or in pages, as the cell's `options` say */
+  globalThis.qwebrOutputTable = function (fields, options) {
     const table = readTable(fields);
     const root = element('div', 'qwebr-output-table');
     if (!table) return root;
     const { rows, columns, width, labels, types } = table;
     const many = table.count;
-    const paged = dfPrint === 'paged';
-    // Numbers that only count the rows say nothing.
-    const labeled = labels.some((label, i) => label !== String(i + 1));
+    const paged = options['df-print'] === 'paged';
+    const typed = options['column-types'] ? String(options['column-types']) === 'true' : paged;
+    // Numbers that only count the rows say nothing. Names always show.
+    const numbers = String(options['row-numbers'] ?? '');
+    const labeled = numbers === 'true' || labels.some((label, i) => (numbers === 'false' ? !/^\d+$/.test(label) : label !== String(i + 1)));
     const holder = element('div', 'qwebr-output-table-holder');
     const pages = element('div', 'qwebr-table-pages');
     const position = element('span', 'qwebr-table-position');
 
     const show = (part) => {
-      const node = tableElement({ ...part, types: types.map((type) => SHORT_TYPES[type] ?? type) }, { labeled, typed: paged });
+      const node = tableElement({ ...part, types: types.map((type) => SHORT_TYPES[type] ?? type) }, { labeled, typed });
       for (const line of node.rows) {
         types.forEach((type, i) => { if (NUMBERS.includes(type)) line.cells[i + Number(labeled)].className = 'qwebr-number'; });
       }
@@ -4927,11 +5081,6 @@ globalThis.qwebrEscapeHTMLCharacters = function(unsafe) {
       .replace(/'/g, "&#039;");
 };
 
-// Passthrough results
-globalThis.qwebrIdentity = function(x) {
-    return x;
-};
-
 // Append a comment
 globalThis.qwebrPrefixComment = function(x, comment) {
     return `${comment}${x}`;
@@ -4970,7 +5119,7 @@ function qwebrRunCall(code, options, { id, part = false, check = false }) {
 // data frames that show as tables. So R leaves a mark in its output where one
 // belongs, see `with_marks()` in qwebr-runtime.R. For plots and tables, it tells how
 // many there are so far.
-const qwebrMark = /\u0002qwebr:(plot|pager|viewer|table):(\d+)\u0003/;
+const qwebrMark = /\u0002qwebr:(plot|pager|viewer|table|html):(\d+)\u0003/;
 
 // Function to make a line of their own out of the marks in the output
 function qwebrSplitMarks(events) {
@@ -5041,14 +5190,15 @@ function qwebrShownLines(lines, options) {
     return lines.filter(({ type, kind }) => type !== "stderr" || kind === "error" || showConditions);
 }
 
+// Function to write what the reader answered as HTML
+const qwebrAnswerHTML = ({ answer }) => answer === undefined ? "" : `<span class="qwebr-output-answer">${qwebrEscapeHTMLCharacters(answer)}</span>`;
+
 // Function to write one line of output as HTML
-function qwebrLineToHTML({ type, data, kind, answer }, index, id, options) {
-    const showMarkup = options.results === "markup" && options.output !== "asis";
-    const process = showMarkup ? qwebrEscapeHTMLCharacters : qwebrIdentity;
+function qwebrLineToHTML(line, index, id, options) {
+    const { type, data, kind } = line;
     const className = `qwebr-output-code-${type}`;
     const kindClass = type === "stderr" ? ` qwebr-output-code-${kind}` : "";
-    const given = answer === undefined ? "" : `<span class="qwebr-output-answer">${qwebrEscapeHTMLCharacters(answer)}</span>`;
-    return `<code id="${className}-editor-${id}-result-${index + 1}" class="${className}${kindClass}">${qwebrPrefixComment(process(data), options.comment)}${given}</code>`;
+    return `<code id="${className}-editor-${id}-result-${index + 1}" class="${className}${kindClass}">${qwebrPrefixComment(qwebrEscapeHTMLCharacters(data), options.comment)}${qwebrAnswerHTML(line)}</code>`;
 }
 
 // Function to match the size of Quarto's own code blocks, or that of the editor on slides
@@ -5064,6 +5214,28 @@ function qwebrOutputBlock(html, fontSize) {
     pre.style.fontSize = `${fontSize}px`;
     pre.appendChild(div);
     return pre;
+}
+
+// Function to show lines of output that follow each other, each with its number. What
+// R printed is part of the page with `asis`, and a block of code otherwise.
+function qwebrTextBlocks(lines, id, options, fontSize) {
+    const asis = options.results === "asis" || options.output === "asis";
+    const blocks = [];
+    for (const [line, index] of lines) {
+        const kind = line.kind === "error" ? "error" : asis && line.type === "stdout" ? "asis" : "text";
+        const html = kind === "asis" ? line.data + qwebrAnswerHTML(line) : qwebrLineToHTML(line, index, id, options);
+        if (blocks.at(-1)?.kind === kind) blocks.at(-1).html += `\n${html}`;
+        else blocks.push({ kind, html });
+    }
+    return blocks.filter(({ html }) => /\S/.test(html)).map(({ kind, html }) => {
+        if (kind === "asis") return qwebrHTML("part", html);
+        const block = qwebrOutputBlock(html, fontSize);
+        if (kind !== "error") return block;
+        const error = document.createElement("div");
+        error.className = "qwebr-output-error";
+        error.append(block);
+        return error;
+    });
 }
 
 const qwebrDownloadIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/><path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708z"/></svg>`;
@@ -5149,6 +5321,31 @@ globalThis.qwebrParseTypeBrowse = async function (msg) {
     // Return extracted data as-is
     return browse_data;
 };
+
+// Function to show what `shown_html()` in R returns. Widgets and other HTML with
+// scripts get a frame, which is as high as what is in it.
+function qwebrHTML(kind, code, area) {
+    const node = document.createElement(kind === "page" ? "iframe" : "div");
+    if (kind === "page") {
+        node.className = "qwebr-output-widget";
+        const font = getComputedStyle(area.closest(".qwebr-interactive-area, .qwebr-noninteractive-area") ?? area).fontFamily.replaceAll("<", "");
+        node.srcdoc = code.replace("<head>", () => `<head><style>body { margin: 0; padding: 4px; font-family: ${font}; }</style>`);
+        node.addEventListener("load", () => {
+            const body = node.contentDocument.body;
+            const fit = () => { node.style.height = `${Math.ceil(Math.max(body.scrollHeight, body.getBoundingClientRect().height))}px`; };
+            fit();
+            const { ResizeObserver } = node.contentWindow;
+            if (ResizeObserver) new ResizeObserver(fit).observe(body);
+        });
+    } else if (kind === "table") {
+        node.className = "qwebr-output-table";
+        node.innerHTML = `<div class="qwebr-output-table-holder">${code}</div>`;
+    } else {
+        node.className = "qwebr-output-html";
+        node.innerHTML = code;
+    }
+    return node;
+}
 
 // Function to run the code using webR and parse the output
 globalThis.qwebrComputeEngine = async function(
@@ -5252,10 +5449,13 @@ globalThis.qwebrComputeEngine = async function(
         const read = (type, parse) => Promise.all(messages.filter((msg) => msg.type === type).map(parse));
         const [pager, viewer] = await Promise.all([read("pager", qwebrParseTypePager), read("browse", qwebrParseTypeBrowse)]);
 
-        // Read the data frames that show as tables
+        // Read the data frames that show as tables, and results in HTML
         const tables = [];
+        const html = [];
         for (const { type, kind, count } of shown) {
-            if (type === "mark" && kind === "table") tables.push(await mainWebR.evalRRaw(qwebrCallR("shown_table", count), "string[]"));
+            if (type !== "mark") continue;
+            if (kind === "table") tables.push(await mainWebR.evalRRaw(qwebrCallR("shown_table", count), "string[]"));
+            if (kind === "html") html.push(await mainWebR.evalRRaw(qwebrCallR("shown_html", count), "string[]"));
         }
 
         // Nullify the output area of content
@@ -5278,19 +5478,9 @@ globalThis.qwebrComputeEngine = async function(
 
         // Lines and plots wait here until something else follows them.
         let text = [];
-        let textKind = "";
         const endText = () => {
-            const html = text.join("\n");
+            qwebrTextBlocks(text, elements.id, options, fontSize).forEach(addText);
             text = [];
-            if (textKind === "error") {
-                const errorDiv = document.createElement("div");
-                errorDiv.className = "qwebr-output-error";
-                errorDiv.appendChild(qwebrOutputBlock(html, fontSize));
-                addText(errorDiv);
-            } else if (/\S/.test(html)) {
-                addText(qwebrOutputBlock(html, fontSize));
-            }
-            textKind = "";
         };
         let figure = null;
         let plots = 0;
@@ -5327,14 +5517,15 @@ globalThis.qwebrComputeEngine = async function(
             iframe.contentWindow.document.close();
         };
         const addTable = (fields) => {
-            const table = qwebrOutputTable(fields, options["df-print"]);
+            const table = qwebrOutputTable(fields, options);
             table.style.fontSize = `${fontSize}px`;
             addText(table);
         };
         const others = {
             pager: { data: pager, add: addPager, next: 0 },
             viewer: { data: viewer, add: addViewer, next: 0 },
-            table: { data: tables, add: addTable, next: 0 }
+            table: { data: tables, add: addTable, next: 0 },
+            html: { data: html, add: ([kind, code]) => code && addText(qwebrHTML(kind, code, elements.outputCodeDiv)), next: 0 }
         };
         const addOther = (kind) => {
             const other = others[kind];
@@ -5351,11 +5542,8 @@ globalThis.qwebrComputeEngine = async function(
                 else addOther(line.kind);
                 return;
             }
-            const kind = line.kind === "error" ? "error" : "text";
-            if (textKind && kind !== textKind) endText();
-            textKind = kind;
             figure = null;
-            text.push(qwebrLineToHTML(line, index, elements.id, options));
+            text.push([line, index]);
         });
         endText();
 
@@ -5434,10 +5622,9 @@ globalThis.qwebrAsk = function (question, types, text) {
     // Text that waited for the rest of its line is part of the question.
     const asked = lines.at(-1)?.asks ? lines.pop().data : question;
     const area = document.getElementById(`qwebr-output-code-area-${run.id}`);
-    const html = qwebrShownLines(lines, run.options)
-        .filter(({ type }) => type !== "mark")
-        .map((line, index) => qwebrLineToHTML(line, index, run.id, run.options)).join("\n");
     const fontSize = qwebrOutputFontSize(area, run.options);
+    const shown = qwebrShownLines(lines, run.options).filter(({ type }) => type !== "mark");
+    const soFar = qwebrTextBlocks(shown.map((line, index) => [line, index]), run.id, run.options, fontSize);
 
     return new Promise((resolve) => {
         const start = performance.now();
@@ -5453,7 +5640,7 @@ globalThis.qwebrAsk = function (question, types, text) {
         const { line, box } = qwebrAnswerForm(run.id, asked, (given) => run.answer?.(given));
         line.style.fontSize = `${fontSize}px`;
         document.getElementById(`qwebr-output-graph-area-${run.id}`).replaceChildren();
-        area.replaceChildren(...(html ? [qwebrOutputBlock(html, fontSize)] : []), line);
+        area.replaceChildren(...soFar, line);
         qwebrCellWaiting(run.id, true);
 
         // Go to the box, unless the reader is busy elsewhere on the page.
@@ -6090,6 +6277,7 @@ async function qwebrRunCode(
   <li><a href="#fill-in-the-blanks" id="toc-fill-in-the-blanks" class="nav-link" data-scroll-target="#fill-in-the-blanks">Fill in the Blanks</a></li>
   <li><a href="#data-wrangle-in-real-time" id="toc-data-wrangle-in-real-time" class="nav-link" data-scroll-target="#data-wrangle-in-real-time">Data Wrangle in Real Time</a></li>
   <li><a href="#data-frames-as-tables" id="toc-data-frames-as-tables" class="nav-link" data-scroll-target="#data-frames-as-tables">Data Frames as Tables</a></li>
+  <li><a href="#tables-and-widgets-from-packages" id="toc-tables-and-widgets-from-packages" class="nav-link" data-scroll-target="#tables-and-widgets-from-packages">Tables and Widgets from Packages</a></li>
   <li><a href="#working-with-r-packages" id="toc-working-with-r-packages" class="nav-link" data-scroll-target="#working-with-r-packages">Working with R Packages</a></li>
   <li><a href="#variable-definitions-and-reuse" id="toc-variable-definitions-and-reuse" class="nav-link" data-scroll-target="#variable-definitions-and-reuse">Variable Definitions and Reuse</a></li>
   <li><a href="#functions" id="toc-functions" class="nav-link" data-scroll-target="#functions">Functions</a></li>
@@ -6097,6 +6285,7 @@ async function qwebrRunCode(
   <li><a href="#escaping-characters-in-a-string" id="toc-escaping-characters-in-a-string" class="nav-link" data-scroll-target="#escaping-characters-in-a-string">Escaping Characters in a String</a></li>
   <li><a href="#anonymous-function-definition" id="toc-anonymous-function-definition" class="nav-link" data-scroll-target="#anonymous-function-definition">Anonymous Function Definition</a></li>
   <li><a href="#empty-code-cell" id="toc-empty-code-cell" class="nav-link" data-scroll-target="#empty-code-cell">Empty Code Cell</a></li>
+  <li><a href="#following-a-cell-as-it-runs" id="toc-following-a-cell-as-it-runs" class="nav-link" data-scroll-target="#following-a-cell-as-it-runs">Following a Cell as It Runs</a></li>
   <li><a href="#stopping-a-cell" id="toc-stopping-a-cell" class="nav-link" data-scroll-target="#stopping-a-cell">Stopping a Cell</a></li>
   <li><a href="#asking-the-reader" id="toc-asking-the-reader" class="nav-link" data-scroll-target="#asking-the-reader">Asking the Reader</a></li>
   <li><a href="#saved-edits" id="toc-saved-edits" class="nav-link" data-scroll-target="#saved-edits">Saved Edits</a></li>
@@ -6590,6 +6779,16 @@ Note
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">html</span><span class="kw">:</span></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">df-print</span><span class="kw">:</span><span class="at"> paged</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>What you <code>print()</code> yourself stays text, and so do results that have more to say than their table, such as that of <code>anova()</code>. A table ends after 1,000 rows and 100 columns.</p>
+<p>Set <code>column-types</code> to show or hide the types of the columns below their names, and <code>row-numbers</code> to show or hide the numbers of the rows. Without these options, only <code>paged</code> tables have the types, and row numbers show if rows are missing or out of order. Row names that aren’t numbers always show.</p>
+<div id="qwebr-insertion-location-10"></div>
+<noscript>Please enable JavaScript to experience the dynamic code cell content on this page.</noscript>
+</section>
+<section id="tables-and-widgets-from-packages" class="level2">
+<h2 class="anchored" data-anchor-id="tables-and-widgets-from-packages">Tables and Widgets from Packages</h2>
+<p>End a cell with a table from <a href="https://gt.rstudio.com/">gt</a>, <a href="https://davidgohel.github.io/flextable/">flextable</a>, <a href="https://vincentarelbundock.github.io/tinytable/">tinytable</a>, <a href="https://haozhu233.github.io/kableExtra/">kableExtra</a> or <code>knitr::kable()</code> to show it as it looks in a rendered document. The same goes for <a href="https://www.htmlwidgets.org/">HTML widgets</a> such as the tables of <a href="https://rstudio.github.io/DT/">DT</a> and <a href="https://glin.github.io/reactable/">reactable</a> or the maps of <a href="https://rstudio.github.io/leaflet/">leaflet</a>, and for tags of <a href="https://rstudio.github.io/htmltools/">htmltools</a>:</p>
+<div id="qwebr-insertion-location-11"></div>
+<noscript>Please enable JavaScript to experience the dynamic code cell content on this page.</noscript>
+<p>These packages bring looks of their own, so <code>df-print</code> and the options above don’t change them.</p>
 </section>
 <section id="working-with-r-packages" class="level2">
 <h2 class="anchored" data-anchor-id="working-with-r-packages">Working with R Packages</h2>
@@ -6608,26 +6807,26 @@ Note
 </div>
 </div>
 <p>Let’s take <code>ggplot2</code> as an example:</p>
-<div id="qwebr-insertion-location-10"></div>
+<div id="qwebr-insertion-location-12"></div>
 <noscript>Please enable JavaScript to experience the dynamic code cell content on this page.</noscript>
 <p>With <code>ggplot2</code> now installed, let’s create a graph with it!</p>
-<div id="qwebr-insertion-location-11"></div>
+<div id="qwebr-insertion-location-13"></div>
 <noscript>Please enable JavaScript to experience the dynamic code cell content on this page.</noscript>
 </section>
 <section id="variable-definitions-and-reuse" class="level2">
 <h2 class="anchored" data-anchor-id="variable-definitions-and-reuse">Variable Definitions and Reuse</h2>
 <p>Define variables in one code cell and reuse them in subsequent cells:</p>
-<div id="qwebr-insertion-location-12"></div>
+<div id="qwebr-insertion-location-14"></div>
 <noscript>Please enable JavaScript to experience the dynamic code cell content on this page.</noscript>
-<div id="qwebr-insertion-location-13"></div>
+<div id="qwebr-insertion-location-15"></div>
 <noscript>Please enable JavaScript to experience the dynamic code cell content on this page.</noscript>
 </section>
 <section id="functions" class="level2">
 <h2 class="anchored" data-anchor-id="functions">Functions</h2>
 <p>Functions can similarly be defined and used in one code cell or multiple code cells.</p>
-<div id="qwebr-insertion-location-14"></div>
+<div id="qwebr-insertion-location-16"></div>
 <noscript>Please enable JavaScript to experience the dynamic code cell content on this page.</noscript>
-<div id="qwebr-insertion-location-15"></div>
+<div id="qwebr-insertion-location-17"></div>
 <noscript>Please enable JavaScript to experience the dynamic code cell content on this page.</noscript>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -6647,54 +6846,145 @@ Note
 <h2 class="anchored" data-anchor-id="handling-errors-and-warnings">Handling Errors and Warnings</h2>
 <p>When webR encounters an error while running R code, the error and warning messages are displayed to the user.</p>
 <p>For example, if the routine has a hard stop, the execution immediately ends, and the message is shared.</p>
-<div id="qwebr-insertion-location-16"></div>
-<noscript>Please enable JavaScript to experience the dynamic code cell content on this page.</noscript>
-<p>Similarly, if a variable is not found, then the code stops being evaluated and returns an error.</p>
-<div id="qwebr-insertion-location-17"></div>
-<noscript>Please enable JavaScript to experience the dynamic code cell content on this page.</noscript>
-<p>Unlike errors, warning messages are allowed to propagate into the output without stopping the computation.</p>
 <div id="qwebr-insertion-location-18"></div>
 <noscript>Please enable JavaScript to experience the dynamic code cell content on this page.</noscript>
-<p>This is even the case inside of complex functions.</p>
+<p>Similarly, if a variable is not found, then the code stops being evaluated and returns an error.</p>
 <div id="qwebr-insertion-location-19"></div>
+<noscript>Please enable JavaScript to experience the dynamic code cell content on this page.</noscript>
+<p>Unlike errors, warning messages are allowed to propagate into the output without stopping the computation.</p>
+<div id="qwebr-insertion-location-20"></div>
+<noscript>Please enable JavaScript to experience the dynamic code cell content on this page.</noscript>
+<p>This is even the case inside of complex functions.</p>
+<div id="qwebr-insertion-location-21"></div>
 <noscript>Please enable JavaScript to experience the dynamic code cell content on this page.</noscript>
 </section>
 <section id="escaping-characters-in-a-string" class="level2">
 <h2 class="anchored" data-anchor-id="escaping-characters-in-a-string">Escaping Characters in a String</h2>
 <p>Handle special characters in strings with ease:</p>
-<div id="qwebr-insertion-location-20"></div>
+<div id="qwebr-insertion-location-22"></div>
 <noscript>Please enable JavaScript to experience the dynamic code cell content on this page.</noscript>
 </section>
 <section id="anonymous-function-definition" class="level2">
 <h2 class="anchored" data-anchor-id="anonymous-function-definition">Anonymous Function Definition</h2>
 <p>Define and use anonymous functions seamlessly:</p>
-<div id="qwebr-insertion-location-21"></div>
+<div id="qwebr-insertion-location-23"></div>
 <noscript>Please enable JavaScript to experience the dynamic code cell content on this page.</noscript>
 </section>
 <section id="empty-code-cell" class="level2">
 <h2 class="anchored" data-anchor-id="empty-code-cell">Empty Code Cell</h2>
 <p>Define an empty code cell by simply leaving it blank.</p>
-<div id="qwebr-insertion-location-22"></div>
+<div id="qwebr-insertion-location-24"></div>
 <noscript>Please enable JavaScript to experience the dynamic code cell content on this page.</noscript>
+</section>
+<section id="following-a-cell-as-it-runs" class="level2">
+<h2 class="anchored" data-anchor-id="following-a-cell-as-it-runs">Following a Cell as It Runs</h2>
+<p>Watch the bar above the code to follow a cell. While it is busy, press Stop in the line below the code to end it:</p>
+<div style="overflow-x: auto;">
+<svg id="drawing-states" xmlns="http://www.w3.org/2000/svg" viewbox="-4 -4 768 386" role="img" aria-label="The states of a cell. While R loads, Run is grey and a line moves below the buttons. Once pressed, the cell waits for its turn. While it runs, it counts the seconds and offers a Stop button. Afterwards it shows how long it took, or that there was an error.">
+  <style>
+    #drawing-states { --text: var(--qwebr-text, #212529); --muted: var(--qwebr-muted, #6c757d); --border: var(--qwebr-border, #dee2e6); --toolbar-bg: var(--qwebr-header-bg, #f6f7f8); --button-bg: var(--qwebr-button-bg, #ffffff); --button-border: var(--qwebr-button-border, #c9ced4); --stop: var(--qwebr-stop, #b3261e); --stderr: var(--qwebr-error, #b3261e); --focus: var(--qwebr-focus, #0d6efd); --input-bg: var(--qwebr-activity-bg, #f0f6ff); --logo: var(--qwebr-logo, #276dc3); }
+    .quarto-dark #drawing-states { --text: var(--qwebr-text, #e9ecef); --muted: var(--qwebr-muted, #adb5bd); --border: var(--qwebr-border, #3d4247); --toolbar-bg: var(--qwebr-header-bg, #2b2f33); --button-bg: var(--qwebr-button-bg, #363b40); --button-border: var(--qwebr-button-border, #545b62); --stop: var(--qwebr-stop, #ff8a80); --stderr: var(--qwebr-error, #ff8a80); --focus: var(--qwebr-focus, #6ea8fe); --input-bg: var(--qwebr-activity-bg, #262d38); --logo: var(--qwebr-logo, #6ea3dc); }
+    #drawing-states { display:block; width:100%; min-width:31rem; height:auto; margin:1rem 0; font-family:var(--bs-body-font-family,system-ui,sans-serif); font-size:13.5px }
+    #drawing-states text { fill:var(--text); white-space:pre }
+    #drawing-states .muted { fill:var(--muted) }
+    #drawing-states .mono { font-family:var(--bs-font-monospace,ui-monospace,Menlo,Consolas,monospace); font-size:13px }
+    #drawing-states .load { fill:var(--muted); opacity:.6 }
+    #drawing-states .frame { fill:none; stroke:var(--border) }
+    #drawing-states .bar { fill:var(--toolbar-bg) }
+    #drawing-states .paper { fill:var(--bs-body-bg,#fff) }
+    #drawing-states .button { fill:var(--button-bg); stroke:var(--button-border) }
+    #drawing-states .icon { fill:var(--text) }
+    #drawing-states .icon.muted { fill:var(--muted) }
+    #drawing-states .bad { fill:var(--stderr) }
+    #drawing-states .note text { fill:var(--logo) }
+    #drawing-states .key { font-weight:600 }
+    #drawing-states .lead { fill:none; stroke:var(--logo); stroke-width:1.25 }
+    #drawing-states .dot { fill:var(--logo) }
+    #drawing-states .note { transition:opacity .15s }
+    #drawing-states:has(.note:hover) .note:not(:hover) { opacity:.25 }
+  </style>
+  <rect x="252.5" y="0.5" width="507" height="39" rx="8" class="paper"></rect>
+  <rect x="252.5" y="0.5" width="507" height="39" rx="8" class="bar"></rect>
+  <rect x="260" y="6" width="64" height="28" rx="4" class="button"></rect>
+  <g transform="translate(268 12) scale(1.0)" class="icon muted"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"></path></g>
+  <text x="288" y="24.8" class="muted">Run</text>
+  <g transform="translate(728 13) scale(0.875)" class="icon muted"><path fill-rule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"></path></g>
+  <rect x="402" y="38" width="190" height="2" class="load"></rect>
+  <rect x="252.5" y="0.5" width="507" height="39" rx="8" class="frame"></rect>
+  <g class="note"><text x="0" y="25"><tspan class="key">Page just opened</tspan></text><text x="0" y="44">Press Run right away</text><path d="M118 20.5L245 20.5" class="lead"></path><circle cx="245" cy="20.5" r="2.5" class="dot"></circle></g>
+  <rect x="252.5" y="70.5" width="507" height="73" rx="8" class="paper"></rect>
+  <path d="M252.5 110V78.5a8 8 0 0 1 8-8H751.5a8 8 0 0 1 8 8V110z" class="bar"></path>
+  <g transform="translate(268 82) scale(1.0)" class="icon muted"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"></path></g>
+  <text x="288" y="94.8" class="muted">Run</text>
+  <g transform="translate(728 83) scale(0.875)" class="icon muted"><path fill-rule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"></path></g>
+  <path d="M252.5 110h507v25.5a8 8 0 0 1-8 8H260.5a8 8 0 0 1-8-8z" style="fill:var(--input-bg)"></path>
+  <path d="M252 110.5L760 110.5" class="frame"></path>
+  <path d="M272 121a6 6 0 1 0 6 6" fill="none" stroke-width="2" stroke-linecap="round" style="stroke:var(--focus)"></path>
+  <text x="288" y="131.5">Loading R… <tspan class="muted">Runs when ready.</tspan></text>
+  <rect x="686" y="114.5" width="66" height="25" rx="4" class="button"></rect>
+  <g transform="translate(693 119) scale(1.0)" class="icon" style="fill:var(--stop)"><path d="M5 3.5h6A1.5 1.5 0 0 1 12.5 5v6a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 11V5A1.5 1.5 0 0 1 5 3.5"></path></g>
+  <text x="713" y="131.5">Stop</text>
+  <rect x="252.5" y="70.5" width="507" height="73" rx="8" class="frame"></rect>
+  <g class="note"><text x="0" y="95"><tspan class="key">Waiting</tspan></text><text x="0" y="114">Press Stop to cancel it</text><path d="M60 90.5L245 90.5" class="lead"></path><circle cx="245" cy="90.5" r="2.5" class="dot"></circle></g>
+  <rect x="252.5" y="164.5" width="507" height="73" rx="8" class="paper"></rect>
+  <path d="M252.5 204V172.5a8 8 0 0 1 8-8H751.5a8 8 0 0 1 8 8V204z" class="bar"></path>
+  <g transform="translate(268 176) scale(1.0)" class="icon muted"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"></path></g>
+  <text x="288" y="188.8" class="muted">Run</text>
+  <text x="338" y="189" class="mono muted">[4]</text>
+  <g transform="translate(728 177) scale(0.875)" class="icon muted"><path fill-rule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"></path></g>
+  <path d="M252.5 204h507v25.5a8 8 0 0 1-8 8H260.5a8 8 0 0 1-8-8z" style="fill:var(--input-bg)"></path>
+  <path d="M252 204.5L760 204.5" class="frame"></path>
+  <path d="M272 215a6 6 0 1 0 6 6" fill="none" stroke-width="2" stroke-linecap="round" style="stroke:var(--focus)"></path>
+  <text x="288" y="225.5">Running <tspan class="muted">3 s</tspan></text>
+  <rect x="686" y="208.5" width="66" height="25" rx="4" class="button"></rect>
+  <g transform="translate(693 213) scale(1.0)" class="icon" style="fill:var(--stop)"><path d="M5 3.5h6A1.5 1.5 0 0 1 12.5 5v6a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 11V5A1.5 1.5 0 0 1 5 3.5"></path></g>
+  <text x="713" y="225.5">Stop</text>
+  <rect x="252.5" y="164.5" width="507" height="73" rx="8" class="frame"></rect>
+  <g class="note"><text x="0" y="189"><tspan class="key">Running</tspan></text><text x="0" y="208">Press Stop to end it early</text><path d="M62 184.5L245 184.5" class="lead"></path><circle cx="245" cy="184.5" r="2.5" class="dot"></circle></g>
+  <rect x="252.5" y="258.5" width="507" height="39" rx="8" class="paper"></rect>
+  <rect x="252.5" y="258.5" width="507" height="39" rx="8" class="bar"></rect>
+  <rect x="260" y="264" width="64" height="28" rx="4" class="button"></rect>
+  <g transform="translate(268 270) scale(1.0)" class="icon"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"></path></g>
+  <text x="288" y="282.8">Run</text>
+  <text x="338" y="283" class="mono muted">[4]</text>
+  <g transform="translate(371 272) scale(0.812)" class="icon muted"><path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425z"></path></g>
+  <text x="389" y="283" class="muted">3.2 s</text>
+  <g transform="translate(728 271) scale(0.875)" class="icon muted"><path fill-rule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"></path></g>
+  <rect x="252.5" y="258.5" width="507" height="39" rx="8" class="frame"></rect>
+  <g class="note"><text x="0" y="283"><tspan class="key">Done</tspan></text><text x="0" y="302">Check how long it took</text><path d="M44 278.5L245 278.5" class="lead"></path><circle cx="245" cy="278.5" r="2.5" class="dot"></circle></g>
+  <rect x="252.5" y="328.5" width="507" height="39" rx="8" class="paper"></rect>
+  <rect x="252.5" y="328.5" width="507" height="39" rx="8" class="bar"></rect>
+  <rect x="260" y="334" width="64" height="28" rx="4" class="button"></rect>
+  <g transform="translate(268 340) scale(1.0)" class="icon"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"></path></g>
+  <text x="288" y="352.8">Run</text>
+  <text x="338" y="353" class="mono muted">[5]</text>
+  <g transform="translate(371 342) scale(0.812)" class="icon bad"><path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"></path></g>
+  <text x="389" y="353" class="bad">Error</text>
+  <g transform="translate(728 341) scale(0.875)" class="icon muted"><path fill-rule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"></path></g>
+  <rect x="252.5" y="328.5" width="507" height="39" rx="8" class="frame"></rect>
+  <g class="note"><text x="0" y="353"><tspan class="key">Error</tspan></text><text x="0" y="372">Read the error below the code</text><path d="M42 348.5L245 348.5" class="lead"></path><circle cx="245" cy="348.5" r="2.5" class="dot"></circle></g>
+</svg>
+
+</div>
 </section>
 <section id="stopping-a-cell" class="level2">
 <h2 class="anchored" data-anchor-id="stopping-a-cell">Stopping a Cell</h2>
 <p>A running cell has a Stop button. Run this one, then press it:</p>
-<div id="qwebr-insertion-location-23"></div>
+<div id="qwebr-insertion-location-25"></div>
 <noscript>Please enable JavaScript to experience the dynamic code cell content on this page.</noscript>
 <p>In most browsers Stop interrupts R and keeps your variables. In Safari it restarts R, which clears them. The <a href="./qwebr-faq.html#stopping-code">FAQ</a> explains when it does which. “Restart” in the right margin restarts R at any time.</p>
 </section>
 <section id="asking-the-reader" class="level2">
 <h2 class="anchored" data-anchor-id="asking-the-reader">Asking the Reader</h2>
 <p><code>readline()</code> and <code>menu()</code> show their question and a text box in the cell’s output. R waits until you type an answer and press Enter:</p>
-<div id="qwebr-insertion-location-24"></div>
+<div id="qwebr-insertion-location-26"></div>
 <noscript>Please enable JavaScript to experience the dynamic code cell content on this page.</noscript>
 <p>Plots and tables only appear once the code has ended. The <a href="./qwebr-faq.html#stopping-code">FAQ</a> lists the pages on which R can’t wait, such as those in Safari. There, and in setup and output cells, <code>readline()</code> returns an empty text and says so.</p>
 </section>
 <section id="saved-edits" class="level2">
 <h2 class="anchored" data-anchor-id="saved-edits">Saved Edits</h2>
 <p>What a reader changes in a cell is kept in their own browser and is there again on their next visit. The Reset button brings back your code. Change this cell, then reload the page:</p>
-<div id="qwebr-insertion-location-25"></div>
+<div id="qwebr-insertion-location-27"></div>
 <noscript>Please enable JavaScript to experience the dynamic code cell content on this page.</noscript>
 <p>Edits are kept by page and by the cell’s <code>label</code>, so label a cell if you may add others above it later. Once you change a cell’s code, readers see your new version instead of their old edits. Variables and output aren’t kept.</p>
 <p>To turn this off for a cell, set <code>save-edits: false</code>.</p>
@@ -6711,7 +7001,7 @@ Note
 <h2 class="anchored" data-anchor-id="environments">Environments</h2>
 <p>All cells share their variables unless you say otherwise. Give cells an <code>envir</code> to keep what they define to themselves, for example so that two examples can both use a variable called <code>total</code>. Cells that name the same environment share it.</p>
 <p>This cell has no <code>envir</code>, so every other cell can use <code>prices</code>.</p>
-<div id="qwebr-insertion-location-26"></div>
+<div id="qwebr-insertion-location-28"></div>
 <noscript>Please enable JavaScript to experience the dynamic code cell content on this page.</noscript>
 <p>This one can read <code>prices</code>, but its <code>total</code> is its own.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{webr-r}</span></span>
@@ -6719,10 +7009,10 @@ Note
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="in">total &lt;- sum(prices) * 0.9</span></span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="in">total</span></span>
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div id="qwebr-insertion-location-27"></div>
+<div id="qwebr-insertion-location-29"></div>
 <noscript>Please enable JavaScript to experience the dynamic code cell content on this page.</noscript>
 <p>Back outside, <code>total</code> is what it was.</p>
-<div id="qwebr-insertion-location-28"></div>
+<div id="qwebr-insertion-location-30"></div>
 <noscript>Please enable JavaScript to experience the dynamic code cell content on this page.</noscript>
 <p>The name shows above the code. Click it to list the variables of that environment inside the cell, followed by the shared ones that its code can use as well. The list stays open while you run cells and marks what each run changed. “View variables” lists the variables of the whole page, each environment under its name.</p>
 <p>With <code>inherit: false</code>, a cell can’t read the shared variables. This one only knows what it creates itself and the packages that are loaded, so <code>prices</code> is missing.</p>
@@ -6730,7 +7020,7 @@ Note
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="in">#| inherit: false</span></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="in">prices</span></span>
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div id="qwebr-insertion-location-29"></div>
+<div id="qwebr-insertion-location-31"></div>
 <noscript>Please enable JavaScript to experience the dynamic code cell content on this page.</noscript>
 <p>Without an <code>envir</code>, the environment is named after the cell’s label.</p>
 </section>

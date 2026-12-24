@@ -85,9 +85,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-294c318918178e6644cc5b7826cf49fd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-67de81e92973872f83744183e72ec281.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-294c318918178e6644cc5b7826cf49fd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-eda6d349c1577040fd99b649042f7ccb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-9e64b39255f63df88307ea218a11abe6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-eda6d349c1577040fd99b649042f7ccb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -534,7 +534,8 @@ gtag('config', 'G-S8CXP9TZG0', { 'anonymize_ip': true});
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#css-class-and-id-identifiers" id="toc-css-class-and-id-identifiers" class="nav-link active" data-scroll-target="#css-class-and-id-identifiers">CSS Class and ID Identifiers</a></li>
+  <li><a href="#colors" id="toc-colors" class="nav-link active" data-scroll-target="#colors">Colors</a></li>
+  <li><a href="#css-class-and-id-identifiers" id="toc-css-class-and-id-identifiers" class="nav-link" data-scroll-target="#css-class-and-id-identifiers">CSS Class and ID Identifiers</a></li>
   <li><a href="#css-html-structure" id="toc-css-html-structure" class="nav-link" data-scroll-target="#css-html-structure">CSS &amp; HTML Structure</a>
   <ul class="collapse">
   <li><a href="#interactive-area-structure" id="toc-interactive-area-structure" class="nav-link" data-scroll-target="#interactive-area-structure">Interactive Area Structure</a></li>
@@ -605,6 +606,180 @@ Note
 </div>
 </div>
 <p>On this page, we delve into the world of web design to enhance the visual aesthetics and styling of web-based documents created with the Quarto-WebR extension. While prior knowledge of these topics is not mandatory for using the extension, a good understanding can empower you to create documents that effectively convey valuable insights and captivate your audience with a visually appealing design tailored to your preferences. Whether you want to seamlessly integrate your document with your personal brand or align it with your organization’s style guidelines, this page serves as your expert guide, leading you through the process of crafting a visually captivating and cohesive user experience. The focus here is on explaining the HTML structure and predefined CSS classes that will help you achieve the visual results you desire.</p>
+<section id="colors" class="level2">
+<h2 class="anchored" data-anchor-id="colors">Colors</h2>
+<p>Every color of a cell is a CSS variable. These are the ones you are most likely to want:</p>
+<div style="overflow-x: auto;">
+<svg id="drawing-colors" xmlns="http://www.w3.org/2000/svg" viewbox="-4 -4 768 396" role="img" aria-label="Which variable colors which part of a cell. --qwebr-header-bg is the bar on top, --qwebr-border the frame, --qwebr-logo the logo, --qwebr-button-bg and --qwebr-button-border the Run button, --qwebr-text its label, --qwebr-muted the run number, --qwebr-stdout the printed text, --qwebr-error and --qwebr-error-bg an error, and --qwebr-ready the dot in the panel.">
+  <style>
+    #drawing-colors { --text: var(--qwebr-text, #212529); --muted: var(--qwebr-muted, #6c757d); --border: var(--qwebr-border, #dee2e6); --toolbar-bg: var(--qwebr-header-bg, #f6f7f8); --button-bg: var(--qwebr-button-bg, #ffffff); --button-border: var(--qwebr-button-border, #c9ced4); --ready: var(--qwebr-ready, #0d7a20); --stderr: var(--qwebr-error, #b3261e); --logo: var(--qwebr-logo, #276dc3); --code-number: var(--qwebr-code-number, #098658); --stdout: var(--qwebr-stdout, #111111); --error-bg: var(--qwebr-error-bg, #fdecea); --error-border: var(--qwebr-error-border, #f1aeb5); }
+    .quarto-dark #drawing-colors { --text: var(--qwebr-text, #e9ecef); --muted: var(--qwebr-muted, #adb5bd); --border: var(--qwebr-border, #3d4247); --toolbar-bg: var(--qwebr-header-bg, #2b2f33); --button-bg: var(--qwebr-button-bg, #363b40); --button-border: var(--qwebr-button-border, #545b62); --ready: var(--qwebr-ready, #5cd17a); --stderr: var(--qwebr-error, #ff8a80); --logo: var(--qwebr-logo, #6ea3dc); --code-number: var(--qwebr-code-number, #b5cea8); --stdout: var(--qwebr-stdout, #eeeeee); --error-bg: var(--qwebr-error-bg, #3b1d1d); --error-border: var(--qwebr-error-border, #7a2e2e); }
+    #drawing-colors { display:block; width:100%; min-width:31rem; height:auto; margin:1rem 0; font-family:var(--bs-body-font-family,system-ui,sans-serif); font-size:13.5px }
+    #drawing-colors text { fill:var(--text); white-space:pre }
+    #drawing-colors .muted { fill:var(--muted) }
+    #drawing-colors .mono { font-family:var(--bs-font-monospace,ui-monospace,Menlo,Consolas,monospace); font-size:13px }
+    #drawing-colors .small { font-size:12px }
+    #drawing-colors .head2 { font-weight:600 }
+    #drawing-colors .frame { fill:none; stroke:var(--border) }
+    #drawing-colors .bar { fill:var(--toolbar-bg) }
+    #drawing-colors .paper { fill:var(--bs-body-bg,#fff) }
+    #drawing-colors .button { fill:var(--button-bg); stroke:var(--button-border) }
+    #drawing-colors .icon { fill:var(--text) }
+    #drawing-colors .icon.muted { fill:var(--muted) }
+    #drawing-colors .num { fill:var(--code-number) }
+    #drawing-colors .bad { fill:var(--stderr) }
+    #drawing-colors .out { fill:var(--stdout) }
+    #drawing-colors .swatch { stroke:var(--muted); stroke-opacity:.6 }
+    #drawing-colors .note text { fill:var(--logo) }
+    #drawing-colors .lead { fill:none; stroke:var(--logo); stroke-width:1.25 }
+    #drawing-colors .dot { fill:var(--logo) }
+    #drawing-colors .ring { fill:var(--logo); fill-opacity:.1; stroke:var(--logo); stroke-width:1.5; opacity:0; transition:opacity .15s }
+    #drawing-colors .note { transition:opacity .15s }
+    #drawing-colors .note:hover .ring { opacity:1 }
+    #drawing-colors:has(.note:hover) .note:not(:hover) { opacity:.25 }
+  </style>
+  <rect x="0.5" y="128.5" width="539" height="189" rx="8" class="paper"></rect>
+  <path d="M.5 168V136.5a8 8 0 0 1 8-8H531.5a8 8 0 0 1 8 8V168z" class="bar"></path>
+  <path d="M.5 266h539v43.5a8 8 0 0 1-8 8H8.5a8 8 0 0 1-8-8z" style="fill:var(--error-bg)"></path>
+  <path d="M0 266.5H540" fill="none" style="stroke:var(--error-border)"></path>
+  <text x="48" y="290" class="mono small bad">Error: object 'stepz' not found</text>
+  <rect x="0.5" y="128.5" width="539" height="189" rx="8" class="frame"></rect>
+  <path d="M0 168.5L540 168.5" class="frame"></path>
+  <path d="M0 226.5L540 226.5" class="frame"></path>
+  <g transform="translate(12 140) scale(0.0312)" class="icon" style="fill:var(--logo)"><!--! Font Awesome Free 6.5.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc. --><path d="M581 226.6C581 119.1 450.9 32 290.5 32S0 119.1 0 226.6C0 322.4 103.3 402 239.4 418.1V480h99.1v-61.5c24.3-2.7 47.6-7.4 69.4-13.9L448 480h112l-67.4-113.7c54.5-35.4 88.4-84.9 88.4-139.7zm-466.8 14.5c0-73.5 98.9-133 220.8-133s211.9 40.7 211.9 133c0 50.1-26.5 85-70.3 106.4-2.4-1.6-4.7-2.9-6.4-3.7-10.2-5.2-27.8-10.5-27.8-10.5s86.6-6.4 86.6-92.7-90.6-87.9-90.6-87.9h-199V361c-74.1-21.5-125.2-67.1-125.2-119.9zm225.1 38.3v-55.6c57.8 0 87.8-6.8 87.8 27.3 0 36.5-38.2 28.3-87.8 28.3zm-.9 72.5H365c10.8 0 18.9 11.7 24 19.2-16.1 1.9-33 2.8-50.6 2.9v-22.1z"></path></g>
+  <rect x="40" y="134" width="64" height="28" rx="4" class="button"></rect>
+  <g transform="translate(48 140) scale(1.0)" class="icon"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"></path></g>
+  <text x="68" y="152.8">Run</text>
+  <text x="118" y="153" class="mono muted">[1]</text>
+  <g transform="translate(151 142) scale(0.812)" class="icon bad"><path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"></path></g>
+  <text x="169" y="153" class="bad">Error</text>
+  <g transform="translate(510 141) scale(0.875)" class="icon muted"><path fill-rule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"></path></g>
+  <text x="34" y="192" class="mono muted" text-anchor="end">1</text>
+  <text x="48" y="192" class="mono">sum(c(<tspan class="num">4</tspan>, <tspan class="num">7</tspan>))</text>
+  <text x="34" y="213" class="mono muted" text-anchor="end">2</text>
+  <text x="48" y="213" class="mono">stepz</text>
+  <text x="48" y="251" class="mono out">[1] 11</text>
+  <text x="12" y="358" class="head2">R</text>
+  <circle cx="32" cy="353.5" r="4.25" style="fill:var(--ready)"></circle>
+  <text x="12" y="380" class="muted">Ready</text>
+  <g class="note"><rect x="-3" y="125" width="546" height="196" rx="4" class="ring"></rect><path d="M476 6L476 128.5" class="lead"></path><circle cx="476" cy="128.5" r="2.5" class="dot"></circle><rect x="456.5" y="6.5" width="11" height="11" rx="2.5" class="swatch" style="fill:var(--border)"></rect><text x="449" y="16" class="mono small" text-anchor="end">--qwebr-border</text></g>
+  <g class="note"><rect x="3" y="269" width="534" height="46" rx="4" class="ring"></rect><path d="M480 305L558 305" class="lead"></path><circle cx="480" cy="305" r="2.5" class="dot"></circle><rect x="566.5" y="299.5" width="11" height="11" rx="2.5" class="swatch" style="fill:var(--error-bg)"></rect><text x="584" y="309.3" class="mono small">--qwebr-error-bg</text></g>
+  <g class="note"><rect x="2" y="130" width="536" height="37" rx="4" class="ring"></rect><path d="M420 75L420 148" class="lead"></path><circle cx="420" cy="148" r="2.5" class="dot"></circle><rect x="400.5" y="75.5" width="11" height="11" rx="2.5" class="swatch" style="fill:var(--toolbar-bg)"></rect><text x="393" y="85" class="mono small" text-anchor="end">--qwebr-header-bg</text></g>
+  <g class="note"><rect x="42" y="273" width="235.8" height="26" rx="4" class="ring"></rect><path d="M279.8 286L558 286" class="lead"></path><circle cx="279.8" cy="286" r="2.5" class="dot"></circle><rect x="566.5" y="280.5" width="11" height="11" rx="2.5" class="swatch" style="fill:var(--stderr)"></rect><text x="584" y="290.3" class="mono small">--qwebr-error</text></g>
+  <g class="note"><rect x="38" y="132" width="68" height="32" rx="4" class="ring"></rect><path d="M48 29L48 134" class="lead"></path><circle cx="48" cy="134" r="2.5" class="dot"></circle><rect x="56.5" y="29.5" width="11" height="11" rx="2.5" class="swatch" style="fill:var(--button-border)"></rect><text x="74" y="39" class="mono small">--qwebr-button-border</text></g>
+  <g class="note"><rect x="42" y="233" width="60" height="26" rx="4" class="ring"></rect><path d="M104.8 246.5L558 246.5" class="lead"></path><circle cx="104.8" cy="246.5" r="2.5" class="dot"></circle><rect x="566.5" y="241" width="11" height="11" rx="2.5" class="swatch" style="fill:var(--stdout)"></rect><text x="584" y="250.8" class="mono small">--qwebr-stdout</text></g>
+  <g class="note"><rect x="43" y="137" width="58" height="22" rx="4" class="ring"></rect><path d="M62 52L62 141" class="lead"></path><circle cx="62" cy="141" r="2.5" class="dot"></circle><rect x="70.5" y="52.5" width="11" height="11" rx="2.5" class="swatch" style="fill:var(--button-bg)"></rect><text x="88" y="62" class="mono small">--qwebr-button-bg</text></g>
+  <g class="note"><rect x="113" y="135" width="32" height="26" rx="4" class="ring"></rect><path d="M128 98L128 139" class="lead"></path><circle cx="128" cy="139" r="2.5" class="dot"></circle><rect x="136.5" y="98.5" width="11" height="11" rx="2.5" class="swatch" style="fill:var(--muted)"></rect><text x="154" y="108" class="mono small">--qwebr-muted</text></g>
+  <g class="note"><rect x="64" y="137" width="36" height="22" rx="4" class="ring"></rect><path d="M82 75L82 141" class="lead"></path><circle cx="82" cy="141" r="2.5" class="dot"></circle><rect x="90.5" y="75.5" width="11" height="11" rx="2.5" class="swatch" style="fill:var(--text)"></rect><text x="108" y="85" class="mono small">--qwebr-text</text></g>
+  <g class="note"><rect x="8" y="136" width="24" height="24" rx="4" class="ring"></rect><path d="M20 6L20 137" class="lead"></path><circle cx="20" cy="137" r="2.5" class="dot"></circle><rect x="28.5" y="6.5" width="11" height="11" rx="2.5" class="swatch" style="fill:var(--logo)"></rect><text x="46" y="16" class="mono small">--qwebr-logo</text></g>
+  <g class="note"><rect x="23" y="344.5" width="18" height="18" rx="4" class="ring"></rect><path d="M46 353.5L558 353.5" class="lead"></path><circle cx="46" cy="353.5" r="2.5" class="dot"></circle><rect x="566.5" y="348" width="11" height="11" rx="2.5" class="swatch" style="fill:var(--ready)"></rect><text x="584" y="357.8" class="mono small">--qwebr-ready</text></g>
+</svg>
+
+</div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 36%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 36%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Light</th>
+<th>Dark</th>
+<th>Colors</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>--qwebr-header-bg</code></td>
+<td><code>#f6f7f8</code></td>
+<td><code>#2b2f33</code></td>
+<td>the bar with the Run button</td>
+</tr>
+<tr class="even">
+<td><code>--qwebr-border</code></td>
+<td><code>#dee2e6</code></td>
+<td><code>#3d4247</code></td>
+<td>the frame of a cell and the lines inside it</td>
+</tr>
+<tr class="odd">
+<td><code>--qwebr-text</code></td>
+<td><code>#212529</code></td>
+<td><code>#e9ecef</code></td>
+<td>buttons and values</td>
+</tr>
+<tr class="even">
+<td><code>--qwebr-muted</code></td>
+<td><code>#6c757d</code></td>
+<td><code>#adb5bd</code></td>
+<td>the run number, the time and other small text</td>
+</tr>
+<tr class="odd">
+<td><code>--qwebr-button-bg</code></td>
+<td><code>#ffffff</code></td>
+<td><code>#363b40</code></td>
+<td>the Run button</td>
+</tr>
+<tr class="even">
+<td><code>--qwebr-button-border</code></td>
+<td><code>#c9ced4</code></td>
+<td><code>#545b62</code></td>
+<td>the frame of the Run button</td>
+</tr>
+<tr class="odd">
+<td><code>--qwebr-stdout</code></td>
+<td><code>#111111</code></td>
+<td><code>#eeeeee</code></td>
+<td>printed text</td>
+</tr>
+<tr class="even">
+<td><code>--qwebr-warning</code></td>
+<td><code>#7a5200</code></td>
+<td><code>#e5c07b</code></td>
+<td>warnings</td>
+</tr>
+<tr class="odd">
+<td><code>--qwebr-error</code></td>
+<td><code>#b3261e</code></td>
+<td><code>#ff8a80</code></td>
+<td>errors</td>
+</tr>
+<tr class="even">
+<td><code>--qwebr-error-bg</code></td>
+<td><code>#fdecea</code></td>
+<td><code>#3b1d1d</code></td>
+<td>the background of an error</td>
+</tr>
+<tr class="odd">
+<td><code>--qwebr-ready</code></td>
+<td><code>#0d7a20</code></td>
+<td><code>#5cd17a</code></td>
+<td>the green dot and correct answers</td>
+</tr>
+<tr class="even">
+<td><code>--qwebr-logo</code></td>
+<td><code>#276dc3</code></td>
+<td><code>#6ea3dc</code></td>
+<td>the R logo</td>
+</tr>
+</tbody>
+</table>
+<p>The rest are at the top of <a href="https://github.com/coatless/quarto-webr/blob/main/_extensions/webr/qwebr-styling.css"><code>qwebr-styling.css</code></a>.</p>
+<p>Set the ones you want to change in your stylesheet, once for light pages and once for dark ones:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode css code-with-copy"><code class="sourceCode css"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>html body {</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="va">--qwebr-header-bg</span><span class="ch">:</span> <span class="cn">#eef3f8</span><span class="op">;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="va">--qwebr-border</span><span class="ch">:</span> <span class="cn">#b9c9da</span><span class="op">;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>html body<span class="fu">.quarto-dark</span> {</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="va">--qwebr-header-bg</span><span class="ch">:</span> <span class="cn">#1d2a38</span><span class="op">;</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="va">--qwebr-border</span><span class="ch">:</span> <span class="cn">#35506b</span><span class="op">;</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>If your site only has a dark theme, use <code>html body.qwebr-dark</code> instead of <code>html body.quarto-dark</code>. The <code>html</code> in front makes your rules win over the built-in ones wherever Quarto puts them.</p>
+<p>To color only some cells, give them a class with the <a href="./qwebr-cell-options.html"><code>classes</code></a> option and set the variables on that class.</p>
+</section>
 <section id="css-class-and-id-identifiers" class="level2">
 <h2 class="anchored" data-anchor-id="css-class-and-id-identifiers">CSS Class and ID Identifiers</h2>
 <p>To effectively style web-based documents created with the extension, you’ll need to understand the unique <code>id</code> and <code>class</code> attributes associated with different content areas. There are two key areas to every Quarto document that uses the <code>quarto-webr</code> extension: header and code cells. The header is where status and debug information can be found whereas the code cell portion is where R code is actively run using webR.</p>
@@ -642,7 +817,107 @@ Note
 <li><code>id</code>: <code>#qwebr-variables</code></li>
 </ul></li>
 </ul>
-<p>With this in mind, we next focus on improving how content is being displayed through <strong>code cells</strong>. There are two primary context types where code content is displayed to users:</p>
+<p>With this in mind, we next focus on improving how content is being displayed through <strong>code cells</strong>. These are the classes of their parts:</p>
+<div style="overflow-x: auto;">
+<svg id="drawing-classes" xmlns="http://www.w3.org/2000/svg" viewbox="-4 -4 768 646" role="img" aria-label="The classes of the parts of a cell. .qwebr-interactive-area is the whole cell. .qwebr-editor-toolbar is the bar on top, with .qwebr-language, .qwebr-button-run, .qwebr-run-number, .qwebr-cell-status, .qwebr-button-reset and .qwebr-button-copy. Below it is .qwebr-editor. Then .qwebr-output-code-area holds .qwebr-output-code-stdout, and .qwebr-output-graph-area holds .qwebr-canvas-image-plot and .qwebr-output-error. A running cell also has .qwebr-activity, and its data-phase attribute is running.">
+  <style>
+    #drawing-classes { --text: var(--qwebr-text, #212529); --muted: var(--qwebr-muted, #6c757d); --border: var(--qwebr-border, #dee2e6); --toolbar-bg: var(--qwebr-header-bg, #f6f7f8); --button-bg: var(--qwebr-button-bg, #ffffff); --button-border: var(--qwebr-button-border, #c9ced4); --stop: var(--qwebr-stop, #b3261e); --stderr: var(--qwebr-error, #b3261e); --focus: var(--qwebr-focus, #0d6efd); --input-bg: var(--qwebr-activity-bg, #f0f6ff); --logo: var(--qwebr-logo, #276dc3); --code-string: var(--qwebr-code-string, #a31515); --code-number: var(--qwebr-code-number, #098658); --stdout: var(--qwebr-stdout, #111111); --error-bg: var(--qwebr-error-bg, #fdecea); --error-border: var(--qwebr-error-border, #f1aeb5); }
+    .quarto-dark #drawing-classes { --text: var(--qwebr-text, #e9ecef); --muted: var(--qwebr-muted, #adb5bd); --border: var(--qwebr-border, #3d4247); --toolbar-bg: var(--qwebr-header-bg, #2b2f33); --button-bg: var(--qwebr-button-bg, #363b40); --button-border: var(--qwebr-button-border, #545b62); --stop: var(--qwebr-stop, #ff8a80); --stderr: var(--qwebr-error, #ff8a80); --focus: var(--qwebr-focus, #6ea8fe); --input-bg: var(--qwebr-activity-bg, #262d38); --logo: var(--qwebr-logo, #6ea3dc); --code-string: var(--qwebr-code-string, #ce9178); --code-number: var(--qwebr-code-number, #b5cea8); --stdout: var(--qwebr-stdout, #eeeeee); --error-bg: var(--qwebr-error-bg, #3b1d1d); --error-border: var(--qwebr-error-border, #7a2e2e); }
+    #drawing-classes { display:block; width:100%; min-width:31rem; height:auto; margin:1rem 0; font-family:var(--bs-body-font-family,system-ui,sans-serif); font-size:13.5px }
+    #drawing-classes text { fill:var(--text); white-space:pre }
+    #drawing-classes .muted { fill:var(--muted) }
+    #drawing-classes .mono { font-family:var(--bs-font-monospace,ui-monospace,Menlo,Consolas,monospace); font-size:13px }
+    #drawing-classes .small { font-size:12px }
+    #drawing-classes .frame { fill:none; stroke:var(--border) }
+    #drawing-classes .bar { fill:var(--toolbar-bg) }
+    #drawing-classes .paper { fill:var(--bs-body-bg,#fff) }
+    #drawing-classes .button { fill:var(--button-bg); stroke:var(--button-border) }
+    #drawing-classes .icon { fill:var(--text) }
+    #drawing-classes .icon.muted { fill:var(--muted) }
+    #drawing-classes .str { fill:var(--code-string) }
+    #drawing-classes .num { fill:var(--code-number) }
+    #drawing-classes .bad { fill:var(--stderr) }
+    #drawing-classes .out { fill:var(--stdout) }
+    #drawing-classes .note text { fill:var(--logo) }
+    #drawing-classes .lead { fill:none; stroke:var(--logo); stroke-width:1.25 }
+    #drawing-classes .dot { fill:var(--logo) }
+    #drawing-classes .ring { fill:var(--logo); fill-opacity:.1; stroke:var(--logo); stroke-width:1.5; opacity:0; transition:opacity .15s }
+    #drawing-classes .note { transition:opacity .15s }
+    #drawing-classes .note:hover .ring { opacity:1 }
+    #drawing-classes:has(.note:hover) .note:not(:hover) { opacity:.25 }
+  </style>
+  <rect x="0.5" y="106.5" width="539" height="321" rx="8" class="paper"></rect>
+  <path d="M.5 146V114.5a8 8 0 0 1 8-8H531.5a8 8 0 0 1 8 8V146z" class="bar"></path>
+  <path d="M.5 388h539v31.5a8 8 0 0 1-8 8H8.5a8 8 0 0 1-8-8z" style="fill:var(--error-bg)"></path>
+  <path d="M0 388.5H540" fill="none" style="stroke:var(--error-border)"></path>
+  <text x="48" y="412" class="mono small bad">Error: object 'stepz' not found</text>
+  <rect x="0.5" y="106.5" width="539" height="321" rx="8" class="frame"></rect>
+  <path d="M0 146.5L540 146.5" class="frame"></path>
+  <path d="M0 242.5L540 242.5" class="frame"></path>
+  <path d="M0 280.5L540 280.5" class="frame"></path>
+  <g transform="translate(12 118) scale(0.0312)" class="icon" style="fill:var(--logo)"><!--! Font Awesome Free 6.5.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc. --><path d="M581 226.6C581 119.1 450.9 32 290.5 32S0 119.1 0 226.6C0 322.4 103.3 402 239.4 418.1V480h99.1v-61.5c24.3-2.7 47.6-7.4 69.4-13.9L448 480h112l-67.4-113.7c54.5-35.4 88.4-84.9 88.4-139.7zm-466.8 14.5c0-73.5 98.9-133 220.8-133s211.9 40.7 211.9 133c0 50.1-26.5 85-70.3 106.4-2.4-1.6-4.7-2.9-6.4-3.7-10.2-5.2-27.8-10.5-27.8-10.5s86.6-6.4 86.6-92.7-90.6-87.9-90.6-87.9h-199V361c-74.1-21.5-125.2-67.1-125.2-119.9zm225.1 38.3v-55.6c57.8 0 87.8-6.8 87.8 27.3 0 36.5-38.2 28.3-87.8 28.3zm-.9 72.5H365c10.8 0 18.9 11.7 24 19.2-16.1 1.9-33 2.8-50.6 2.9v-22.1z"></path></g>
+  <rect x="40" y="112" width="64" height="28" rx="4" class="button"></rect>
+  <g transform="translate(48 118) scale(1.0)" class="icon"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"></path></g>
+  <text x="68" y="130.8">Run</text>
+  <text x="118" y="131" class="mono muted">[1]</text>
+  <g transform="translate(151 120) scale(0.812)" class="icon bad"><path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"></path></g>
+  <text x="169" y="131" class="bad">Error</text>
+  <g transform="translate(436 119) scale(0.875)" class="icon muted"><path fill-rule="evenodd" d="M8 3a5 5 0 1 1-4.546 2.914.5.5 0 0 0-.908-.417A6 6 0 1 0 8 2z"></path><path d="M8 4.466V.534a.25.25 0 0 0-.41-.192L5.23 2.308a.25.25 0 0 0 0 .384l2.36 1.966A.25.25 0 0 0 8 4.466"></path></g>
+  <text x="454" y="131" class="muted">Reset</text>
+  <g transform="translate(510 119) scale(0.875)" class="icon muted"><path fill-rule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"></path></g>
+  <text x="34" y="169" class="mono muted" text-anchor="end">1</text>
+  <text x="48" y="169" class="mono">steps &lt;- c(<tspan class="num">4</tspan>, <tspan class="num">7</tspan>, <tspan class="num">5</tspan>, <tspan class="num">9</tspan>)</text>
+  <text x="34" y="189" class="mono muted" text-anchor="end">2</text>
+  <text x="48" y="189" class="mono">sum(steps)</text>
+  <text x="34" y="209" class="mono muted" text-anchor="end">3</text>
+  <text x="48" y="209" class="mono">plot(steps, type = <tspan class="str">"b"</tspan>)</text>
+  <text x="34" y="229" class="mono muted" text-anchor="end">4</text>
+  <text x="48" y="229" class="mono">stepz</text>
+  <text x="48" y="266" class="mono out">[1] 25</text>
+  <path d="M48 290v88h200" fill="none" stroke-width="1" style="stroke:var(--muted)"></path>
+  <path d="M74.8 360.9L113.2 332.1M126.8 330.4L165.2 349.6M178.8 346.2L217.2 307.8" fill="none" stroke-width="1.25" style="stroke:var(--text)"></path>
+  <circle cx="68" cy="366" r="3.5" fill="none" stroke-width="1.25" style="stroke:var(--text)"></circle>
+  <circle cx="120" cy="327" r="3.5" fill="none" stroke-width="1.25" style="stroke:var(--text)"></circle>
+  <circle cx="172" cy="353" r="3.5" fill="none" stroke-width="1.25" style="stroke:var(--text)"></circle>
+  <circle cx="224" cy="301" r="3.5" fill="none" stroke-width="1.25" style="stroke:var(--text)"></circle>
+  <rect x="0.5" y="490.5" width="539" height="109" rx="8" class="paper"></rect>
+  <path d="M.5 530V498.5a8 8 0 0 1 8-8H531.5a8 8 0 0 1 8 8V530z" class="bar"></path>
+  <path d="M.5 566h539v25.5a8 8 0 0 1-8 8H8.5a8 8 0 0 1-8-8z" style="fill:var(--input-bg)"></path>
+  <rect x="0.5" y="490.5" width="539" height="109" rx="8" class="frame"></rect>
+  <path d="M0 530.5L540 530.5" class="frame"></path>
+  <path d="M0 566.5L540 566.5" class="frame"></path>
+  <g transform="translate(12 502) scale(0.0312)" class="icon" style="fill:var(--logo)"><!--! Font Awesome Free 6.5.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc. --><path d="M581 226.6C581 119.1 450.9 32 290.5 32S0 119.1 0 226.6C0 322.4 103.3 402 239.4 418.1V480h99.1v-61.5c24.3-2.7 47.6-7.4 69.4-13.9L448 480h112l-67.4-113.7c54.5-35.4 88.4-84.9 88.4-139.7zm-466.8 14.5c0-73.5 98.9-133 220.8-133s211.9 40.7 211.9 133c0 50.1-26.5 85-70.3 106.4-2.4-1.6-4.7-2.9-6.4-3.7-10.2-5.2-27.8-10.5-27.8-10.5s86.6-6.4 86.6-92.7-90.6-87.9-90.6-87.9h-199V361c-74.1-21.5-125.2-67.1-125.2-119.9zm225.1 38.3v-55.6c57.8 0 87.8-6.8 87.8 27.3 0 36.5-38.2 28.3-87.8 28.3zm-.9 72.5H365c10.8 0 18.9 11.7 24 19.2-16.1 1.9-33 2.8-50.6 2.9v-22.1z"></path></g>
+  <g transform="translate(48 502) scale(1.0)" class="icon muted"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"></path></g>
+  <text x="68" y="514.8" class="muted">Run</text>
+  <text x="118" y="515" class="mono muted">[2]</text>
+  <g transform="translate(510 503) scale(0.875)" class="icon muted"><path fill-rule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"></path></g>
+  <text x="34" y="553" class="mono muted" text-anchor="end">1</text>
+  <text x="48" y="553" class="mono">Sys.sleep(<tspan class="num">5</tspan>)</text>
+  <path d="M20 577a6 6 0 1 0 6 6" fill="none" stroke-width="2" stroke-linecap="round" style="stroke:var(--focus)"></path>
+  <text x="36" y="587.5">Running <tspan class="muted">3 s</tspan></text>
+  <rect x="466" y="570.5" width="66" height="25" rx="4" class="button"></rect>
+  <g transform="translate(473 575) scale(1.0)" class="icon" style="fill:var(--stop)"><path d="M5 3.5h6A1.5 1.5 0 0 1 12.5 5v6a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 11V5A1.5 1.5 0 0 1 5 3.5"></path></g>
+  <text x="493" y="587.5">Stop</text>
+  <g class="note"><rect x="-3" y="103" width="546" height="328" rx="10" class="ring"></rect><path d="M.5 435v4H539.5v-4M270.0 439v7" class="lead"></path><text x="270" y="459" class="mono small" text-anchor="middle">.qwebr-interactive-area</text></g>
+  <g class="note"><rect x="2" y="282" width="536" height="145" rx="5" class="ring"></rect><path d="M546 283.5h4V425.5h-4M550 354h8" class="lead"></path><text x="562" y="358.3" class="mono small">.qwebr-output-graph-area</text></g>
+  <g class="note"><rect x="-3" y="487" width="546" height="116" rx="10" class="ring"></rect><path d="M.5 607v4H539.5v-4M270.0 611v7" class="lead"></path><text x="270" y="631" class="mono small" text-anchor="middle">.qwebr-interactive-area[data-phase="running"]</text></g>
+  <g class="note"><rect x="2" y="148" width="536" height="93" rx="5" class="ring"></rect><path d="M546 149.5h4V239.5h-4M550 194h8" class="lead"></path><text x="562" y="198.3" class="mono small">.qwebr-editor</text></g>
+  <g class="note"><rect x="40" y="284" width="212" height="100" rx="4" class="ring"></rect><path d="M254 334L344 334" class="lead"></path><circle cx="254" cy="334" r="2.5" class="dot"></circle><text x="351" y="338.3" class="mono small">.qwebr-canvas-image-plot</text></g>
+  <g class="note"><rect x="2" y="108" width="536" height="37" rx="5" class="ring"></rect><path d="M546 109.5h4V143.5h-4M550 126h8" class="lead"></path><text x="562" y="130.3" class="mono small">.qwebr-editor-toolbar</text></g>
+  <g class="note"><rect x="2" y="244" width="536" height="35" rx="5" class="ring"></rect><path d="M546 245.5h4V277.5h-4M550 261h8" class="lead"></path><text x="562" y="265.3" class="mono small">.qwebr-output-code-area</text></g>
+  <g class="note"><rect x="3" y="391" width="534" height="34" rx="4" class="ring"></rect><path d="M279.8 408L344 408" class="lead"></path><circle cx="279.8" cy="408" r="2.5" class="dot"></circle><text x="351" y="412.3" class="mono small">.qwebr-output-error</text></g>
+  <g class="note"><rect x="2" y="568" width="536" height="31" rx="5" class="ring"></rect><path d="M546 569.5h4V597.5h-4M550 583h8" class="lead"></path><text x="562" y="587.3" class="mono small">.qwebr-activity</text></g>
+  <g class="note"><rect x="38" y="110" width="68" height="32" rx="4" class="ring"></rect><path d="M72 30L72 112" class="lead"></path><circle cx="72" cy="112" r="2.5" class="dot"></circle><text x="80" y="40" class="mono small">.qwebr-button-run</text></g>
+  <g class="note"><rect x="430" y="112" width="64" height="28" rx="4" class="ring"></rect><path d="M443 30L443 115" class="lead"></path><circle cx="443" cy="115" r="2.5" class="dot"></circle><text x="435" y="40" class="mono small" text-anchor="end">.qwebr-button-reset</text></g>
+  <g class="note"><rect x="146" y="113" width="60" height="26" rx="4" class="ring"></rect><path d="M157 78L157 117" class="lead"></path><circle cx="157" cy="117" r="2.5" class="dot"></circle><text x="165" y="88" class="mono small">.qwebr-cell-status</text></g>
+  <g class="note"><rect x="42" y="249" width="60" height="25" rx="4" class="ring"></rect><path d="M104.8 261.5L344 261.5" class="lead"></path><circle cx="104.8" cy="261.5" r="2.5" class="dot"></circle><text x="351" y="265.8" class="mono small">.qwebr-output-code-stdout</text></g>
+  <g class="note"><rect x="113" y="113" width="32" height="26" rx="4" class="ring"></rect><path d="M128 54L128 117" class="lead"></path><circle cx="128" cy="117" r="2.5" class="dot"></circle><text x="136" y="64" class="mono small">.qwebr-run-number</text></g>
+  <g class="note"><rect x="503" y="112" width="28" height="28" rx="4" class="ring"></rect><path d="M517 6L517 115" class="lead"></path><circle cx="517" cy="115" r="2.5" class="dot"></circle><text x="509" y="16" class="mono small" text-anchor="end">.qwebr-button-copy</text></g>
+  <g class="note"><rect x="8" y="114" width="24" height="24" rx="4" class="ring"></rect><path d="M20 6L20 115" class="lead"></path><circle cx="20" cy="115" r="2.5" class="dot"></circle><text x="28" y="16" class="mono small">.qwebr-language</text></g>
+</svg>
+
+</div>
+<p>There are two primary context types where code content is displayed to users:</p>
 <ul>
 <li><strong>Interactive Area</strong>: This area encompasses the <strong>Code Editor</strong>, <strong>Code Output</strong>, and the <strong>Graph Output Area</strong> under the <code>interactive</code> context.
 <ul>
@@ -667,7 +942,7 @@ Note
 <li><code>id</code>: <code>#qwebr-button-check-{{ID}}</code></li>
 <li><code>class</code>: <code>.qwebr-button-check</code></li>
 </ul></li>
-<li><strong>Language Logo</strong>: This tells R and Python cells apart on pages that have both. The <a href="./qwebr-meta-options.html#show-language-logo"><code>show-language-logo</code> option</a> shows it elsewhere too.
+<li><strong>Language Logo</strong>: The R logo in front of the Run button, on pages that also have Python cells. The <a href="./qwebr-meta-options.html#show-language-logo"><code>show-language-logo</code> option</a> shows it elsewhere too.
 <ul>
 <li><code>class</code>: <code>.qwebr-language</code></li>
 </ul></li>
@@ -675,7 +950,7 @@ Note
 <ul>
 <li><code>class</code>: <code>.qwebr-run-number</code></li>
 </ul></li>
-<li><strong>Cell Status</strong>: This says how the last run went: how long it took, “Error” or “Not run”.
+<li><strong>Cell Status</strong>: The result of the last run: its time, “Error” or “Not run”.
 <ul>
 <li><code>id</code>: <code>#qwebr-cell-status-{{ID}}</code></li>
 <li><code>class</code>: <code>.qwebr-cell-status</code></li>
@@ -745,82 +1020,82 @@ Note
 <h2 class="anchored" data-anchor-id="css-html-structure">CSS &amp; HTML Structure</h2>
 <section id="interactive-area-structure" class="level3">
 <h3 class="anchored" data-anchor-id="interactive-area-structure">Interactive Area Structure</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode html code-with-copy"><code class="sourceCode html"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> id</span><span class="op">=</span><span class="st">"qwebr-interactive-area-{{ID}}"</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-interactive-area"</span><span class="ot"> data-phase</span><span class="op">=</span><span class="st">"done"</span><span class="dt">&gt;</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> id</span><span class="op">=</span><span class="st">"qwebr-editor-toolbar-{{ID}}"</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-editor-toolbar"</span><span class="dt">&gt;</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-editor-toolbar-left-buttons"</span><span class="dt">&gt;</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&lt;</span><span class="kw">button</span><span class="ot"> id</span><span class="op">=</span><span class="st">"qwebr-button-run-{{ID}}"</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-button qwebr-button-run"</span><span class="dt">&gt;&lt;/</span><span class="kw">button</span><span class="dt">&gt;</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&lt;</span><span class="kw">span</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-run-number"</span><span class="dt">&gt;&lt;/</span><span class="kw">span</span><span class="dt">&gt;</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&lt;</span><span class="kw">span</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-cell-loading"</span><span class="dt">&gt;&lt;/</span><span class="kw">span</span><span class="dt">&gt;</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&lt;</span><span class="kw">span</span><span class="ot"> id</span><span class="op">=</span><span class="st">"qwebr-cell-status-{{ID}}"</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-cell-status"</span><span class="dt">&gt;&lt;/</span><span class="kw">span</span><span class="dt">&gt;</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-editor-toolbar-right-buttons"</span><span class="dt">&gt;</span></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&lt;</span><span class="kw">button</span><span class="ot"> id</span><span class="op">=</span><span class="st">"qwebr-button-reset-{{ID}}"</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-button qwebr-button-reset"</span><span class="dt">&gt;&lt;/</span><span class="kw">button</span><span class="dt">&gt;</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&lt;</span><span class="kw">button</span><span class="ot"> id</span><span class="op">=</span><span class="st">"qwebr-button-copy-{{ID}}"</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-button qwebr-button-copy"</span><span class="dt">&gt;&lt;/</span><span class="kw">button</span><span class="dt">&gt;</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> id</span><span class="op">=</span><span class="st">"qwebr-console-area-{{ID}}"</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-console-area"</span><span class="dt">&gt;</span></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> id</span><span class="op">=</span><span class="st">"qwebr-editor-{{ID}}"</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-editor"</span><span class="dt">&gt;</span></span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"monaco-editor ..."</span><span class="dt">&gt;&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-activity"</span><span class="ot"> hidden</span><span class="dt">&gt;&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> id</span><span class="op">=</span><span class="st">"qwebr-output-code-area-{{ID}}"</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-output-code-area"</span><span class="ot"> aria-live</span><span class="op">=</span><span class="st">"polite"</span><span class="dt">&gt;</span></span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&lt;</span><span class="kw">pre</span><span class="dt">&gt;&lt;/</span><span class="kw">pre</span><span class="dt">&gt;</span></span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-output-error"</span><span class="dt">&gt;&lt;</span><span class="kw">pre</span><span class="dt">&gt;&lt;/</span><span class="kw">pre</span><span class="dt">&gt;&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> id</span><span class="op">=</span><span class="st">"qwebr-output-graph-area-{{ID}}"</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-output-graph-area"</span><span class="dt">&gt;</span></span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;</span><span class="kw">figure</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-canvas-image"</span><span class="dt">&gt;</span></span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-canvas-image-plot"</span><span class="dt">&gt;</span></span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&lt;</span><span class="kw">canvas</span><span class="dt">&gt;&lt;/</span><span class="kw">canvas</span><span class="dt">&gt;</span></span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&lt;</span><span class="kw">button</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-canvas-image-download-btn"</span><span class="dt">&gt;&lt;/</span><span class="kw">button</span><span class="dt">&gt;</span></span>
-<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
-<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&lt;</span><span class="kw">figcaption</span><span class="dt">&gt;&lt;/</span><span class="kw">figcaption</span><span class="dt">&gt;</span></span>
-<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;/</span><span class="kw">figure</span><span class="dt">&gt;</span></span>
-<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-output-code-area"</span><span class="dt">&gt;</span></span>
-<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&lt;</span><span class="kw">pre</span><span class="dt">&gt;&lt;/</span><span class="kw">pre</span><span class="dt">&gt;</span></span>
-<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
-<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
-<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode html code-with-copy"><code class="sourceCode html"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> id</span><span class="op">=</span><span class="st">"qwebr-interactive-area-{{ID}}"</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-interactive-area"</span><span class="ot"> data-phase</span><span class="op">=</span><span class="st">"done"</span><span class="dt">&gt;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> id</span><span class="op">=</span><span class="st">"qwebr-editor-toolbar-{{ID}}"</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-editor-toolbar"</span><span class="dt">&gt;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-editor-toolbar-left-buttons"</span><span class="dt">&gt;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&lt;</span><span class="kw">button</span><span class="ot"> id</span><span class="op">=</span><span class="st">"qwebr-button-run-{{ID}}"</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-button qwebr-button-run"</span><span class="dt">&gt;&lt;/</span><span class="kw">button</span><span class="dt">&gt;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&lt;</span><span class="kw">span</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-run-number"</span><span class="dt">&gt;&lt;/</span><span class="kw">span</span><span class="dt">&gt;</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&lt;</span><span class="kw">span</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-cell-loading"</span><span class="dt">&gt;&lt;/</span><span class="kw">span</span><span class="dt">&gt;</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&lt;</span><span class="kw">span</span><span class="ot"> id</span><span class="op">=</span><span class="st">"qwebr-cell-status-{{ID}}"</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-cell-status"</span><span class="dt">&gt;&lt;/</span><span class="kw">span</span><span class="dt">&gt;</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-editor-toolbar-right-buttons"</span><span class="dt">&gt;</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&lt;</span><span class="kw">button</span><span class="ot"> id</span><span class="op">=</span><span class="st">"qwebr-button-reset-{{ID}}"</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-button qwebr-button-reset"</span><span class="dt">&gt;&lt;/</span><span class="kw">button</span><span class="dt">&gt;</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&lt;</span><span class="kw">button</span><span class="ot"> id</span><span class="op">=</span><span class="st">"qwebr-button-copy-{{ID}}"</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-button qwebr-button-copy"</span><span class="dt">&gt;&lt;/</span><span class="kw">button</span><span class="dt">&gt;</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> id</span><span class="op">=</span><span class="st">"qwebr-console-area-{{ID}}"</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-console-area"</span><span class="dt">&gt;</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> id</span><span class="op">=</span><span class="st">"qwebr-editor-{{ID}}"</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-editor"</span><span class="dt">&gt;</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"monaco-editor ..."</span><span class="dt">&gt;&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-activity"</span><span class="ot"> hidden</span><span class="dt">&gt;&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> id</span><span class="op">=</span><span class="st">"qwebr-output-code-area-{{ID}}"</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-output-code-area"</span><span class="ot"> aria-live</span><span class="op">=</span><span class="st">"polite"</span><span class="dt">&gt;</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&lt;</span><span class="kw">pre</span><span class="dt">&gt;&lt;/</span><span class="kw">pre</span><span class="dt">&gt;</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-output-error"</span><span class="dt">&gt;&lt;</span><span class="kw">pre</span><span class="dt">&gt;&lt;/</span><span class="kw">pre</span><span class="dt">&gt;&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> id</span><span class="op">=</span><span class="st">"qwebr-output-graph-area-{{ID}}"</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-output-graph-area"</span><span class="dt">&gt;</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;</span><span class="kw">figure</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-canvas-image"</span><span class="dt">&gt;</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-canvas-image-plot"</span><span class="dt">&gt;</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&lt;</span><span class="kw">canvas</span><span class="dt">&gt;&lt;/</span><span class="kw">canvas</span><span class="dt">&gt;</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&lt;</span><span class="kw">button</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-canvas-image-download-btn"</span><span class="dt">&gt;&lt;/</span><span class="kw">button</span><span class="dt">&gt;</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&lt;</span><span class="kw">figcaption</span><span class="dt">&gt;&lt;/</span><span class="kw">figcaption</span><span class="dt">&gt;</span></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;/</span><span class="kw">figure</span><span class="dt">&gt;</span></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-output-code-area"</span><span class="dt">&gt;</span></span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&lt;</span><span class="kw">pre</span><span class="dt">&gt;&lt;/</span><span class="kw">pre</span><span class="dt">&gt;</span></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The output areas are empty until the cell has run. The <code>data-phase</code> attribute is <code>queued</code>, <code>running</code>, <code>waiting</code>, <code>done</code>, <code>error</code>, <code>stopped</code> or <code>skipped</code>.</p>
 </section>
 <section id="non-interactive-area-structure" class="level3">
 <h3 class="anchored" data-anchor-id="non-interactive-area-structure">Non-interactive Area Structure</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode html code-with-copy"><code class="sourceCode html"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> id</span><span class="op">=</span><span class="st">"qwebr-noninteractive-area-{{ID}}"</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-noninteractive-area"</span><span class="dt">&gt;</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> id</span><span class="op">=</span><span class="st">"qwebr-output-code-area-{{ID}}"</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-output-code-area"</span><span class="ot"> aria-live</span><span class="op">=</span><span class="st">"polite"</span><span class="dt">&gt;</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> id</span><span class="op">=</span><span class="st">"qwebr-output-graph-area-{{ID}}"</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-output-graph-area"</span><span class="dt">&gt;</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode html code-with-copy"><code class="sourceCode html"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> id</span><span class="op">=</span><span class="st">"qwebr-noninteractive-area-{{ID}}"</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-noninteractive-area"</span><span class="dt">&gt;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> id</span><span class="op">=</span><span class="st">"qwebr-output-code-area-{{ID}}"</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-output-code-area"</span><span class="ot"> aria-live</span><span class="op">=</span><span class="st">"polite"</span><span class="dt">&gt;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;</span><span class="kw">div</span><span class="ot"> id</span><span class="op">=</span><span class="st">"qwebr-output-graph-area-{{ID}}"</span><span class="ot"> class</span><span class="op">=</span><span class="st">"qwebr-output-graph-area"</span><span class="dt">&gt;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="dt">&lt;/</span><span class="kw">div</span><span class="dt">&gt;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 </section>
 <section id="custom-embedded-styles" class="level2">
 <h2 class="anchored" data-anchor-id="custom-embedded-styles">Custom Embedded Styles</h2>
 <p>For instance, you can insert new CSS elements by using the following method:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{=html}</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="in">&lt;style&gt;</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="in">.qwebr-output-code-stdout {background-color: powderblue;}</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="in">.qwebr-button-run   {color: blue;}</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="in">&lt;/style&gt;</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{=html}</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="in">&lt;style&gt;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="in">.qwebr-output-code-stdout {background-color: powderblue;}</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="in">.qwebr-button-run   {color: blue;}</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="in">&lt;/style&gt;</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="external-theme-support" class="level2">
 <h2 class="anchored" data-anchor-id="external-theme-support">External Theme Support</h2>
 <p>Furthermore, if you are using a Quarto theme, you can make use of <a href="https://quarto.org/docs/output-formats/html-themes.html#basic-options">theme-specific styling options</a> to ensure that these UI elements align with the overall theme of your document.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> My post</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co">  html: </span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="co">    theme:</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="co">      - cosmo</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="co">      - custom.scss</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> My post</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co">  html: </span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co">    theme:</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="co">      - cosmo</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="co">      - custom.scss</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="light-and-dark-mode" class="level2">
 <h2 class="anchored" data-anchor-id="light-and-dark-mode">Light and Dark Mode</h2>
 <p>The Monaco editor used by <code>{quarto-webr}</code> to power interactive code cells respects <a href="https://quarto.org/docs/output-formats/html-themes.html#dark-mode">Quarto’s light and dark theme modes</a>. To apply light and dark themes on a Quarto website, specify the following settings in the <code>_quarto.yml</code> configuration file:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">theme</span><span class="kw">:</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">light</span><span class="kw">:</span><span class="at"> cosmo</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">dark</span><span class="kw">:</span><span class="at"> darkly</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">theme</span><span class="kw">:</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">light</span><span class="kw">:</span><span class="at"> cosmo</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">dark</span><span class="kw">:</span><span class="at"> darkly</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Once set, a clickable toggle will appear on the page that can switch between these modes. This toggle modifies CSS classes on the <code>body</code> HTML element, adding <code>.quarto-light</code> for light mode and <code>.quarto-dark</code> for dark mode.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -838,9 +1113,9 @@ Note
 <section id="revealjs" class="level3">
 <h3 class="anchored" data-anchor-id="revealjs">RevealJS</h3>
 <p>For RevealJS, please note you may only specify <a href="https://quarto.org/docs/presentations/revealjs/themes.html#using-themes">a single RevealJS theme</a> at a time. We recommend specifying either <code>default</code> (for light mode) or <code>dark</code> (for dark mode).</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">format</span><span class="kw">:</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">revealjs</span><span class="kw">:</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">theme</span><span class="kw">:</span><span class="at"> default</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">format</span><span class="kw">:</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">revealjs</span><span class="kw">:</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">theme</span><span class="kw">:</span><span class="at"> default</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 
 
 </section>

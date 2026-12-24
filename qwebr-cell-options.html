@@ -84,9 +84,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-294c318918178e6644cc5b7826cf49fd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-67de81e92973872f83744183e72ec281.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-294c318918178e6644cc5b7826cf49fd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-eda6d349c1577040fd99b649042f7ccb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-9e64b39255f63df88307ea218a11abe6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-eda6d349c1577040fd99b649042f7ccb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -709,11 +709,6 @@ Note
 <section id="attributes" class="level2">
 <h2 class="anchored" data-anchor-id="attributes">Attributes</h2>
 <table class="caption-top table">
-<colgroup>
-<col style="width: 14%">
-<col style="width: 19%">
-<col style="width: 66%">
-</colgroup>
 <thead>
 <tr class="header">
 <th>Option</th>
@@ -728,6 +723,11 @@ Note
 <td>Unique label for code cell. Useful for debugging.</td>
 </tr>
 <tr class="even">
+<td><code>history</code></td>
+<td><code>true</code></td>
+<td>Show the cell’s code under “View history”. With <code>false</code>, its runs still show, with a note that the code is hidden. The solution, the checks and the setup of an <a href="./qwebr-exercises.html">exercise</a> never show there.</td>
+</tr>
+<tr class="odd">
 <td><code>classes</code></td>
 <td><code>''</code></td>
 <td>Classes to apply to cell container</td>
@@ -810,6 +810,16 @@ Note
 <td><code>df-print</code></td>
 <td>as in the document</td>
 <td>Show data frames as text (<code>default</code>), as a <a href="./qwebr-code-cell-demos.html#data-frames-as-tables">table</a> with ten rows at a time (<code>paged</code>), or as one with all rows (<code>kable</code>).</td>
+</tr>
+<tr class="even">
+<td><code>column-types</code></td>
+<td>for <code>paged</code> tables</td>
+<td>Show the types of the columns in tables: <code>true</code> or <code>false</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>row-numbers</code></td>
+<td>if rows are missing</td>
+<td>Show the numbers of the rows in tables: <code>true</code> or <code>false</code>. Names of rows always show.</td>
 </tr>
 </tbody>
 </table>
