@@ -513,6 +513,12 @@ local function ensureWebRSetup()
     includeFileInHTMLTag("in-header", "qwebr-output-tables.js", "js")
   end
 
+  -- Insert what fits plots and long output on slides
+  if quarto.doc.is_format("revealjs") then
+    includeFileInHTMLTag("in-header", "qwebr-slide-layout.css", "css")
+    includeFileInHTMLTag("in-header", "qwebr-slide-layout.js", "js")
+  end
+
   -- Insert JS routine to bring webR online
   includeFileInHTMLTag("in-header", "qwebr-document-engine-initialization.js", "js")
 

@@ -85,6 +85,7 @@ qwebrInstance.then(
         // Disable visibility
         activeContainer.style.visibility = 'hidden';
         activeContainer.style.display = 'none';
+        globalThis.qwebrFitCell?.(activeContainer.closest('.qwebr-noninteractive-area'));
       }
     }
   }

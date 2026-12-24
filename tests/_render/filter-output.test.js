@@ -143,6 +143,13 @@ describe('exercises', () => {
   })
 })
 
+describe('slides', () => {
+  it('get what fits plots on them, which pages have no use for', () => {
+    const has = (html) => [html.includes('qwebrArrangePlots = '), html.includes('.qwebr-beside > *')]
+    expect([has(renderFixture('slides', 'revealjs')), has(renderFixture('basic-cell'))]).toEqual([[true, true], [false, false]])
+  })
+})
+
 describe('cell options', () => {
   let html
   beforeAll(() => {
