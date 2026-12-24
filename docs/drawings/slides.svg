@@ -1,0 +1,109 @@
+<svg id="drawing-slides" xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 768 580" role="img" aria-label="A slide with a R cell, and the menu of the deck. Cells work as on a page. A message in the bottom right corner shows how R is starting. The button in the bottom left corner opens the menu. Its list of slides marks the ones with cells: done, error or not run yet. Its tools have the controls that pages have in the margin: run all cells, view variables, view history and restart.">
+  <style>
+    #drawing-slides { --text: var(--qwebr-text, #212529); --muted: var(--qwebr-muted, #6c757d); --border: var(--qwebr-border, #dee2e6); --toolbar-bg: var(--qwebr-header-bg, #f6f7f8); --button-bg: var(--qwebr-button-bg, #ffffff); --button-border: var(--qwebr-button-border, #c9ced4); --focus: var(--qwebr-focus, #0d6efd); --logo: var(--qwebr-logo, #276dc3); --code-number: var(--qwebr-code-number, #098658); }
+    .quarto-dark #drawing-slides { --text: var(--qwebr-text, #e9ecef); --muted: var(--qwebr-muted, #adb5bd); --border: var(--qwebr-border, #3d4247); --toolbar-bg: var(--qwebr-header-bg, #2b2f33); --button-bg: var(--qwebr-button-bg, #363b40); --button-border: var(--qwebr-button-border, #545b62); --focus: var(--qwebr-focus, #6ea8fe); --logo: var(--qwebr-logo, #6ea3dc); --code-number: var(--qwebr-code-number, #b5cea8); }
+    #drawing-slides { display:block; width:100%; min-width:31rem; height:auto; margin:1rem 0; font-family:var(--bs-body-font-family,system-ui,sans-serif); font-size:13.5px }
+    #drawing-slides text { fill:var(--text); white-space:pre }
+    #drawing-slides .muted { fill:var(--muted) }
+    #drawing-slides .mono { font-family:var(--bs-font-monospace,ui-monospace,Menlo,Consolas,monospace); font-size:13px }
+    #drawing-slides .small { font-size:12px }
+    #drawing-slides .title { font-size:23px; font-weight:600 }
+    #drawing-slides .head2 { font-weight:600 }
+    #drawing-slides .load { fill:var(--muted); opacity:.6 }
+    #drawing-slides .frame { fill:none; stroke:var(--border) }
+    #drawing-slides .bar { fill:var(--toolbar-bg) }
+    #drawing-slides .paper { fill:var(--bs-body-bg,#fff) }
+    #drawing-slides .button { fill:var(--button-bg); stroke:var(--button-border) }
+    #drawing-slides .icon { fill:var(--text) }
+    #drawing-slides .icon.muted { fill:var(--muted) }
+    #drawing-slides .num { fill:var(--code-number) }
+    #drawing-slides .note text { fill:var(--logo) }
+    #drawing-slides .key { font-weight:600 }
+    #drawing-slides .lead { fill:none; stroke:var(--logo); stroke-width:1.25 }
+    #drawing-slides .dot { fill:var(--logo) }
+    #drawing-slides .ring { fill:var(--logo); fill-opacity:.1; stroke:var(--logo); stroke-width:1.5; opacity:0; transition:opacity .15s }
+    #drawing-slides .note { transition:opacity .15s }
+    #drawing-slides .note:hover .ring { opacity:1 }
+    #drawing-slides:has(.note:hover) .note:not(:hover) { opacity:.25 }
+  </style>
+  <rect x="0.5" y="0.5" width="479" height="287" rx="8" class="paper"/>
+  <rect x="0.5" y="0.5" width="479" height="287" rx="8" class="frame"/>
+  <text x="32" y="44" class="title">Count your steps</text>
+  <path d="M32.5 104V72.5a8 8 0 0 1 8-8H439.5a8 8 0 0 1 8 8V104z" class="bar"/>
+  <rect x="32.5" y="64.5" width="415" height="78" rx="8" class="frame"/>
+  <path d="M32 104.5L448 104.5" class="frame"/>
+  <rect x="40" y="70" width="64" height="28" rx="4" class="button"/>
+  <g transform="translate(48 76) scale(1.0)" class="icon muted"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"/></g>
+  <text x="68" y="88.8" class="muted">Run</text>
+  <g transform="translate(418 77) scale(0.875)" class="icon muted"><path fill-rule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"/></g>
+  <rect x="152" y="102" width="150" height="2" class="load"/>
+  <text x="64" y="128" class="mono muted" text-anchor="end">1</text>
+  <text x="78" y="128" class="mono">sum(c(<tspan class="num">4</tspan>, <tspan class="num">7</tspan>, <tspan class="num">5</tspan>, <tspan class="num">9</tspan>))</text>
+  <rect x="236.5" y="168.5" width="227" height="75" rx="6" class="paper"/>
+  <rect x="236.5" y="168.5" width="227" height="75" rx="6" class="frame"/>
+  <path d="M255 181a6 6 0 1 0 6 6" fill="none" stroke-width="2" stroke-linecap="round" style="stroke:var(--focus)"/>
+  <text x="270" y="192" class="head2">Loading R…</text>
+  <g transform="translate(442 182) scale(0.625)" class="icon muted"><path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/></g>
+  <text x="270" y="212" class="muted small">Find variables, history and</text>
+  <text x="270" y="229" class="muted small">restart in the menu under Tools.</text>
+  <path d="M16 252h18M16 258h18M16 264h18" fill="none" stroke-width="2" style="stroke:var(--focus)"/>
+  <path d="M42 246a4 4 0 1 0 4 4" fill="none" stroke-width="1.75" stroke-linecap="round" style="stroke:var(--focus)"/>
+  <path d="M8.5 286H190" fill="none" stroke-width="2" style="stroke:var(--focus)"/>
+  <g class="note"><rect x="29" y="61" width="422" height="85" rx="4" class="ring"/><path d="M372 123L500 123" class="lead"/><circle cx="372" cy="123" r="2.5" class="dot"/><text x="508" y="127.5"><tspan class="key">Run cells</tspan> as on a page. Their code</text><text x="508" y="145">is half as big as the other text.</text></g>
+  <g class="note"><rect x="233" y="165" width="234" height="82" rx="4" class="ring"/><path d="M463 206L500 206" class="lead"/><circle cx="463" cy="206" r="2.5" class="dot"/><text x="508" y="210.5"><tspan class="key">Watch R start</tspan> from any slide,</text><text x="508" y="228">or close the message.</text></g>
+  <g class="note"><rect x="8" y="242" width="44" height="28" rx="4" class="ring"/><path d="M56 258L500 258" class="lead"/><circle cx="56" cy="258" r="2.5" class="dot"/><text x="508" y="262.5"><tspan class="key">Open the menu</tspan> here, or press M.</text><text x="508" y="280">The mark turns while R is busy.</text></g>
+  <rect x="0" y="322" width="212" height="250" rx="8" fill="#333"/>
+  <g transform="translate(30 331) scale(1.0)" class="icon" style="fill:#fff"><path d="M4.502 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3"/><path d="M14.002 13a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2V5A2 2 0 0 1 2 3a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8a2 2 0 0 1-1.998 2M14 2H4a1 1 0 0 0-1 1h9.002a2 2 0 0 1 2 2v7A1 1 0 0 0 15 11V3a1 1 0 0 0-1-1M2.002 4a1 1 0 0 0-1 1v8l2.646-2.354a.5.5 0 0 1 .63-.062l2.66 1.773 3.71-3.71a.5.5 0 0 1 .577-.094l1.777 1.947V5a1 1 0 0 0-1-1z"/></g>
+  <text x="38" y="361" text-anchor="middle" class="small" style="fill:#fff">Slides</text>
+  <g transform="translate(98 331) scale(1.0)" class="icon" style="fill:#aaa"><path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492M5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0"/><path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.901 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52zm-2.633.283c.246-.835 1.428-.835 1.674 0l.094.319a1.873 1.873 0 0 0 2.693 1.115l.291-.16c.764-.415 1.6.42 1.184 1.185l-.159.292a1.873 1.873 0 0 0 1.116 2.692l.318.094c.835.246.835 1.428 0 1.674l-.319.094a1.873 1.873 0 0 0-1.115 2.693l.16.291c.415.764-.42 1.6-1.185 1.184l-.291-.159a1.873 1.873 0 0 0-2.693 1.116l-.094.318c-.246.835-1.428.835-1.674 0l-.094-.319a1.873 1.873 0 0 0-2.692-1.115l-.292.16c-.764.415-1.6-.42-1.184-1.185l.159-.291A1.873 1.873 0 0 0 1.945 8.93l-.319-.094c-.835-.246-.835-1.428 0-1.674l.319-.094A1.873 1.873 0 0 0 3.06 4.377l-.16-.292c-.415-.764.42-1.6 1.185-1.184l.292.159a1.873 1.873 0 0 0 2.692-1.115z"/></g>
+  <text x="106" y="361" text-anchor="middle" class="small" style="fill:#aaa">Tools</text>
+  <g transform="translate(166 331) scale(1.0)" class="icon" style="fill:#aaa"><path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/></g>
+  <text x="174" y="361" text-anchor="middle" class="small" style="fill:#aaa">Close</text>
+  <path d="M0 369.5h212" stroke="#666" fill="none"/>
+  <text x="16" y="390" style="fill:#ddd">A walk in the park</text>
+  <text x="16" y="419" style="fill:#ddd">Count your steps</text>
+  <text x="16" y="448" style="fill:#ddd">Draw a plot</text>
+  <text x="16" y="477" style="fill:#ddd">Try it yourself</text>
+  <path d="M0 399.5h212" stroke="#4a4a4a" fill="none"/>
+  <path d="M0 428.5h212" stroke="#4a4a4a" fill="none"/>
+  <path d="M0 457.5h212" stroke="#4a4a4a" fill="none"/>
+  <path d="M0 486.5h212" stroke="#4a4a4a" fill="none"/>
+  <circle cx="133" cy="414.5" r="4.25" fill="#5cd17a"/>
+  <rect x="94" y="439.5" width="8" height="8" rx="1.5" fill="#ff8a80"/>
+  <circle cx="114" cy="472.5" r="4" fill="none" stroke="#adb5bd" stroke-width="1.25"/>
+  <g class="note"><rect x="3" y="402" width="206" height="25" rx="4" class="ring" style="stroke:#a9cdf0;fill:#a9cdf0"/><path d="M212 414.5h18" class="lead"/><circle cx="212" cy="414.5" r="2.5" class="dot"/><text x="238" y="419"><tspan class="key">Done</tspan></text></g>
+  <g class="note"><rect x="3" y="431" width="206" height="25" rx="4" class="ring" style="stroke:#a9cdf0;fill:#a9cdf0"/><path d="M212 443.5h18" class="lead"/><circle cx="212" cy="443.5" r="2.5" class="dot"/><text x="238" y="448"><tspan class="key">Error</tspan></text></g>
+  <g class="note"><rect x="3" y="460" width="206" height="25" rx="4" class="ring" style="stroke:#a9cdf0;fill:#a9cdf0"/><path d="M212 472.5h18" class="lead"/><circle cx="212" cy="472.5" r="2.5" class="dot"/><text x="238" y="477"><tspan class="key">Not run yet</tspan></text></g>
+  <rect x="362" y="322" width="212" height="250" rx="8" fill="#333"/>
+  <g transform="translate(392 331) scale(1.0)" class="icon" style="fill:#aaa"><path d="M4.502 9a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3"/><path d="M14.002 13a2 2 0 0 1-2 2h-10a2 2 0 0 1-2-2V5A2 2 0 0 1 2 3a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8a2 2 0 0 1-1.998 2M14 2H4a1 1 0 0 0-1 1h9.002a2 2 0 0 1 2 2v7A1 1 0 0 0 15 11V3a1 1 0 0 0-1-1M2.002 4a1 1 0 0 0-1 1v8l2.646-2.354a.5.5 0 0 1 .63-.062l2.66 1.773 3.71-3.71a.5.5 0 0 1 .577-.094l1.777 1.947V5a1 1 0 0 0-1-1z"/></g>
+  <text x="400" y="361" text-anchor="middle" class="small" style="fill:#aaa">Slides</text>
+  <g transform="translate(460 331) scale(1.0)" class="icon" style="fill:#fff"><path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492M5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0"/><path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.901 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52zm-2.633.283c.246-.835 1.428-.835 1.674 0l.094.319a1.873 1.873 0 0 0 2.693 1.115l.291-.16c.764-.415 1.6.42 1.184 1.185l-.159.292a1.873 1.873 0 0 0 1.116 2.692l.318.094c.835.246.835 1.428 0 1.674l-.319.094a1.873 1.873 0 0 0-1.115 2.693l.16.291c.415.764-.42 1.6-1.185 1.184l-.291-.159a1.873 1.873 0 0 0-2.693 1.116l-.094.318c-.246.835-1.428.835-1.674 0l-.094-.319a1.873 1.873 0 0 0-2.692-1.115l-.292.16c-.764.415-1.6-.42-1.184-1.185l.159-.291A1.873 1.873 0 0 0 1.945 8.93l-.319-.094c-.835-.246-.835-1.428 0-1.674l.319-.094A1.873 1.873 0 0 0 3.06 4.377l-.16-.292c-.415-.764.42-1.6 1.185-1.184l.292.159a1.873 1.873 0 0 0 2.692-1.115z"/></g>
+  <text x="468" y="361" text-anchor="middle" class="small" style="fill:#fff">Tools</text>
+  <g transform="translate(528 331) scale(1.0)" class="icon" style="fill:#aaa"><path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/></g>
+  <text x="536" y="361" text-anchor="middle" class="small" style="fill:#aaa">Close</text>
+  <path d="M362 369.5h212" stroke="#666" fill="none"/>
+  <rect x="376" y="376.0" width="19" height="19" rx="3" fill="#fff"/><text x="385.5" y="389.5" text-anchor="middle" class="small" style="fill:#777">f</text>
+  <text x="406" y="390" style="fill:#ddd">Fullscreen</text>
+  <text x="378" y="419" class="head2" style="fill:#fff">R</text>
+  <circle cx="398" cy="414.5" r="4.25" fill="#5cd17a"/>
+  <text x="411" y="419" style="fill:#aaa">Ready</text>
+  <path d="M362 399.5h212" stroke="#4a4a4a" fill="none"/>
+  <path d="M362 428.5h212" stroke="#4a4a4a" fill="none"/>
+  <path d="M362 457.5h212" stroke="#4a4a4a" fill="none"/>
+  <path d="M362 486.5h212" stroke="#4a4a4a" fill="none"/>
+  <path d="M362 515.5h212" stroke="#4a4a4a" fill="none"/>
+  <path d="M362 544.5h212" stroke="#4a4a4a" fill="none"/>
+  <rect x="376" y="434.0" width="19" height="19" rx="3" fill="#fff"/>
+  <g transform="translate(380 438) scale(0.688)" class="icon" style="fill:#777"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"/></g>
+  <text x="406" y="448" style="fill:#ddd">Run all cells</text>
+  <rect x="376" y="463.0" width="19" height="19" rx="3" fill="#fff"/>
+  <g transform="translate(380 467) scale(0.688)" class="icon" style="fill:#777"><path d="M0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm15 2h-4v3h4zm0 4h-4v3h4zm0 4h-4v3h3a1 1 0 0 0 1-1zm-5 3v-3H6v3zm-5 0v-3H1v2a1 1 0 0 0 1 1zm-4-4h4V8H1zm0-4h4V4H1zm5-3v3h4V4zm4 4H6v3h4z"/></g>
+  <text x="406" y="477" style="fill:#ddd">View variables</text>
+  <rect x="376" y="492.0" width="19" height="19" rx="3" fill="#fff"/>
+  <g transform="translate(380 496) scale(0.688)" class="icon" style="fill:#777"><path d="M8.515 1.019A7 7 0 0 0 8 1V0a8 8 0 0 1 .589.022zm2.004.45a7 7 0 0 0-.985-.299l.219-.976q.576.129 1.126.342zm1.37.71a7 7 0 0 0-.439-.27l.493-.87a8 8 0 0 1 .979.654l-.615.789a7 7 0 0 0-.418-.302zm1.834 1.79a7 7 0 0 0-.653-.796l.724-.69q.406.429.747.91zm.744 1.352a7 7 0 0 0-.214-.468l.893-.45a8 8 0 0 1 .45 1.088l-.95.313a7 7 0 0 0-.179-.483m.53 2.507a7 7 0 0 0-.1-1.025l.985-.17q.1.58.116 1.17zm-.131 1.538q.05-.254.081-.51l.993.123a8 8 0 0 1-.23 1.155l-.964-.267q.069-.247.12-.501m-.952 2.379q.276-.436.486-.908l.914.405q-.24.54-.555 1.038zm-.964 1.205q.183-.183.35-.378l.758.653a8 8 0 0 1-.401.432z"/><path d="M8 1a7 7 0 1 0 4.95 11.95l.707.707A8.001 8.001 0 1 1 8 0z"/><path d="M7.5 3a.5.5 0 0 1 .5.5v5.21l3.248 1.856a.5.5 0 0 1-.496.868l-3.5-2A.5.5 0 0 1 7 9V3.5a.5.5 0 0 1 .5-.5"/></g>
+  <text x="406" y="506" style="fill:#ddd">View history</text>
+  <rect x="376" y="521.0" width="19" height="19" rx="3" fill="#fff"/>
+  <g transform="translate(380 525) scale(0.688)" class="icon" style="fill:#777"><path fill-rule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2z"/><path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466"/></g>
+  <text x="406" y="535" style="fill:#ddd">Restart</text>
+  <g class="note"><rect x="365" y="402" width="206" height="141" rx="4" class="ring" style="stroke:#a9cdf0;fill:#a9cdf0"/><path d="M578 403h4V562h-4M582 482.5h10" class="lead"/><text x="600" y="469.5"><tspan class="key">Control R</tspan></text><text x="600" y="487.5">as in the margin</text><text x="600" y="505.5">of a page</text></g>
+</svg>

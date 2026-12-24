@@ -1,0 +1,73 @@
+---
+title: "Slides"
+subtitle: "Run R While You Present"
+date: "12-23-2026"
+date-modified: last-modified
+engine: markdown
+format:
+  html:
+    toc: true
+---
+
+Put cells on [revealjs slides](https://quarto.org/docs/presentations/revealjs/) the way you put them on a page. Set the format and add the filter:
+
+````md
+---
+title: Count your steps
+format: revealjs
+engine: knitr
+filters:
+  - webr
+---
+
+## How far did we walk?
+
+```{webr-r}
+steps <- c(4, 7, 5, 9)
+sum(steps)
+```
+````
+
+Try the [example presentation](https://quarto-webr.thecoatlessprofessor.com/examples/revealjs/), or start from its [template](qwebr-deployment-templates.qmd).
+
+## Presenting
+
+```{=html}
+<div style="overflow-x: auto;">
+{{< include drawings/slides.svg >}}
+</div>
+```
+
+While the cursor is in a cell, every key goes into its code. Click next to the cell before you move on with the arrow keys.
+
+To start without the message, turn it off:
+
+```yaml
+webr:
+  show-startup-message: false
+```
+
+## Making Room
+
+Code and output are half as big as the text of a slide. Change that for every cell with [`editor-font-scale`](qwebr-cell-options.qmd#monaco-editor-options), and let long code scroll inside its cell with [`editor-max-height`](qwebr-cell-options.qmd#monaco-editor-options):
+
+```yaml
+webr:
+  cell-options:
+    editor-font-scale: 0.6
+    editor-max-height: 300
+```
+
+Long output scrolls inside its cell by itself.
+
+## Using a Dark Theme
+
+Cells turn dark along with the slides, so a dark theme is all you need:
+
+```yaml
+format:
+  revealjs:
+    theme: dark
+```
+
+[Theming](qwebr-theming.qmd) lists the colors you can change.
