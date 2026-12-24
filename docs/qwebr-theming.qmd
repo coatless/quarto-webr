@@ -65,6 +65,48 @@ If your site only has a dark theme, use `html body.qwebr-dark` instead of `html 
 
 To color only some cells, give them a class with the [`classes`](qwebr-cell-options.qmd) option and set the variables on that class.
 
+## Tables
+
+Four more variables color the data frames that show as [tables](qwebr-code-cell-demos.qmd#data-frames-as-tables), in the output and in the window with the variables:
+
+```{=html}
+<div style="overflow-x: auto;">
+{{< include drawings/tables.svg >}}
+</div>
+```
+
+Set them for the whole site as above, or for some cells with the [`classes`](qwebr-cell-options.qmd) option. See-through stripes and lines fit light and dark pages alike:
+
+```css
+.blue-table {
+  --qwebr-table-header-bg: #276dc3;
+  --qwebr-table-header-text: #ffffff;
+  --qwebr-table-stripe: rgba(39, 109, 195, 0.12);
+  --qwebr-table-line: rgba(39, 109, 195, 0.35);
+}
+```
+
+```{=html}
+<style>
+.blue-table {
+  --qwebr-table-header-bg: #276dc3;
+  --qwebr-table-header-text: #ffffff;
+  --qwebr-table-stripe: rgba(39, 109, 195, 0.12);
+  --qwebr-table-line: rgba(39, 109, 195, 0.35);
+}
+</style>
+```
+
+```{webr-r}
+#| classes: blue-table
+#| df-print: kable
+data.frame(
+  day = c("Mon", "Tue", "Wed", "Thu"),
+  steps = c(4120, 7310, 5005, 9482),
+  km = c(3.1, 5.6, 3.8, 7.2)
+)
+```
+
 ## CSS Class and ID Identifiers
 
 To effectively style web-based documents created with the extension, you'll need to understand the unique `id` and `class` attributes associated with different content areas. There are two key areas to every Quarto document that uses the `quarto-webr` extension: header and code cells. The header is where status and debug information can be found whereas the code cell portion is where R code is actively run using webR.
