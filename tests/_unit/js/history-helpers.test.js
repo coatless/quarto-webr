@@ -75,6 +75,20 @@ describe('the history window', () => {
     expect(dialog.hasAttribute('open')).toBe(false)
   })
 
+  it('says that the code of a cell is hidden, and has it nowhere', () => {
+    load()
+    const date = new Date(2026, 7, 23, 9, 7, 3)
+    page.qwebrFinishRun(page.qwebrLogRun({ label: 'data', context: 'interactive', history: 'false' }, 'secret <- 1', { number: 1, date }), OK)
+    expect(page.qwebrFormatRHistory()).toBe(`# Run 1: data, ${date.toLocaleString()} ----\n# The code of this cell is hidden.`)
+    expect(JSON.stringify(page.qwebrRCommandHistory)).not.toContain('secret')
+    page.qwebrOpenHistory()
+    const dialog = page.document.getElementById('qwebr-history-dialog')
+    expect(dialog.querySelector('pre')).toBe(null)
+    expect(dialog.querySelector('.qwebr-button-copy')).toBe(null)
+    expect(texts(dialog, '.qwebr-history-hidden')).toEqual(['The code of this cell is hidden.'])
+    expect(texts(dialog, '.qwebr-cell-status')).toEqual(['Done in 12 ms'])
+  })
+
   it('goes on while it is open', () => {
     const dialog = open()
     const entry = page.qwebrLogRun({ label: 'slow', context: 'interactive' }, 'Sys.sleep(9)', { number: 3 })

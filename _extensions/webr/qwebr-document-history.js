@@ -1,12 +1,15 @@
 // Define a global storage and retrieval solution ----
 
-// Everything that has run in R, as { label, code, date, number, context, target,
-// result }, with { restart, date } where R was restarted. `target` is the id
+// Everything that has run in R, as { label, code, hidden, date, number, context,
+// target, result }, with { restart, date } where R was restarted. `target` is the id
 // of the cell on the page, and `result` stays empty until the run is over.
 globalThis.qwebrRCommandHistory = [];
 
 // Setup and output cells run by themselves, which the numbers leave out.
 const qwebrUnnumbered = { setup: 'Setup', output: 'Output' };
+
+// Stands in for the code of cells with `history: false`
+const qwebrHiddenCode = 'The code of this cell is hidden.';
 
 // Function to name a cell: its label, or "cell 3" if the author gave it none
 globalThis.qwebrCellName = function(label, id = '') {
@@ -22,8 +25,9 @@ function qwebrAddToHistory(entry) {
 
 // Function to note a run that has just started. Returns its entry.
 globalThis.qwebrLogRun = function(options, code, { id = null, number = null, date = new Date() } = {}) {
+    const hidden = String(options.history) === 'false';
     return qwebrAddToHistory({
-        label: options.label, code, date, number,
+        label: options.label, code: hidden ? '' : code, hidden, date, number,
         context: options.context,
         target: id === null ? null : `qwebr-insertion-location-${id}`,
         result: null,
@@ -46,12 +50,12 @@ globalThis.qwebrLogRestart = function(date = new Date()) {
 // with "----" in the outline of a script.
 globalThis.qwebrFormatRHistory = function() {
    return qwebrRCommandHistory
-    .map(({ restart, label, code, date, number, context, result }) => {
+    .map(({ restart, label, code, hidden, date, number, context, result }) => {
         const at = date.toLocaleString();
         if (restart) return `# R restarted, ${at} ----`;
         const kind = number ? `Run ${number}` : qwebrUnnumbered[context] ?? 'Run';
         const end = result?.stopped ? ', stopped' : result?.error ? ', ended with an error' : '';
-        return `# ${kind}: ${qwebrCellName(label)}, ${at}${end} ----\n${code}`;
+        return `# ${kind}: ${qwebrCellName(label)}, ${at}${end} ----\n${hidden ? `# ${qwebrHiddenCode}` : code}`;
     })
     .join("\n\n");
 }
@@ -187,7 +191,7 @@ function qwebrShowResult({ element, number, result }) {
 
 // Function to show one entry: what ran and how it went, above its code
 function qwebrEntryElement(entry) {
-    const { restart, label, code, date, number, context, target } = entry;
+    const { restart, label, code, hidden, date, number, context, target } = entry;
     if (restart) return qwebrElement('div', 'qwebr-history-restart', 'R restarted ', qwebrTimeElement(date));
 
     const kind = qwebrElement('span', 'qwebr-run-number');
@@ -208,10 +212,10 @@ function qwebrEntryElement(entry) {
         name.append(qwebrCellName(label));
     }
 
-    const pre = qwebrElement('pre', '', code);
-    qwebrColourCode(pre, code);
+    const pre = hidden ? qwebrElement('p', 'qwebr-history-hidden', qwebrHiddenCode) : qwebrElement('pre', '', code);
+    if (!hidden) qwebrColourCode(pre, code);
     entry.element = qwebrElement('section', 'qwebr-history-run',
-        qwebrElement('header', '', kind, name, qwebrElement('span', 'qwebr-cell-status'), qwebrTimeElement(date), qwebrCopyRunButton(entry)),
+        qwebrElement('header', '', kind, name, qwebrElement('span', 'qwebr-cell-status'), qwebrTimeElement(date), ...(hidden ? [] : [qwebrCopyRunButton(entry)])),
         pre
     );
     qwebrShowResult(entry);
