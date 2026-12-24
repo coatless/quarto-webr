@@ -211,42 +211,38 @@ In the following cell, the editor window is set to not wrap long lines of code t
 
 ## `editor-quick-suggestions` Option
 
-Suggestions based on autocompletion can be enabled by setting the `editor-quick-suggestions` option to `true`. Enabling autocompletion means that the name of variables and functions will be viewable in a pop-up menu after pausing for a while on a line of code.
+A list of matching words from the code on the page shows while a reader types. Pick one with the arrow keys and <kbd>Enter</kbd> or <kbd>Tab</kbd>, or close the list with <kbd>Esc</kbd>. To turn the list off, set the `editor-quick-suggestions` option to `false`.
 
-### Enabled Suggestions
+### Try the Suggestions
 
-In the following cell, you should be able to access on a new line of code the variable "supercalifragilisticexpialidocious" by pausing after typing `super`.
+Type `super` on a new line, then press <kbd>Enter</kbd> to complete it:
+
+```{webr-r}
+#| label: editor-suggestions-enabled
+
+supercalifragilisticexpialidocious = 42L
+```
+
+### Turn Suggestions Off
 
 :::{.panel-tabset}
 
 ### quarto-webr Output
 ```{webr-r}
-#| label: editor-suggestions-enabled
-#| editor-quick-suggestions: true
+#| label: editor-suggestions-disabled
+#| editor-quick-suggestions: false
 
 supercalifragilisticexpialidocious = 42L
-
-# Try typing super ... 
-su
-
 ```
 ### Cell Code
 
 ```{{webr-r}}
-#| label: editor-suggestions-enabled
-#| editor-quick-suggestions: true
+#| label: editor-suggestions-disabled
+#| editor-quick-suggestions: false
 
 supercalifragilisticexpialidocious = 42L
-
-# Try typing super ...
-su
-
 ```
 
-:::
-
-:::{.callout-note}
-We've temporarily disabled editor quick suggestions by default as the options presented were often more confusing than intended.
 :::
 
 ## `editor-max-height` Option

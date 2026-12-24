@@ -15,3 +15,21 @@ describe('isValidCodeLineNumbers', () => {
     expect(context.isValidCodeLineNumbers(input)).toBe(false)
   })
 })
+
+describe('suggestions while typing', () => {
+  /** What Monaco gets to hear about suggestions for a cell with this option. */
+  const suggestions = (option) => {
+    let settings
+    const monaco = { editor: { create: (_div, given) => { settings = given; throw new Error('enough') } } }
+    const page = loadBrowserScript('qwebr-monaco-editor-element.js', '', {
+      monaco, require: (_names, done) => done(), qwebrCodeOf: (cell) => cell.code, qwebrMonacoTheme: () => 'vs', qwebrScaledFontSize: () => 14,
+    })
+    const options = { 'editor-font-scale': '1', 'editor-quick-suggestions': option }
+    expect(() => page.qwebrCreateMonacoEditorInstance({ id: 1, code: '1', options })).toThrow('enough')
+    return settings.quickSuggestions
+  }
+
+  it('show unless a cell turns them off', () => {
+    expect([suggestions('true'), suggestions(undefined), suggestions('false')]).toEqual([true, true, false])
+  })
+})

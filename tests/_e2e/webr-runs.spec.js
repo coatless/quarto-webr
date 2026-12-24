@@ -500,16 +500,15 @@ test('a button looks the same after a tap', async ({ browser }) => {
   await phone.close()
 })
 
-test('suggestions show in full around a line of code', async ({ page }) => {
+test('suggestions show while typing, and in full around a line of code', async ({ page }) => {
   await page.goto(`${baseURL}/exercise.html`)
   await ready(page)
   const cell = page.locator('#qwebr-interactive-area-1')
   await cell.locator('.view-line').last().click()
   await page.keyboard.press('End')
   await page.keyboard.type(', suggest_a, suggest_b, suggest_c, sugg')
-  await page.keyboard.press('Control+Space')
   const list = cell.locator('.suggest-widget.visible')
-  await expect(list.locator('.monaco-list-row')).toHaveCount(3)
+  await expect(list.locator('.monaco-list-row')).toHaveCount(3, { timeout: 10000 })
   // Where the list is, and which of its rows are on top there.
   const look = () => list.evaluate((each) => [Math.round(each.getBoundingClientRect().top), ...[...each.querySelectorAll('.monaco-list-row')].map((row) => {
     const { left, top, width, height } = row.getBoundingClientRect()
@@ -521,4 +520,17 @@ test('suggestions show in full around a line of code', async ({ page }) => {
     const after = await look()
     return String(before) === String(after) && after.slice(1)
   }, { message: 'every row is in sight', timeout: 10000 }).toEqual([true, true, true])
+
+  // The keys do what they do without the list, unless a suggestion adds to the word.
+  const code = () => page.evaluate(() => globalThis.qwebrEditorInstances[1].getValue().split('\n').at(-1))
+  await page.keyboard.type('est_b')
+  await expect(list).toBeVisible()
+  await page.keyboard.press('Enter')
+  await page.keyboard.type('sugg')
+  await expect(list).toBeVisible()
+  expect(await code()).toBe('sugg')
+  await page.keyboard.press('Shift+Enter')
+  await expect(page.locator('#qwebr-cell-status-1')).toHaveText(/Done|Error/)
+  await expect(list).toBeHidden({ timeout: 5000 })
+  expect(await code()).toBe('sugg')
 })

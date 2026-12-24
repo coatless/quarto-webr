@@ -45,7 +45,7 @@ const OPTIONS = [
   ['out-height', '', '480px'],
   ['editor-font-scale', '1', '1.5'],
   ['editor-max-height', '', '400px'],
-  ['editor-quick-suggestions', 'false', 'true'],
+  ['editor-quick-suggestions', 'true', 'false'],
   ['editor-word-wrap', 'true', 'false'],
 ]
 
@@ -102,7 +102,7 @@ describe('cell options: built-in defaults', () => {
       'out-height': '',
       'editor-font-scale': '1',
       'editor-max-height': '',
-      'editor-quick-suggestions': 'false',
+      'editor-quick-suggestions': 'true',
       'editor-word-wrap': 'true',
     })
   })
