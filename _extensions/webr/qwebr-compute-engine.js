@@ -14,11 +14,6 @@ globalThis.qwebrEscapeHTMLCharacters = function(unsafe) {
       .replace(/'/g, "&#039;");
 };
 
-// Passthrough results
-globalThis.qwebrIdentity = function(x) {
-    return x;
-};
-
 // Append a comment
 globalThis.qwebrPrefixComment = function(x, comment) {
     return `${comment}${x}`;
@@ -128,14 +123,15 @@ function qwebrShownLines(lines, options) {
     return lines.filter(({ type, kind }) => type !== "stderr" || kind === "error" || showConditions);
 }
 
+// Function to write what the reader answered as HTML
+const qwebrAnswerHTML = ({ answer }) => answer === undefined ? "" : `<span class="qwebr-output-answer">${qwebrEscapeHTMLCharacters(answer)}</span>`;
+
 // Function to write one line of output as HTML
-function qwebrLineToHTML({ type, data, kind, answer }, index, id, options) {
-    const showMarkup = options.results === "markup" && options.output !== "asis";
-    const process = showMarkup ? qwebrEscapeHTMLCharacters : qwebrIdentity;
+function qwebrLineToHTML(line, index, id, options) {
+    const { type, data, kind } = line;
     const className = `qwebr-output-code-${type}`;
     const kindClass = type === "stderr" ? ` qwebr-output-code-${kind}` : "";
-    const given = answer === undefined ? "" : `<span class="qwebr-output-answer">${qwebrEscapeHTMLCharacters(answer)}</span>`;
-    return `<code id="${className}-editor-${id}-result-${index + 1}" class="${className}${kindClass}">${qwebrPrefixComment(process(data), options.comment)}${given}</code>`;
+    return `<code id="${className}-editor-${id}-result-${index + 1}" class="${className}${kindClass}">${qwebrPrefixComment(qwebrEscapeHTMLCharacters(data), options.comment)}${qwebrAnswerHTML(line)}</code>`;
 }
 
 // Function to match the size of Quarto's own code blocks, or that of the editor on slides
@@ -151,6 +147,28 @@ function qwebrOutputBlock(html, fontSize) {
     pre.style.fontSize = `${fontSize}px`;
     pre.appendChild(div);
     return pre;
+}
+
+// Function to show lines of output that follow each other, each with its number. What
+// R printed is part of the page with `asis`, and a block of code otherwise.
+function qwebrTextBlocks(lines, id, options, fontSize) {
+    const asis = options.results === "asis" || options.output === "asis";
+    const blocks = [];
+    for (const [line, index] of lines) {
+        const kind = line.kind === "error" ? "error" : asis && line.type === "stdout" ? "asis" : "text";
+        const html = kind === "asis" ? line.data + qwebrAnswerHTML(line) : qwebrLineToHTML(line, index, id, options);
+        if (blocks.at(-1)?.kind === kind) blocks.at(-1).html += `\n${html}`;
+        else blocks.push({ kind, html });
+    }
+    return blocks.filter(({ html }) => /\S/.test(html)).map(({ kind, html }) => {
+        if (kind === "asis") return qwebrHTML("part", html);
+        const block = qwebrOutputBlock(html, fontSize);
+        if (kind !== "error") return block;
+        const error = document.createElement("div");
+        error.className = "qwebr-output-error";
+        error.append(block);
+        return error;
+    });
 }
 
 const qwebrDownloadIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/><path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708z"/></svg>`;
@@ -393,19 +411,9 @@ globalThis.qwebrComputeEngine = async function(
 
         // Lines and plots wait here until something else follows them.
         let text = [];
-        let textKind = "";
         const endText = () => {
-            const html = text.join("\n");
+            qwebrTextBlocks(text, elements.id, options, fontSize).forEach(addText);
             text = [];
-            if (textKind === "error") {
-                const errorDiv = document.createElement("div");
-                errorDiv.className = "qwebr-output-error";
-                errorDiv.appendChild(qwebrOutputBlock(html, fontSize));
-                addText(errorDiv);
-            } else if (/\S/.test(html)) {
-                addText(qwebrOutputBlock(html, fontSize));
-            }
-            textKind = "";
         };
         let figure = null;
         let plots = 0;
@@ -467,11 +475,8 @@ globalThis.qwebrComputeEngine = async function(
                 else addOther(line.kind);
                 return;
             }
-            const kind = line.kind === "error" ? "error" : "text";
-            if (textKind && kind !== textKind) endText();
-            textKind = kind;
             figure = null;
-            text.push(qwebrLineToHTML(line, index, elements.id, options));
+            text.push([line, index]);
         });
         endText();
 
@@ -550,10 +555,9 @@ globalThis.qwebrAsk = function (question, types, text) {
     // Text that waited for the rest of its line is part of the question.
     const asked = lines.at(-1)?.asks ? lines.pop().data : question;
     const area = document.getElementById(`qwebr-output-code-area-${run.id}`);
-    const html = qwebrShownLines(lines, run.options)
-        .filter(({ type }) => type !== "mark")
-        .map((line, index) => qwebrLineToHTML(line, index, run.id, run.options)).join("\n");
     const fontSize = qwebrOutputFontSize(area, run.options);
+    const shown = qwebrShownLines(lines, run.options).filter(({ type }) => type !== "mark");
+    const soFar = qwebrTextBlocks(shown.map((line, index) => [line, index]), run.id, run.options, fontSize);
 
     return new Promise((resolve) => {
         const start = performance.now();
@@ -569,7 +573,7 @@ globalThis.qwebrAsk = function (question, types, text) {
         const { line, box } = qwebrAnswerForm(run.id, asked, (given) => run.answer?.(given));
         line.style.fontSize = `${fontSize}px`;
         document.getElementById(`qwebr-output-graph-area-${run.id}`).replaceChildren();
-        area.replaceChildren(...(html ? [qwebrOutputBlock(html, fontSize)] : []), line);
+        area.replaceChildren(...soFar, line);
         qwebrCellWaiting(run.id, true);
 
         // Go to the box, unless the reader is busy elsewhere on the page.

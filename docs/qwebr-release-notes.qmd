@@ -44,6 +44,7 @@ Features listed under the `-dev` version have not yet been solidified and may ch
 
 ## Bugfixes
 
+- HTML printed with `results: asis` is part of the page, in its font and across several lines, as in `{r}` cells. ([#166](https://github.com/coatless/quarto-webr/issues/166))
 - Output is readable on pages whose only theme is a dark one, and the code cells turn dark along with the page.
 - The links in the right margin show up on pages with `page-layout: full`.
 - R runs on pages opened from disk in Firefox and Safari too, where it didn't start or couldn't load packages.
