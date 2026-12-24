@@ -19,6 +19,10 @@ describe('basic cell', () => {
     expect($('noscript')).toHaveLength(1)
   })
 
+  it('ends its head only once, as that is where Shiny adds its scripts', () => {
+    expect(html.split('</head>')).toHaveLength(2)
+  })
+
   it('points at the versioned webR base URL', () => {
     expect(normalizeVersion(html)).toContain('https://webr.r-wasm.org/vX.Y.Z/')
   })

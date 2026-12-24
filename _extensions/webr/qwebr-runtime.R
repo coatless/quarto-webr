@@ -180,7 +180,9 @@ attach(list(.qwebr = local({
     needs <- lapply(htmltools::resolveDependencies(tags$dependencies), read_dependency)
     head <- paste(c(unlist(needs), if (nzchar(tags$head)) tags$head), collapse = "\n")
     if (!grepl("<script", paste(head, tags$html))) return(c("part", paste0(head, if (nzchar(head)) "\n", tags$html)))
-    c("page", paste0("<!DOCTYPE html><html><head><meta charset=\"utf-8\">", head, "</head><body>", tags$html, "</body></html>"))
+    # The body ends the head. Shiny adds its scripts to a page before the first end tag
+    # of a head that it finds, so there can be none in here.
+    c("page", paste0("<!DOCTYPE html><html><head><meta charset=\"utf-8\">", head, "<body>", tags$html, "</body></html>"))
   }
 
   # Function to write an HTML element. This code is in a script of the page, which the
