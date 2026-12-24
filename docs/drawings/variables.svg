@@ -1,0 +1,78 @@
+<svg id="drawing-variables" xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 768 286" role="img" aria-label="The window with the variables. It opens from View variables in the margin and lists each name with its type and value. Clicking a data frame opens its rows, and an arrow leads back to the list.">
+  <style>
+    #drawing-variables { --text: var(--qwebr-text, #212529); --muted: var(--qwebr-muted, #6c757d); --border: var(--qwebr-border, #dee2e6); --focus: var(--qwebr-focus, #0d6efd); --logo: var(--qwebr-logo, #276dc3); --table-header-bg: var(--qwebr-table-header-bg, #eceef0); --table-stripe: var(--qwebr-table-stripe, rgba(33,37,41,.04)); }
+    .quarto-dark #drawing-variables { --text: var(--qwebr-text, #e9ecef); --muted: var(--qwebr-muted, #adb5bd); --border: var(--qwebr-border, #3d4247); --focus: var(--qwebr-focus, #6ea8fe); --logo: var(--qwebr-logo, #6ea3dc); --table-header-bg: var(--qwebr-table-header-bg, #343a40); --table-stripe: var(--qwebr-table-stripe, rgba(255,255,255,.045)); }
+    #drawing-variables { display:block; width:100%; min-width:31rem; height:auto; margin:1rem 0; font-family:var(--bs-body-font-family,system-ui,sans-serif); font-size:13.5px }
+    #drawing-variables text { fill:var(--text); white-space:pre }
+    #drawing-variables .muted { fill:var(--muted) }
+    #drawing-variables .mono { font-family:var(--bs-font-monospace,ui-monospace,Menlo,Consolas,monospace); font-size:13px }
+    #drawing-variables .small { font-size:12px }
+    #drawing-variables .tiny { font-size:10.5px }
+    #drawing-variables .head2 { font-weight:600 }
+    #drawing-variables .frame { fill:none; stroke:var(--border) }
+    #drawing-variables .paper { fill:var(--bs-body-bg,#fff) }
+    #drawing-variables .link { fill:var(--focus) }
+    #drawing-variables .icon { fill:var(--text) }
+    #drawing-variables .icon.muted { fill:var(--muted) }
+    #drawing-variables .note text { fill:var(--logo) }
+    #drawing-variables .key { font-weight:600 }
+    #drawing-variables .lead { fill:none; stroke:var(--logo); stroke-width:1.25 }
+    #drawing-variables .dot { fill:var(--logo) }
+    #drawing-variables .ring { fill:var(--logo); fill-opacity:.1; stroke:var(--logo); stroke-width:1.5; opacity:0; transition:opacity .15s }
+    #drawing-variables .note { transition:opacity .15s }
+    #drawing-variables .note:hover .ring { opacity:1 }
+    #drawing-variables:has(.note:hover) .note:not(:hover) { opacity:.25 }
+  </style>
+  <g transform="translate(8 7) scale(0.812)" class="icon"><path d="M0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm15 2h-4v3h4zm0 4h-4v3h4zm0 4h-4v3h3a1 1 0 0 0 1-1zm-5 3v-3H6v3zm-5 0v-3H1v2a1 1 0 0 0 1 1zm-4-4h4V8H1zm0-4h4V4H1zm5-3v3h4V4zm4 4H6v3h4z"/></g>
+  <text x="29" y="18">View variables</text>
+  <rect x="0.5" y="52.5" width="403" height="187" rx="8" class="paper"/>
+  <rect x="0.5" y="52.5" width="403" height="187" rx="8" class="frame"/>
+  <path d="M0 92.5L404 92.5" class="frame"/>
+  <text x="16" y="78"><tspan class="head2" style="font-size:15px">R variables</tspan></text>
+  <text x="16" y="112" class="muted small">Name</text>
+  <text x="104" y="112" class="muted small">Type</text>
+  <text x="196" y="112" class="muted small">Value</text>
+  <path d="M0 122.5L404 122.5" class="frame"/>
+  <text x="16" y="141" class="mono">average</text>
+  <text x="104" y="141" class="muted">function</text>
+  <text x="196" y="141" class="mono">(values)</text>
+  <path d="M0 150.5L404 150.5" class="frame"/>
+  <text x="16" y="169" class="mono">steps</text>
+  <text x="104" y="169" class="muted">numeric</text>
+  <text x="196" y="169" class="mono">4, 7, 5, 9</text>
+  <path d="M0 178.5L404 178.5" class="frame"/>
+  <text x="16" y="197" class="mono">total</text>
+  <text x="104" y="197" class="muted">numeric</text>
+  <text x="196" y="197" class="mono">25</text>
+  <path d="M0 206.5L404 206.5" class="frame"/>
+  <text x="16" y="225" class="mono link">walks</text>
+  <text x="104" y="225" class="muted">data.frame</text>
+  <text x="196" y="225" class="mono">4 rows × 2 columns</text>
+  <rect x="480.5" y="52.5" width="279" height="187" rx="8" class="paper"/>
+  <rect x="480.5" y="52.5" width="279" height="187" rx="8" class="frame"/>
+  <path d="M480 92.5L760 92.5" class="frame"/>
+  <path d="M500 67l-5 5.5l5 5.5" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--text)"/>
+  <text x="514" y="78"><tspan class="head2" style="font-size:15px">walks</tspan>  <tspan class="muted small">data.frame, 4 rows × 2 columns</tspan></text>
+  <rect x="481" y="93" width="278" height="40" style="fill:var(--table-header-bg)"/>
+  <text x="584" y="109" class="head2 small" text-anchor="end">day</text>
+  <text x="646" y="109" class="head2 small" text-anchor="end">steps</text>
+  <text x="584" y="125" class="muted tiny" text-anchor="end">character</text>
+  <text x="646" y="125" class="muted tiny" text-anchor="end">numeric</text>
+  <text x="508" y="150" class="muted small" text-anchor="end">1</text>
+  <text x="584" y="150" class="small" text-anchor="end">Mon</text>
+  <text x="646" y="150" class="small" text-anchor="end">4</text>
+  <text x="508" y="175.5" class="muted small" text-anchor="end">2</text>
+  <text x="584" y="175.5" class="small" text-anchor="end">Tue</text>
+  <text x="646" y="175.5" class="small" text-anchor="end">7</text>
+  <rect x="481" y="158.5" width="278" height="25.5" style="fill:var(--table-stripe)"/>
+  <text x="508" y="201" class="muted small" text-anchor="end">3</text>
+  <text x="584" y="201" class="small" text-anchor="end">Wed</text>
+  <text x="646" y="201" class="small" text-anchor="end">5</text>
+  <text x="508" y="226.5" class="muted small" text-anchor="end">4</text>
+  <text x="584" y="226.5" class="small" text-anchor="end">Thu</text>
+  <text x="646" y="226.5" class="small" text-anchor="end">9</text>
+  <rect x="481" y="209.5" width="278" height="25.5" style="fill:var(--table-stripe)"/>
+  <g class="note"><rect x="3" y="207.5" width="398" height="26" rx="4" class="ring"/><rect x="477" y="49" width="286" height="194" rx="10" class="ring"/><path d="M344 220.5H479" class="lead"/><path d="M472 216.0l6 4.5l-6 4.5" class="lead" stroke-linecap="round" stroke-linejoin="round"/><circle cx="344" cy="220.5" r="2.5" class="dot"/><path d="M442.0 220.5V254" class="lead"/><text x="442" y="271" text-anchor="middle"><tspan class="key">Click a data frame</tspan> to look through its rows</text></g>
+  <g class="note"><rect x="0" y="1" width="124" height="26" rx="4" class="ring"/><path d="M132 13.5h20" class="lead"/><circle cx="132" cy="13.5" r="2.5" class="dot"/><text x="160" y="18"><tspan class="key">Open the list</tspan> from the margin of the page</text></g>
+  <g class="note"><rect x="486" y="59" width="26" height="27" rx="4" class="ring"/><path d="M497 13.5V62" class="lead"/><circle cx="497" cy="62" r="2.5" class="dot"/><text x="505" y="18"><tspan class="key">Go back</tspan> to the list</text></g>
+</svg>
