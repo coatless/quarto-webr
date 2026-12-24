@@ -12,10 +12,12 @@ describe('restarting R', () => {
   const messages = []
   const wait = () => new Promise((resolve) => setTimeout(resolve))
 
-  const load = ({ packages = [''], isolationWorker = null, url, baseUrl = 'https://webr.test/' } = {}) => {
+  const load = ({ packages = [''], isolationWorker = null, url, baseUrl = 'https://webr.test/', onDemand = 'auto', cells = [], body = '' } = {}) => {
     instances = []
     messages.length = 0
-    ctx = loadBrowserScript(['qwebr-compute-engine.js'], '<script type="text/x-r" class="qwebr-r-source">runtime</script><script type="text/x-r" class="qwebr-r-source">more of it</script>', {
+    ctx = loadBrowserScript(['qwebr-compute-engine.js'], '<script type="text/x-r" class="qwebr-r-source">runtime</script><script type="text/x-r" class="qwebr-r-source">more of it</script>' + body, {
+      qwebrLoadOnDemand: onDemand,
+      qwebrCellDetails: cells,
       qwebrCustomizedWebROptions: { baseUrl },
       qwebrPackageRepoURLS: [''],
       qwebrIsolationWorker: isolationWorker,
@@ -65,6 +67,34 @@ describe('restarting R', () => {
     // Not once more for every restart.
     await ctx.qwebrRestart()
     expect(instances[2].code.filter((code) => code.includes('a <- 1'))).toHaveLength(1)
+  })
+
+  it.each([
+    ['auto', { context: 'interactive' }, 'hidden', true],
+    ['auto', { context: 'interactive' }, '', false],
+    ['true', { context: 'interactive' }, '', true],
+    ['false', { context: 'interactive' }, 'hidden', false],
+    ['true', { context: 'interactive', autorun: 'true' }, 'hidden', false],
+    ['true', { context: 'output' }, 'hidden', false],
+    ['true', { context: 'setup' }, 'hidden', false],
+  ])('with load-on-demand %s and a cell %o that is %s, waits: %s', async (onDemand, options, hidden, waits) => {
+    load({ onDemand, cells: [{ id: 1, options }], body: `<div ${hidden}><div id="qwebr-insertion-location-1"></div></div>` })
+    begin()
+    await wait()
+    expect(instances).toHaveLength(waits ? 0 : 1)
+    if (!waits) return
+    expect(messages).toEqual([['Loads when you run code', 'idle']])
+    ctx.qwebrUse()
+    await ctx.qwebrInstance
+    expect(instances).toHaveLength(1)
+    expect(messages[1]).toEqual(['Loading R…', 'starting'])
+  })
+
+  it("doesn't wait on slides, which hide those that aren't showing", async () => {
+    load({ cells: [{ id: 1, options: { context: 'interactive' } }], body: '<section hidden><div id="qwebr-insertion-location-1"></div></section>' })
+    begin()
+    await wait()
+    expect(instances).toHaveLength(1)
   })
 
   it.each([[true, 0], [false, 1]])('with a service worker to install, and a page that reloads: %s, starts webR %s times', async (reloads, times) => {

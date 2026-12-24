@@ -17,6 +17,9 @@ globalThis.qwebrShowHeaderMessage = {{SHOWHEADERMESSAGE}};
 // Mark R cells with a logo: "auto" on pages that also have Python cells, "true" or "false"
 globalThis.qwebrShowLanguageLogo = "{{SHOWLANGUAGELOGO}}";
 
+// Load R once a reader uses it: "auto" on pages where every cell is hidden at first, "true" or "false"
+globalThis.qwebrLoadOnDemand = "{{LOADONDEMAND}}";
+
 // The service worker that isolates the page, or null
 globalThis.qwebrIsolationWorker = {{ISOLATIONWORKER}};
 

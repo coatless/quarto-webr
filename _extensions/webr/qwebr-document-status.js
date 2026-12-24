@@ -45,7 +45,7 @@ globalThis.qwebrUpdateStatusMessage = function(message) {
   });
 }
 
-// Function to update the status message. The phase, one of "starting", "ready"
+// Function to update the status message. The phase, one of "idle", "starting", "ready"
 // and "failed", decides what the dot in front of it looks like.
 globalThis.qwebrUpdateStatusHeader = function(message, phase = "starting") {
   const mark = document.createElement("span");
@@ -153,6 +153,8 @@ class QwebrToast {
       this.root.hidden = false;
     }
     this.starting = starting;
+    // Nothing happens until the reader runs something.
+    if (phase === "idle") this.root.hidden = true;
     if (phase === "ready") this.leave();
   }
 

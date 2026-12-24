@@ -1,0 +1,22 @@
+---
+title: Load on demand
+format: html
+engine: markdown
+webr:
+  load-on-demand: true
+filters:
+  - webr
+---
+
+```{webr-r}
+#| context: setup
+x <- 41
+```
+
+```{webr-r}
+x + 1
+```
+
+```{webr-r}
+x + 2
+```
