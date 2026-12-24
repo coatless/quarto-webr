@@ -22,6 +22,8 @@ body {
   --qwebr-button-hover: #d9dce0;
   --qwebr-activity-bg: rgba(13, 110, 253, 0.06);
   --qwebr-highlight-line: rgba(255, 213, 79, 0.35);
+  --qwebr-table-header-bg: #eceef0;
+  --qwebr-table-stripe: rgba(33, 37, 41, 0.04);
   /* The colors of Monaco's `vs` theme, and `vs-dark` below. */
   --qwebr-code: #111111;
   --qwebr-code-keyword: #0000ff;
@@ -55,6 +57,8 @@ body:is(.quarto-dark, .qwebr-dark),
   --qwebr-button-hover: #3d4247;
   --qwebr-activity-bg: rgba(110, 168, 254, 0.1);
   --qwebr-highlight-line: rgba(255, 213, 79, 0.18);
+  --qwebr-table-header-bg: #343a40;
+  --qwebr-table-stripe: rgba(255, 255, 255, 0.045);
   --qwebr-code: #eeeeee;
   --qwebr-code-keyword: #569cd6;
   --qwebr-code-constant: #569cd6;
@@ -427,6 +431,22 @@ body:is(.quarto-dark, .qwebr-dark),
   border-bottom: none;
 }
 
+/* What all tables share: a band with the names, and stripes instead of lines.
+   Authors can bring the lines back with `--qwebr-table-line`. */
+.qwebr-output-table thead :is(th, td),
+.qwebr-table thead th,
+.qwebr-table thead tr::after {
+  color: var(--qwebr-table-header-text, inherit);
+  background-color: var(--qwebr-table-header-bg);
+}
+
+/* On the cells and as an image, to cover row names, which have a color of their
+   own to stay in view. Cells that belong to several rows have no stripe. */
+:is(.qwebr-output-table, .qwebr-table) tbody tr:nth-child(even) > :not([rowspan]),
+.qwebr-table tbody tr:nth-child(even)::after {
+  background-image: linear-gradient(var(--qwebr-table-stripe), var(--qwebr-table-stripe));
+}
+
 /* Data frames, if the document or the cell has them as tables. */
 .qwebr-output-table {
   padding: 0.35rem 0;
@@ -450,19 +470,17 @@ body:is(.quarto-dark, .qwebr-dark),
   color: inherit;
   font-variant-numeric: tabular-nums;
   border: none;
-  border-collapse: collapse;
+  border-bottom: 1px solid var(--qwebr-table-line, var(--qwebr-border));
+  border-spacing: 0;
+  border-collapse: separate;
 }
 
 .qwebr-output-table :is(th, td) {
-  padding: 0.25rem 0.6rem;
+  padding: 0.3rem 0.7rem;
   text-align: left;
   white-space: nowrap;
   border: none;
-  border-bottom: 1px solid var(--qwebr-border);
-}
-
-.qwebr-output-table :is(th, td):first-child {
-  padding-left: 0;
+  border-bottom: 1px solid var(--qwebr-table-line, transparent);
 }
 
 .qwebr-output-table .qwebr-number {
@@ -478,7 +496,7 @@ body:is(.quarto-dark, .qwebr-dark),
 
 .qwebr-output-table thead small {
   display: block;
-  color: var(--qwebr-muted);
+  color: color-mix(in srgb, var(--qwebr-table-header-text, currentColor) 65%, transparent);
   font-size: 0.875em;
   font-weight: 400;
 }
@@ -486,6 +504,14 @@ body:is(.quarto-dark, .qwebr-dark),
 .qwebr-output-table tbody th {
   color: var(--qwebr-muted);
   font-weight: 400;
+}
+
+.qwebr-output-table thead tr:first-child th:first-child {
+  border-top-left-radius: 0.3rem;
+}
+
+.qwebr-output-table thead tr:first-child th:last-child {
+  border-top-right-radius: 0.3rem;
 }
 
 .qwebr-output-table tbody tr:last-child > * {
@@ -1092,23 +1118,24 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
 }
 
 .qwebr-variables-list .qwebr-table :is(th, td) {
-  padding: 0.25rem 0.6rem;
+  padding: 0.3rem 0.7rem;
   text-align: right;
   white-space: nowrap;
   border: none;
-  border-bottom: 1px solid var(--qwebr-border);
+  border-bottom: 1px solid var(--qwebr-table-line, transparent);
 }
 
 /* Takes up the room that a narrow table leaves, to keep its columns together. */
 .qwebr-table tr::after {
   display: table-cell;
   width: 100%;
-  border-bottom: 1px solid var(--qwebr-border);
+  border-bottom: 1px solid var(--qwebr-table-line, transparent);
   content: "";
 }
 
-.qwebr-table thead tr::after {
-  background-color: var(--qwebr-header-bg);
+.qwebr-variables-list .qwebr-table thead tr:last-child th,
+.qwebr-table thead tr:last-child::after {
+  border-bottom-color: var(--qwebr-table-line, var(--qwebr-border));
 }
 
 .qwebr-variables-list .qwebr-table tbody tr:last-child > *,
@@ -1124,12 +1151,11 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
 
 .qwebr-table thead th {
   vertical-align: bottom;
-  background-color: var(--qwebr-header-bg);
 }
 
 .qwebr-table thead small {
   display: block;
-  color: var(--qwebr-muted);
+  color: color-mix(in srgb, var(--qwebr-table-header-text, currentColor) 65%, transparent);
   font-size: 0.875em;
   font-weight: 400;
 }
