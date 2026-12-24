@@ -84,7 +84,7 @@ attach(list(.qwebr = local({
       if (!shown$visible || !show) next
       # From inside the environment, where the reader's own methods are
       call <- if (isS4(shown$value)) quote(methods::show(value)) else quote(base::print(value))
-      if (show_table(shown$value)) {
+      if (show_table(shown$value) || show_html(shown$value)) {
         if (!is.null(copy)) {
           text <- utils::capture.output(eval(call, list(value = shown$value), envir))
           # `cat()` and `writeLines()` would write to the page as well.
@@ -100,8 +100,8 @@ attach(list(.qwebr = local({
   # Data frames in the output ------------------------------------------------
 
   # How the run in progress shows data frames, after Quarto's `df-print`, and what the
-  # page needs for each that it has shown as a table
-  showing <- list(df_print = "default", tables = list())
+  # page needs for each that it has shown as a table. The same for results in HTML.
+  showing <- list(df_print = "default", tables = list(), html = list())
 
   # Where a copy of the output goes, which has the text of these too
   copy <- NULL
@@ -136,6 +136,91 @@ attach(list(.qwebr = local({
     fields <- showing$tables[[number]]
     showing$tables[[number]] <<- character()
     fields
+  }
+
+  # HTML in the output -------------------------------------------------------
+
+  # Function to have the page show a value that is made for one, such as a {gt} table
+  # or a widget. Tells whether it does, as the value has to print otherwise.
+  show_html <- function(value) {
+    if (is.null(oldClass(value)) || sink.number() != asking$depth) return(FALSE)
+    tryCatch({
+      html <- html_of(value)
+      if (is.null(html)) return(FALSE)
+      count <- length(showing$html) + 1
+      showing$html[[count]] <<- html
+      mark("html", count)
+      TRUE
+    }, error = function(cnd) FALSE)
+  }
+
+  # Function to hand over the HTML with that number, once
+  shown_html <- function(number) {
+    if (number > length(showing$html)) return(character())
+    html <- showing$html[[number]]
+    showing$html[[number]] <<- character()
+    html
+  }
+
+  # Function to get the HTML of a value after how to show it: a plain "table" in the
+  # looks of the page's own, a "part" of the page, or a "page" of its own for what
+  # comes with scripts. Nothing for values that aren't made for a page.
+  html_of <- function(value) {
+    if (inherits(value, "knitr_kable")) {
+      html <- switch(attr(value, "format"), html = paste(value, collapse = "\n"), pipe = pipe_table(value))
+      # {kableExtra} brings looks of its own.
+      return(if (!is.null(html)) c(if (inherits(value, "kableExtra")) "part" else "table", html))
+    }
+    if (inherits(value, "tinytable")) return(c("page", tinytable::save_tt(value, "html")))
+    if (inherits(value, "flextable")) value <- flextable::htmltools_value(value)
+    if (inherits(value, c("gt_tbl", "gt_group", "htmlwidget"))) value <- htmltools::as.tags(value)
+    if (!inherits(value, c("shiny.tag", "shiny.tag.list", "html"))) return(NULL)
+
+    tags <- htmltools::renderTags(value)
+    needs <- lapply(htmltools::resolveDependencies(tags$dependencies), read_dependency)
+    head <- paste(c(unlist(needs), if (nzchar(tags$head)) tags$head), collapse = "\n")
+    if (!grepl("<script", paste(head, tags$html))) return(c("part", paste0(head, if (nzchar(head)) "\n", tags$html)))
+    c("page", paste0("<!DOCTYPE html><html><head><meta charset=\"utf-8\">", head, "</head><body>", tags$html, "</body></html>"))
+  }
+
+  # Function to write an HTML element. This code is in a script of the page, which the
+  # end tag of a script would end if it were written out here.
+  html_tag <- function(name, text = "", attributes = "") {
+    paste0("<", name, attributes, ">", gsub(paste0("</", name), paste0("<\\/", name), text, fixed = TRUE), "</", name, ">")
+  }
+
+  # Function to get the styles and scripts of a dependency as HTML. The page can't
+  # read R's files.
+  read_dependency <- function(dependency) {
+    folder <- dependency$src$file
+    if (!is.null(folder) && !is.null(dependency$package)) folder <- system.file(folder, package = dependency$package)
+    files <- function(part) unlist(lapply(dependency[[part]], function(file) if (is.list(file)) file$src else file))
+    read <- function(file) paste(readLines(file.path(folder, file), warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+    style <- function(file) html_tag("style", read(file))
+    script <- function(file) html_tag("script", read(file))
+    if (is.null(folder)) {
+      url <- function(file) paste0(dependency$src$href, "/", file)
+      style <- function(file) sprintf("<link rel=\"stylesheet\" href=\"%s\">", url(file))
+      script <- function(file) html_tag("script", attributes = sprintf(" src=\"%s\"", url(file)))
+    }
+    c(vapply(files("stylesheet"), style, ""), vapply(files("script"), script, ""), dependency$head)
+  }
+
+  # Function to turn the table that `knitr::kable()` writes as text into HTML
+  pipe_table <- function(lines) {
+    escape <- function(text) gsub("<", "&lt;", gsub("&(?!#124;)", "&amp;", text, perl = TRUE), fixed = TRUE)
+    title <- sub("^Table: ", "", grep("^Table: ", lines, value = TRUE))
+    rows <- strsplit(gsub("^[|]|[|]$", "", grep("^[|]", lines, value = TRUE)), "|", fixed = TRUE)
+    align <- ifelse(grepl("^:.*:$", rows[[2]]), "center", ifelse(grepl(":$", rows[[2]]), "right", ""))
+    cells <- function(row, tag) {
+      row <- gsub("&#124;", "|", escape(trimws(row)), fixed = TRUE)
+      paste0("<", tag, ifelse(align == "", "", sprintf(" style=\"text-align: %s;\"", align)), ">", row, "</", tag, ">", collapse = "")
+    }
+    paste0(
+      "<table>", if (length(title)) paste0("<caption>", escape(title[1]), "</caption>"),
+      "<thead><tr>", cells(rows[[1]], "th"), "</tr></thead>",
+      "<tbody>", paste0("<tr>", vapply(rows[-(1:2)], cells, "", tag = "td"), "</tr>", collapse = ""), "</tbody></table>"
+    )
   }
 
   # Questions ----------------------------------------------------------------
@@ -249,7 +334,7 @@ attach(list(.qwebr = local({
   # its last value to `done`.
   run <- function(code, envir = "", inherit = TRUE, df_print = "default", start = function() NULL, done = identity) {
     asking <<- list(depth = sink.number(), answers = character(), replay = NULL)
-    showing <<- list(df_print = df_print, tables = list())
+    showing <<- list(df_print = df_print, tables = list(), html = list())
     tryCatch({
       start()
       with_marks(done(evaluate(parse(text = code), environment_for(envir), inherit)))

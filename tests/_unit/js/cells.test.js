@@ -334,6 +334,21 @@ describe('R cells', () => {
       expect(asked).toEqual([['.qwebr$shown_table(1)', 'string[]'], ['.qwebr$shown_table(2)', 'string[]']])
     })
 
+    it('holds for tables and widgets in HTML', async () => {
+      const html = [['table', '<table><tr><td>1</td></tr></table>'], ['part', '<b>bold</b>'], ['page', '<!DOCTYPE html><html><head></head><body>map</body></html>'], []]
+      const ran = run(load(), { output: [out('a'), mark('html', 1), out('b'), mark('html', 2), mark('html', 3), mark('html', 4), out('c')] })
+      const asked = []
+      ctx.mainWebR.evalRRaw = async (call) => { asked.push(call); return html[asked.length - 1] }
+      await ran
+      expect(asked[0]).toBe('.qwebr$shown_html(1)')
+      expect([...$('#qwebr-output-code-area-1').children].map((node) => node.className)).toEqual([
+        '', 'qwebr-output-table', '', 'qwebr-output-html', 'qwebr-output-widget', '',
+      ])
+      expect($('.qwebr-output-table .qwebr-output-table-holder td').textContent).toBe('1')
+      expect($('.qwebr-output-html b').textContent).toBe('bold')
+      expect($('.qwebr-output-widget').srcdoc).toMatch(/^<!DOCTYPE html><html><head><style>body \{ margin: 0; padding: 4px; font-family: .*<body>map/)
+    })
+
     it('holds for help pages and widgets, however long they take to read', async () => {
       const messages = [{ type: 'pager', data: { path: 'slow' } }, { type: 'pager', data: { path: 'quick' } }, { type: 'browse', data: { url: 'widget' } }, { type: 'pager', data: { path: 'last' } }]
       const files = { slow: { text: 'First', delay: 20 }, quick: { text: 'Second', delay: 0 }, widget: { text: '<p>Map</p>', delay: 0 }, last: { text: 'Third', delay: 0 } }
