@@ -57,7 +57,7 @@ function qwebrRunCall(code, options, { id, part = false, check = false }) {
 // data frames that show as tables. So R leaves a mark in its output where one
 // belongs, see `with_marks()` in qwebr-runtime.R. For plots and tables, it tells how
 // many there are so far.
-const qwebrMark = /\u0002qwebr:(plot|pager|viewer|table):(\d+)\u0003/;
+const qwebrMark = /\u0002qwebr:(plot|pager|viewer|table|html):(\d+)\u0003/;
 
 // Function to make a line of their own out of the marks in the output
 function qwebrSplitMarks(events) {
@@ -237,6 +237,31 @@ globalThis.qwebrParseTypeBrowse = async function (msg) {
     return browse_data;
 };
 
+// Function to show what `shown_html()` in R returns. Widgets and other HTML with
+// scripts get a frame, which is as high as what is in it.
+function qwebrHTML(kind, code, area) {
+    const node = document.createElement(kind === "page" ? "iframe" : "div");
+    if (kind === "page") {
+        node.className = "qwebr-output-widget";
+        const font = getComputedStyle(area.closest(".qwebr-interactive-area, .qwebr-noninteractive-area") ?? area).fontFamily.replaceAll("<", "");
+        node.srcdoc = code.replace("<head>", () => `<head><style>body { margin: 0; padding: 4px; font-family: ${font}; }</style>`);
+        node.addEventListener("load", () => {
+            const body = node.contentDocument.body;
+            const fit = () => { node.style.height = `${Math.ceil(Math.max(body.scrollHeight, body.getBoundingClientRect().height))}px`; };
+            fit();
+            const { ResizeObserver } = node.contentWindow;
+            if (ResizeObserver) new ResizeObserver(fit).observe(body);
+        });
+    } else if (kind === "table") {
+        node.className = "qwebr-output-table";
+        node.innerHTML = `<div class="qwebr-output-table-holder">${code}</div>`;
+    } else {
+        node.className = "qwebr-output-html";
+        node.innerHTML = code;
+    }
+    return node;
+}
+
 // Function to run the code using webR and parse the output
 globalThis.qwebrComputeEngine = async function(
     codeToRun,
@@ -339,10 +364,13 @@ globalThis.qwebrComputeEngine = async function(
         const read = (type, parse) => Promise.all(messages.filter((msg) => msg.type === type).map(parse));
         const [pager, viewer] = await Promise.all([read("pager", qwebrParseTypePager), read("browse", qwebrParseTypeBrowse)]);
 
-        // Read the data frames that show as tables
+        // Read the data frames that show as tables, and results in HTML
         const tables = [];
+        const html = [];
         for (const { type, kind, count } of shown) {
-            if (type === "mark" && kind === "table") tables.push(await mainWebR.evalRRaw(qwebrCallR("shown_table", count), "string[]"));
+            if (type !== "mark") continue;
+            if (kind === "table") tables.push(await mainWebR.evalRRaw(qwebrCallR("shown_table", count), "string[]"));
+            if (kind === "html") html.push(await mainWebR.evalRRaw(qwebrCallR("shown_html", count), "string[]"));
         }
 
         // Nullify the output area of content
@@ -421,7 +449,8 @@ globalThis.qwebrComputeEngine = async function(
         const others = {
             pager: { data: pager, add: addPager, next: 0 },
             viewer: { data: viewer, add: addViewer, next: 0 },
-            table: { data: tables, add: addTable, next: 0 }
+            table: { data: tables, add: addTable, next: 0 },
+            html: { data: html, add: ([kind, code]) => code && addText(qwebrHTML(kind, code, elements.outputCodeDiv)), next: 0 }
         };
         const addOther = (kind) => {
             const other = others[kind];

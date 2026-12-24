@@ -206,6 +206,17 @@ format:
 
 What you `print()` yourself stays text, and so do results that have more to say than their table, such as that of `anova()`. A table ends after 1,000 rows and 100 columns.
 
+## Tables and Widgets from Packages
+
+End a cell with a table from [gt](https://gt.rstudio.com/), [flextable](https://davidgohel.github.io/flextable/), [tinytable](https://vincentarelbundock.github.io/tinytable/), [kableExtra](https://haozhu233.github.io/kableExtra/) or `knitr::kable()` to show it as it looks in a rendered document. The same goes for [HTML widgets](https://www.htmlwidgets.org/) such as the tables of [DT](https://rstudio.github.io/DT/) and [reactable](https://glin.github.io/reactable/) or the maps of [leaflet](https://rstudio.github.io/leaflet/), and for tags of [htmltools](https://rstudio.github.io/htmltools/):
+
+```{webr-r}
+webr::install("knitr")
+knitr::kable(head(mtcars[1:4], 3), caption = "Three cars")
+```
+
+These packages bring looks of their own, so `df-print` doesn't change them.
+
 ## Working with R Packages
 
 You can incorporate R packages available in webR by installing them interactively using `webr::install()` within a `{webr-r}` code cell or by specifying them in the document's YAML. Once you've installed a package, you can harness its power just as you would in a traditional R environment. For more details, please refer to [Using R Packages](qwebr-using-r-packages.qmd).

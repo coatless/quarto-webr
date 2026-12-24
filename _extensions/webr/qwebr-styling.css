@@ -475,6 +475,12 @@ body:is(.quarto-dark, .qwebr-dark),
   border-collapse: separate;
 }
 
+.qwebr-output-table caption {
+  padding: 0 0.7rem 0.35rem;
+  text-align: left;
+  caption-side: top;
+}
+
 .qwebr-output-table :is(th, td) {
   padding: 0.3rem 0.7rem;
   text-align: left;
@@ -1676,6 +1682,30 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
 .reveal .qwebr-output-code-area pre {
   max-height: 400px;
   overflow: auto;
+}
+
+/* Results in HTML. Widgets are made for light pages. */
+.qwebr-output-html {
+  padding: 0.35rem 0;
+  overflow-x: auto;
+}
+
+.qwebr-interactive-area .qwebr-output-html {
+  margin: 0 0.75rem 0 var(--qwebr-output-left);
+}
+
+.qwebr-output-html > :last-child {
+  margin-bottom: 0;
+}
+
+.qwebr-output-widget {
+  display: block;
+  width: calc(100% - 1.5rem);
+  height: 0;
+  margin: 0.5rem 0.75rem;
+  color-scheme: light;
+  background-color: #fff;
+  border: 0;
 }
 
 iframe.qwebr-output-code-browse {
