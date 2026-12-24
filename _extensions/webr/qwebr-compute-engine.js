@@ -442,7 +442,7 @@ globalThis.qwebrComputeEngine = async function(
             iframe.contentWindow.document.close();
         };
         const addTable = (fields) => {
-            const table = qwebrOutputTable(fields, options["df-print"]);
+            const table = qwebrOutputTable(fields, options);
             table.style.fontSize = `${fontSize}px`;
             addText(table);
         };

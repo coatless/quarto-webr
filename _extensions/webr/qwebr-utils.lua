@@ -24,6 +24,8 @@ local M = {}
 ---@field check string `false` if readers can't check their answer
 ---@field ["builds-on"] string The label of the cell that the exercise starts from
 ---@field ["df-print"] string How data frames show: as tables with `kable` and `paged`; empty for what the document says
+---@field ["row-numbers"] string `true` or `false`; empty for tables to leave out numbers that only count their rows
+---@field ["column-types"] string `true` or `false`; empty for only `paged` to have them
 ---@field ["read-only"] string
 ---@field ["save-edits"] string `false` if the reader's browser doesn't keep their edits
 ---@field history string `false` if the history doesn't show the cell's code
@@ -159,6 +161,8 @@ function M.buildDefaultCellOptions(isRevealJS)
     ["output"] = "true",
     ["comment"] = "",
     ["df-print"] = "",
+    ["row-numbers"] = "",
+    ["column-types"] = "",
     ["label"] = "",
     ["envir"] = "",
     ["inherit"] = "true",

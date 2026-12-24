@@ -326,7 +326,7 @@ describe('R cells', () => {
     it('holds for data frames that show as tables', async () => {
       const cell = load({ 'df-print': 'kable' })
       const asked = []
-      ctx.qwebrOutputTable = (fields, dfPrint) => Object.assign(ctx.document.createElement('table'), { textContent: `${fields} ${dfPrint}` })
+      ctx.qwebrOutputTable = (fields, options) => Object.assign(ctx.document.createElement('table'), { textContent: `${fields} ${options['df-print']}` })
       const ran = run(cell, { output: [out('a'), mark('table', 1), mark('plot', 1), mark('table', 2), out('b')], images: plots(1) })
       ctx.mainWebR.evalRRaw = async (call, type) => { asked.push([call, type]); return [`table ${asked.length}`] }
       await ran
