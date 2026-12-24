@@ -225,25 +225,10 @@ body:is(.quarto-dark, .qwebr-dark),
   color: var(--qwebr-muted);
 }
 
-/* Authors choose the name, so it can be long. */
-.qwebr-button-envir {
-  min-width: 0;
-}
-
 /* While its variables show right below it. */
 .qwebr-button-envir[aria-expanded="true"] {
   color: var(--qwebr-text);
   background-color: var(--qwebr-button-hover);
-}
-
-.qwebr-button-envir span {
-  max-width: 10rem;
-  /* Room for the letters that reach below the line. */
-  margin: -0.2em 0;
-  line-height: 1.4;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* Above the line numbers, so that Run starts where the code does. */
@@ -1080,7 +1065,12 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   border-top: 1px solid var(--qwebr-border);
 }
 
-.qwebr-variables-shared :is(button, span) {
+.qwebr-cell-variables .qwebr-variables-envir {
+  padding-bottom: 0;
+  overflow-wrap: anywhere;
+}
+
+:is(.qwebr-variables-envir, .qwebr-variables-shared) :is(button, span) {
   font-family: var(--bs-font-monospace, var(--r-code-font, monospace));
 }
 

@@ -102,7 +102,7 @@ describe('R cells', () => {
     expect([logos('auto'), logos('true'), logos('false')]).toEqual([1, 1, 0])
   })
 
-  it('runs in its environment, and lists its variables under the name', async () => {
+  it('runs in its environment, and lists its variables under a button', async () => {
     const cell = load({ envir: 'ex01', inherit: 'false' })
     const calls = []
     await run(cell)
@@ -110,7 +110,8 @@ describe('R cells', () => {
     await ctx.qwebrExecuteCode('x', 1, cell.options)
     expect(calls).toEqual(['.qwebr$run("x", "ex01", FALSE)'])
     const tag = $('.qwebr-button-envir')
-    expect([tag.textContent, tag.getAttribute('aria-label')]).toEqual(['ex01', 'Environment ex01'])
+    expect([tag.textContent, tag.getAttribute('aria-label')]).toEqual(['', 'Environment ex01'])
+    expect(tag.title).toContain('ex01')
     expect(tag.nextElementSibling.className).toContain('qwebr-button-reset')
     const list = $('.qwebr-editor-toolbar + .qwebr-cell-variables')
     expect(list.hidden).toBe(true)
