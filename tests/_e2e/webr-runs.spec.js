@@ -429,3 +429,20 @@ test('an exercise goes on where another one ends', async ({ page }) => {
   await expect(page.locator('#qwebr-output-code-area-11')).toHaveText(/tea cake\s+3 {4}6/)
   await expect(page.locator('#qwebr-cell-status-10'), 'nobody ran that one').toHaveText('')
 })
+
+test('a button looks the same after a tap', async ({ browser }) => {
+  const phone = await browser.newContext({ viewport: { width: 390, height: 700 }, hasTouch: true, isMobile: true })
+  const page = await phone.newPage()
+  await page.goto(`${baseURL}/exercise.html`)
+  await ready(page)
+  for (const button of [page.locator('.qwebr-button-run').first(), page.locator('.qwebr-button-check').first()]) {
+    const look = () => button.evaluate((each) => {
+      const { backgroundColor, borderColor } = getComputedStyle(each)
+      return each.disabled ? 'disabled' : `${backgroundColor}, ${borderColor}`
+    })
+    const before = await look()
+    await button.tap()
+    await expect.poll(look, { timeout: 20000 }).toBe(before)
+  }
+  await phone.close()
+})
