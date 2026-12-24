@@ -92,8 +92,9 @@ test('Run all stops at an error, on a page that is always dark', async ({ page }
   await expect(history).toBeHidden()
 })
 
-test('slides have the links in the menu, and a history window in their fonts', async ({ page }) => {
+test('slides have the links and a mark for each cell in the menu, and a history window in their fonts', async ({ page }) => {
   await page.goto(`${baseURL}/slides.html`)
+  await expect(page.locator('[data-panel="Slides"] .qwebr-toc-mark').first()).toHaveAttribute('data-phase', 'idle')
   await expect(page.locator('#qwebr-status-message-text')).toHaveText('R is ready', { timeout: 120000 })
   await page.locator('#qwebr-run-all').evaluate((link) => link.click())
   await expect(page.locator('#qwebr-output-code-area-1')).toContainText('[1] 2')
