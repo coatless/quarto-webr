@@ -1,0 +1,72 @@
+<svg id="drawing-history" xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 768 339" role="img" aria-label="The window with the history. Each run has its number, the name of its cell, how it went, how long it took, the time of day and its code. The name leads to the cell and a button copies the code. Another button downloads every run as one .R file.">
+  <style>
+    #drawing-history { --text: var(--qwebr-text, #212529); --muted: var(--qwebr-muted, #6c757d); --border: var(--qwebr-border, #dee2e6); --toolbar-bg: var(--qwebr-header-bg, #f6f7f8); --stderr: var(--qwebr-error, #b3261e); --logo: var(--qwebr-logo, #276dc3); --code-number: var(--qwebr-code-number, #098658); }
+    .quarto-dark #drawing-history { --text: var(--qwebr-text, #e9ecef); --muted: var(--qwebr-muted, #adb5bd); --border: var(--qwebr-border, #3d4247); --toolbar-bg: var(--qwebr-header-bg, #2b2f33); --stderr: var(--qwebr-error, #ff8a80); --logo: var(--qwebr-logo, #6ea3dc); --code-number: var(--qwebr-code-number, #b5cea8); }
+    #drawing-history { display:block; width:100%; min-width:31rem; height:auto; margin:1rem 0; font-family:var(--bs-body-font-family,system-ui,sans-serif); font-size:13.5px }
+    #drawing-history text { fill:var(--text); white-space:pre }
+    #drawing-history .muted { fill:var(--muted) }
+    #drawing-history .mono { font-family:var(--bs-font-monospace,ui-monospace,Menlo,Consolas,monospace); font-size:13px }
+    #drawing-history .small { font-size:12px }
+    #drawing-history .head2 { font-weight:600 }
+    #drawing-history .frame { fill:none; stroke:var(--border) }
+    #drawing-history .bar { fill:var(--toolbar-bg) }
+    #drawing-history .paper { fill:var(--bs-body-bg,#fff) }
+    #drawing-history .primary { fill:var(--bs-primary,#0d6efd) }
+    #drawing-history .plain { fill:var(--bs-secondary,#6c757d) }
+    #drawing-history .lit { fill:#fff }
+    #drawing-history .icon { fill:var(--text) }
+    #drawing-history .icon.muted { fill:var(--muted) }
+    #drawing-history .num { fill:var(--code-number) }
+    #drawing-history .bad { fill:var(--stderr) }
+    #drawing-history .note text { fill:var(--logo) }
+    #drawing-history .key { font-weight:600 }
+    #drawing-history .lead { fill:none; stroke:var(--logo); stroke-width:1.25 }
+    #drawing-history .dot { fill:var(--logo) }
+    #drawing-history .ring { fill:var(--logo); fill-opacity:.1; stroke:var(--logo); stroke-width:1.5; opacity:0; transition:opacity .15s }
+    #drawing-history .note { transition:opacity .15s }
+    #drawing-history .note:hover .ring { opacity:1 }
+    #drawing-history:has(.note:hover) .note:not(:hover) { opacity:.25 }
+  </style>
+  <rect x="136.5" y="0.5" width="419" height="329" rx="8" class="paper"/>
+  <rect x="136.5" y="0.5" width="419" height="329" rx="8" class="frame"/>
+  <path d="M136 40.5L556 40.5" class="frame"/>
+  <text x="152" y="26"><tspan class="head2" style="font-size:15px">R history</tspan>  <tspan class="muted small">3 runs</tspan></text>
+  <path d="M152.5 84V60.5a6 6 0 0 1 6-6H533.5a6 6 0 0 1 6 6V84z" class="bar"/>
+  <rect x="152.5" y="54.5" width="387" height="63" rx="6" class="frame"/>
+  <path d="M152 84.5L540 84.5" class="frame"/>
+  <text x="164" y="74" class="mono muted">[1]</text>
+  <text x="196" y="74" text-decoration="underline">cell 1</text>
+  <g transform="translate(242 63.5) scale(0.75)" class="icon muted"><path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425z"/></g>
+  <text x="259" y="74" class="muted">0.2 s</text>
+  <text x="498" y="74" class="muted small" text-anchor="end">2:14:05 PM</text>
+  <g transform="translate(512 63) scale(0.812)" class="icon muted"><path fill-rule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"/></g>
+  <text x="164" y="105" class="mono">steps &lt;- c(<tspan class="num">4</tspan>, <tspan class="num">7</tspan>, <tspan class="num">5</tspan>, <tspan class="num">9</tspan>)</text>
+  <path d="M152.5 160V136.5a6 6 0 0 1 6-6H533.5a6 6 0 0 1 6 6V160z" class="bar"/>
+  <rect x="152.5" y="130.5" width="387" height="63" rx="6" class="frame"/>
+  <path d="M152 160.5L540 160.5" class="frame"/>
+  <text x="164" y="150" class="mono muted">[2]</text>
+  <text x="196" y="150" text-decoration="underline">cell 2</text>
+  <g transform="translate(242 139.5) scale(0.75)" class="icon bad"><path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"/></g>
+  <text x="259" y="150" class="bad">Error</text>
+  <text x="498" y="150" class="muted small" text-anchor="end">2:14:31 PM</text>
+  <g transform="translate(512 139) scale(0.812)" class="icon muted"><path fill-rule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"/></g>
+  <text x="164" y="181" class="mono">sum(stepz)</text>
+  <path d="M152.5 236V212.5a6 6 0 0 1 6-6H533.5a6 6 0 0 1 6 6V236z" class="bar"/>
+  <rect x="152.5" y="206.5" width="387" height="63" rx="6" class="frame"/>
+  <path d="M152 236.5L540 236.5" class="frame"/>
+  <text x="164" y="226" class="mono muted">[3]</text>
+  <text x="196" y="226" text-decoration="underline">cell 2</text>
+  <g transform="translate(242 215.5) scale(0.75)" class="icon muted"><path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425z"/></g>
+  <text x="259" y="226" class="muted">2 ms</text>
+  <text x="498" y="226" class="muted small" text-anchor="end">2:14:48 PM</text>
+  <g transform="translate(512 215) scale(0.812)" class="icon muted"><path fill-rule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"/></g>
+  <text x="164" y="257" class="mono">sum(steps)</text>
+  <path d="M136 280.5L556 280.5" class="frame"/>
+  <rect x="360" y="290" width="112" height="28" rx="5" class="primary"/>
+  <text x="416" y="308.8" class="lit" text-anchor="middle">Download .R</text>
+  <rect x="480" y="290" width="60" height="28" rx="5" class="plain"/>
+  <text x="510" y="308.8" class="lit" text-anchor="middle">Close</text>
+  <g class="note"><rect x="357" y="287" width="118" height="34" rx="6" class="ring"/><path d="M416 289V279a8 8 0 0 1 8-8H580" class="lead"/><circle cx="416" cy="289" r="2.5" class="dot"/><text x="588" y="275.5"><tspan class="key">Download all runs</tspan></text><text x="588" y="293.5">in one file</text></g>
+  <g class="note"><rect x="157" y="134" width="146" height="23" rx="4" class="ring"/><path d="M112 145.5H157" class="lead"/><circle cx="157" cy="145.5" r="2.5" class="dot"/><text x="0" y="150"><tspan class="key">Compare runs</tspan></text><text x="0" y="168.5">and click a name</text><text x="0" y="186.5">to jump to a cell</text></g>
+  <g class="note"><rect x="507" y="57" width="27" height="25" rx="4" class="ring"/><path d="M528 69.5L580 69.5" class="lead"/><circle cx="528" cy="69.5" r="2.5" class="dot"/><text x="588" y="74"><tspan class="key">Copy the code</tspan></text><text x="588" y="91.5">of one run</text></g>
+</svg>
