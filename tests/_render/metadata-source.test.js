@@ -57,7 +57,7 @@ describe('webr.version', () => {
   })
 
   it('loads webR from the version named in the document', () => {
-    expect(html).toContain(`"baseURL": "https://webr.r-wasm.org/v${PINNED_VERSION}/"`)
+    expect(html).toContain(`"baseUrl": "https://webr.r-wasm.org/v${PINNED_VERSION}/"`)
   })
 
   it('replaces the embedded version rather than adding to it', () => {
@@ -91,7 +91,7 @@ describe('webr.base-url', () => {
   })
 
   it('loads webR from the base URL named in the document, verbatim', () => {
-    expect(html).toContain(`"baseURL": "${PINNED_BASE_URL}"`)
+    expect(html).toContain(`"baseUrl": "${PINNED_BASE_URL}"`)
   })
 
   it('stops pointing at the default webR host entirely', () => {
@@ -117,7 +117,7 @@ describe('webr.version and webr.base-url together', () => {
   })
 
   it('lets base-url win', () => {
-    expect(html).toContain(`"baseURL": "${PINNED_BASE_URL}"`)
+    expect(html).toContain(`"baseUrl": "${PINNED_BASE_URL}"`)
   })
 
   it('discards the version', () => {

@@ -17,6 +17,7 @@ test.beforeAll(async () => {
   renderFixture('exercise')
   renderFixture('slides', 'revealjs')
   renderFixture('dashboard', 'dashboard')
+  renderFixture('meta-base-url')
   const started = await startServer(path.resolve('tests/_fixtures'))
   server = started.server
   // The server binds 127.0.0.1, so address it directly: `localhost` can resolve
@@ -218,6 +219,25 @@ test('a stuck download of webR is started again', async ({ browser }) => {
   expect(requests).toBeGreaterThanOrEqual(3)
   await page.locator('#qwebr-button-run-1').click()
   await expect(page.locator('#qwebr-output-code-area-1')).toContainText('[1] 2')
+  await page.close()
+})
+
+test('all of webR comes from the address in the document', async ({ browser }) => {
+  const page = await browser.newPage({ serviceWorkers: 'block' })
+  const own = []
+  // This page asks for a copy of webR on another server.
+  await page.route('https://cdn.example.test/webr-mirror/**', (route) => {
+    const file = route.request().url().split('/webr-mirror/')[1]
+    own.push(file)
+    // Routes don't see where a redirect leads.
+    return route.fulfill({ status: 302, headers: { location: `https://webr.r-wasm.org/v0.6.1/${file}`, 'access-control-allow-origin': '*', 'cross-origin-resource-policy': 'cross-origin' } })
+  })
+  const others = []
+  await page.route('https://webr.r-wasm.org/**', (route) => { others.push(route.request().url()); return route.abort() })
+  await page.goto(`${baseURL}/meta-base-url.html`)
+  await ready(page)
+  expect(own).toEqual(expect.arrayContaining(['webr.mjs', 'webr-worker.js', 'R.wasm']))
+  expect(others).toEqual([])
   await page.close()
 })
 
