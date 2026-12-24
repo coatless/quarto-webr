@@ -44,3 +44,34 @@ The book template is designed for creating interactive web-based books or docume
 
 - **Example**: You can view an example of a book template [here](https://quarto-webr.thecoatlessprofessor.com/examples/book).
 - **Source Code**: Access the source code for this template [here](https://github.com/coatless/quarto-webr/tree/main/examples/book).
+
+# Keep Variables When Readers Press Stop
+
+Where you publish decides what Stop does. If the page arrives with two response headers, Stop ends the code and keeps the reader's variables. If it doesn't, Stop has to restart R, which clears them. `readline()` and `menu()` need the headers too, because R can't wait for an answer without them.
+
+| Where you publish | What you do | What Stop does |
+|---|---|---|
+| Netlify, Cloudflare Pages | Add the `_headers` file below | Keeps the variables |
+| Vercel | Set the two headers in [`vercel.json`](https://vercel.com/docs/project-configuration/vercel-json) | Keeps the variables |
+| Your own server | Set the two headers, for example [in nginx](qwebr-communication-channels.qmd#sec-shared-array-buffer) | Keeps the variables |
+| GitHub Pages, Quarto Pub | Nothing. They don't let you set headers, so quarto-webr [adds them in the reader's browser](qwebr-meta-options.qmd#cross-origin-isolation). | Keeps the variables, except in Safari |
+| A file that readers open from disk | Nothing helps here | Restarts R |
+
+For [Netlify](https://docs.netlify.com/manage/routing/headers/) or [Cloudflare Pages](https://developers.cloudflare.com/pages/configuration/headers/), save this as `_headers` next to your `_quarto.yml`:
+
+```
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+```
+
+Then have Quarto publish it with your site:
+
+```yaml
+project:
+  type: website
+  resources:
+    - _headers
+```
+
+The headers also stop videos, comments and images from other sites that don't allow embedding. If your site has some, replace `/*` with the folder of your R pages, such as `/lessons/*`. To check a published page, set [`show-header-message: true`](qwebr-meta-options.qmd#show-header-message).
