@@ -48,9 +48,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-eda6d349c1577040fd99b649042f7ccb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-9e64b39255f63df88307ea218a11abe6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-eda6d349c1577040fd99b649042f7ccb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-294c318918178e6644cc5b7826cf49fd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-67de81e92973872f83744183e72ec281.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-294c318918178e6644cc5b7826cf49fd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -1855,6 +1855,9 @@ globalThis.qwebrShowHeaderMessage = true;
 // Mark R cells with a logo: "auto" on pages that also have Python cells, "true" or "false"
 globalThis.qwebrShowLanguageLogo = "auto";
 
+// Load R once a reader uses it: "auto" on pages where every cell is hidden at first, "true" or "false"
+globalThis.qwebrLoadOnDemand = "auto";
+
 // The service worker that isolates the page, or null
 globalThis.qwebrIsolationWorker = "../qwebr-isolation-worker.js";
 
@@ -1918,7 +1921,7 @@ globalThis.qwebrUpdateStatusMessage = function(message) {
   });
 }
 
-// Function to update the status message. The phase, one of "starting", "ready"
+// Function to update the status message. The phase, one of "idle", "starting", "ready"
 // and "failed", decides what the dot in front of it looks like.
 globalThis.qwebrUpdateStatusHeader = function(message, phase = "starting") {
   const mark = document.createElement("span");
@@ -2026,6 +2029,8 @@ class QwebrToast {
       this.root.hidden = false;
     }
     this.starting = starting;
+    // Nothing happens until the reader runs something.
+    if (phase === "idle") this.root.hidden = true;
     if (phase === "ready") this.leave();
   }
 
@@ -2276,6 +2281,7 @@ qwebrOffScreenCanvasSupportWarningMessage();
   const EMPTY_CELL = 'No variables yet. Run code that creates some.';
   const EMPTY_PREPARED = 'No variables yet. Some are ready for you once you run the code.';
   const STARTING = 'R is starting.';
+  const UNUSED = 'R loads when you run code.';
   const FAILED = "R couldn't start.";
   const WAITING = 'Waiting for the running cell.';
   const TITLE = 'R variables';
@@ -2521,7 +2527,7 @@ qwebrOffScreenCanvasSupportWarningMessage();
     refresh() {
       // Once R is ready, the list takes the place of this at once.
       if (this.shown === null && !this.table) {
-        this.explain({ ready: this.engine.active ? WAITING : '', failed: FAILED }[this.engine.state] ?? STARTING);
+        this.explain({ ready: this.engine.active ? WAITING : '', failed: FAILED, idle: UNUSED }[this.engine.state] ?? STARTING);
       }
       this.engine.requestVariables();
       if (this.table) this.requestTable(this.table.start);
@@ -3329,10 +3335,11 @@ class QwebrPanel {
     return waits;
   }
 
-  /** Startup news: `phase` is starting, ready or failed. */
+  /** Startup news: `phase` is idle, starting, ready or failed. */
   progress(message, phase) {
     this.message = message;
     this.phase = phase;
+    if (phase === 'idle' || phase === 'starting') qwebrVariables.state = phase;
     this.update();
     globalThis.qwebrUpdateCells?.();
     if (phase === 'ready') qwebrVariables.emit('ready');
@@ -4722,8 +4729,23 @@ async function qwebrProcessRPackagesWithStatus(packages, processType) {
 // Start a timer
 const initializeWebRTimerStart = performance.now();
 
+// Function to tell whether R can wait until a reader uses it. It can't if a cell runs
+// by itself and shows what comes out. By default it waits if every cell is hidden at
+// first, as those are that panelize puts behind a "Try it" button. Slides that aren't
+// showing are hidden as well, which doesn't count.
+function qwebrCanWait() {
+  const cells = qwebrCellDetails.filter(({ options }) => options.context !== 'setup');
+  const runsByItself = ({ options }) => options.context === 'output' || options.autorun === 'true';
+  if (qwebrLoadOnDemand === 'false' || !cells.length || cells.some(runsByItself)) return false;
+  return qwebrLoadOnDemand === 'true'
+    || cells.every(({ id }) => document.getElementById(`qwebr-insertion-location-${id}`)?.closest('[hidden]:not(section)'));
+}
+const qwebrWaits = qwebrCanWait();
+
 // webR's own script, which a restart uses again
-const qwebrModule = import(qwebrCustomizedWebROptions.baseUrl + "webr.mjs");
+let qwebrModule;
+const qwebrImport = () => qwebrModule ??= import(qwebrCustomizedWebROptions.baseUrl + "webr.mjs");
+if (!qwebrWaits) qwebrImport();
 
 // Now and then a download gets stuck, and webR waits for it forever. This is how
 // long it may take, in milliseconds, before the page looks into it.
@@ -4851,7 +4873,7 @@ async function qwebrInitialize(WebR) {
 
 // Function to start webR with the packages the document asks for
 async function qwebrStartWebR() {
-  const { WebR } = await qwebrModule;
+  const { WebR } = await qwebrImport();
 
   // Initialization WebR
   await qwebrInitialize(WebR);
@@ -4902,11 +4924,29 @@ async function qwebrStartWebR() {
   }
 }
 
+// Function to wait until a reader clicks into some code, or something is to run
+function qwebrFirstUse() {
+  return new Promise((resolve) => {
+    const onFocus = ({ target }) => {
+      if (target.closest('.qwebr-editor')) qwebrUse();
+    };
+    document.addEventListener('focusin', onFocus);
+    globalThis.qwebrUse = () => {
+      globalThis.qwebrUse = undefined;
+      document.removeEventListener('focusin', onFocus);
+      qwebrUpdateStatusHeader("Loading R…");
+      resolve();
+    };
+  });
+}
+
 // Function to start webR, unless the page is about to reload
 async function qwebrFirstStart() {
+  if (qwebrWaits) qwebrUpdateStatusHeader("Loads when you run code", "idle");
   if (qwebrIsolationWorker && await qwebrIsolate(qwebrIsolationWorker)) await new Promise(() => {});
   // From here on, cells wait for R.
   qwebrSetInteractiveButtonState("");
+  if (qwebrWaits) await qwebrFirstUse();
   await qwebrStartWebR();
 }
 
@@ -5612,6 +5652,8 @@ globalThis.qwebrBegin = function () {
 globalThis.qwebrIsBusy = () => qwebrActiveRun !== null && qwebrActiveRun.id !== null;
 
 function qwebrEnqueue(run) {
+    // On some pages R only loads for this.
+    globalThis.qwebrUse?.();
     return new Promise((resolve, reject) => {
         qwebrWaiting.push(Object.assign(run, { resolve, reject }));
         qwebrWork();

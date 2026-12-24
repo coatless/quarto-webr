@@ -85,9 +85,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-eda6d349c1577040fd99b649042f7ccb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-9e64b39255f63df88307ea218a11abe6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-eda6d349c1577040fd99b649042f7ccb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-294c318918178e6644cc5b7826cf49fd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-67de81e92973872f83744183e72ec281.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-294c318918178e6644cc5b7826cf49fd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -558,6 +558,7 @@ gtag('config', 'G-S8CXP9TZG0', { 'anonymize_ip': true});
   <li><a href="#show-startup-message" id="toc-show-startup-message" class="nav-link" data-scroll-target="#show-startup-message"><code>show-startup-message</code></a></li>
   <li><a href="#show-header-message" id="toc-show-header-message" class="nav-link" data-scroll-target="#show-header-message"><code>show-header-message</code></a></li>
   <li><a href="#show-language-logo" id="toc-show-language-logo" class="nav-link" data-scroll-target="#show-language-logo"><code>show-language-logo</code></a></li>
+  <li><a href="#load-on-demand" id="toc-load-on-demand" class="nav-link" data-scroll-target="#load-on-demand"><code>load-on-demand</code></a></li>
   <li><a href="#cross-origin-isolation" id="toc-cross-origin-isolation" class="nav-link" data-scroll-target="#cross-origin-isolation"><code>cross-origin-isolation</code></a></li>
   <li><a href="#cell-options" id="toc-cell-options" class="nav-link" data-scroll-target="#cell-options"><code>cell-options</code></a></li>
   <li><a href="#repos" id="toc-repos" class="nav-link" data-scroll-target="#repos"><code>repos</code></a></li>
@@ -834,6 +835,18 @@ Note
 <li><strong>Possible Values</strong>: <code>auto</code> shows it on pages that also have Python cells from quarto-pyodide. <code>true</code> shows it on every page, and <code>false</code> never does.</li>
 </ul>
 </section>
+<section id="load-on-demand" class="level3">
+<h3 class="anchored" data-anchor-id="load-on-demand"><code>load-on-demand</code></h3>
+<ul>
+<li><strong>Description</strong>: Loads R when a reader first runs a cell or clicks into its code, instead of along with the page. Readers who only read then don’t download it, which saves them about 12 MB. The first run takes a few seconds longer in return. <a href="https://github.com/coatless-quarto/pyodide">quarto-pyodide</a> has the same option for Python.</li>
+<li><strong>Default Value</strong>: <code>auto</code></li>
+<li><strong>Possible Values</strong>: <code>auto</code> waits if every cell is hidden when the page opens, as in blocks that <a href="https://github.com/coatless-quarto/panelize">quarto-panelize</a> turns into cells at the press of a button. <code>true</code> waits on any page, and <code>false</code> never does.</li>
+<li><strong>Example:</strong></li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">webr</span><span class="kw">:</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">load-on-demand</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Packages and cells with <code>context: setup</code> load along with R. A page with a cell that runs by itself, through <code>autorun: true</code> or <code>context: output</code>, doesn’t wait.</p>
+</section>
 <section id="cross-origin-isolation" class="level3">
 <h3 class="anchored" data-anchor-id="cross-origin-isolation"><code>cross-origin-isolation</code></h3>
 <ul>
@@ -852,11 +865,11 @@ Note
 <li><strong>Demo Document</strong>: <a href="./demos/qwebr-global-cell-defaults.html">Set Global Cell Options</a></li>
 <li><strong>Example:</strong></li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">webr</span><span class="kw">:</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">cell-options</span><span class="kw">:</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">autorun</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">fig-height</span><span class="kw">:</span><span class="at"> </span><span class="dv">400</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">fig-width</span><span class="kw">:</span><span class="at"> </span><span class="dv">300</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">webr</span><span class="kw">:</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">cell-options</span><span class="kw">:</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">autorun</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">fig-height</span><span class="kw">:</span><span class="at"> </span><span class="dv">400</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">fig-width</span><span class="kw">:</span><span class="at"> </span><span class="dv">300</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>This modifies the default cell options for <code>autorun</code>, <code>fig-width</code>, and <code>fig-height</code> for all cells in the document.</p>
 </section>
 <section id="repos" class="level3">
