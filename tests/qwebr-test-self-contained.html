@@ -4157,9 +4157,12 @@ transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-
 min-width: 0.85em;
 min-height: 1em;
 }
+
+@media (hover: hover) {
 .qwebr-button:hover {
 background-color: var(--qwebr-button-hover);
 border-color: var(--qwebr-border);
+}
 }
 .qwebr-button:focus-visible,
 .qwebr-canvas-image-download-btn:focus-visible {
@@ -4181,9 +4184,11 @@ display: none;
 background-color: var(--qwebr-button-bg);
 border-color: var(--qwebr-button-border);
 }
+@media (hover: hover) {
 .qwebr-button-run:not(:disabled):hover,
 .qwebr-button-stop:hover {
 border-color: var(--qwebr-muted);
+}
 }
 .qwebr-button-stop i {
 font-size: 0.8em;

@@ -248,9 +248,12 @@ body:is(.quarto-dark, .qwebr-dark),
   min-height: 1em;
 }
 
-.qwebr-button:hover {
-  background-color: var(--qwebr-button-hover);
-  border-color: var(--qwebr-border);
+/* Only for a mouse: a touch screen keeps the hover style on after a tap. */
+@media (hover: hover) {
+  .qwebr-button:hover {
+    background-color: var(--qwebr-button-hover);
+    border-color: var(--qwebr-border);
+  }
 }
 
 .qwebr-button:focus-visible,
@@ -277,9 +280,11 @@ body:is(.quarto-dark, .qwebr-dark),
   border-color: var(--qwebr-button-border);
 }
 
-.qwebr-button-run:not(:disabled):hover,
-.qwebr-button-stop:hover {
-  border-color: var(--qwebr-muted);
+@media (hover: hover) {
+  .qwebr-button-run:not(:disabled):hover,
+  .qwebr-button-stop:hover {
+    border-color: var(--qwebr-muted);
+  }
 }
 
 .qwebr-button-stop i {
