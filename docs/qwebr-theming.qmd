@@ -18,6 +18,53 @@ This section of the documentation is tailored to those with a deeper understandi
 
 On this page, we delve into the world of web design to enhance the visual aesthetics and styling of web-based documents created with the Quarto-WebR extension. While prior knowledge of these topics is not mandatory for using the extension, a good understanding can empower you to create documents that effectively convey valuable insights and captivate your audience with a visually appealing design tailored to your preferences. Whether you want to seamlessly integrate your document with your personal brand or align it with your organization's style guidelines, this page serves as your expert guide, leading you through the process of crafting a visually captivating and cohesive user experience. The focus here is on explaining the HTML structure and predefined CSS classes that will help you achieve the visual results you desire.
 
+## Colors
+
+Every color of a cell is a CSS variable. These are the ones you are most likely to want:
+
+```{=html}
+<div style="overflow-x: auto;">
+{{< include drawings/colors.svg >}}
+</div>
+```
+
+| Variable | Light | Dark | Colors |
+|---|---|---|---|
+| `--qwebr-header-bg` | `#f6f7f8` | `#2b2f33` | the bar with the Run button |
+| `--qwebr-border` | `#dee2e6` | `#3d4247` | the frame of a cell and the lines inside it |
+| `--qwebr-text` | `#212529` | `#e9ecef` | buttons and values |
+| `--qwebr-muted` | `#6c757d` | `#adb5bd` | the run number, the time and other small text |
+| `--qwebr-button-bg` | `#ffffff` | `#363b40` | the Run button |
+| `--qwebr-button-border` | `#c9ced4` | `#545b62` | the frame of the Run button |
+| `--qwebr-stdout` | `#111111` | `#eeeeee` | printed text |
+| `--qwebr-warning` | `#7a5200` | `#e5c07b` | warnings |
+| `--qwebr-error` | `#b3261e` | `#ff8a80` | errors |
+| `--qwebr-error-bg` | `#fdecea` | `#3b1d1d` | the background of an error |
+| `--qwebr-ready` | `#0d7a20` | `#5cd17a` | the green dot and correct answers |
+| `--qwebr-logo` | `#276dc3` | `#6ea3dc` | the R logo |
+
+: {tbl-colwidths="[36,14,14,36]"}
+
+The rest are at the top of [`qwebr-styling.css`](https://github.com/coatless/quarto-webr/blob/main/_extensions/webr/qwebr-styling.css).
+
+Set the ones you want to change in your stylesheet, once for light pages and once for dark ones:
+
+```css
+html body {
+  --qwebr-header-bg: #eef3f8;
+  --qwebr-border: #b9c9da;
+}
+
+html body.quarto-dark {
+  --qwebr-header-bg: #1d2a38;
+  --qwebr-border: #35506b;
+}
+```
+
+If your site only has a dark theme, use `html body.qwebr-dark` instead of `html body.quarto-dark`. The `html` in front makes your rules win over the built-in ones wherever Quarto puts them.
+
+To color only some cells, give them a class with the [`classes`](qwebr-cell-options.qmd) option and set the variables on that class.
+
 ## CSS Class and ID Identifiers
 
 To effectively style web-based documents created with the extension, you'll need to understand the unique `id` and `class` attributes associated with different content areas. There are two key areas to every Quarto document that uses the `quarto-webr` extension: header and code cells. The header is where status and debug information can be found whereas the code cell portion is where R code is actively run using webR.
@@ -42,7 +89,15 @@ The right margin holds links that act on the whole page. Your theme styles them 
 - **Variables Window**: What the code has defined, or the rows of one data frame.
   - `id`: `#qwebr-variables`
 
-With this in mind, we next focus on improving how content is being displayed through **code cells**. There are two primary context types where code content is displayed to users:
+With this in mind, we next focus on improving how content is being displayed through **code cells**. These are the classes of their parts:
+
+```{=html}
+<div style="overflow-x: auto;">
+{{< include drawings/classes.svg >}}
+</div>
+```
+
+There are two primary context types where code content is displayed to users:
 
 - **Interactive Area**: This area encompasses the **Code Editor**, **Code Output**, and the **Graph Output Area** under the `interactive` context.
    - `id`: `#qwebr-interactive-area-{{ID}}`
@@ -62,13 +117,13 @@ Within the interactive section, you'll find elements that are displayed when use
    - `id`: `#qwebr-button-check-{{ID}}`
    - `class`: `.qwebr-button-check`
 
-- **Language Logo**: This tells R and Python cells apart on pages that have both. The [`show-language-logo` option](qwebr-meta-options.qmd#show-language-logo) shows it elsewhere too.
+- **Language Logo**: The R logo in front of the Run button, on pages that also have Python cells. The [`show-language-logo` option](qwebr-meta-options.qmd#show-language-logo) shows it elsewhere too.
    - `class`: `.qwebr-language`
 
 - **Run Number**: The number of the cell's last run, such as `[3]`.
    - `class`: `.qwebr-run-number`
 
-- **Cell Status**: This says how the last run went: how long it took, "Error" or "Not run".
+- **Cell Status**: The result of the last run: its time, "Error" or "Not run".
    - `id`: `#qwebr-cell-status-{{ID}}`
    - `class`: `.qwebr-cell-status`
 
