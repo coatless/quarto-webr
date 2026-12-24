@@ -29,8 +29,14 @@ There are three different contexts supported by `quarto-webr`. By default, the `
 | `setup`                 | `include: false`   | Suppress showing both code and results         |
 
 ::: {.callout-caution}
-Please note that the contents of the hidden code cell can be viewed if the web page's source code is inspected.
+Hidden code is still part of the page. Anyone who looks at the page's source can read it, so don't put passwords or exam answers in it.
 :::
+
+```{=html}
+<div style="overflow-x: auto;">
+{{< include drawings/source.svg >}}
+</div>
+```
 
 ## "setup" - Hidden Evaluation and Output
 
