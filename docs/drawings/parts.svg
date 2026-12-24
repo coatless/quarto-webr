@@ -1,0 +1,53 @@
+<svg id="drawing-parts" xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 768 214" role="img" aria-label="How code becomes a cell. Three backticks open and close it in the document, the name webr-r in braces makes it a cell that runs in the browser, lines that start with #| set its options, and the code goes into the editor.">
+  <style>
+    #drawing-parts { --text: var(--qwebr-text, #212529); --muted: var(--qwebr-muted, #6c757d); --border: var(--qwebr-border, #dee2e6); --toolbar-bg: var(--qwebr-header-bg, #f6f7f8); --button-bg: var(--qwebr-button-bg, #ffffff); --button-border: var(--qwebr-button-border, #c9ced4); --logo: var(--qwebr-logo, #276dc3); --code-string: var(--qwebr-code-string, #a31515); --code-comment: var(--qwebr-code-comment, #008000); --stdout: var(--qwebr-stdout, #111111); }
+    .quarto-dark #drawing-parts { --text: var(--qwebr-text, #e9ecef); --muted: var(--qwebr-muted, #adb5bd); --border: var(--qwebr-border, #3d4247); --toolbar-bg: var(--qwebr-header-bg, #2b2f33); --button-bg: var(--qwebr-button-bg, #363b40); --button-border: var(--qwebr-button-border, #545b62); --logo: var(--qwebr-logo, #6ea3dc); --code-string: var(--qwebr-code-string, #ce9178); --code-comment: var(--qwebr-code-comment, #608b4e); --stdout: var(--qwebr-stdout, #eeeeee); }
+    #drawing-parts { display:block; width:100%; min-width:31rem; height:auto; margin:1rem 0; font-family:var(--bs-body-font-family,system-ui,sans-serif); font-size:13.5px }
+    #drawing-parts text { fill:var(--text); white-space:pre }
+    #drawing-parts .muted { fill:var(--muted) }
+    #drawing-parts .mono { font-family:var(--bs-font-monospace,ui-monospace,Menlo,Consolas,monospace); font-size:13px }
+    #drawing-parts .head2 { font-weight:600 }
+    #drawing-parts .frame { fill:none; stroke:var(--border) }
+    #drawing-parts .bar { fill:var(--toolbar-bg) }
+    #drawing-parts .button { fill:var(--button-bg); stroke:var(--button-border) }
+    #drawing-parts .icon { fill:var(--text) }
+    #drawing-parts .icon.muted { fill:var(--muted) }
+    #drawing-parts .str { fill:var(--code-string) }
+    #drawing-parts .com { fill:var(--code-comment) }
+    #drawing-parts .out { fill:var(--stdout) }
+    #drawing-parts .note text { fill:var(--logo) }
+    #drawing-parts .key { font-weight:600 }
+    #drawing-parts .lead { fill:none; stroke:var(--logo); stroke-width:1.25 }
+    #drawing-parts .dot { fill:var(--logo) }
+    #drawing-parts .ring { fill:var(--logo); fill-opacity:.1; stroke:var(--logo); stroke-width:1.5; opacity:0; transition:opacity .15s }
+    #drawing-parts .note { transition:opacity .15s }
+    #drawing-parts .note:hover .ring { opacity:1 }
+    #drawing-parts:has(.note:hover) .note:not(:hover) { opacity:.25 }
+  </style>
+  <text x="0" y="14" class="head2">In your document</text>
+  <text x="452" y="14" class="head2">On the page</text>
+  <rect x="0.5" y="28.5" width="268" height="148" rx="8" class="frame"/>
+  <rect x="452.5" y="28.5" width="307" height="126" rx="8" class="frame"/>
+  <text x="14" y="52" class="mono"><tspan class="muted">```</tspan>{webr-r}</text>
+  <text x="14" y="74" class="mono com">#| label: greeting</text>
+  <text x="14" y="96" class="mono com">#| autorun: true</text>
+  <text x="14" y="118" class="mono">name &lt;- <tspan class="str">"Ada"</tspan></text>
+  <text x="14" y="140" class="mono">print(name)</text>
+  <text x="14" y="162" class="mono muted">```</text>
+  <path d="M453 66V37a8 8 0 0 1 8-8H751a8 8 0 0 1 8 8V66z" class="bar"/>
+  <rect x="459" y="33.5" width="64" height="28" rx="4" class="button"/>
+  <g transform="translate(467 39.5) scale(1.0)" class="icon"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"/></g>
+  <text x="487" y="52.3">Run</text>
+  <g transform="translate(734 40) scale(0.875)" class="icon muted"><path fill-rule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"/></g>
+  <path d="M452 66.5H759M452 121.5H759" class="frame"/>
+  <text x="476" y="88" class="mono muted" text-anchor="end">1</text>
+  <text x="488" y="88" class="mono">name &lt;- <tspan class="str">"Ada"</tspan></text>
+  <text x="476" y="109" class="mono muted" text-anchor="end">2</text>
+  <text x="488" y="109" class="mono">print(name)</text>
+  <text x="488" y="142" class="mono out">[1] "Ada"</text>
+  <g class="note"><rect x="35.5" y="38" width="66.8" height="20" rx="4" class="ring"/><rect x="450" y="26" width="312" height="43" rx="8" class="ring"/><path d="M272 47.5H452" class="lead"/><circle cx="452" cy="47.5" r="2.5" class="dot"/><text x="360" y="40" text-anchor="middle"><tspan class="key">Makes a cell</tspan></text></g>
+  <g class="note"><rect x="7" y="59" width="254" height="44" rx="4" class="ring"/><text x="282" y="79"><tspan class="key">Set options</tspan>,</text><text x="282" y="96">which don't show</text></g>
+  <g class="note"><rect x="7" y="104" width="254" height="43" rx="4" class="ring"/><rect x="455" y="71" width="302" height="46" rx="4" class="ring"/><path d="M272 126C362 126 362 100 452 100" class="lead"/><circle cx="452" cy="100" r="2.5" class="dot"/><text x="282" y="146"><tspan class="key">Goes into the editor</tspan></text></g>
+  <g class="note"><rect x="10" y="40" width="30" height="16" rx="4" class="ring"/><rect x="10" y="148" width="30" height="18" rx="4" class="ring"/><path d="M25 166L25 184" class="lead"/><circle cx="25" cy="166" r="2.5" class="dot"/><text x="21" y="200"><tspan class="key">Three backticks</tspan> open and close the cell</text></g>
+  <g class="note"><rect x="478" y="126" width="274" height="24" rx="4" class="ring"/><path d="M500 148L500 184" class="lead"/><circle cx="500" cy="148" r="2.5" class="dot"/><text x="496" y="200"><tspan class="key">What the code prints</tspan> goes here</text></g>
+</svg>
