@@ -1,4 +1,4 @@
-# webR Extension for Quarto
+# webR Extension for Quarto <picture><source media="(prefers-color-scheme: dark)" srcset="docs/quarto-webr-animated-logo-dark.svg"><img src="docs/quarto-webr-animated-logo.svg" align ="right" alt="" width ="150"/></picture>
 
 > [!IMPORTANT]
 >
