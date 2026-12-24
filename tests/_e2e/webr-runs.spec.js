@@ -217,6 +217,12 @@ test('data frames show as tables where the document or the cell says so', async 
   await output(1).getByRole('button', { name: 'Next rows' }).click()
   await expect(output(1).locator('tbody th').first()).toHaveText('Merc 280C')
   await expect(output(2).locator('table')).toHaveText(/^mpgcyldisp\s*Mazda RX4/)
+
+  // Every other row has a stripe, row names included, and authors choose the colors.
+  await page.addStyleTag({ content: 'html body { --qwebr-table-header-bg: rgb(1, 2, 3); --qwebr-table-stripe: rgb(4, 5, 6) }' })
+  await expect(output(2).locator('thead th').first()).toHaveCSS('background-color', 'rgb(1, 2, 3)')
+  await expect(output(2).locator('tbody th').nth(0)).toHaveCSS('background-image', 'none')
+  await expect(output(2).locator('tbody th').nth(1)).toHaveCSS('background-image', /rgb\(4, 5, 6\)/)
   await expect(output(3)).toHaveText(/^\s*a\s+1 1$/)
 })
 
