@@ -90,6 +90,8 @@ describe('cell options: built-in defaults', () => {
       output: 'true',
       comment: '',
       'df-print': 'default', // derived: what Quarto says for the document
+      'row-numbers': '',
+      'column-types': '',
       classes: '',
       dpi: 72,
       'fig-cap': '',

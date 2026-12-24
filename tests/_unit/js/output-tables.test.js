@@ -8,11 +8,11 @@ describe('data frames in the output', () => {
   const turn = (label) => shown.querySelector(`button[aria-label="${label}"]`)
 
   /** A table as R sends it: `count` of its `rows`, with a number and a text column */
-  const show = (count, dfPrint = 'kable', { rows = count, labels } = {}) => {
+  const show = (count, dfPrint = 'kable', { rows = count, labels, ...options } = {}) => {
     ctx = loadBrowserScript(['qwebr-document-variables.js', 'qwebr-output-tables.js'], '', { qwebrInstance: new Promise(() => {}) })
     const numbers = Array.from({ length: count }, (_, i) => String(i + 1))
     const fields = ['data.frame', 'x', rows, 2, 0, count, 2, 'n', 'text <b>', 'integer', 'character', ...(labels ?? numbers), ...numbers, ...numbers.map((n) => `t${n}`)].map(String)
-    shown = ctx.qwebrOutputTable(fields, dfPrint)
+    shown = ctx.qwebrOutputTable(fields, { 'df-print': dfPrint, ...options })
   }
 
   it('come as one plain table with kable', () => {
@@ -30,6 +30,15 @@ describe('data frames in the output', () => {
     expect(texts('tbody th')).toEqual(['Mazda', 'Fiat'])
     show(2, 'kable', { labels: ['1', '5'] })
     expect(texts('tbody th')).toEqual(['1', '5'])
+  })
+
+  it('have row numbers and types as the author wants', () => {
+    show(2, 'kable', { 'row-numbers': 'true', 'column-types': 'true' })
+    expect([texts('tbody th'), texts('thead small')]).toEqual([['1', '2'], ['int', 'chr']])
+    show(2, 'paged', { 'row-numbers': 'false', 'column-types': 'false', labels: ['1', '5'] })
+    expect([texts('tbody th'), texts('thead small')]).toEqual([[], []])
+    show(2, 'kable', { 'row-numbers': 'false', labels: ['Mazda', 'Fiat'] })
+    expect(texts('tbody th'), 'names are no numbers').toEqual(['Mazda', 'Fiat'])
   })
 
   it('come ten rows at a time with paged, and with their types', () => {

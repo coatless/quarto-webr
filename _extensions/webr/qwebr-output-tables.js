@@ -34,22 +34,24 @@
     return { ...table, cells, labels: table.labels.slice(start, start + PAGE_ROWS) };
   }
 
-  /** Function to show what `shown_table()` in R returns, all at once or in pages */
-  globalThis.qwebrOutputTable = function (fields, dfPrint) {
+  /** Function to show what `shown_table()` in R returns, all at once or in pages, as the cell's `options` say */
+  globalThis.qwebrOutputTable = function (fields, options) {
     const table = readTable(fields);
     const root = element('div', 'qwebr-output-table');
     if (!table) return root;
     const { rows, columns, width, labels, types } = table;
     const many = table.count;
-    const paged = dfPrint === 'paged';
-    // Numbers that only count the rows say nothing.
-    const labeled = labels.some((label, i) => label !== String(i + 1));
+    const paged = options['df-print'] === 'paged';
+    const typed = options['column-types'] ? String(options['column-types']) === 'true' : paged;
+    // Numbers that only count the rows say nothing. Names always show.
+    const numbers = String(options['row-numbers'] ?? '');
+    const labeled = numbers === 'true' || labels.some((label, i) => (numbers === 'false' ? !/^\d+$/.test(label) : label !== String(i + 1)));
     const holder = element('div', 'qwebr-output-table-holder');
     const pages = element('div', 'qwebr-table-pages');
     const position = element('span', 'qwebr-table-position');
 
     const show = (part) => {
-      const node = tableElement({ ...part, types: types.map((type) => SHORT_TYPES[type] ?? type) }, { labeled, typed: paged });
+      const node = tableElement({ ...part, types: types.map((type) => SHORT_TYPES[type] ?? type) }, { labeled, typed });
       for (const line of node.rows) {
         types.forEach((type, i) => { if (NUMBERS.includes(type)) line.cells[i + Number(labeled)].className = 'qwebr-number'; });
       }
