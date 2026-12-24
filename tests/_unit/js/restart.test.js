@@ -12,11 +12,11 @@ describe('restarting R', () => {
   const messages = []
   const wait = () => new Promise((resolve) => setTimeout(resolve))
 
-  const load = ({ packages = [''], isolationWorker = null, url } = {}) => {
+  const load = ({ packages = [''], isolationWorker = null, url, baseUrl = 'https://webr.test/' } = {}) => {
     instances = []
     messages.length = 0
     ctx = loadBrowserScript(['qwebr-compute-engine.js'], '<script type="text/x-r" class="qwebr-r-source">runtime</script><script type="text/x-r" class="qwebr-r-source">more of it</script>', {
-      qwebrCustomizedWebROptions: { baseUrl: 'https://webr.test/' },
+      qwebrCustomizedWebROptions: { baseUrl },
       qwebrPackageRepoURLS: [''],
       qwebrIsolationWorker: isolationWorker,
       qwebrInstallRPackagesList: packages,
@@ -33,7 +33,7 @@ describe('restarting R', () => {
     }, { url })
     ctx.webRModule = Promise.resolve({
       WebR: class {
-        constructor() { this.code = []; this.closed = false; this.Shelter = class {}; instances.push(this) }
+        constructor({ baseUrl }) { this.from = baseUrl; this.code = []; this.closed = false; this.Shelter = class {}; instances.push(this) }
         init() { return ctx.startWebR?.(instances.length) ?? Promise.resolve() }
         close() { this.closed = true }
         async flush() {}
@@ -113,7 +113,7 @@ describe('restarting R', () => {
       ctx.webRModule = Promise.resolve({
         WebR: ctx.eval(`(class extends Base {
           constructor({ baseUrl }) {
-            super()
+            super({ baseUrl })
             const page = new URL(location.href), script = new URL(baseUrl, location.origin)
             if (page.host === script.host && page.protocol === script.protocol) new Worker(baseUrl + 'webr-worker.js')
           }
@@ -185,7 +185,7 @@ describe('restarting R', () => {
       ctx.fetch = async (url, options) => {
         ctx.asked.push([url, options.cache])
         if (ms === null) throw new TypeError('offline')
-        return { body: { getReader: () => ({ read: async () => { if (ms) await after(ms); return { done: false, value: { length: 12500 } } } }) } }
+        return { ok: true, body: { getReader: () => ({ read: async () => { if (ms) await after(ms); return { done: false, value: { length: 12500 } } } }) } }
       }
       begin()
       await ctx.qwebrInstance
@@ -213,6 +213,61 @@ describe('restarting R', () => {
       await slowly((nth) => (nth < 3 ? forever : after(200)))
       expect(instances.map((webR) => webR.closed)).toEqual([true, true, false])
       expect(messages.at(-1)).toEqual(['Still loading R. Reload the page to try again.', 'starting'])
+    })
+
+    describe('and another server that has the same files', () => {
+      const FIRST = 'https://webr.r-wasm.org/v0.6.1/'
+      const OTHER = 'https://cdn.jsdelivr.net/npm/webr@0.6.1/dist/'
+      /** Start webR from `baseUrl`, with servers that need `ms[server]` for each part, or don't answer. */
+      const between = async (ms, startWebR, baseUrl = FIRST) => {
+        load({ baseUrl })
+        ctx.qwebrPatience = 40
+        ctx.startWebR = startWebR
+        ctx.asked = []
+        ctx.fetch = async (url, { signal }) => {
+          ctx.asked.push(url)
+          const wait = ms[url.replace('R.wasm', '')]
+          if (wait === undefined) return new Promise((_, reject) => signal.addEventListener('abort', () => reject(new Error('aborted'))))
+          if (wait === null) return { ok: false, body: { getReader: () => ({ read: async () => ({ done: false, value: { length: 12500 } }) }) } }
+          return { ok: true, body: { getReader: () => ({ read: async () => { if (wait) await after(wait); return { done: false, value: { length: 12500 } } } }) } }
+        }
+        begin()
+        await ctx.qwebrInstance
+      }
+
+      it('starts from there if the first one is stuck', async () => {
+        await between({ [OTHER]: 0 }, (nth) => (nth === 1 ? forever : Promise.resolve()))
+        expect(instances.map(({ from, closed }) => [from, closed])).toEqual([[FIRST, true], [OTHER, false]])
+        expect(ctx.asked).toEqual([`${FIRST}R.wasm`, `${OTHER}R.wasm`])
+        // A restart doesn't go back to the slow one.
+        await ctx.qwebrRestart()
+        expect(instances[2].from).toBe(OTHER)
+      })
+
+      it('stays with the faster one', async () => {
+        await between({ [FIRST]: 0, [OTHER]: 2 }, (nth) => (nth === 1 ? forever : Promise.resolve()))
+        expect(instances.map(({ from }) => from)).toEqual([FIRST, FIRST])
+      })
+
+      it('has a way back', async () => {
+        const ms = { [OTHER]: 0 }
+        await between(ms, (nth) => {
+          if (nth === 2) { delete ms[OTHER]; ms[FIRST] = 0 }
+          return nth < 3 ? forever : Promise.resolve()
+        })
+        expect(instances.map(({ from }) => from)).toEqual([FIRST, OTHER, FIRST])
+      })
+
+      it("doesn't take an error page for the file", async () => {
+        await between({ [FIRST]: 2, [OTHER]: null }, () => after(150))
+        expect(instances.map(({ from, closed }) => [from, closed])).toEqual([[FIRST, false]])
+      })
+
+      it.each(['https://school.test/webr/', 'https://webr.r-wasm.org/latest/'])('knows none for %s', async (baseUrl) => {
+        await between({ [baseUrl]: 0 }, (nth) => (nth === 1 ? forever : Promise.resolve()), baseUrl)
+        expect(instances.map(({ from }) => from)).toEqual([baseUrl, baseUrl])
+        expect(ctx.asked).toEqual([`${baseUrl}R.wasm`])
+      })
     })
 
     it('reports a webR that cannot start at all', async () => {

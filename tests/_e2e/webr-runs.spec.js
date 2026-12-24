@@ -222,6 +222,20 @@ test('a stuck download of webR is started again', async ({ browser }) => {
   await page.close()
 })
 
+test('webR comes from another server if the first one never sends it', async ({ browser }) => {
+  const page = await browser.newPage({ serviceWorkers: 'block' })
+  await page.route('https://webr.r-wasm.org/**/R.wasm', () => {})
+  await page.addInitScript(() => { globalThis.qwebrPatience = 5000 })
+  const other = page.waitForRequest(/^https:\/\/cdn\.jsdelivr\.net\/npm\/webr@[\d.]+\/dist\/webr-worker\.js$/)
+  await page.goto(`${baseURL}/basic-cell.html`, { waitUntil: 'domcontentloaded' })
+  await expect(page.locator('#qwebr-status-message-text')).toHaveText(/The connection seems slow/)
+  await other
+  await ready(page)
+  await page.locator('#qwebr-button-run-1').click()
+  await expect(page.locator('#qwebr-output-code-area-1')).toContainText('[1] 2')
+  await page.close()
+})
+
 test('all of webR comes from the address in the document', async ({ browser }) => {
   const page = await browser.newPage({ serviceWorkers: 'block' })
   const own = []
