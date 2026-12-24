@@ -6010,6 +6010,12 @@ async function qwebrRunCode(
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./qwebr-slides.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Slides</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./qwebr-loading-data.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Loading Data</span></a>
   </div>
@@ -6569,8 +6575,57 @@ Caution
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Please note that the contents of the hidden code cell can be viewed if the web page’s source code is inspected.</p>
+<p>Hidden code is still part of the page. Anyone who looks at the page’s source can read it, so don’t put passwords or exam answers in it.</p>
 </div>
+</div>
+<div style="overflow-x: auto;">
+<svg id="drawing-source" xmlns="http://www.w3.org/2000/svg" viewbox="-4 -4 768 204" role="img" aria-label="Hidden code can still be read. A document has a cell with context: setup and the code answer <- 42. The page shows nothing of it, but the source of the page has the code.">
+  <style>
+    #drawing-source { --text: var(--qwebr-text, #212529); --muted: var(--qwebr-muted, #6c757d); --border: var(--qwebr-border, #dee2e6); --logo: var(--qwebr-logo, #276dc3); --code-comment: var(--qwebr-code-comment, #008000); --code-number: var(--qwebr-code-number, #098658); --highlight-line: var(--qwebr-highlight-line, rgba(255,213,79,.35)); }
+    .quarto-dark #drawing-source { --text: var(--qwebr-text, #e9ecef); --muted: var(--qwebr-muted, #adb5bd); --border: var(--qwebr-border, #3d4247); --logo: var(--qwebr-logo, #6ea3dc); --code-comment: var(--qwebr-code-comment, #608b4e); --code-number: var(--qwebr-code-number, #b5cea8); --highlight-line: var(--qwebr-highlight-line, rgba(255,213,79,.18)); }
+    #drawing-source { display:block; width:100%; min-width:31rem; height:auto; margin:1rem 0; font-family:var(--bs-body-font-family,system-ui,sans-serif); font-size:13.5px }
+    #drawing-source text { fill:var(--text); white-space:pre }
+    #drawing-source .muted { fill:var(--muted) }
+    #drawing-source .mono { font-family:var(--bs-font-monospace,ui-monospace,Menlo,Consolas,monospace); font-size:13px }
+    #drawing-source .head2 { font-weight:600 }
+    #drawing-source .frame { fill:none; stroke:var(--border) }
+    #drawing-source .num { fill:var(--code-number) }
+    #drawing-source .com { fill:var(--code-comment) }
+    #drawing-source .note text { fill:var(--logo) }
+    #drawing-source .key { font-weight:600 }
+    #drawing-source .lead { fill:none; stroke:var(--logo); stroke-width:1.25 }
+    #drawing-source .ring { fill:var(--logo); fill-opacity:.1; stroke:var(--logo); stroke-width:1.5; opacity:0; transition:opacity .15s }
+    #drawing-source .note { transition:opacity .15s }
+    #drawing-source .note:hover .ring { opacity:1 }
+    #drawing-source:has(.note:hover) .note:not(:hover) { opacity:.25 }
+  </style>
+  <text x="0" y="14" class="head2">Your document</text>
+  <rect x="0.5" y="28.5" width="221" height="118" rx="8" class="frame"></rect>
+  <text x="269" y="14" class="head2">The page</text>
+  <rect x="269.5" y="28.5" width="221" height="118" rx="8" class="frame"></rect>
+  <text x="538" y="14" class="head2">The page's source</text>
+  <rect x="538.5" y="28.5" width="221" height="118" rx="8" class="frame"></rect>
+  <text x="14" y="54" class="mono muted">```{webr-r}</text>
+  <text x="14" y="76" class="mono com">#| context: setup</text>
+  <text x="14" y="98" class="mono">answer &lt;- <tspan class="num">42</tspan></text>
+  <text x="14" y="120" class="mono muted">```</text>
+  <rect x="285" y="46" width="120" height="7" rx="3.5" style="fill:var(--border)"></rect>
+  <rect x="285" y="62" width="186" height="7" rx="3.5" style="fill:var(--border)"></rect>
+  <rect x="285" y="74" width="160" height="7" rx="3.5" style="fill:var(--border)"></rect>
+  <rect x="285" y="110" width="186" height="7" rx="3.5" style="fill:var(--border)"></rect>
+  <rect x="285" y="122" width="132" height="7" rx="3.5" style="fill:var(--border)"></rect>
+  <rect x="539" y="72" width="220" height="24" style="fill:var(--highlight-line)"></rect>
+  <text x="548" y="60" class="mono muted">"cells":[{</text>
+  <text x="548" y="88" class="mono">"code":"answer \u003c- 42"</text>
+  <text x="548" y="114" class="mono muted">"options":{"context":</text>
+  <text x="548" y="134" class="mono muted">"setup", ...</text>
+  <path d="M230 87H261m-6 -5l6 5l-6 5" class="lead"></path>
+  <path d="M499 87H530m-6 -5l6 5l-6 5" class="lead"></path>
+  <g class="note"><rect x="8" y="82" width="206" height="24" rx="5" class="ring"></rect><text x="0" y="168"><tspan class="key">You hide</tspan> the code</text><text x="0" y="186">with a setup or output cell</text></g>
+  <g class="note"><rect x="277" y="88" width="206" height="14" rx="5" class="ring"></rect><text x="269" y="168"><tspan class="key">Nothing shows</tspan> here,</text><text x="269" y="186">the code runs out of sight</text></g>
+  <g class="note"><rect x="542" y="72" width="214" height="24" rx="5" class="ring"></rect><text x="538" y="168"><tspan class="key">Anyone can read it</tspan> here</text><text x="538" y="186">with "View Page Source"</text></g>
+</svg>
+
 </div>
 <section id="setup---hidden-evaluation-and-output" class="level2">
 <h2 class="anchored" data-anchor-id="setup---hidden-evaluation-and-output">“setup” - Hidden Evaluation and Output</h2>

@@ -6114,6 +6114,12 @@ async function qwebrRunCode(
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./qwebr-slides.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Slides</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./qwebr-loading-data.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Loading Data</span></a>
   </div>
@@ -6654,6 +6660,63 @@ globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{webr-r}</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="in">1 + 1</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Point at a part of the block to see where it ends up in the cell:</p>
+<div style="overflow-x: auto;">
+<svg id="drawing-parts" xmlns="http://www.w3.org/2000/svg" viewbox="-4 -4 768 214" role="img" aria-label="How code becomes a cell. Three backticks open and close it in the document, the name webr-r in braces makes it a cell that runs in the browser, lines that start with #| set its options, and the code goes into the editor.">
+  <style>
+    #drawing-parts { --text: var(--qwebr-text, #212529); --muted: var(--qwebr-muted, #6c757d); --border: var(--qwebr-border, #dee2e6); --toolbar-bg: var(--qwebr-header-bg, #f6f7f8); --button-bg: var(--qwebr-button-bg, #ffffff); --button-border: var(--qwebr-button-border, #c9ced4); --logo: var(--qwebr-logo, #276dc3); --code-string: var(--qwebr-code-string, #a31515); --code-comment: var(--qwebr-code-comment, #008000); --stdout: var(--qwebr-stdout, #111111); }
+    .quarto-dark #drawing-parts { --text: var(--qwebr-text, #e9ecef); --muted: var(--qwebr-muted, #adb5bd); --border: var(--qwebr-border, #3d4247); --toolbar-bg: var(--qwebr-header-bg, #2b2f33); --button-bg: var(--qwebr-button-bg, #363b40); --button-border: var(--qwebr-button-border, #545b62); --logo: var(--qwebr-logo, #6ea3dc); --code-string: var(--qwebr-code-string, #ce9178); --code-comment: var(--qwebr-code-comment, #608b4e); --stdout: var(--qwebr-stdout, #eeeeee); }
+    #drawing-parts { display:block; width:100%; min-width:31rem; height:auto; margin:1rem 0; font-family:var(--bs-body-font-family,system-ui,sans-serif); font-size:13.5px }
+    #drawing-parts text { fill:var(--text); white-space:pre }
+    #drawing-parts .muted { fill:var(--muted) }
+    #drawing-parts .mono { font-family:var(--bs-font-monospace,ui-monospace,Menlo,Consolas,monospace); font-size:13px }
+    #drawing-parts .head2 { font-weight:600 }
+    #drawing-parts .frame { fill:none; stroke:var(--border) }
+    #drawing-parts .bar { fill:var(--toolbar-bg) }
+    #drawing-parts .button { fill:var(--button-bg); stroke:var(--button-border) }
+    #drawing-parts .icon { fill:var(--text) }
+    #drawing-parts .icon.muted { fill:var(--muted) }
+    #drawing-parts .str { fill:var(--code-string) }
+    #drawing-parts .com { fill:var(--code-comment) }
+    #drawing-parts .out { fill:var(--stdout) }
+    #drawing-parts .note text { fill:var(--logo) }
+    #drawing-parts .key { font-weight:600 }
+    #drawing-parts .lead { fill:none; stroke:var(--logo); stroke-width:1.25 }
+    #drawing-parts .dot { fill:var(--logo) }
+    #drawing-parts .ring { fill:var(--logo); fill-opacity:.1; stroke:var(--logo); stroke-width:1.5; opacity:0; transition:opacity .15s }
+    #drawing-parts .note { transition:opacity .15s }
+    #drawing-parts .note:hover .ring { opacity:1 }
+    #drawing-parts:has(.note:hover) .note:not(:hover) { opacity:.25 }
+  </style>
+  <text x="0" y="14" class="head2">In your document</text>
+  <text x="452" y="14" class="head2">On the page</text>
+  <rect x="0.5" y="28.5" width="268" height="148" rx="8" class="frame"></rect>
+  <rect x="452.5" y="28.5" width="307" height="126" rx="8" class="frame"></rect>
+  <text x="14" y="52" class="mono"><tspan class="muted">```</tspan>{webr-r}</text>
+  <text x="14" y="74" class="mono com">#| label: greeting</text>
+  <text x="14" y="96" class="mono com">#| autorun: true</text>
+  <text x="14" y="118" class="mono">name &lt;- <tspan class="str">"Ada"</tspan></text>
+  <text x="14" y="140" class="mono">print(name)</text>
+  <text x="14" y="162" class="mono muted">```</text>
+  <path d="M453 66V37a8 8 0 0 1 8-8H751a8 8 0 0 1 8 8V66z" class="bar"></path>
+  <rect x="459" y="33.5" width="64" height="28" rx="4" class="button"></rect>
+  <g transform="translate(467 39.5) scale(1.0)" class="icon"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"></path></g>
+  <text x="487" y="52.3">Run</text>
+  <g transform="translate(734 40) scale(0.875)" class="icon muted"><path fill-rule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"></path></g>
+  <path d="M452 66.5H759M452 121.5H759" class="frame"></path>
+  <text x="476" y="88" class="mono muted" text-anchor="end">1</text>
+  <text x="488" y="88" class="mono">name &lt;- <tspan class="str">"Ada"</tspan></text>
+  <text x="476" y="109" class="mono muted" text-anchor="end">2</text>
+  <text x="488" y="109" class="mono">print(name)</text>
+  <text x="488" y="142" class="mono out">[1] "Ada"</text>
+  <g class="note"><rect x="35.5" y="38" width="66.8" height="20" rx="4" class="ring"></rect><rect x="450" y="26" width="312" height="43" rx="8" class="ring"></rect><path d="M272 47.5H452" class="lead"></path><circle cx="452" cy="47.5" r="2.5" class="dot"></circle><text x="360" y="40" text-anchor="middle"><tspan class="key">Makes a cell</tspan></text></g>
+  <g class="note"><rect x="7" y="59" width="254" height="44" rx="4" class="ring"></rect><text x="282" y="79"><tspan class="key">Set options</tspan>,</text><text x="282" y="96">which don't show</text></g>
+  <g class="note"><rect x="7" y="104" width="254" height="43" rx="4" class="ring"></rect><rect x="455" y="71" width="302" height="46" rx="4" class="ring"></rect><path d="M272 126C362 126 362 100 452 100" class="lead"></path><circle cx="452" cy="100" r="2.5" class="dot"></circle><text x="282" y="146"><tspan class="key">Goes into the editor</tspan></text></g>
+  <g class="note"><rect x="10" y="40" width="30" height="16" rx="4" class="ring"></rect><rect x="10" y="148" width="30" height="18" rx="4" class="ring"></rect><path d="M25 166L25 184" class="lead"></path><circle cx="25" cy="166" r="2.5" class="dot"></circle><text x="21" y="200"><tspan class="key">Three backticks</tspan> open and close the cell</text></g>
+  <g class="note"><rect x="478" y="126" width="274" height="24" rx="4" class="ring"></rect><path d="M500 148L500 184" class="lead"></path><circle cx="500" cy="148" r="2.5" class="dot"></circle><text x="496" y="200"><tspan class="key">What the code prints</tspan> goes here</text></g>
+</svg>
+
+</div>
 </section>
 <section id="sample-use-cases" class="level1">
 <h1>Sample Use Cases</h1>
@@ -6991,11 +7054,185 @@ Note
 </section>
 <section id="running-every-cell" class="level2">
 <h2 class="anchored" data-anchor-id="running-every-cell">Running Every Cell</h2>
-<p>“Run all cells” in the right margin runs each interactive cell on the page in order and stops at the first error. The table of contents marks the sections with cells as they go: a ring until they have run, then a green dot, or a red square if a cell ended with an error. On slides, the same links are in the “Tools” menu.</p>
+<p>Click “Run all cells” in the right margin to run each interactive cell on the page in order. It ends at the first error. Meanwhile you can stop them all, or jump to the one that is running:</p>
+<div style="overflow-x: auto;">
+<svg id="drawing-runall" xmlns="http://www.w3.org/2000/svg" viewbox="-4 -4 768 308" role="img" aria-label="A page while all of its cells run. Two cells are done, the third is running and the fourth is waiting. The table of contents marks their sections in the same way. The R panel links to the running cell and has Stop all cells in the place of Run all cells.">
+  <style>
+    #drawing-runall { --text: var(--qwebr-text, #212529); --muted: var(--qwebr-muted, #6c757d); --border: var(--qwebr-border, #dee2e6); --toolbar-bg: var(--qwebr-header-bg, #f6f7f8); --button-bg: var(--qwebr-button-bg, #ffffff); --button-border: var(--qwebr-button-border, #c9ced4); --ready: var(--qwebr-ready, #0d7a20); --stop: var(--qwebr-stop, #b3261e); --focus: var(--qwebr-focus, #0d6efd); --logo: var(--qwebr-logo, #276dc3); }
+    .quarto-dark #drawing-runall { --text: var(--qwebr-text, #e9ecef); --muted: var(--qwebr-muted, #adb5bd); --border: var(--qwebr-border, #3d4247); --toolbar-bg: var(--qwebr-header-bg, #2b2f33); --button-bg: var(--qwebr-button-bg, #363b40); --button-border: var(--qwebr-button-border, #545b62); --ready: var(--qwebr-ready, #5cd17a); --stop: var(--qwebr-stop, #ff8a80); --focus: var(--qwebr-focus, #6ea8fe); --logo: var(--qwebr-logo, #6ea3dc); }
+    #drawing-runall { display:block; width:100%; min-width:31rem; height:auto; margin:1rem 0; font-family:var(--bs-body-font-family,system-ui,sans-serif); font-size:13.5px }
+    #drawing-runall text { fill:var(--text); white-space:pre }
+    #drawing-runall .muted { fill:var(--muted) }
+    #drawing-runall .mono { font-family:var(--bs-font-monospace,ui-monospace,Menlo,Consolas,monospace); font-size:13px }
+    #drawing-runall .head { font-size:19px; font-weight:600 }
+    #drawing-runall .head2 { font-weight:600 }
+    #drawing-runall .frame { fill:none; stroke:var(--border) }
+    #drawing-runall .bar { fill:var(--toolbar-bg) }
+    #drawing-runall .paper { fill:var(--bs-body-bg,#fff) }
+    #drawing-runall .button { fill:var(--button-bg); stroke:var(--button-border) }
+    #drawing-runall .icon { fill:var(--text) }
+    #drawing-runall .icon.muted { fill:var(--muted) }
+    #drawing-runall .note text { fill:var(--logo) }
+    #drawing-runall .key { font-weight:600 }
+    #drawing-runall .lead { fill:none; stroke:var(--logo); stroke-width:1.25 }
+    #drawing-runall .dot { fill:var(--logo) }
+    #drawing-runall .ring { fill:var(--logo); fill-opacity:.1; stroke:var(--logo); stroke-width:1.5; opacity:0; transition:opacity .15s }
+    #drawing-runall .note { transition:opacity .15s }
+    #drawing-runall .note:hover .ring { opacity:1 }
+    #drawing-runall:has(.note:hover) .note:not(:hover) { opacity:.25 }
+  </style>
+  <rect x="0.5" y="0.5" width="452" height="299" rx="8" class="paper"></rect>
+  <rect x="0.5" y="0.5" width="452" height="299" rx="8" class="frame"></rect>
+  <text x="24" y="38" class="head">A walk in the park</text>
+  <rect x="24.5" y="58.5" width="210" height="48" rx="5" class="frame"></rect>
+  <path d="M24.5 84.5v-21a5 5 0 0 1 5-5h200a5 5 0 0 1 5 5v21z" class="bar"></path>
+  <path d="M24.5 84.5L234.5 84.5" class="frame"></path>
+  <rect x="24.5" y="58.5" width="210" height="48" rx="5" class="frame"></rect>
+  <rect x="29.5" y="62" width="44" height="18" rx="3" class="button"></rect>
+  <g transform="translate(34 65.5) scale(0.688)" class="icon"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"></path></g>
+  <rect x="48" y="68" width="19" height="6" rx="3.0" style="fill:var(--border)"></rect>
+  <rect x="42" y="93" width="120" height="6" rx="3.0" style="fill:var(--border)"></rect>
+  <text x="82" y="75" class="mono muted" style="font-size:10.5px">[1]</text>
+  <g transform="translate(104 66) scale(0.688)" class="icon muted"><path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425z"></path></g>
+  <rect x="24.5" y="116.5" width="210" height="48" rx="5" class="frame"></rect>
+  <path d="M24.5 142.5v-21a5 5 0 0 1 5-5h200a5 5 0 0 1 5 5v21z" class="bar"></path>
+  <path d="M24.5 142.5L234.5 142.5" class="frame"></path>
+  <rect x="24.5" y="116.5" width="210" height="48" rx="5" class="frame"></rect>
+  <rect x="29.5" y="120" width="44" height="18" rx="3" class="button"></rect>
+  <g transform="translate(34 123.5) scale(0.688)" class="icon"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"></path></g>
+  <rect x="48" y="126" width="19" height="6" rx="3.0" style="fill:var(--border)"></rect>
+  <rect x="42" y="151" width="86" height="6" rx="3.0" style="fill:var(--border)"></rect>
+  <text x="82" y="133" class="mono muted" style="font-size:10.5px">[2]</text>
+  <g transform="translate(104 124) scale(0.688)" class="icon muted"><path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425z"></path></g>
+  <rect x="24.5" y="174.5" width="210" height="48" rx="5" class="frame"></rect>
+  <path d="M24.5 200.5v-21a5 5 0 0 1 5-5h200a5 5 0 0 1 5 5v21z" class="bar"></path>
+  <path d="M24.5 200.5L234.5 200.5" class="frame"></path>
+  <rect x="24.5" y="174.5" width="210" height="48" rx="5" class="frame"></rect>
+  <g transform="translate(34 181.5) scale(0.688)" class="icon muted"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"></path></g>
+  <rect x="48" y="184" width="19" height="6" rx="3.0" style="fill:var(--border)"></rect>
+  <rect x="42" y="209" width="104" height="6" rx="3.0" style="fill:var(--border)"></rect>
+  <text x="82" y="191" class="mono muted" style="font-size:10.5px">[3]</text>
+  <g transform="translate(104 182) scale(.85)"><path d="M6 0a6 6 0 1 0 6 6" fill="none" stroke-width="2" stroke-linecap="round" style="stroke:var(--focus)"></path></g>
+  <rect x="24.5" y="232.5" width="210" height="48" rx="5" class="frame"></rect>
+  <path d="M24.5 258.5v-21a5 5 0 0 1 5-5h200a5 5 0 0 1 5 5v21z" class="bar"></path>
+  <path d="M24.5 258.5L234.5 258.5" class="frame"></path>
+  <rect x="24.5" y="232.5" width="210" height="48" rx="5" class="frame"></rect>
+  <g transform="translate(34 239.5) scale(0.688)" class="icon muted"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"></path></g>
+  <rect x="48" y="242" width="19" height="6" rx="3.0" style="fill:var(--border)"></rect>
+  <rect x="42" y="267" width="132" height="6" rx="3.0" style="fill:var(--border)"></rect>
+  <circle cx="87" cy="245.5" r="4.25" fill="none" stroke-width="1.75" style="stroke:var(--focus)"></circle>
+  <text x="268" y="36" class="head2">On this page</text>
+  <path d="M268.5 48v90" stroke-width="1" style="stroke:var(--border)"></path>
+  <text x="280" y="61">Count your steps</text>
+  <text x="280" y="85">Add them up</text>
+  <text x="280" y="109">Take a break</text>
+  <text x="280" y="133">Look at the total</text>
+  <circle cx="397" cy="56.5" r="4.25" style="fill:var(--ready)"></circle>
+  <circle cx="369" cy="80.5" r="4.25" style="fill:var(--ready)"></circle>
+  <g transform="translate(366 99.5) scale(.8)"><path d="M6 0a6 6 0 1 0 6 6" fill="none" stroke-width="2" stroke-linecap="round" style="stroke:var(--focus)"></path></g>
+  <circle cx="394" cy="128.5" r="4" fill="none" stroke-width="1.75" style="stroke:var(--focus)"></circle>
+  <text x="268" y="178" class="head2">R</text>
+  <g transform="translate(283 168) scale(.85)"><path d="M6 0a6 6 0 1 0 6 6" fill="none" stroke-width="2" stroke-linecap="round" style="stroke:var(--focus)"></path></g>
+  <text x="268" y="200" class="muted"><tspan text-decoration="underline">Running cell 3</tspan>, 1 waiting</text>
+  <g transform="translate(266 218) scale(1.0)" class="icon" style="fill:var(--stop)"><path d="M5 3.5h6A1.5 1.5 0 0 1 12.5 5v6a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 11V5A1.5 1.5 0 0 1 5 3.5"></path></g>
+  <text x="289" y="231">Stop all cells</text>
+  <g transform="translate(268 246) scale(0.812)" class="icon"><path d="M0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm15 2h-4v3h4zm0 4h-4v3h4zm0 4h-4v3h3a1 1 0 0 0 1-1zm-5 3v-3H6v3zm-5 0v-3H1v2a1 1 0 0 0 1 1zm-4-4h4V8H1zm0-4h4V4H1zm5-3v3h4V4zm4 4H6v3h4z"></path></g>
+  <text x="289" y="257">View variables</text>
+  <g transform="translate(268 272) scale(0.812)" class="icon"><path d="M8.515 1.019A7 7 0 0 0 8 1V0a8 8 0 0 1 .589.022zm2.004.45a7 7 0 0 0-.985-.299l.219-.976q.576.129 1.126.342zm1.37.71a7 7 0 0 0-.439-.27l.493-.87a8 8 0 0 1 .979.654l-.615.789a7 7 0 0 0-.418-.302zm1.834 1.79a7 7 0 0 0-.653-.796l.724-.69q.406.429.747.91zm.744 1.352a7 7 0 0 0-.214-.468l.893-.45a8 8 0 0 1 .45 1.088l-.95.313a7 7 0 0 0-.179-.483m.53 2.507a7 7 0 0 0-.1-1.025l.985-.17q.1.58.116 1.17zm-.131 1.538q.05-.254.081-.51l.993.123a8 8 0 0 1-.23 1.155l-.964-.267q.069-.247.12-.501m-.952 2.379q.276-.436.486-.908l.914.405q-.24.54-.555 1.038zm-.964 1.205q.183-.183.35-.378l.758.653a8 8 0 0 1-.401.432z"></path><path d="M8 1a7 7 0 1 0 4.95 11.95l.707.707A8.001 8.001 0 1 1 8 0z"></path><path d="M7.5 3a.5.5 0 0 1 .5.5v5.21l3.248 1.856a.5.5 0 0 1-.496.868l-3.5-2A.5.5 0 0 1 7 9V3.5a.5.5 0 0 1 .5-.5"></path></g>
+  <text x="289" y="283">View history</text>
+  <g class="note"><rect x="274" y="47" width="146" height="92" rx="4" class="ring"></rect><path d="M420 104.5L476 104.5" class="lead"></path><circle cx="420" cy="104.5" r="2.5" class="dot"></circle><text x="484" y="109"><tspan class="key">Follow along</tspan> in the table of contents</text></g>
+  <g class="note"><rect x="262" y="184" width="170" height="24" rx="4" class="ring"></rect><path d="M436 195.5L476 195.5" class="lead"></path><circle cx="436" cy="195.5" r="2.5" class="dot"></circle><text x="484" y="200"><tspan class="key">Jump</tspan> to the running cell</text></g>
+  <g class="note"><rect x="262" y="214" width="110" height="25" rx="4" class="ring"></rect><path d="M376 226.5L476 226.5" class="lead"></path><circle cx="376" cy="226.5" r="2.5" class="dot"></circle><text x="484" y="231"><tspan class="key">Stop them all</tspan> with the same link that</text><text x="484" y="248.5">started them, Run all cells.</text></g>
+</svg>
+
+</div>
+<p>The table of contents marks the sections with cells as they go: a ring until they have run, then a green dot, or a red square if a cell ended with an error. On slides, the same links are in the “Tools” menu.</p>
 </section>
 <section id="seeing-your-variables" class="level2">
 <h2 class="anchored" data-anchor-id="seeing-your-variables">Seeing Your Variables</h2>
-<p>“View variables” in the right margin opens a window that lists everything the cells have defined so far, with its type and a short value. Data frames and matrices show their size, functions how to call them, and models the call that made them. Click a data frame or matrix to look through its rows. The list follows along while cells run, and briefly marks what changed.</p>
+<p>Click “View variables” in the right margin to list everything the cells have defined so far:</p>
+<div style="overflow-x: auto;">
+<svg id="drawing-variables" xmlns="http://www.w3.org/2000/svg" viewbox="-4 -4 768 286" role="img" aria-label="The window with the variables. It opens from View variables in the margin and lists each name with its type and value. Clicking a data frame opens its rows, and an arrow leads back to the list.">
+  <style>
+    #drawing-variables { --text: var(--qwebr-text, #212529); --muted: var(--qwebr-muted, #6c757d); --border: var(--qwebr-border, #dee2e6); --focus: var(--qwebr-focus, #0d6efd); --logo: var(--qwebr-logo, #276dc3); --table-header-bg: var(--qwebr-table-header-bg, #eceef0); --table-stripe: var(--qwebr-table-stripe, rgba(33,37,41,.04)); }
+    .quarto-dark #drawing-variables { --text: var(--qwebr-text, #e9ecef); --muted: var(--qwebr-muted, #adb5bd); --border: var(--qwebr-border, #3d4247); --focus: var(--qwebr-focus, #6ea8fe); --logo: var(--qwebr-logo, #6ea3dc); --table-header-bg: var(--qwebr-table-header-bg, #343a40); --table-stripe: var(--qwebr-table-stripe, rgba(255,255,255,.045)); }
+    #drawing-variables { display:block; width:100%; min-width:31rem; height:auto; margin:1rem 0; font-family:var(--bs-body-font-family,system-ui,sans-serif); font-size:13.5px }
+    #drawing-variables text { fill:var(--text); white-space:pre }
+    #drawing-variables .muted { fill:var(--muted) }
+    #drawing-variables .mono { font-family:var(--bs-font-monospace,ui-monospace,Menlo,Consolas,monospace); font-size:13px }
+    #drawing-variables .small { font-size:12px }
+    #drawing-variables .tiny { font-size:10.5px }
+    #drawing-variables .head2 { font-weight:600 }
+    #drawing-variables .frame { fill:none; stroke:var(--border) }
+    #drawing-variables .paper { fill:var(--bs-body-bg,#fff) }
+    #drawing-variables .link { fill:var(--focus) }
+    #drawing-variables .icon { fill:var(--text) }
+    #drawing-variables .icon.muted { fill:var(--muted) }
+    #drawing-variables .note text { fill:var(--logo) }
+    #drawing-variables .key { font-weight:600 }
+    #drawing-variables .lead { fill:none; stroke:var(--logo); stroke-width:1.25 }
+    #drawing-variables .dot { fill:var(--logo) }
+    #drawing-variables .ring { fill:var(--logo); fill-opacity:.1; stroke:var(--logo); stroke-width:1.5; opacity:0; transition:opacity .15s }
+    #drawing-variables .note { transition:opacity .15s }
+    #drawing-variables .note:hover .ring { opacity:1 }
+    #drawing-variables:has(.note:hover) .note:not(:hover) { opacity:.25 }
+  </style>
+  <g transform="translate(8 7) scale(0.812)" class="icon"><path d="M0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm15 2h-4v3h4zm0 4h-4v3h4zm0 4h-4v3h3a1 1 0 0 0 1-1zm-5 3v-3H6v3zm-5 0v-3H1v2a1 1 0 0 0 1 1zm-4-4h4V8H1zm0-4h4V4H1zm5-3v3h4V4zm4 4H6v3h4z"></path></g>
+  <text x="29" y="18">View variables</text>
+  <rect x="0.5" y="52.5" width="403" height="187" rx="8" class="paper"></rect>
+  <rect x="0.5" y="52.5" width="403" height="187" rx="8" class="frame"></rect>
+  <path d="M0 92.5L404 92.5" class="frame"></path>
+  <text x="16" y="78"><tspan class="head2" style="font-size:15px">R variables</tspan></text>
+  <text x="16" y="112" class="muted small">Name</text>
+  <text x="104" y="112" class="muted small">Type</text>
+  <text x="196" y="112" class="muted small">Value</text>
+  <path d="M0 122.5L404 122.5" class="frame"></path>
+  <text x="16" y="141" class="mono">average</text>
+  <text x="104" y="141" class="muted">function</text>
+  <text x="196" y="141" class="mono">(values)</text>
+  <path d="M0 150.5L404 150.5" class="frame"></path>
+  <text x="16" y="169" class="mono">steps</text>
+  <text x="104" y="169" class="muted">numeric</text>
+  <text x="196" y="169" class="mono">4, 7, 5, 9</text>
+  <path d="M0 178.5L404 178.5" class="frame"></path>
+  <text x="16" y="197" class="mono">total</text>
+  <text x="104" y="197" class="muted">numeric</text>
+  <text x="196" y="197" class="mono">25</text>
+  <path d="M0 206.5L404 206.5" class="frame"></path>
+  <text x="16" y="225" class="mono link">walks</text>
+  <text x="104" y="225" class="muted">data.frame</text>
+  <text x="196" y="225" class="mono">4 rows × 2 columns</text>
+  <rect x="480.5" y="52.5" width="279" height="187" rx="8" class="paper"></rect>
+  <rect x="480.5" y="52.5" width="279" height="187" rx="8" class="frame"></rect>
+  <path d="M480 92.5L760 92.5" class="frame"></path>
+  <path d="M500 67l-5 5.5l5 5.5" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--text)"></path>
+  <text x="514" y="78"><tspan class="head2" style="font-size:15px">walks</tspan>  <tspan class="muted small">data.frame, 4 rows × 2 columns</tspan></text>
+  <rect x="481" y="93" width="278" height="40" style="fill:var(--table-header-bg)"></rect>
+  <text x="584" y="109" class="head2 small" text-anchor="end">day</text>
+  <text x="646" y="109" class="head2 small" text-anchor="end">steps</text>
+  <text x="584" y="125" class="muted tiny" text-anchor="end">character</text>
+  <text x="646" y="125" class="muted tiny" text-anchor="end">numeric</text>
+  <text x="508" y="150" class="muted small" text-anchor="end">1</text>
+  <text x="584" y="150" class="small" text-anchor="end">Mon</text>
+  <text x="646" y="150" class="small" text-anchor="end">4</text>
+  <text x="508" y="175.5" class="muted small" text-anchor="end">2</text>
+  <text x="584" y="175.5" class="small" text-anchor="end">Tue</text>
+  <text x="646" y="175.5" class="small" text-anchor="end">7</text>
+  <rect x="481" y="158.5" width="278" height="25.5" style="fill:var(--table-stripe)"></rect>
+  <text x="508" y="201" class="muted small" text-anchor="end">3</text>
+  <text x="584" y="201" class="small" text-anchor="end">Wed</text>
+  <text x="646" y="201" class="small" text-anchor="end">5</text>
+  <text x="508" y="226.5" class="muted small" text-anchor="end">4</text>
+  <text x="584" y="226.5" class="small" text-anchor="end">Thu</text>
+  <text x="646" y="226.5" class="small" text-anchor="end">9</text>
+  <rect x="481" y="209.5" width="278" height="25.5" style="fill:var(--table-stripe)"></rect>
+  <g class="note"><rect x="3" y="207.5" width="398" height="26" rx="4" class="ring"></rect><rect x="477" y="49" width="286" height="194" rx="10" class="ring"></rect><path d="M344 220.5H479" class="lead"></path><path d="M472 216.0l6 4.5l-6 4.5" class="lead" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="344" cy="220.5" r="2.5" class="dot"></circle><path d="M442.0 220.5V254" class="lead"></path><text x="442" y="271" text-anchor="middle"><tspan class="key">Click a data frame</tspan> to look through its rows</text></g>
+  <g class="note"><rect x="0" y="1" width="124" height="26" rx="4" class="ring"></rect><path d="M132 13.5h20" class="lead"></path><circle cx="132" cy="13.5" r="2.5" class="dot"></circle><text x="160" y="18"><tspan class="key">Open the list</tspan> from the margin of the page</text></g>
+  <g class="note"><rect x="486" y="59" width="26" height="27" rx="4" class="ring"></rect><path d="M497 13.5V62" class="lead"></path><circle cx="497" cy="62" r="2.5" class="dot"></circle><text x="505" y="18"><tspan class="key">Go back</tspan> to the list</text></g>
+</svg>
+
+</div>
+<p>Data frames and matrices show their size, functions how to call them, and models the call that made them. Data frames and matrices open with a click. The list follows along while cells run, and briefly marks what changed.</p>
 </section>
 <section id="environments" class="level2">
 <h2 class="anchored" data-anchor-id="environments">Environments</h2>
@@ -7026,7 +7263,82 @@ Note
 </section>
 <section id="looking-back-at-your-runs" class="level2">
 <h2 class="anchored" data-anchor-id="looking-back-at-your-runs">Looking Back at Your Runs</h2>
-<p>“View history” in the right margin opens a window with the code of every run and the time it ran. You can download it all as a <code>.R</code> file.</p>
+<p>Click “View history” in the right margin to see the code of every run so far:</p>
+<div style="overflow-x: auto;">
+<svg id="drawing-history" xmlns="http://www.w3.org/2000/svg" viewbox="-4 -4 768 339" role="img" aria-label="The window with the history. Each run has its number, the name of its cell, how it went, how long it took, the time of day and its code. The name leads to the cell and a button copies the code. Another button downloads every run as one .R file.">
+  <style>
+    #drawing-history { --text: var(--qwebr-text, #212529); --muted: var(--qwebr-muted, #6c757d); --border: var(--qwebr-border, #dee2e6); --toolbar-bg: var(--qwebr-header-bg, #f6f7f8); --stderr: var(--qwebr-error, #b3261e); --logo: var(--qwebr-logo, #276dc3); --code-number: var(--qwebr-code-number, #098658); }
+    .quarto-dark #drawing-history { --text: var(--qwebr-text, #e9ecef); --muted: var(--qwebr-muted, #adb5bd); --border: var(--qwebr-border, #3d4247); --toolbar-bg: var(--qwebr-header-bg, #2b2f33); --stderr: var(--qwebr-error, #ff8a80); --logo: var(--qwebr-logo, #6ea3dc); --code-number: var(--qwebr-code-number, #b5cea8); }
+    #drawing-history { display:block; width:100%; min-width:31rem; height:auto; margin:1rem 0; font-family:var(--bs-body-font-family,system-ui,sans-serif); font-size:13.5px }
+    #drawing-history text { fill:var(--text); white-space:pre }
+    #drawing-history .muted { fill:var(--muted) }
+    #drawing-history .mono { font-family:var(--bs-font-monospace,ui-monospace,Menlo,Consolas,monospace); font-size:13px }
+    #drawing-history .small { font-size:12px }
+    #drawing-history .head2 { font-weight:600 }
+    #drawing-history .frame { fill:none; stroke:var(--border) }
+    #drawing-history .bar { fill:var(--toolbar-bg) }
+    #drawing-history .paper { fill:var(--bs-body-bg,#fff) }
+    #drawing-history .primary { fill:var(--bs-primary,#0d6efd) }
+    #drawing-history .plain { fill:var(--bs-secondary,#6c757d) }
+    #drawing-history .lit { fill:#fff }
+    #drawing-history .icon { fill:var(--text) }
+    #drawing-history .icon.muted { fill:var(--muted) }
+    #drawing-history .num { fill:var(--code-number) }
+    #drawing-history .bad { fill:var(--stderr) }
+    #drawing-history .note text { fill:var(--logo) }
+    #drawing-history .key { font-weight:600 }
+    #drawing-history .lead { fill:none; stroke:var(--logo); stroke-width:1.25 }
+    #drawing-history .dot { fill:var(--logo) }
+    #drawing-history .ring { fill:var(--logo); fill-opacity:.1; stroke:var(--logo); stroke-width:1.5; opacity:0; transition:opacity .15s }
+    #drawing-history .note { transition:opacity .15s }
+    #drawing-history .note:hover .ring { opacity:1 }
+    #drawing-history:has(.note:hover) .note:not(:hover) { opacity:.25 }
+  </style>
+  <rect x="136.5" y="0.5" width="419" height="329" rx="8" class="paper"></rect>
+  <rect x="136.5" y="0.5" width="419" height="329" rx="8" class="frame"></rect>
+  <path d="M136 40.5L556 40.5" class="frame"></path>
+  <text x="152" y="26"><tspan class="head2" style="font-size:15px">R history</tspan>  <tspan class="muted small">3 runs</tspan></text>
+  <path d="M152.5 84V60.5a6 6 0 0 1 6-6H533.5a6 6 0 0 1 6 6V84z" class="bar"></path>
+  <rect x="152.5" y="54.5" width="387" height="63" rx="6" class="frame"></rect>
+  <path d="M152 84.5L540 84.5" class="frame"></path>
+  <text x="164" y="74" class="mono muted">[1]</text>
+  <text x="196" y="74" text-decoration="underline">cell 1</text>
+  <g transform="translate(242 63.5) scale(0.75)" class="icon muted"><path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425z"></path></g>
+  <text x="259" y="74" class="muted">0.2 s</text>
+  <text x="498" y="74" class="muted small" text-anchor="end">2:14:05 PM</text>
+  <g transform="translate(512 63) scale(0.812)" class="icon muted"><path fill-rule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"></path></g>
+  <text x="164" y="105" class="mono">steps &lt;- c(<tspan class="num">4</tspan>, <tspan class="num">7</tspan>, <tspan class="num">5</tspan>, <tspan class="num">9</tspan>)</text>
+  <path d="M152.5 160V136.5a6 6 0 0 1 6-6H533.5a6 6 0 0 1 6 6V160z" class="bar"></path>
+  <rect x="152.5" y="130.5" width="387" height="63" rx="6" class="frame"></rect>
+  <path d="M152 160.5L540 160.5" class="frame"></path>
+  <text x="164" y="150" class="mono muted">[2]</text>
+  <text x="196" y="150" text-decoration="underline">cell 2</text>
+  <g transform="translate(242 139.5) scale(0.75)" class="icon bad"><path d="M2.146 2.854a.5.5 0 1 1 .708-.708L8 7.293l5.146-5.147a.5.5 0 0 1 .708.708L8.707 8l5.147 5.146a.5.5 0 0 1-.708.708L8 8.707l-5.146 5.147a.5.5 0 0 1-.708-.708L7.293 8z"></path></g>
+  <text x="259" y="150" class="bad">Error</text>
+  <text x="498" y="150" class="muted small" text-anchor="end">2:14:31 PM</text>
+  <g transform="translate(512 139) scale(0.812)" class="icon muted"><path fill-rule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"></path></g>
+  <text x="164" y="181" class="mono">sum(stepz)</text>
+  <path d="M152.5 236V212.5a6 6 0 0 1 6-6H533.5a6 6 0 0 1 6 6V236z" class="bar"></path>
+  <rect x="152.5" y="206.5" width="387" height="63" rx="6" class="frame"></rect>
+  <path d="M152 236.5L540 236.5" class="frame"></path>
+  <text x="164" y="226" class="mono muted">[3]</text>
+  <text x="196" y="226" text-decoration="underline">cell 2</text>
+  <g transform="translate(242 215.5) scale(0.75)" class="icon muted"><path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425z"></path></g>
+  <text x="259" y="226" class="muted">2 ms</text>
+  <text x="498" y="226" class="muted small" text-anchor="end">2:14:48 PM</text>
+  <g transform="translate(512 215) scale(0.812)" class="icon muted"><path fill-rule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"></path></g>
+  <text x="164" y="257" class="mono">sum(steps)</text>
+  <path d="M136 280.5L556 280.5" class="frame"></path>
+  <rect x="360" y="290" width="112" height="28" rx="5" class="primary"></rect>
+  <text x="416" y="308.8" class="lit" text-anchor="middle">Download .R</text>
+  <rect x="480" y="290" width="60" height="28" rx="5" class="plain"></rect>
+  <text x="510" y="308.8" class="lit" text-anchor="middle">Close</text>
+  <g class="note"><rect x="357" y="287" width="118" height="34" rx="6" class="ring"></rect><path d="M416 289V279a8 8 0 0 1 8-8H580" class="lead"></path><circle cx="416" cy="289" r="2.5" class="dot"></circle><text x="588" y="275.5"><tspan class="key">Download all runs</tspan></text><text x="588" y="293.5">in one file</text></g>
+  <g class="note"><rect x="157" y="134" width="146" height="23" rx="4" class="ring"></rect><path d="M112 145.5H157" class="lead"></path><circle cx="157" cy="145.5" r="2.5" class="dot"></circle><text x="0" y="150"><tspan class="key">Compare runs</tspan></text><text x="0" y="168.5">and click a name</text><text x="0" y="186.5">to jump to a cell</text></g>
+  <g class="note"><rect x="507" y="57" width="27" height="25" rx="4" class="ring"></rect><path d="M528 69.5L580 69.5" class="lead"></path><circle cx="528" cy="69.5" r="2.5" class="dot"></circle><text x="588" y="74"><tspan class="key">Copy the code</tspan></text><text x="588" y="91.5">of one run</text></g>
+</svg>
+
+</div>
 </section>
 <section id="pre-rendered-code-cell" class="level2">
 <h2 class="anchored" data-anchor-id="pre-rendered-code-cell">Pre-rendered Code Cell</h2>

@@ -381,6 +381,12 @@ gtag('config', 'G-S8CXP9TZG0', { 'anonymize_ip': true});
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./qwebr-slides.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Slides</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./qwebr-loading-data.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Loading Data</span></a>
   </div>
@@ -590,6 +596,79 @@ gtag('config', 'G-S8CXP9TZG0', { 'anonymize_ip': true});
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="in"># R code here</span></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>In this example, the cell options <code>results</code> is set to <code>'asis'</code>, and <code>fig-width</code> is set to <code>5</code> inches.</p>
+<p>Point at a line to find what it changes:</p>
+<div style="overflow-x: auto;">
+<svg id="drawing-options" xmlns="http://www.w3.org/2000/svg" viewbox="-4 -4 768 502" role="img" aria-label="A cell with options and what they do. autorun runs it when the page opens. envir keeps its variables apart. editor-code-line-numbers points out a line. fig-height sets the height of the figure, and fig-cap writes a caption below it.">
+  <style>
+    #drawing-options { --text: var(--qwebr-text, #212529); --muted: var(--qwebr-muted, #6c757d); --border: var(--qwebr-border, #dee2e6); --toolbar-bg: var(--qwebr-header-bg, #f6f7f8); --button-bg: var(--qwebr-button-bg, #ffffff); --button-border: var(--qwebr-button-border, #c9ced4); --logo: var(--qwebr-logo, #276dc3); --code-comment: var(--qwebr-code-comment, #008000); --code-number: var(--qwebr-code-number, #098658); --highlight-line: var(--qwebr-highlight-line, rgba(255,213,79,.35)); }
+    .quarto-dark #drawing-options { --text: var(--qwebr-text, #e9ecef); --muted: var(--qwebr-muted, #adb5bd); --border: var(--qwebr-border, #3d4247); --toolbar-bg: var(--qwebr-header-bg, #2b2f33); --button-bg: var(--qwebr-button-bg, #363b40); --button-border: var(--qwebr-button-border, #545b62); --logo: var(--qwebr-logo, #6ea3dc); --code-comment: var(--qwebr-code-comment, #608b4e); --code-number: var(--qwebr-code-number, #b5cea8); --highlight-line: var(--qwebr-highlight-line, rgba(255,213,79,.18)); }
+    #drawing-options { display:block; width:100%; min-width:31rem; height:auto; margin:1rem 0; font-family:var(--bs-body-font-family,system-ui,sans-serif); font-size:13.5px }
+    #drawing-options text { fill:var(--text); white-space:pre }
+    #drawing-options .muted { fill:var(--muted) }
+    #drawing-options .mono { font-family:var(--bs-font-monospace,ui-monospace,Menlo,Consolas,monospace); font-size:13px }
+    #drawing-options .small { font-size:12px }
+    #drawing-options .frame { fill:none; stroke:var(--border) }
+    #drawing-options .bar { fill:var(--toolbar-bg) }
+    #drawing-options .paper { fill:var(--bs-body-bg,#fff) }
+    #drawing-options .button { fill:var(--button-bg); stroke:var(--button-border) }
+    #drawing-options .icon { fill:var(--text) }
+    #drawing-options .icon.muted { fill:var(--muted) }
+    #drawing-options .num { fill:var(--code-number) }
+    #drawing-options .com { fill:var(--code-comment) }
+    #drawing-options .note text { fill:var(--logo) }
+    #drawing-options .key { font-weight:600 }
+    #drawing-options .lead { fill:none; stroke:var(--logo); stroke-width:1.25 }
+    #drawing-options .dot { fill:var(--logo) }
+    #drawing-options .ring { fill:var(--logo); fill-opacity:.1; stroke:var(--logo); stroke-width:1.5; opacity:0; transition:opacity .15s }
+    #drawing-options .note { transition:opacity .15s }
+    #drawing-options .note:hover .ring { opacity:1 }
+    #drawing-options:has(.note:hover) .note:not(:hover) { opacity:.25 }
+  </style>
+  <rect x="0.5" y="0.5" width="399" height="168" rx="6" class="paper"></rect>
+  <rect x="0.5" y="0.5" width="399" height="168" rx="6" class="frame"></rect>
+  <text x="12" y="20" class="mono small"><tspan class="muted">```{webr-r}</tspan></text>
+  <text x="12" y="37" class="mono small"><tspan class="com">#| <tspan class="key">autorun</tspan>: true</tspan></text>
+  <text x="12" y="54" class="mono small"><tspan class="com">#| <tspan class="key">envir</tspan>: walks</tspan></text>
+  <text x="12" y="71" class="mono small"><tspan class="com">#| <tspan class="key">editor-code-line-numbers</tspan>: 2</tspan></text>
+  <text x="12" y="88" class="mono small"><tspan class="com">#| <tspan class="key">fig-height</tspan>: 3</tspan></text>
+  <text x="12" y="105" class="mono small"><tspan class="com">#| <tspan class="key">fig-cap</tspan>: Steps per day</tspan></text>
+  <text x="12" y="122" class="mono small">steps &lt;- c(<tspan class="num">4</tspan>, <tspan class="num">7</tspan>, <tspan class="num">5</tspan>, <tspan class="num">9</tspan>)</text>
+  <text x="12" y="139" class="mono small">barplot(steps)</text>
+  <text x="12" y="156" class="mono small"><tspan class="muted">```</tspan></text>
+  <rect x="0.5" y="230.5" width="479" height="257" rx="8" class="paper"></rect>
+  <path d="M.5 270V238.5a8 8 0 0 1 8-8H471.5a8 8 0 0 1 8 8V270z" class="bar"></path>
+  <rect x="48" y="298" width="431" height="20" style="fill:var(--highlight-line)"></rect>
+  <rect x="0.5" y="230.5" width="479" height="257" rx="8" class="frame"></rect>
+  <path d="M0 270.5L480 270.5" class="frame"></path>
+  <path d="M0 326.5L480 326.5" class="frame"></path>
+  <rect x="8" y="236" width="64" height="28" rx="4" class="button"></rect>
+  <g transform="translate(16 242) scale(1.0)" class="icon"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"></path></g>
+  <text x="36" y="254.8">Run</text>
+  <text x="86" y="255" class="mono muted">[1]</text>
+  <g transform="translate(118 243.5) scale(0.875)" class="icon muted"><path d="M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425z"></path></g>
+  <text x="137" y="255" class="muted">0.9 s</text>
+  <g transform="translate(380 243.5) scale(0.812)" class="icon muted"><path d="M0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2zm15 2h-4v3h4zm0 4h-4v3h4zm0 4h-4v3h3a1 1 0 0 0 1-1zm-5 3v-3H6v3zm-5 0v-3H1v2a1 1 0 0 0 1 1zm-4-4h4V8H1zm0-4h4V4H1zm5-3v3h4V4zm4 4H6v3h4z"></path></g>
+  <text x="399" y="255" class="muted">walks</text>
+  <g transform="translate(450 243) scale(0.875)" class="icon muted"><path fill-rule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"></path></g>
+  <text x="34" y="292" class="mono muted" text-anchor="end">1</text>
+  <text x="48" y="292" class="mono">steps &lt;- c(<tspan class="num">4</tspan>, <tspan class="num">7</tspan>, <tspan class="num">5</tspan>, <tspan class="num">9</tspan>)</text>
+  <text x="34" y="312" class="mono muted" text-anchor="end">2</text>
+  <text x="48" y="312" class="mono">barplot(steps)</text>
+  <rect x="76" y="406.4" width="42" height="41.6" fill="#bebebe" stroke-width="1" style="stroke:var(--text)"></rect>
+  <rect x="131" y="375.2" width="42" height="72.8" fill="#bebebe" stroke-width="1" style="stroke:var(--text)"></rect>
+  <rect x="186" y="396" width="42" height="52" fill="#bebebe" stroke-width="1" style="stroke:var(--text)"></rect>
+  <rect x="241" y="354.4" width="42" height="93.6" fill="#bebebe" stroke-width="1" style="stroke:var(--text)"></rect>
+  <path d="M62 340V448H298" fill="none" style="stroke:var(--muted)"></path>
+  <text x="48" y="471" class="muted">Steps per day</text>
+  <g class="note"><rect x="6" y="75" width="388" height="17" rx="3" class="ring"></rect><rect x="44" y="331" width="274" height="122" rx="4" class="ring"></rect><path d="M312 394L502 394" class="lead"></path><circle cx="312" cy="394" r="2.5" class="dot"></circle><text x="510" y="398.5"><tspan class="key">fig-height</tspan></text><text x="510" y="416">Make figures taller or flatter</text></g>
+  <g class="note"><rect x="6" y="24" width="388" height="85" rx="4" class="ring"></rect><path d="M410 26h4V107h-4M414 66.5h10" class="lead"></path><text x="432" y="62.5"><tspan class="key">Set options</tspan> at the top of a cell,</text><text x="432" y="80.5">one to a line, after #|</text></g>
+  <g class="note"><rect x="6" y="58" width="388" height="17" rx="3" class="ring"></rect><rect x="44" y="297" width="432" height="22" rx="4" class="ring"></rect><path d="M456 308L502 308" class="lead"></path><circle cx="456" cy="308" r="2.5" class="dot"></circle><text x="510" y="312.5"><tspan class="key">editor-code-line-numbers</tspan></text><text x="510" y="330">Point out a line</text></g>
+  <g class="note"><rect x="6" y="41" width="388" height="17" rx="3" class="ring"></rect><rect x="374" y="237" width="66" height="26" rx="4" class="ring"></rect><path d="M388 176L388 241" class="lead"></path><circle cx="388" cy="241" r="2.5" class="dot"></circle><text x="380" y="186" text-anchor="end"><tspan class="key">envir</tspan> Keep its variables apart</text></g>
+  <g class="note"><rect x="6" y="24" width="388" height="17" rx="3" class="ring"></rect><rect x="80" y="237" width="92" height="26" rx="4" class="ring"></rect><path d="M128 199L128 241" class="lead"></path><circle cx="128" cy="241" r="2.5" class="dot"></circle><text x="136" y="209"><tspan class="key">autorun</tspan> Run it when the page opens</text></g>
+  <g class="note"><rect x="6" y="92" width="388" height="17" rx="3" class="ring"></rect><rect x="43" y="456" width="94" height="21" rx="4" class="ring"></rect><path d="M140 466.5L502 466.5" class="lead"></path><circle cx="140" cy="466.5" r="2.5" class="dot"></circle><text x="510" y="471"><tspan class="key">fig-cap</tspan></text><text x="510" y="488.5">Write a caption</text></g>
+</svg>
+
+</div>
 <p>These options can be customized to tailor the behavior of the code block based on your specific requirements. Understanding and using these options effectively can enhance the overall control and presentation of your code outputs.</p>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
