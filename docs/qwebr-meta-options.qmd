@@ -35,6 +35,14 @@ filters:
 ---
 ```
 
+Point at a line to find what it changes:
+
+```{=html}
+<div style="overflow-x: auto;">
+{{< include drawings/document.svg >}}
+</div>
+```
+
 ## Global Configuration
 
 If you have multiple pages that use webR, we suggest setting global options inside of the `_quarto.yml` file. This option is appropriate for Websites, Blogs, or Books. For instance, if you have a book project, the `_quarto.yml` should look like: 
@@ -109,7 +117,7 @@ The extension also provides native options that affect its behavior:
 
 ### `show-startup-message`
 
-- **Description**: Controls the display of the webR initialization state in the document header. The dot next to "R" in the right margin says the same, so by default the header only shows it on screens too narrow for the margin. On slides it is a message in the bottom right corner, which shows on every slide and goes away once R is ready.
+- **Description**: Controls the display of the webR initialization state in the document header. The right margin already shows it next to "R", so by default the header only does on screens too narrow for the margin. On slides it is a message in the bottom right corner, which shows on every slide and goes away once R is ready.
 - **Default Value**: Not set. Use `true` to always show it and `false` to never show it.
 - **Demo Document**: [Setting Options in Document Header](demos/qwebr-setting-options-in-document-yaml.qmd)
 
