@@ -377,7 +377,9 @@ globalThis.qwebrCreateInteractiveElement = function (qwebrCounter, qwebrOptions)
   statusSpan.setAttribute('aria-live', 'polite');
 
   // Create Reset button, which shows once the code has changed
-  var resetButton = qwebrToolbarButton('reset', qwebrCounter, 'Go back to the original code', qwebrIcon('fa-solid fa-rotate-left'), 'Reset');
+  const resetText = document.createElement('span');
+  resetText.textContent = 'Reset';
+  var resetButton = qwebrToolbarButton('reset', qwebrCounter, 'Go back to the original code', qwebrIcon('fa-solid fa-rotate-left'), resetText);
   resetButton.setAttribute('aria-label', 'Reset code');
   resetButton.hidden = true;
 

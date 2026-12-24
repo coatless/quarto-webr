@@ -275,6 +275,49 @@ body:is(.quarto-dark, .qwebr-dark),
   color: var(--qwebr-error);
 }
 
+/* In a narrow cell, such as on a phone, the time of a run gives way to the buttons.
+   Without room for all of it, it moves to a line that doesn't show. Its check mark stays. */
+.qwebr-editor-toolbar-right-buttons {
+  flex-shrink: 0;
+}
+
+.qwebr-cell-status:has(i) {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.35rem;
+  min-width: 1em;
+  height: 1lh;
+}
+
+.qwebr-cell-status:has(i) i {
+  margin-right: 0;
+  line-height: inherit;
+}
+
+.qwebr-editor-toolbar {
+  container-type: inline-size;
+}
+
+@container (max-width: 27rem) {
+  .qwebr-button-reset span {
+    display: none;
+  }
+
+  .qwebr-editor-toolbar .qwebr-button {
+    padding-inline: 0.5rem;
+  }
+}
+
+@container (max-width: 18rem) {
+  .qwebr-editor-toolbar .qwebr-button {
+    padding-inline: 0.35rem;
+  }
+
+  .qwebr-editor-toolbar :is(.qwebr-run-number, .qwebr-cell-status) {
+    margin-left: 0;
+  }
+}
+
 .qwebr-editor {
   overflow: hidden;
 }
