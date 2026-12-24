@@ -18,6 +18,9 @@ test.beforeAll(async () => {
   renderFixture('slides', 'revealjs')
   renderFixture('dashboard', 'dashboard')
   renderFixture('meta-base-url')
+  renderFixture('load-on-demand')
+  renderFixture('load-on-demand-auto')
+  renderFixture('load-on-demand-autorun')
   const started = await startServer(path.resolve('tests/_fixtures'))
   server = started.server
   // The server binds 127.0.0.1, so address it directly: `localhost` can resolve
@@ -57,6 +60,55 @@ test('cells that a reader starts early wait for R, and for what the page runs by
   await expect(page.locator('#qwebr-output-code-area-1')).toHaveText('[1] "setup"        "autorun"      "the reader\'s"')
   await expect(page.locator('#qwebr-interactive-area-3 .qwebr-run-number')).toHaveText('Run [1]')
   await expect(page.locator('#qwebr-output-code-area-4')).toHaveText('')
+})
+
+test.describe('with load-on-demand', () => {
+  /** Count what the page fetches of webR. */
+  const watchDownloads = (page) => {
+    const seen = []
+    page.on('request', (request) => { if (/webr\.mjs|R\.wasm/.test(request.url())) seen.push(request.url()) })
+    return seen
+  }
+  const waits = async (page) => {
+    await expect(page.locator('.qwebr-panel > h2')).toHaveAttribute('data-phase', 'idle')
+    await expect(page.locator('.qwebr-panel-status')).toHaveText('Loads when you run code')
+  }
+
+  test('R loads with the first run, after which setup cells come first', async ({ page }) => {
+    const downloads = watchDownloads(page)
+    await page.goto(`${baseURL}/load-on-demand.html`)
+    await waits(page)
+    await expect(page.locator('#qwebr-interactive-area-2')).not.toHaveAttribute('data-starting')
+    await page.waitForLoadState('networkidle')
+    expect(downloads).toEqual([])
+
+    await page.locator('#qwebr-button-run-2').click()
+    await expect(page.locator('.qwebr-panel > h2')).toHaveAttribute('data-phase', 'starting')
+    await expect(page.locator('#qwebr-output-code-area-2')).toHaveText('[1] 42')
+    await ready(page)
+    expect(downloads.length).toBeGreaterThan(0)
+  })
+
+  test('a click into the code is enough to load R', async ({ page }) => {
+    await page.goto(`${baseURL}/load-on-demand.html`)
+    await waits(page)
+    await page.locator('#qwebr-editor-3 .view-lines').click()
+    await ready(page)
+    await expect(page.locator('#qwebr-output-code-area-3')).toHaveText('')
+  })
+
+  test('by default R waits while every cell is hidden', async ({ page }) => {
+    await page.goto(`${baseURL}/load-on-demand-auto.html`)
+    await waits(page)
+    await page.evaluate(() => { document.getElementById('closed').hidden = false })
+    await page.locator('#qwebr-button-run-1').click()
+    await expect(page.locator('#qwebr-output-code-area-1')).toHaveText('[1] 2')
+  })
+
+  test("R doesn't wait on a page with a cell that runs by itself", async ({ page }) => {
+    await page.goto(`${baseURL}/load-on-demand-autorun.html`)
+    await expect(page.locator('#qwebr-output-code-area-1')).toHaveText('[1] 2')
+  })
 })
 
 test('the status indicator reaches ready', async ({ page }) => {

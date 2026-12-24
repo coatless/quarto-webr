@@ -66,6 +66,11 @@ local isolationWorkerFile = "qwebr-isolation-worker.js"
 ---@type string
 local showLanguageLogo = "auto"
 
+--- When the page loads R: `auto` waits for the reader as long as every cell is
+--- hidden, `true` waits on any page, and `false` loads R along with the page.
+---@type string
+local loadOnDemand = "auto"
+
 --- Define a default repository URL
 ---@type string
 local defaultRepoURL = "'https://repo.r-wasm.org/'"
@@ -281,6 +286,11 @@ local webrOptions = {
     showLanguageLogo = autoOrSwitch("show-language-logo", value)
   end },
 
+  -- Load R once a reader uses it.
+  { key = "load-on-demand", apply = function(value)
+    loadOnDemand = autoOrSwitch("load-on-demand", value)
+  end },
+
   -- Search these repositories for packages, ahead of the default one.
   { key = "repos",
     ---@param value table
@@ -378,6 +388,7 @@ local function initializationWebRDocumentSettings()
     ["SHOWSTARTUPMESSAGE"] = showStartUpMessage, -- tostring()
     ["SHOWHEADERMESSAGE"] = showHeaderMessage,
     ["SHOWLANGUAGELOGO"] = showLanguageLogo,
+    ["LOADONDEMAND"] = loadOnDemand,
     ["BASEURL"] = baseUrl, 
     ["CHANNELTYPE"] = channelType,
     ["SERVICEWORKERURL"] = serviceWorkerUrl, 

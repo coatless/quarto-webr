@@ -646,6 +646,8 @@ globalThis.qwebrBegin = function () {
 globalThis.qwebrIsBusy = () => qwebrActiveRun !== null && qwebrActiveRun.id !== null;
 
 function qwebrEnqueue(run) {
+    // On some pages R only loads for this.
+    globalThis.qwebrUse?.();
     return new Promise((resolve, reject) => {
         qwebrWaiting.push(Object.assign(run, { resolve, reject }));
         qwebrWork();

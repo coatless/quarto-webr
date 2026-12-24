@@ -41,8 +41,23 @@ async function qwebrProcessRPackagesWithStatus(packages, processType) {
 // Start a timer
 const initializeWebRTimerStart = performance.now();
 
+// Function to tell whether R can wait until a reader uses it. It can't if a cell runs
+// by itself and shows what comes out. By default it waits if every cell is hidden at
+// first, as those are that panelize puts behind a "Try it" button. Slides that aren't
+// showing are hidden as well, which doesn't count.
+function qwebrCanWait() {
+  const cells = qwebrCellDetails.filter(({ options }) => options.context !== 'setup');
+  const runsByItself = ({ options }) => options.context === 'output' || options.autorun === 'true';
+  if (qwebrLoadOnDemand === 'false' || !cells.length || cells.some(runsByItself)) return false;
+  return qwebrLoadOnDemand === 'true'
+    || cells.every(({ id }) => document.getElementById(`qwebr-insertion-location-${id}`)?.closest('[hidden]:not(section)'));
+}
+const qwebrWaits = qwebrCanWait();
+
 // webR's own script, which a restart uses again
-const qwebrModule = import(qwebrCustomizedWebROptions.baseUrl + "webr.mjs");
+let qwebrModule;
+const qwebrImport = () => qwebrModule ??= import(qwebrCustomizedWebROptions.baseUrl + "webr.mjs");
+if (!qwebrWaits) qwebrImport();
 
 // Now and then a download gets stuck, and webR waits for it forever. This is how
 // long it may take, in milliseconds, before the page looks into it.
@@ -170,7 +185,7 @@ async function qwebrInitialize(WebR) {
 
 // Function to start webR with the packages the document asks for
 async function qwebrStartWebR() {
-  const { WebR } = await qwebrModule;
+  const { WebR } = await qwebrImport();
 
   // Initialization WebR
   await qwebrInitialize(WebR);
@@ -221,11 +236,29 @@ async function qwebrStartWebR() {
   }
 }
 
+// Function to wait until a reader clicks into some code, or something is to run
+function qwebrFirstUse() {
+  return new Promise((resolve) => {
+    const onFocus = ({ target }) => {
+      if (target.closest('.qwebr-editor')) qwebrUse();
+    };
+    document.addEventListener('focusin', onFocus);
+    globalThis.qwebrUse = () => {
+      globalThis.qwebrUse = undefined;
+      document.removeEventListener('focusin', onFocus);
+      qwebrUpdateStatusHeader("Loading R…");
+      resolve();
+    };
+  });
+}
+
 // Function to start webR, unless the page is about to reload
 async function qwebrFirstStart() {
+  if (qwebrWaits) qwebrUpdateStatusHeader("Loads when you run code", "idle");
   if (qwebrIsolationWorker && await qwebrIsolate(qwebrIsolationWorker)) await new Promise(() => {});
   // From here on, cells wait for R.
   qwebrSetInteractiveButtonState("");
+  if (qwebrWaits) await qwebrFirstUse();
   await qwebrStartWebR();
 }
 

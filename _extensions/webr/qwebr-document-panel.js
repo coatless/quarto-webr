@@ -227,10 +227,11 @@ class QwebrPanel {
     return waits;
   }
 
-  /** Startup news: `phase` is starting, ready or failed. */
+  /** Startup news: `phase` is idle, starting, ready or failed. */
   progress(message, phase) {
     this.message = message;
     this.phase = phase;
+    if (phase === 'idle' || phase === 'starting') qwebrVariables.state = phase;
     this.update();
     globalThis.qwebrUpdateCells?.();
     if (phase === 'ready') qwebrVariables.emit('ready');

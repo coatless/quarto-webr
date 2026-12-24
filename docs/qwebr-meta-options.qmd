@@ -133,6 +133,20 @@ The extension also provides native options that affect its behavior:
 - **Default Value**: `auto`
 - **Possible Values**: `auto` shows it on pages that also have Python cells from quarto-pyodide. `true` shows it on every page, and `false` never does.
 
+### `load-on-demand`
+
+- **Description**: Loads R when a reader first runs a cell or clicks into its code, instead of along with the page. Readers who only read then don't download it, which saves them about 12 MB. The first run takes a few seconds longer in return. [quarto-pyodide](https://github.com/coatless-quarto/pyodide) has the same option for Python.
+- **Default Value**: `auto`
+- **Possible Values**: `auto` waits if every cell is hidden when the page opens, as in blocks that [quarto-panelize](https://github.com/coatless-quarto/panelize) turns into cells at the press of a button. `true` waits on any page, and `false` never does.
+- **Example:**
+
+```yaml
+webr:
+  load-on-demand: true
+```
+
+Packages and cells with `context: setup` load along with R. A page with a cell that runs by itself, through `autorun: true` or `context: output`, doesn't wait.
+
 ### `cross-origin-isolation`
 
 - **Description**: Lets the Stop button interrupt R and keep your variables. Browsers only allow that on [cross-origin isolated](https://developer.mozilla.org/en-US/docs/Web/API/Window/crossOriginIsolated) pages, which normally takes two response headers from your host. GitHub Pages and many others can't send them, so quarto-webr adds them in the reader's browser instead. Where that isn't possible, Stop restarts R. [Deployment](qwebr-deployment-templates.qmd#keep-variables-when-readers-press-stop) lists what to do on each host.
