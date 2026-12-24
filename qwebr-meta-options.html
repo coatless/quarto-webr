@@ -836,7 +836,7 @@ Note
 <section id="cross-origin-isolation" class="level3">
 <h3 class="anchored" data-anchor-id="cross-origin-isolation"><code>cross-origin-isolation</code></h3>
 <ul>
-<li><strong>Description</strong>: Lets the Stop button interrupt R and keep your variables. Browsers only allow that on <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/crossOriginIsolated">cross-origin isolated</a> pages, which normally takes two response headers from your host. GitHub Pages and many others can’t send them, so quarto-webr adds them in the reader’s browser instead. Where that isn’t possible, Stop restarts R.</li>
+<li><strong>Description</strong>: Lets the Stop button interrupt R and keep your variables. Browsers only allow that on <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/crossOriginIsolated">cross-origin isolated</a> pages, which normally takes two response headers from your host. GitHub Pages and many others can’t send them, so quarto-webr adds them in the reader’s browser instead. Where that isn’t possible, Stop restarts R. <a href="./qwebr-deployment-templates.html#keep-variables-when-readers-press-stop">Deployment</a> lists what to do on each host.</li>
 <li><strong>Default Value</strong>: <code>auto</code></li>
 <li><strong>Possible Values</strong>: <code>auto</code> isolates the page unless that would break something on it. Isolation stops embedded pages such as videos, comments and annotations from loading, so pages that have them are left alone. <code>true</code> isolates the page even then, and <code>false</code> never does.</li>
 </ul>

@@ -356,25 +356,10 @@ body:is(.quarto-dark, .qwebr-dark),
   color: var(--qwebr-muted);
 }
 
-/* Authors choose the name, so it can be long. */
-.qwebr-button-envir {
-  min-width: 0;
-}
-
 /* While its variables show right below it. */
 .qwebr-button-envir[aria-expanded="true"] {
   color: var(--qwebr-text);
   background-color: var(--qwebr-button-hover);
-}
-
-.qwebr-button-envir span {
-  max-width: 10rem;
-  /* Room for the letters that reach below the line. */
-  margin: -0.2em 0;
-  line-height: 1.4;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* Above the line numbers, so that Run starts where the code does. */
@@ -423,6 +408,15 @@ body:is(.quarto-dark, .qwebr-dark),
 
 .qwebr-editor {
   overflow: hidden;
+}
+
+/* Suggestions hang above or below the line they are for, over the buttons, the
+   output and what comes after the cell. */
+.qwebr-interactive-area:has(.suggest-widget.visible),
+.qwebr-editor:has(.suggest-widget.visible) {
+  position: relative;
+  z-index: 3;
+  overflow: visible;
 }
 
 .qwebr-editor .monaco-editor {
@@ -1211,7 +1205,12 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   border-top: 1px solid var(--qwebr-border);
 }
 
-.qwebr-variables-shared :is(button, span) {
+.qwebr-cell-variables .qwebr-variables-envir {
+  padding-bottom: 0;
+  overflow-wrap: anywhere;
+}
+
+:is(.qwebr-variables-envir, .qwebr-variables-shared) :is(button, span) {
   font-family: var(--bs-font-monospace, var(--r-code-font, monospace));
 }
 
@@ -2775,7 +2774,7 @@ qwebrOffScreenCanvasSupportWarningMessage();
     }
   }
 
-  /** The variables of one environment, inside a cell that uses it. The `tag` with its name opens and closes them. */
+  /** The variables of one environment, inside a cell that uses it. The button `tag` opens and closes them. */
   class CellVariables extends VariablesView {
     constructor(engine, { id, envir, tag, inherit = true, prepared = false }) {
       super(engine, 'Back to the variables');
@@ -2819,7 +2818,7 @@ qwebrOffScreenCanvasSupportWarningMessage();
       if (hadFocus) this.home.focus({ preventScroll: true });
     }
 
-    /** The list needs no title: it opens below the name of the environment. */
+    /** Only an open table has a title. The list names its environment itself. */
     title(table, nodes) {
       this.header?.remove();
       if (!table) return;
@@ -2838,8 +2837,13 @@ qwebrOffScreenCanvasSupportWarningMessage();
       const nodes = [
         own.length ? this.tableOf(own.map((variable) => this.row(variable, changed))) : element('p', '', this.prepared ? EMPTY_PREPARED : EMPTY_CELL),
       ];
-      // What the columns are goes without saying next to so few.
-      if (own.length) nodes[0].tHead.className = 'qwebr-visually-hidden';
+      if (own.length) {
+        // What the columns are goes without saying next to so few.
+        nodes[0].tHead.className = 'qwebr-visually-hidden';
+        const line = element('p', 'qwebr-variables-envir', 'In ');
+        line.append(element('span', '', this.envir));
+        nodes.unshift(line);
+      }
       if (shared.length) {
         const line = element('p', 'qwebr-variables-shared', 'Also available: ');
         shared.forEach((variable, index) => {
@@ -3851,14 +3855,12 @@ globalThis.qwebrSetupOf = function(id) {
   return (cell?.setup ?? []).map(({ code }) => code);
 }
 
-// Function to name the environment that keeps the cell's variables, if they aren't
-// shared by all. The name opens a list of them.
+// Function to add a button for the variables of the cell, if they aren't shared by
+// all. It opens a list of them.
 function qwebrEnvironmentTag(qwebrCounter, { envir, inherit }) {
   if (!envir || envir === 'global') return {};
-  const name = document.createElement('span');
-  name.textContent = envir;
   const title = `This cell keeps its variables in the environment “${envir}”. Click to view them.`;
-  const tag = qwebrToolbarButton('envir', qwebrCounter, title, qwebrIcon('fa-solid fa-table'), name);
+  const tag = qwebrToolbarButton('envir', qwebrCounter, title, qwebrIcon('fa-solid fa-table'));
   tag.setAttribute('aria-label', `Environment ${envir}`);
   const variables = new QwebrCellVariables(qwebrVariables, {
     id: `qwebr-variables-${qwebrCounter}`, envir, tag,
@@ -7290,7 +7292,7 @@ Note
 <p>Back outside, <code>total</code> is what it was.</p>
 <div id="qwebr-insertion-location-30"></div>
 <noscript>Please enable JavaScript to experience the dynamic code cell content on this page.</noscript>
-<p>The name shows above the code. Click it to list the variables of that environment inside the cell, followed by the shared ones that its code can use as well. The list stays open while you run cells and marks what each run changed. “View variables” lists the variables of the whole page, each environment under its name.</p>
+<p>Such a cell has a table button above the code. Click it to list the variables of that environment inside the cell, followed by the shared ones that its code can use as well. The list stays open while you run cells and marks what each run changed. “View variables” lists the variables of the whole page, each environment under its name.</p>
 <p>With <code>inherit: false</code>, a cell can’t read the shared variables. This one only knows what it creates itself and the packages that are loaded, so <code>prices</code> is missing.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{webr-r}</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="in">#| inherit: false</span></span>
