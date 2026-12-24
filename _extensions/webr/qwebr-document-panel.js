@@ -1,6 +1,7 @@
 // The R links in the right margin: what R is doing across the whole page, and
 // the controls that act on all of it. Each section's cells are marked in the
-// table of contents. Slides get the controls in the tools menu.
+// table of contents. On slides all of this is in the menu: the controls among
+// its tools, and the marks in its list of slides.
 
 // Don't show the page as busy for cells that finish at once.
 globalThis.qwebrPanelDelay = 400;
@@ -129,6 +130,8 @@ class QwebrPanel {
     this.busyTimer = null;
     this.showBusy = false;
     this.marks = new Map();
+    // The menu's list of slides, on slides.
+    this.slides = null;
   }
 
   /** The cells that wait for their turn. */
@@ -171,11 +174,18 @@ class QwebrPanel {
 
     if (slides) {
       const links = [...(this.cells.length ? [this.runLink] : []), variables, history, this.restartLink];
-      const addToMenu = () => qwebrAddToRevealMenu([this.heading, ' ', this.status], links);
+      // quarto-pyodide marks the button too, so R's mark keeps its state to itself.
+      this.menuMark = qwebrElement('span', 'qwebr-menu-mark');
+      this.menuMark.append(qwebrElement('span', 'qwebr-mark'));
+      const addToMenu = () => {
+        qwebrAddToRevealMenu([this.heading, ' ', this.status], links);
+        document.querySelector('.slide-menu-button')?.append(this.menuMark);
+        this.slides = document.querySelector('div[data-panel="Slides"]');
+        this.update();
+      };
       const Reveal = globalThis.Reveal;
       if (Reveal && typeof Reveal.isReady === 'function' && !Reveal.isReady()) Reveal.on('ready', addToMenu);
       else addToMenu();
-      this.update();
       return;
     }
 
@@ -336,6 +346,7 @@ class QwebrPanel {
     const phase = cell ? this.phaseOf(cell) : this.phase;
     this.heading.dataset.phase = phase;
     this.heading.title = phase === 'ready' ? 'Ready' : '';
+    if (this.menuMark) this.menuMark.dataset.phase = phase;
     const name = cell && qwebrCellName(cell.options.label, cell.id);
     this.headline.textContent = !cell ? this.message : this.waiting ? `${name.replace(/^cell /, 'Cell ')} needs an answer` : `Running ${name}`;
     if (cell) this.headline.href = `#${cell.element.id}`;
@@ -377,6 +388,12 @@ class QwebrPanel {
 
   /** The entry for the closest section around `cell` that the table of contents lists and shows. */
   entryFor(cell) {
+    if (this.slides) {
+      const slide = cell.element?.closest('.slides section');
+      if (!slide) return null;
+      const { h, v = 0 } = globalThis.Reveal.getIndices(slide);
+      return this.slides.querySelector(`li[data-slide-h="${h}"][data-slide-v="${v}"] .slide-menu-item-title`);
+    }
     let section = cell.element?.closest('section[id]');
     while (section) {
       const entry = [...document.querySelectorAll('#TOC a')]

@@ -334,6 +334,59 @@ describe('the R panel', () => {
     expect(text('#qwebr-run-all')).toBe('Run all cells')
   })
 
+  /** A deck whose menu lists its slides, once Reveal is ready. */
+  const deck = (isReady = true) => {
+    const indices = { one: { h: 0 }, two: { h: 1, v: 1 } }
+    const listeners = []
+    load(`
+      <div class="reveal"><div class="slides"><section id="one"><div id="qwebr-insertion-location-1"></div></section>
+        <section class="stack"><section id="two"><div id="qwebr-insertion-location-2"></div><div id="qwebr-insertion-location-3"></div></section></section></div>
+        <div class="slide-menu-button"><a href="#"></a></div></div>
+      <div data-panel="Slides"><ul class="slide-menu-items">
+        <li class="slide-menu-item" data-slide-h="0" data-slide-v="0"><span class="slide-menu-item-title">One</span></li>
+        <li class="slide-menu-item-vertical" data-slide-h="1" data-slide-v="1"><span class="slide-menu-item-title">Two</span></li></ul></div>
+      <div data-panel="Custom0"><ul class="slide-menu-items"></ul></div>`,
+    { Reveal: { isReady: () => isReady, on: (_, listener) => listeners.push(listener), getIndices: (slide) => indices[slide.id] } })
+    return listeners
+  }
+  const slideMarks = () => [...ctx.document.querySelectorAll('[data-panel="Slides"] li')].map((item) => item.querySelector('.qwebr-toc-mark')?.dataset.phase)
+
+  it('on slides, marks the ones with cells in the menu', async () => {
+    deck()
+    fakeEngine()
+    ctx.qwebrMarkReady()
+    expect(slideMarks()).toEqual(['idle', 'idle'])
+    $('#qwebr-run-all').click()
+    await settle()
+    runs[0].end({})
+    await settle()
+    expect(slideMarks()).toEqual(['done', 'running'])
+    runs[1].end({ error: true })
+    await settle()
+    expect(slideMarks()).toEqual(['done', 'error'])
+  })
+
+  it('on slides that are still being set up, marks them once they are ready', () => {
+    const listeners = deck(false)
+    expect(slideMarks()).toEqual([undefined, undefined])
+    for (const listener of listeners) listener()
+    expect(slideMarks()).toEqual(['idle', 'idle'])
+  })
+
+  it('on slides, the button of the menu shows what R is doing', async () => {
+    deck()
+    fakeEngine()
+    // Python has a mark there too, which goes by the button's own attribute.
+    const button = () => $('.slide-menu-button > .qwebr-menu-mark').dataset.phase
+    expect($('.slide-menu-button').hasAttribute('data-phase')).toBe(false)
+    expect(button()).toBe('starting')
+    ctx.qwebrMarkReady()
+    expect(button()).toBe('ready')
+    $('#qwebr-run-all').click()
+    await settle()
+    expect(button()).toBe('running')
+  })
+
   it('on slides without a tools menu, goes without', () => {
     expect(() => load('<div class="reveal"><div class="slides"></div></div>')).not.toThrow()
   })
