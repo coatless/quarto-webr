@@ -4084,6 +4084,19 @@ border: 1px solid var(--qwebr-border);
 border-radius: 0.5rem;
 overflow: hidden;
 }
+
+:is(.tab-pane, .callout-body-container) > :first-child > .qwebr-interactive-area {
+margin-top: 0;
+}
+:is(.tab-pane, .callout-body-container) > :has(+ noscript:last-child) > .qwebr-interactive-area {
+margin-bottom: 0;
+}
+.callout-body-container > :has(> .qwebr-interactive-area):has(+ noscript:last-child) {
+padding-bottom: 0.5rem;
+}
+.callout-body-container .qwebr-interactive-area {
+padding-bottom: 0;
+}
 .qwebr-editor-toolbar {
 width: 100%;
 display: flex;

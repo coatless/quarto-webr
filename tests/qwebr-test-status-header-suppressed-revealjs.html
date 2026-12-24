@@ -213,6 +213,24 @@
     overflow: hidden;
   }
 
+  /* Tabs and callouts have their own room around their content. What browsers
+     without JavaScript show instead of a cell comes after it. */
+  :is(.tab-pane, .callout-body-container) > :first-child > .qwebr-interactive-area {
+    margin-top: 0;
+  }
+
+  :is(.tab-pane, .callout-body-container) > :has(+ noscript:last-child) > .qwebr-interactive-area {
+    margin-bottom: 0;
+  }
+
+  .callout-body-container > :has(> .qwebr-interactive-area):has(+ noscript:last-child) {
+    padding-bottom: 0.5rem;
+  }
+
+  .callout-body-container .qwebr-interactive-area {
+    padding-bottom: 0;
+  }
+
   .qwebr-editor-toolbar {
     width: 100%;
     display: flex;
