@@ -26,6 +26,7 @@ local M = {}
 ---@field ["df-print"] string How data frames show: as tables with `kable` and `paged`; empty for what the document says
 ---@field ["read-only"] string
 ---@field ["save-edits"] string `false` if the reader's browser doesn't keep their edits
+---@field history string `false` if the history doesn't show the cell's code
 ---@field classes string
 ---@field dpi integer|string
 ---@field ["fig-cap"] string
@@ -167,6 +168,7 @@ function M.buildDefaultCellOptions(isRevealJS)
     ["autorun"] = "",
     ["read-only"] = "false",
     ["save-edits"] = "true",
+    ["history"] = "true",
     ["classes"] = "",
     ["dpi"] = 72,
     ["fig-cap"] = "",

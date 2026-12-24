@@ -77,6 +77,7 @@ describe('cell options: built-in defaults', () => {
       autorun: 'false', // derived: empty autorun + interactive context
       'read-only': 'false',
       'save-edits': 'true',
+      history: 'true',
       label: LABEL_DEFAULT, // derived: empty label + cell counter
       envir: '',
       inherit: 'true',
