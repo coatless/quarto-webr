@@ -270,14 +270,12 @@ globalThis.qwebrSetupOf = function(id) {
   return (cell?.setup ?? []).map(({ code }) => code);
 }
 
-// Function to name the environment that keeps the cell's variables, if they aren't
-// shared by all. The name opens a list of them.
+// Function to add a button for the variables of the cell, if they aren't shared by
+// all. It opens a list of them.
 function qwebrEnvironmentTag(qwebrCounter, { envir, inherit }) {
   if (!envir || envir === 'global') return {};
-  const name = document.createElement('span');
-  name.textContent = envir;
   const title = `This cell keeps its variables in the environment “${envir}”. Click to view them.`;
-  const tag = qwebrToolbarButton('envir', qwebrCounter, title, qwebrIcon('fa-solid fa-table'), name);
+  const tag = qwebrToolbarButton('envir', qwebrCounter, title, qwebrIcon('fa-solid fa-table'));
   tag.setAttribute('aria-label', `Environment ${envir}`);
   const variables = new QwebrCellVariables(qwebrVariables, {
     id: `qwebr-variables-${qwebrCounter}`, envir, tag,

@@ -468,7 +468,7 @@
     }
   }
 
-  /** The variables of one environment, inside a cell that uses it. The `tag` with its name opens and closes them. */
+  /** The variables of one environment, inside a cell that uses it. The button `tag` opens and closes them. */
   class CellVariables extends VariablesView {
     constructor(engine, { id, envir, tag, inherit = true, prepared = false }) {
       super(engine, 'Back to the variables');
@@ -512,7 +512,7 @@
       if (hadFocus) this.home.focus({ preventScroll: true });
     }
 
-    /** The list needs no title: it opens below the name of the environment. */
+    /** Only an open table has a title. The list names its environment itself. */
     title(table, nodes) {
       this.header?.remove();
       if (!table) return;
@@ -531,8 +531,13 @@
       const nodes = [
         own.length ? this.tableOf(own.map((variable) => this.row(variable, changed))) : element('p', '', this.prepared ? EMPTY_PREPARED : EMPTY_CELL),
       ];
-      // What the columns are goes without saying next to so few.
-      if (own.length) nodes[0].tHead.className = 'qwebr-visually-hidden';
+      if (own.length) {
+        // What the columns are goes without saying next to so few.
+        nodes[0].tHead.className = 'qwebr-visually-hidden';
+        const line = element('p', 'qwebr-variables-envir', 'In ');
+        line.append(element('span', '', this.envir));
+        nodes.unshift(line);
+      }
       if (shared.length) {
         const line = element('p', 'qwebr-variables-shared', 'Also available: ');
         shared.forEach((variable, index) => {
