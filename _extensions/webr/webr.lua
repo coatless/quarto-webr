@@ -511,6 +511,11 @@ local function ensureWebRSetup()
   -- Insert the extension computational engine that calls webR
   includeFileInHTMLTag("in-header", "qwebr-compute-engine.js", "js")
 
+  -- Quarto leaves almost no right margin on a page with nothing to put there, and it
+  -- can't know about the links for R. Ask for the usual margin before the page is first
+  -- drawn, so the text doesn't move.
+  quarto.doc.include_text("before-body", '<script>document.body.classList.remove("fullcontent")</script>')
+
   -- Insert the monaco editor initialization
   quarto.doc.include_file("before-body", "qwebr-monaco-editor-init.html")
 
