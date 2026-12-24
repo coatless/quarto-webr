@@ -16,7 +16,7 @@ describe('restarting R', () => {
     instances = []
     messages.length = 0
     ctx = loadBrowserScript(['qwebr-compute-engine.js'], '<script type="text/x-r" class="qwebr-r-source">runtime</script><script type="text/x-r" class="qwebr-r-source">more of it</script>', {
-      qwebrCustomizedWebROptions: { baseURL: 'https://webr.test/' },
+      qwebrCustomizedWebROptions: { baseUrl: 'https://webr.test/' },
       qwebrPackageRepoURLS: [''],
       qwebrIsolationWorker: isolationWorker,
       qwebrInstallRPackagesList: packages,
@@ -112,10 +112,10 @@ describe('restarting R', () => {
       ctx.Base = WebR
       ctx.webRModule = Promise.resolve({
         WebR: ctx.eval(`(class extends Base {
-          constructor({ baseURL }) {
+          constructor({ baseUrl }) {
             super()
-            const page = new URL(location.href), script = new URL(baseURL, location.origin)
-            if (page.host === script.host && page.protocol === script.protocol) new Worker(baseURL + 'webr-worker.js')
+            const page = new URL(location.href), script = new URL(baseUrl, location.origin)
+            if (page.host === script.host && page.protocol === script.protocol) new Worker(baseUrl + 'webr-worker.js')
           }
         })`),
       })

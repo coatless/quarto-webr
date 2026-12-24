@@ -42,7 +42,7 @@ async function qwebrProcessRPackagesWithStatus(packages, processType) {
 const initializeWebRTimerStart = performance.now();
 
 // webR's own script, which a restart uses again
-const qwebrModule = import(qwebrCustomizedWebROptions.baseURL + "webr.mjs");
+const qwebrModule = import(qwebrCustomizedWebROptions.baseUrl + "webr.mjs");
 
 // Now and then a download gets stuck, and webR waits for it forever. This is how
 // long it may take, in milliseconds, before the page looks into it.
@@ -63,7 +63,7 @@ function qwebrAfter(ms, value) {
 async function qwebrDownloadTime() {
   const sample = new AbortController();
   const measure = async () => {
-    const response = await fetch(`${qwebrCustomizedWebROptions.baseURL}R.wasm`, { cache: 'no-store', signal: sample.signal });
+    const response = await fetch(`${qwebrCustomizedWebROptions.baseUrl}R.wasm`, { cache: 'no-store', signal: sample.signal });
     const reader = response.body.getReader();
     let { value, done } = await reader.read();
     const start = performance.now();
