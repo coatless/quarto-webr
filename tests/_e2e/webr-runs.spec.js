@@ -447,3 +447,26 @@ test('a button looks the same after a tap', async ({ browser }) => {
   }
   await phone.close()
 })
+
+test('suggestions show in full around a line of code', async ({ page }) => {
+  await page.goto(`${baseURL}/exercise.html`)
+  await ready(page)
+  const cell = page.locator('#qwebr-interactive-area-1')
+  await cell.locator('.view-line').last().click()
+  await page.keyboard.press('End')
+  await page.keyboard.type(', suggest_a, suggest_b, suggest_c, sugg')
+  await page.keyboard.press('Control+Space')
+  const list = cell.locator('.suggest-widget.visible')
+  await expect(list.locator('.monaco-list-row')).toHaveCount(3)
+  // Where the list is, and which of its rows are on top there.
+  const look = () => list.evaluate((each) => [Math.round(each.getBoundingClientRect().top), ...[...each.querySelectorAll('.monaco-list-row')].map((row) => {
+    const { left, top, width, height } = row.getBoundingClientRect()
+    return row.contains(document.elementFromPoint(left + width / 3, top + height / 2))
+  })])
+  await expect.poll(async () => {
+    const before = await look()
+    await page.waitForTimeout(300)
+    const after = await look()
+    return String(before) === String(after) && after.slice(1)
+  }, { message: 'every row is in sight', timeout: 10000 }).toEqual([true, true, true])
+})

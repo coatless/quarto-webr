@@ -279,6 +279,15 @@ body:is(.quarto-dark, .qwebr-dark),
   overflow: hidden;
 }
 
+/* Suggestions hang above or below the line they are for, over the buttons, the
+   output and what comes after the cell. */
+.qwebr-interactive-area:has(.suggest-widget.visible),
+.qwebr-editor:has(.suggest-widget.visible) {
+  position: relative;
+  z-index: 3;
+  overflow: visible;
+}
+
 .qwebr-editor .monaco-editor {
   /* Monaco's own frame, which Firefox shows as a blue line on the left. */
   outline: none;
