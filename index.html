@@ -48,9 +48,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-eda6d349c1577040fd99b649042f7ccb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-9e64b39255f63df88307ea218a11abe6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-eda6d349c1577040fd99b649042f7ccb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-294c318918178e6644cc5b7826cf49fd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-67de81e92973872f83744183e72ec281.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-294c318918178e6644cc5b7826cf49fd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -1565,6 +1565,23 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   text-align: center;
 }
 
+/* On the button that opens the menu. Only news shows on the slides themselves. */
+.reveal .qwebr-menu-mark {
+  position: absolute;
+  top: 0;
+  right: -0.35rem;
+  display: flex;
+}
+
+.reveal .qwebr-menu-mark[data-phase="ready"] {
+  display: none;
+}
+
+/* Next to the one of quarto-pyodide, as long as that shows. */
+.reveal .slide-menu-button:has(> .qpyodide-mark):not([data-phase="ready"]) > .qwebr-menu-mark {
+  right: -1.35rem;
+}
+
 /* The corner for what R is doing while it starts, on every slide. It keeps
    its size, like the footer, and stays clear of the slide number and the logo
    below it. quarto-pyodide has the same rules, as either can come first. */
@@ -2991,7 +3008,8 @@ globalThis.qwebrOpenHistory = function() {
 <script type="module">
 // The R links in the right margin: what R is doing across the whole page, and
 // the controls that act on all of it. Each section's cells are marked in the
-// table of contents. Slides get the controls in the tools menu.
+// table of contents. On slides all of this is in the menu: the controls among
+// its tools, and the marks in its list of slides.
 
 // Don't show the page as busy for cells that finish at once.
 globalThis.qwebrPanelDelay = 400;
@@ -3120,6 +3138,8 @@ class QwebrPanel {
     this.busyTimer = null;
     this.showBusy = false;
     this.marks = new Map();
+    // The menu's list of slides, on slides.
+    this.slides = null;
   }
 
   /** The cells that wait for their turn. */
@@ -3162,11 +3182,18 @@ class QwebrPanel {
 
     if (slides) {
       const links = [...(this.cells.length ? [this.runLink] : []), variables, history, this.restartLink];
-      const addToMenu = () => qwebrAddToRevealMenu([this.heading, ' ', this.status], links);
+      // quarto-pyodide marks the button too, so R's mark keeps its state to itself.
+      this.menuMark = qwebrElement('span', 'qwebr-menu-mark');
+      this.menuMark.append(qwebrElement('span', 'qwebr-mark'));
+      const addToMenu = () => {
+        qwebrAddToRevealMenu([this.heading, ' ', this.status], links);
+        document.querySelector('.slide-menu-button')?.append(this.menuMark);
+        this.slides = document.querySelector('div[data-panel="Slides"]');
+        this.update();
+      };
       const Reveal = globalThis.Reveal;
       if (Reveal && typeof Reveal.isReady === 'function' && !Reveal.isReady()) Reveal.on('ready', addToMenu);
       else addToMenu();
-      this.update();
       return;
     }
 
@@ -3327,6 +3354,7 @@ class QwebrPanel {
     const phase = cell ? this.phaseOf(cell) : this.phase;
     this.heading.dataset.phase = phase;
     this.heading.title = phase === 'ready' ? 'Ready' : '';
+    if (this.menuMark) this.menuMark.dataset.phase = phase;
     const name = cell && qwebrCellName(cell.options.label, cell.id);
     this.headline.textContent = !cell ? this.message : this.waiting ? `${name.replace(/^cell /, 'Cell ')} needs an answer` : `Running ${name}`;
     if (cell) this.headline.href = `#${cell.element.id}`;
@@ -3368,6 +3396,12 @@ class QwebrPanel {
 
   /** The entry for the closest section around `cell` that the table of contents lists and shows. */
   entryFor(cell) {
+    if (this.slides) {
+      const slide = cell.element?.closest('.slides section');
+      if (!slide) return null;
+      const { h, v = 0 } = globalThis.Reveal.getIndices(slide);
+      return this.slides.querySelector(`li[data-slide-h="${h}"][data-slide-v="${v}"] .slide-menu-item-title`);
+    }
     let section = cell.element?.closest('section[id]');
     while (section) {
       const entry = [...document.querySelectorAll('#TOC a')]
