@@ -130,6 +130,20 @@ describe('the history window', () => {
     expect(dialog.querySelectorAll('pre')[1].innerHTML).toBe('if (TRUE) "&lt;b&gt;" # note\nx')
   })
 
+  it('shows on which sides long code goes on', () => {
+    const code = open().querySelectorAll('pre')[1]
+    Object.defineProperties(code, { scrollWidth: { value: 500 }, clientWidth: { value: 300 } })
+    const scrollTo = (left) => {
+      code.scrollLeft = left
+      code.dispatchEvent(new page.Event('scroll'))
+      return ['qwebr-more-left', 'qwebr-more-right'].filter((name) => code.classList.contains(name))
+    }
+    expect(scrollTo(0)).toEqual(['qwebr-more-right'])
+    expect(code.tabIndex, 'for the keyboard').toBe(0)
+    expect(scrollTo(100)).toEqual(['qwebr-more-left', 'qwebr-more-right'])
+    expect(scrollTo(200)).toEqual(['qwebr-more-left'])
+  })
+
   it('says so when nothing has run, and offers no download', () => {
     load().qwebrLogRestart()
     page.qwebrOpenHistory()

@@ -194,6 +194,22 @@ globalThis.qwebrIcon = function(className) {
   return icon;
 }
 
+// Function to say which sides hide part of a wide table or of long code, so that
+// they can look like it
+globalThis.qwebrMarkHiddenSides = function(holder) {
+  const mark = () => {
+    const { scrollLeft, scrollWidth, clientWidth } = holder;
+    const hidden = scrollWidth - clientWidth;
+    holder.classList.toggle('qwebr-more-left', scrollLeft > 1);
+    holder.classList.toggle('qwebr-more-right', hidden - scrollLeft > 1);
+    // Lets keyboard users scroll it.
+    if (hidden > 1) holder.tabIndex = 0;
+    else holder.removeAttribute('tabindex');
+  };
+  holder.addEventListener('scroll', mark, { passive: true });
+  if (globalThis.ResizeObserver) new ResizeObserver(mark).observe(holder);
+}
+
 // Function to create a toolbar button
 function qwebrToolbarButton(name, qwebrCounter, title, ...contents) {
   const button = document.createElement('button');

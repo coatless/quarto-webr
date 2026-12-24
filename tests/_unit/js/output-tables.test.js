@@ -9,7 +9,7 @@ describe('data frames in the output', () => {
 
   /** A table as R sends it: `count` of its `rows`, with a number and a text column */
   const show = (count, dfPrint = 'kable', { rows = count, labels, ...options } = {}) => {
-    ctx = loadBrowserScript(['qwebr-document-variables.js', 'qwebr-output-tables.js'], '', { qwebrInstance: new Promise(() => {}) })
+    ctx = loadBrowserScript(['qwebr-cell-elements.js', 'qwebr-document-variables.js', 'qwebr-output-tables.js'], '', { qwebrInstance: new Promise(() => {}) })
     const numbers = Array.from({ length: count }, (_, i) => String(i + 1))
     const fields = ['data.frame', 'x', rows, 2, 0, count, 2, 'n', 'text <b>', 'integer', 'character', ...(labels ?? numbers), ...numbers, ...numbers.map((n) => `t${n}`)].map(String)
     shown = ctx.qwebrOutputTable(fields, { 'df-print': dfPrint, ...options })

@@ -72,6 +72,16 @@ body:is(.quarto-dark, .qwebr-dark),
   background-color: unset !important;
 }
 
+/* The editor's button for the keyboard, on phones and tablets. It stays as large to
+   tap, but doesn't hide the code. */
+.qwebr-editor .monaco-editor .iPadShowKeyboard {
+  background-color: transparent;
+  background-position: right 4px bottom 4px;
+  background-size: 26px auto;
+  border: none;
+  opacity: 0.45;
+}
+
 /* One card: the buttons, the code, what the cell is doing, and its output. */
 .qwebr-interactive-area {
   margin: 1rem 0;
@@ -584,8 +594,8 @@ body:is(.quarto-dark, .qwebr-dark),
   border-bottom: none;
 }
 
-/* Fade the side that hides part of a wide table: many systems only show a
-   scrollbar while scrolling. */
+/* Fade the side that hides part of a wide table or of long code: many systems
+   only show a scrollbar while scrolling. */
 .qwebr-more-left,
 .qwebr-more-right {
   mask-image: linear-gradient(
@@ -893,6 +903,8 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   margin: 0;
   padding: 0.6rem 0.75rem;
   overflow-x: auto;
+  /* A swipe at its end doesn't lead to another page. */
+  overscroll-behavior-x: contain;
   color: var(--qwebr-code);
   font-size: 0.875rem;
   line-height: 1.5;
