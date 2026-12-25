@@ -52,7 +52,7 @@ function qwebrCanWait() {
   return qwebrLoadOnDemand === 'true'
     || cells.every(({ id }) => document.getElementById(`qwebr-insertion-location-${id}`)?.closest('[hidden]:not(section)'));
 }
-const qwebrWaits = qwebrCanWait();
+const qwebrWaits = globalThis.qwebrWaits = qwebrCanWait();
 
 // webR's own script, which a restart uses again
 let qwebrModule;

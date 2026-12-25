@@ -615,6 +615,8 @@ globalThis.createLoadingContainer = function(qwebrCounter) {
   const container = document.createElement('div');
   container.id = `qwebr-non-interactive-loading-container-${qwebrCounter}`;
   container.className = 'qwebr-non-interactive-loading-container qwebr-cell-needs-evaluation';
+  // On a page that waits for a reader, the cell they run says what it waits for.
+  container.hidden = globalThis.qwebrWaits === true;
 
   // Create an R project logo to indicate its a code space
   const rProjectIcon = qwebrIcon('r-project');
