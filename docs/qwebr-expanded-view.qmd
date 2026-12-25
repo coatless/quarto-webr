@@ -1,0 +1,94 @@
+---
+title: "Expanded View"
+subtitle: "Fill the window with a cell"
+date: "12-25-2026"
+date-modified: last-modified
+engine: markdown
+format:
+  html:
+    toc: true
+filters:
+  - webr
+---
+
+A wide table or a detailed plot can need more room than a page has. Press the button at the top right of a cell to fill the window with it, and <kbd>Esc</kbd> to go back to the page. On phones, exercises have the button in their **…** menu.
+
+## Try It
+
+These cells ask how far cars go before they stop. Expand one, then use the arrows or the list to go to the others.
+
+### Look at the Data
+
+```{webr-r}
+fast <- subset(cars, speed > 20)
+fast
+```
+
+### Fit a Line
+
+```{webr-r}
+fit <- lm(dist ~ speed, cars)
+plot(cars)
+abline(fit)
+```
+
+### Check the Fit
+
+```{webr-r}
+summary(fit)
+```
+
+### Predict
+
+```{webr-r}
+predict(fit, data.frame(speed = 21))
+```
+
+## Find Your Way Around
+
+Point at a note to see what it belongs to.
+
+```{=html}
+<div style="overflow-x: auto;">
+{{< include drawings/expanded.svg >}}
+</div>
+```
+
+Every part has an arrow that folds it away, and the line between the code and the output can be dragged. The list marks which cells have run, are running or ended with an error. It says "Edited" next to those whose code has changed since.
+
+**Above** runs everything up to the cell you are in, and **Below** runs that cell and the rest. The menu next to **Run** has the same choices.
+
+A plot also has a button of its own that shows the output without the code.
+
+## Use a Phone or Tablet
+
+The output is below the code there. The cells and the variables come up from the bottom, and a tap outside puts them away.
+
+```{=html}
+<div style="overflow-x: auto;">
+{{< include drawings/expanded-phone.svg >}}
+</div>
+```
+
+## Work on an Exercise
+
+An [exercise](qwebr-exercises.qmd) keeps its question above the code. After **Check**, the hint and the solution are right below the verdict. A correct answer adds a button that leads to the next cell.
+
+## Present with It
+
+On [slides](qwebr-slides.qmd), the cell fills the screen, with text as large as on the slide. The list and the variables stay folded until you open them.
+
+```{=html}
+<div style="overflow-x: auto;">
+{{< include drawings/expanded-slides.svg >}}
+</div>
+```
+
+## Turn It Off
+
+Set [`expanded-view`](qwebr-meta-options.qmd#expanded-view) to `false` in the header of a document to leave out the buttons:
+
+```yaml
+webr:
+  expanded-view: false
+```

@@ -60,6 +60,18 @@ webr:
     editor-max-height: 300
 ```
 
+## Filling the Screen with a Cell
+
+Press the button at the top right of a cell while you present. The output gets most of the room, and the text stays as large as on the slide. The arrow keys leave the deck alone until you close it.
+
+```{=html}
+<div style="overflow-x: auto;">
+{{< include drawings/expanded-slides.svg >}}
+</div>
+```
+
+[Expanded View](qwebr-expanded-view.qmd) describes the rest.
+
 ## Showing Plots and Long Output
 
 Plots take the room that is left on the slide. They go below the code, or next to it if that makes them larger, and two plots share a row. Of three or more, one shows, and small ones below it choose which. Output that is still too long scrolls inside its cell.
