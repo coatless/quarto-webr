@@ -453,7 +453,7 @@ test('an exercise has hints and a solution, and starts over with every run', asy
   await expect(cell.getByRole('group', { name: 'Hint 1 of 2' })).toContainText('Which function adds up a vector?')
   await cell.getByRole('button', { name: 'Next hint' }).click()
   await expect(cell.getByRole('group', { name: 'Hint 2 of 2' })).toContainText('total <- sum(...)')
-  await cell.getByRole('button', { name: 'Hide hint' }).click()
+  await cell.getByRole('button', { name: 'Close the hint' }).click()
   await cell.getByRole('button', { name: 'Solution' }).click()
   await expect(cell.getByRole('group', { name: 'Solution' })).toContainText('total <- sum(c(prices, 8))')
 
