@@ -184,6 +184,52 @@ describe('the R variables window', () => {
       expect(position()).toBe('First 100 of 1,000 columns')
     })
 
+    it('sorts by a column: up, down, then as it was', () => {
+      open()
+      const sorted = () => [...ctx.document.querySelectorAll('.qwebr-table thead th')].map((title) => title.getAttribute('aria-sort'))
+      button('Next rows').click()
+      answer(part(100, 100))
+      expect(sorted()).toEqual([null, null, null])
+      button('Sort by t').focus()
+      button('Sort by t').click()
+      expect(engine.tables.at(-1), 'from the first row').toMatchObject({ start: 0, sort: { column: 1, down: false } })
+      answer(part(0, 100))
+      expect(sorted()).toEqual([null, null, 'ascending'])
+      expect(ctx.document.activeElement, 'to press it again').toBe(button('Sort by t'))
+      button('Next rows').click()
+      expect(engine.tables.at(-1), 'the others stay sorted').toMatchObject({ start: 100, sort: { column: 1, down: false } })
+      answer(part(100, 100))
+      engine.emit('ran')
+      expect(engine.tables.at(-1)).toMatchObject({ start: 100, sort: { column: 1, down: false } })
+      button('Sort by t').click()
+      answer(part(0, 100))
+      expect(engine.tables.at(-1).sort).toMatchObject({ column: 1, down: true })
+      expect(sorted()).toEqual([null, null, 'descending'])
+      button('Sort by n').click()
+      expect(engine.tables.at(-1).sort).toMatchObject({ column: 0, down: false })
+      answer(part(0, 100))
+      for (const _ of [1, 2]) button('Sort by n').click()
+      answer(part(0, 100))
+      expect(engine.tables.at(-1).sort).toBe(undefined)
+      expect(sorted()).toEqual([null, null, null])
+    })
+
+    it('forgets the order once another column is in that place', () => {
+      open()
+      button('Sort by t').click()
+      answer(part(0, 100))
+      engine.emit('ran')
+      const before = engine.tables.length
+      answer(part(0, 100, { names: ['n', 'other'] }))
+      expect(engine.tables, 'asks again').toHaveLength(before + 1)
+      expect(engine.tables.at(-1).sort).toBe(undefined)
+      answer(part(0, 100, { names: ['n', 'other'] }))
+      expect(engine.tables).toHaveLength(before + 1)
+      button('Back to all variables').click()
+      button('View df in ex01').click()
+      expect(engine.tables.at(-1).sort).toBe(undefined)
+    })
+
     it('follows the cells, and goes back once the table is gone', () => {
       open()
       const before = engine.requests
@@ -292,7 +338,8 @@ describe('asking R for its variables', () => {
       type: 'data.frame', size: '102 rows × 2 columns', rows: 102, columns: 2, start: 100, count: 2, width: 2,
       names: ['n', 't'], types: ['numeric', 'character'], labels: ['101', '102'], cells: ['1', '2', 'x', 'y'],
     } }])
-    source.requestTable({ view: 7, name: 'gone', start: 0 })
+    source.requestTable({ view: 7, name: 'gone', start: 0, sort: { column: 1, down: true } })
+    expect(calls[1].code).toBe('.qwebr$table_part("gone", 0, "", 2, TRUE)')
     calls[1].resolve([])
     source.requestTable({ view: 7, name: 'odd', start: 0 })
     calls[2].reject(new Error('no'))

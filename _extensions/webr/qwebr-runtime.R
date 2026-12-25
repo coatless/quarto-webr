@@ -485,25 +485,41 @@ attach(list(.qwebr = local({
     ifelse(nchar(text) > table_text, paste0(substr(text, 1, table_text - 3), "..."), text)
   }
 
-  # Function to get the part of a variable that has the row `start`, counted from 0.
-  # Nothing if the table is gone.
-  table_part <- function(name, start = 0, envir = "") {
+  # Function to get a column of a table
+  column_of <- function(value, i) if (is.data.frame(value)) .subset2(value, i) else value[, i]
+
+  # Function to put the rows of a column in order, up or `down`, gaps last
+  order_of <- function(column, down) {
+    if (is.list(column) && !inherits(column, "POSIXt")) column <- show_column(column)
+    if (!is.character(column)) return(order(column, decreasing = down))
+    order(tolower(column), column, decreasing = down)
+  }
+
+  # Function to get the part of a variable that has the row `start`, counted from 0,
+  # with all rows in the order of the column `by` if it isn't 0. Nothing if the
+  # table is gone.
+  table_part <- function(name, start = 0, envir = "", by = 0, down = FALSE) {
     env <- environment_for(envir)
     value <- if (name %in% ls(env, all.names = TRUE) && !bindingIsActive(as.name(name), env)) get(name, env)
-    if (is_table(value)) part_of_table(value, start, table_rows) else character()
+    if (is_table(value)) part_of_table(value, start, table_rows, by, down) else character()
   }
 
   # Function to get the part of a table that has the row `start`, up to `most` rows.
   # First come its type, size, rows, columns, first row, and how many rows and
   # columns follow. Then the names and types of these columns, the names of the
   # rows and the cells, column by column.
-  part_of_table <- function(value, start, most) {
+  part_of_table <- function(value, start, most, by = 0, down = FALSE) {
     size <- dim(value)
     start <- min(max(start, 0), max(size[1] - 1, 0)) %/% most * most
     rows <- start + seq_len(min(most, size[1] - start))
+    if (by %in% seq_len(size[2])) {
+      sorted <- column_of(value, by)
+      # One that is a table itself has no order.
+      if (length(dim(sorted)) < 2) rows <- order_of(sorted, down)[rows]
+    }
     # By column, as each kind of data frame has its own idea of `[`
     columns <- lapply(seq_len(min(table_columns, size[2])), function(i) {
-      column <- if (is.data.frame(value)) .subset2(value, i) else value[, i]
+      column <- column_of(value, i)
       if (length(dim(column)) > 1) rep(list(column), length(rows)) else column[rows]
     })
     names <- colnames(value)[seq_along(columns)]
