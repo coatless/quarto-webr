@@ -183,7 +183,7 @@ describe('exercises', () => {
     const verdict = () => $('.qwebr-verdict')
 
     const loadCheck = (data) => {
-      ctx = loadBrowserScript(['qwebr-cell-elements.js', 'qwebr-exercises.js'], '<div id="cell"><button class="qwebr-button-run"></button><span></span><div class="qwebr-output-graph-area"></div></div>')
+      ctx = loadBrowserScript(['qwebr-cell-elements.js', 'qwebr-exercises.js'], '<div id="cell"><button class="qwebr-button-run"></button><span></span><div class="qwebr-console-area"><div class="qwebr-editor"></div><div class="qwebr-help"></div></div><div class="qwebr-output-graph-area"></div></div>')
       runs = []
       ctx.qwebrExecuteCode = (...args) => runs.push(args)
       ctx.qwebrEditorInstances = []
@@ -201,15 +201,28 @@ describe('exercises', () => {
       expect(runs).toEqual(['total', 'edited'].map((code) => [code, 3, { label: 'ex01' }, { check: true }]))
     })
 
-    it('says how it went under the output', () => {
+    it('says how it went right under the code, above the help', () => {
       loadCheck({ solution: '6' })
-      expect($('.qwebr-output-graph-area').nextElementSibling).toBe(verdict())
+      expect($('.qwebr-editor').nextElementSibling).toBe(verdict())
+      expect(verdict().nextElementSibling).toBe($('.qwebr-help'))
       expect(verdict().hidden).toBe(true)
       expect(say({ correct: true, message: '' })).toEqual([false, 'correct', 'Correct!'])
       expect(say({ correct: false, message: "Your code doesn't define `a<b>`." })).toEqual([false, 'wrong', "Not yet. Your code doesn't define a<b>."])
       expect(verdict().querySelector('code').textContent, 'code looks like code').toBe('a<b>')
       expect(say({ correct: null, message: 'No idea.' })).toEqual([false, 'unknown', 'No idea.'])
       expect(say(null)[0]).toBe(true)
+    })
+
+    it('keeps its place while another check runs, so that nothing jumps', () => {
+      loadCheck({ solution: '6' })
+      const hold = () => { ctx.qwebrShowVerdict(3, null, { hold: true }); return [verdict().hidden, verdict().hasAttribute('data-held')] }
+      expect(hold(), 'without anything to hold').toEqual([true, false])
+      say({ correct: false, message: '' })
+      expect(hold()).toEqual([false, true])
+      expect(say({ correct: true, message: '' })).toEqual([false, 'correct', 'Correct!'])
+      expect(verdict().hasAttribute('data-held')).toBe(false)
+      hold()
+      expect(say(null)[0], 'as when the code fails').toBe(true)
     })
 
     it('has the words of the author for a common mistake', () => {

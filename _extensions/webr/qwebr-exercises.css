@@ -210,6 +210,11 @@
   display: none;
 }
 
+/* While another check runs, so that nothing below it jumps */
+.qwebr-verdict[data-held] {
+  visibility: hidden;
+}
+
 .qwebr-verdict[data-verdict="correct"] {
   --qwebr-verdict: var(--qwebr-ready);
 }

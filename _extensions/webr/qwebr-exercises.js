@@ -237,7 +237,7 @@
     const verdict = element('div', 'qwebr-verdict');
     verdict.setAttribute('role', 'status');
     verdict.hidden = true;
-    cell.append(verdict);
+    cell.querySelector('.qwebr-editor').after(verdict);
     checked.set(id, { label: options.label, verdict, solution, checks, mistakes });
   };
 
@@ -251,10 +251,13 @@
     return { correct: { yes: true, no: false }[correct] ?? null, message, detail, mistake: mistake ? Number(mistake) - 1 : null };
   };
 
-  /** Say under the output how the answer compares, or clear that away. */
-  globalThis.qwebrShowVerdict = function (id, result) {
+  /** Say under the code how the answer compares, or clear that away. With `hold` its place stays. */
+  globalThis.qwebrShowVerdict = function (id, result, { hold = false } = {}) {
     if (!checked.has(id)) return;
     const { label, verdict, mistakes } = checked.get(id);
+    const held = !result && hold && !verdict.hidden;
+    verdict.toggleAttribute('data-held', held);
+    if (held) return;
     verdict.hidden = !result;
     verdict.replaceChildren();
     if (!result) return;
