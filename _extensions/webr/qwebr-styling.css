@@ -159,6 +159,8 @@ body:is(.quarto-dark, .qwebr-dark),
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  /* Slides have a font of their own, which buttons don't take up by themselves. */
+  font-family: inherit;
   font-weight: 400;
   line-height: 1;
   color: var(--qwebr-text);
@@ -763,12 +765,65 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   border-bottom: 1px solid var(--qwebr-border);
 }
 
-/* The button comes on top of the space that is there without one. */
+/* The buttons come on top of the space that is there without them. */
 .qwebr-dialog > header .qwebr-button {
+  flex: none;
   margin: -0.4rem 0 -0.4rem -0.6rem;
 }
 
+.qwebr-dialog > header h2 ~ .qwebr-button {
+  margin-left: 0;
+}
+
+.qwebr-dialog > header h2 + .qwebr-button {
+  margin-left: auto;
+}
+
+.qwebr-dialog > header .qwebr-dialog-action {
+  gap: 0.4em;
+  font-size: 0.875rem;
+}
+
+.qwebr-dialog-action i {
+  margin: 0;
+}
+
+@media (max-width: 480px) {
+  .qwebr-dialog > header .qwebr-dialog-action {
+    padding-inline: 0.2rem;
+  }
+}
+
+.qwebr-dialog > header .qwebr-close {
+  margin-right: -0.5rem;
+  padding: 0.4rem;
+}
+
+/* The crosses that close windows and variables */
+button.qwebr-button.qwebr-close {
+  color: var(--qwebr-muted);
+}
+
+button.qwebr-button.qwebr-close:hover {
+  color: var(--qwebr-text);
+}
+
+.qwebr-close svg {
+  display: block;
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+/* What stands behind the title goes below it where it doesn't fit. */
 .qwebr-dialog h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.6rem;
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -778,7 +833,6 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
 }
 
 .qwebr-dialog h2 small {
-  margin-left: 0.35rem;
   color: var(--qwebr-muted);
   font-size: 0.85rem;
   font-weight: 400;
@@ -792,6 +846,10 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   gap: 0.5rem;
   padding: 0.75rem 1.25rem;
   border-top: 1px solid var(--qwebr-border);
+}
+
+.qwebr-dialog-actions:not(:has(button, .qwebr-table-pages:not(:empty))) {
+  display: none;
 }
 
 .qwebr-history-list {
@@ -951,21 +1009,6 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   font-family: var(--r-code-font, monospace);
 }
 
-.reveal-viewport .qwebr-dialog .btn {
-  padding: 0.375rem 0.75rem;
-  color: inherit;
-  font: inherit;
-  background-color: transparent;
-  border: 1px solid var(--qwebr-border);
-  border-radius: 0.25rem;
-  cursor: pointer;
-}
-
-.reveal-viewport .qwebr-dialog .btn:disabled {
-  opacity: 0.65;
-  cursor: default;
-}
-
 /* The variables window */
 
 .qwebr-variables-list {
@@ -1093,6 +1136,7 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
 
 /* The variables of a cell's environment, between its buttons and its code. */
 .qwebr-cell-variables {
+  position: relative;
   display: flex;
   flex-direction: column;
   max-height: min(18rem, 45vh);
@@ -1103,6 +1147,13 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
 
 .qwebr-cell-variables[hidden] {
   display: none;
+}
+
+.qwebr-cell-variables > button.qwebr-variables-close {
+  position: absolute;
+  top: 0.15rem;
+  right: 0.35rem;
+  padding: 0.35rem;
 }
 
 /* Names start where the code does. */
@@ -1144,7 +1195,7 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   flex: none;
   grid-template-columns: var(--qwebr-gutter, 2.6rem) 1fr;
   align-items: center;
-  padding: 0.1rem 0;
+  padding: 0.1rem 2.4rem 0.1rem 0;
   border-bottom: 1px solid var(--qwebr-border);
 }
 
@@ -1153,13 +1204,15 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
 }
 
 .qwebr-cell-variables-title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
   min-width: 0;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 
 .qwebr-cell-variables-title small {
-  margin-left: 0.25rem;
   color: var(--qwebr-muted);
   font-size: inherit;
   font-weight: 400;
