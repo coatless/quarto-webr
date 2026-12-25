@@ -270,6 +270,7 @@ globalThis.qwebrFollowEdits = function(cellData) {
   const code = qwebrCodeOf(cellData);
   const original = qwebrIsSameCode(code, cellData.code);
   cell.querySelector('.qwebr-button-reset').hidden = original;
+  globalThis.qwebrExpandedView?.update();
   if (original && status.textContent === qwebrRestoredNote) status.textContent = '';
   if (!qwebrSavesEdits(cellData)) return;
   try {

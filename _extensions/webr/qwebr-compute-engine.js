@@ -684,6 +684,7 @@ globalThis.qwebrExecuteCode = async function (codeToRun, id, options = {}, { par
     const pressed = [`qwebr-button-run-${id}`, `qwebr-button-check-${id}`].includes(document.activeElement?.id) ? document.activeElement : null;
     if (!["running", "waiting"].includes(cell?.dataset.phase)) qwebrShowCellPhase(id, "queued");
     if (!startup) qwebrRunStarted();
+    qwebrPanel.noteCode(id);
     const done = qwebrEnqueue({ id, part, check, startup, pressed, start: (run) => qwebrRunCode(codeToRun, id, options, run) });
     qwebrPanel.update();
     return done;

@@ -4,7 +4,7 @@ html:has(.qwebr-expanded) {
   overflow: hidden;
 }
 
-/* A bar across the top. Below it, the code and the variables on the left, and the
+/* A bar across the top. Below it, the list of cells, the code and the variables, and the
    output on the right. Text and plots have a row each, and plots get what is left. */
 .reveal div.qwebr-interactive-area.qwebr-expanded,
 div.qwebr-interactive-area.qwebr-expanded {
@@ -16,7 +16,7 @@ div.qwebr-interactive-area.qwebr-expanded {
   inset: 0;
   display: grid;
   grid-template-rows: auto auto fit-content(45%) minmax(0, 1fr);
-  grid-template-columns: var(--qwebr-view-split, 45%) 1px minmax(0, 1fr);
+  grid-template-columns: [cells] auto [code] var(--qwebr-view-split, minmax(0, 45fr)) [divider] 1px [output] minmax(0, 55fr);
   box-sizing: border-box;
   width: 100vw;
   height: 100dvh;
@@ -135,15 +135,14 @@ div.qwebr-interactive-area.qwebr-expanded {
   color: var(--qwebr-stop);
 }
 
-.qwebr-view-see,
-.qwebr-view-shade {
+.qwebr-expanded :is(.qwebr-view-overview, .qwebr-view-see, .qwebr-view-shade) {
   display: none;
 }
 
 /* The parts, and the headings that open and close them */
 
 .qwebr-view-left {
-  grid-area: 2 / 1 / -1;
+  grid-area: 2 / code / -1;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -179,7 +178,7 @@ div.qwebr-interactive-area.qwebr-expanded {
 }
 
 .qwebr-view-head-output {
-  grid-area: 2 / 3;
+  grid-area: 2 / output;
 }
 
 .qwebr-view-head > .qwebr-close {
@@ -212,6 +211,93 @@ div.qwebr-interactive-area.qwebr-expanded {
 .qwebr-view-fold .qwebr-icon {
   height: 0.85em;
   opacity: 0.75;
+}
+
+/* The list of cells */
+
+.qwebr-view-cells {
+  grid-area: 2 / cells / -1;
+  width: clamp(13rem, 17vw, 18rem);
+  background-color: var(--qwebr-header-bg);
+  border-right: 1px solid var(--qwebr-border);
+}
+
+.qwebr-view-cells > .qwebr-view-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 0.4rem 0.6rem;
+}
+
+.qwebr-view-cell {
+  display: grid;
+  grid-template-columns: 1.1rem auto minmax(0, 1fr);
+  align-items: center;
+  width: 100%;
+  margin: 0 0 0.1rem;
+  padding: 0.35rem 0.45rem;
+  color: var(--qwebr-text);
+  font: inherit;
+  font-size: var(--qwebr-view-ui);
+  line-height: 1.35;
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: 0.3rem;
+  cursor: pointer;
+}
+
+.qwebr-view-cell:hover {
+  background-color: var(--qwebr-button-hover);
+}
+
+.qwebr-view-cell[aria-current] {
+  font-weight: 600;
+  background-color: var(--qwebr-button-bg);
+  box-shadow: 0 0 0 1px var(--qwebr-border);
+}
+
+.qwebr-view-cell:focus-visible {
+  outline: 2px solid var(--qwebr-focus);
+}
+
+.qwebr-view-cell .qwebr-toc-mark {
+  margin: 0;
+}
+
+/* The name has what the note next to it leaves. */
+.qwebr-view-cell-name {
+  grid-column: 2 / -1;
+}
+
+.qwebr-view-cell[data-edited] .qwebr-view-cell-name {
+  grid-column: 2;
+}
+
+.qwebr-expanded .qwebr-view-cell code {
+  grid-column: 2 / -1;
+  overflow: hidden;
+  padding: 0;
+  color: var(--qwebr-muted);
+  font-size: var(--qwebr-view-small);
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: none;
+}
+
+.qwebr-view-edited,
+.qwebr-view-since {
+  margin-left: 0.5rem;
+  color: var(--qwebr-muted);
+  font-size: var(--qwebr-view-small);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+/* Edited since it ran: the mark is empty again, but keeps its color. */
+.qwebr-view-cell[data-edited] .qwebr-toc-mark {
+  background-color: transparent;
 }
 
 /* The code */
@@ -263,7 +349,7 @@ div.qwebr-interactive-area.qwebr-expanded {
 /* Between the two */
 
 .qwebr-view-divider {
-  grid-area: 2 / 2 / -1;
+  grid-area: 2 / divider / -1;
   z-index: 5;
   width: 9px;
   margin-left: -4px;
@@ -280,7 +366,7 @@ div.qwebr-interactive-area.qwebr-expanded {
 /* The output, which stays in its place on the page */
 
 .qwebr-view-empty {
-  grid-area: 3 / 3 / -1;
+  grid-area: 3 / output / -1;
   margin: auto;
   padding: 1rem;
   color: var(--qwebr-muted);
@@ -294,13 +380,13 @@ div.qwebr-interactive-area.qwebr-expanded {
 }
 
 .qwebr-expanded .qwebr-output-code-area {
-  grid-area: 3 / 3;
+  grid-area: 3 / output;
   min-width: 0;
   overflow: auto;
 }
 
 .qwebr-expanded > .qwebr-output-graph-area {
-  grid-area: 4 / 3;
+  grid-area: 4 / output;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -365,7 +451,29 @@ div.qwebr-interactive-area.qwebr-expanded {
   justify-content: safe center;
 }
 
-/* Closed parts are a narrow strip with their name. */
+/* Closed parts are a narrow strip with their name. The list keeps its marks, too. */
+
+.qwebr-expanded[data-closed~="cells"] .qwebr-view-cells {
+  width: 2.5rem;
+}
+
+.qwebr-expanded[data-closed~="cells"] .qwebr-view-cells > .qwebr-view-body {
+  padding: 0 0.3rem;
+}
+
+.qwebr-expanded[data-closed~="cells"] .qwebr-view-cell {
+  display: flex;
+  justify-content: center;
+  padding: 0.55rem 0;
+}
+
+.qwebr-expanded[data-closed~="cells"] .qwebr-view-cell > :not(.qwebr-toc-mark) {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
 
 .qwebr-expanded[data-closed~="variables"] .qwebr-view-variables {
   flex: none;
@@ -379,12 +487,12 @@ div.qwebr-interactive-area.qwebr-expanded {
 
 .reveal div.qwebr-expanded.qwebr-interactive-area[data-closed~="code"],
 div.qwebr-expanded.qwebr-interactive-area[data-closed~="code"] {
-  grid-template-columns: 2.5rem 1px minmax(0, 1fr);
+  grid-template-columns: [cells] auto [code] 2.5rem [divider] 1px [output] minmax(0, 1fr);
 }
 
 .reveal div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"],
 div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
-  grid-template-columns: minmax(0, 1fr) 1px 2.5rem;
+  grid-template-columns: [cells] auto [code] minmax(0, 1fr) [divider] 1px [output] 2.5rem;
 }
 
 .qwebr-expanded[data-closed~="code"] .qwebr-view-code {
@@ -406,6 +514,7 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
   flex: 1;
 }
 
+.qwebr-expanded[data-closed~="cells"] .qwebr-view-head-cells .qwebr-view-fold,
 .qwebr-expanded[data-closed~="code"] .qwebr-view-head-code .qwebr-view-fold,
 .qwebr-expanded[data-closed~="output"] .qwebr-view-head-output .qwebr-view-fold {
   flex-direction: column-reverse;
@@ -415,6 +524,7 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
   padding: 0.75rem 0 0.6rem;
 }
 
+.qwebr-expanded[data-closed~="cells"] .qwebr-view-head-cells span,
 .qwebr-expanded[data-closed~="code"] .qwebr-view-head-code span,
 .qwebr-expanded[data-closed~="output"] .qwebr-view-head-output span {
   writing-mode: vertical-rl;
@@ -465,13 +575,12 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
     visibility: hidden;
   }
 
-  .qwebr-view-session,
   .qwebr-view-divider,
   .qwebr-view-head-code {
     display: none;
   }
 
-  .qwebr-expanded .qwebr-view-see {
+  .qwebr-expanded :is(.qwebr-view-overview, .qwebr-view-see) {
     display: inline-flex;
   }
 
@@ -549,11 +658,13 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
     animation: qwebr-view-fade 0.18s;
   }
 
+  .qwebr-view-cells,
   .qwebr-view-variables {
     position: fixed;
     inset: auto 0 0;
     z-index: 9;
     box-sizing: border-box;
+    width: auto;
     min-height: 45dvh;
     max-height: 78dvh;
     padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
@@ -563,11 +674,12 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
     animation: qwebr-view-rise 0.22s ease-out;
   }
 
+  .qwebr-expanded:not([data-sheet="cells"]) .qwebr-view-cells,
   .qwebr-expanded:not([data-sheet="variables"]) .qwebr-view-variables {
     display: none;
   }
 
-  .qwebr-view-variables .qwebr-view-head {
+  :is(.qwebr-view-cells, .qwebr-view-variables) > .qwebr-view-head {
     position: relative;
     align-items: center;
     padding: 0.9rem 0.5rem 0.3rem;
@@ -575,7 +687,7 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
   }
 
   /* Something to hold on to */
-  .qwebr-view-variables .qwebr-view-head::before {
+  :is(.qwebr-view-cells, .qwebr-view-variables) > .qwebr-view-head::before {
     content: "";
     position: absolute;
     top: 0.45rem;
@@ -586,7 +698,7 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
     border-radius: 1rem;
   }
 
-  .qwebr-expanded .qwebr-view-variables .qwebr-view-fold {
+  .qwebr-expanded :is(.qwebr-view-cells, .qwebr-view-variables) .qwebr-view-fold {
     padding: 0 0.35rem;
     color: var(--qwebr-text);
     font-size: 1.1rem;
@@ -597,6 +709,32 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
     justify-content: center;
     min-width: 2.75rem;
     height: 2.75rem;
+  }
+
+  .qwebr-view-cell {
+    padding: 0.55rem 0.5rem;
+  }
+
+  .qwebr-view-cell[aria-current] {
+    background-color: var(--qwebr-header-bg);
+    box-shadow: none;
+  }
+
+  /* What the bar has on wide screens */
+  .qwebr-view-session {
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.6rem 0.85rem 0;
+    border: none;
+    border-top: 1px solid var(--qwebr-border);
+  }
+
+  .qwebr-expanded .qwebr-view-session .qwebr-button {
+    flex: 1;
+    justify-content: center;
+    min-height: 2.6rem;
+    font-size: 1rem;
+    border-color: var(--qwebr-button-border);
   }
 }
 
@@ -614,6 +752,7 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
 
 @media (prefers-reduced-motion: reduce) {
   .qwebr-view-shade,
+  .qwebr-view-cells,
   .qwebr-view-variables {
     animation: none;
   }

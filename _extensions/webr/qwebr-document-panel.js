@@ -476,21 +476,17 @@ class QwebrPanel {
   }
 
   markContents() {
-    const phases = new Map();
+    const sections = new Map();
     for (const cell of this.cells) {
       const entry = this.entryFor(cell);
-      if (entry) phases.set(entry, [...(phases.get(entry) || []), this.markOf(cell)]);
+      if (entry) sections.set(entry, [...(sections.get(entry) || []), cell]);
     }
     for (const [entry, mark] of this.marks) {
-      if (phases.has(entry)) continue;
+      if (sections.has(entry)) continue;
       mark.remove();
       this.marks.delete(entry);
     }
-    for (const [entry, list] of phases) {
-      const active = Object.keys(qwebrMarkTitles).find((name) => list.includes(name));
-      const finished = list.every((each) => each === 'done');
-      const phase = active ?? (finished ? 'done' : 'idle');
-      const title = qwebrMarkTitles[active] ?? (finished ? 'Done' : qwebrWhyUnfinished(list));
+    for (const [entry, cells] of sections) {
       let mark = this.marks.get(entry);
       if (!mark) {
         mark = qwebrElement('span', 'qwebr-toc-mark');
@@ -498,10 +494,29 @@ class QwebrPanel {
         entry.append(mark);
         this.marks.set(entry, mark);
       }
-      mark.dataset.phase = phase;
-      mark.title = title;
-      mark.setAttribute('aria-label', title);
+      this.showMark(mark, cells);
     }
+  }
+
+  /** Let a mark say how far these cells are. */
+  showMark(mark, cells) {
+    const list = cells.map((cell) => this.markOf(cell));
+    const active = Object.keys(qwebrMarkTitles).find((name) => list.includes(name));
+    const finished = list.every((each) => each === 'done');
+    mark.dataset.phase = active ?? (finished ? 'done' : 'idle');
+    mark.title = qwebrMarkTitles[active] ?? (finished ? 'Done' : qwebrWhyUnfinished(list));
+    mark.setAttribute('aria-label', mark.title);
+  }
+
+  /** Remember the code that a cell is about to run. */
+  noteCode(id) {
+    const cell = this.cells.find((each) => each.id === id);
+    if (cell) cell.ranCode = qwebrCodeOf(cell);
+  }
+
+  /** Whether a cell shows what came out of other code than it has now. */
+  isEdited(cell) {
+    return ['done', 'error', 'stopped'].includes(this.phaseOf(cell)) && cell.ranCode !== qwebrCodeOf(cell);
   }
 }
 
