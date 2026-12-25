@@ -182,8 +182,8 @@ describe('exercises', () => {
     const $ = (selector) => ctx.document.querySelector(selector)
     const verdict = () => $('.qwebr-verdict')
 
-    const loadCheck = (data) => {
-      ctx = loadBrowserScript(['qwebr-cell-elements.js', 'qwebr-exercises.js'], '<div id="cell"><button class="qwebr-button-run"></button><span></span><div class="qwebr-console-area"><div class="qwebr-editor"></div><div class="qwebr-help"></div></div><div class="qwebr-output-graph-area"></div></div>')
+    const loadCheck = (data, more = '') => {
+      ctx = loadBrowserScript(['qwebr-cell-elements.js', 'qwebr-exercises.js'], `<div id="cell"><button class="qwebr-button-run"></button><span></span><div class="qwebr-console-area"><div class="qwebr-editor"></div><div class="qwebr-help"></div></div><div class="qwebr-output-graph-area"></div>${more}</div>`)
       runs = []
       ctx.qwebrExecuteCode = (...args) => runs.push(args)
       ctx.qwebrEditorInstances = []
@@ -229,6 +229,24 @@ describe('exercises', () => {
       loadCheck({ solution: '6', mistakes: [{ code: '1', message: 'One.' }, { code: '2', message: 'Use <strong>both</strong> <code>a&lt;b&gt;</code>.' }] })
       expect(say({ correct: false, message: '', mistake: 1 })).toEqual([false, 'wrong', 'Not yet. Use both a<b>.'])
       expect(verdict().querySelector('p > strong + strong').textContent).toBe('both')
+    })
+
+    it('has the words of the author for a correct answer, unless the check has some', () => {
+      loadCheck({ solution: '6', message: 'All <strong>three</strong>.' })
+      expect(say({ correct: true, message: '' })).toEqual([false, 'correct', 'Correct! All three.'])
+      expect(verdict().querySelector('p > strong + strong').textContent).toBe('three')
+      expect(say({ correct: true, message: 'Own.' })[2]).toBe('Correct! Own.')
+      expect(say({ correct: false, message: 'Own.' })[2]).toBe('Not yet. Own.')
+    })
+
+    it('sends readers to the solution if it cannot compare, and there is one to see', () => {
+      const unsure = { correct: null, message: "This answer can't be checked automatically." }
+      loadCheck({ solution: 'plot(1)' })
+      expect(say(unsure)[2]).toBe(unsure.message)
+      loadCheck({ solution: 'plot(1)' }, '<button class="qwebr-button-solution"></button>')
+      expect(say(unsure)[2]).toBe(`${unsure.message} Compare it with the solution.`)
+      loadCheck({ checks: 'oops' }, '<button class="qwebr-button-solution"></button>')
+      expect(say({ ...unsure, message: 'The check stopped.' })[2]).toBe('The check stopped.')
     })
 
     it('tells the author, not the reader, when the solution fails', () => {

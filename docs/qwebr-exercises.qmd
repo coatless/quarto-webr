@@ -54,6 +54,7 @@ total <- sum(...)
 
 ```{webr-r}
 #| label: ex01-solution
+#| message: "`sum()` works for any number of prices. Try it with a fourth one."
 prices <- c(3, 5, 8)
 total <- sum(prices)
 total
@@ -93,6 +94,7 @@ total <- sum(...)
 
 ```{{webr-r}}
 #| label: ex01-solution
+#| message: "`sum()` works for any number of prices. Try it with a fourth one."
 prices <- c(3, 5, 8)
 total <- sum(prices)
 total
@@ -175,6 +177,34 @@ A few answers can't be compared, such as plots, or functions that are never call
 The table of contents keeps score. An exercise gets a green dot when its answer is correct and an amber diamond when it is wrong.
 
 To leave the button out, give the exercise the option `check: false`.
+
+### After a Correct Answer
+
+Give the solution a `message` to say more than "Correct!", such as why the answer is right or what to try next. It can use Markdown. The first exercise above has one.
+
+````markdown
+```{{webr-r}}
+#| label: ex01-solution
+#| message: "`sum()` works for any number of prices. Try it with a fourth one."
+prices <- c(3, 5, 8)
+total <- sum(prices)
+total
+```
+````
+
+With [a check of your own](#your-own-checks), put the `message` on the cell with the check, or let the check decide what to say.
+
+### Keep the Solution to Yourself
+
+Give an exercise the option `reveal-solution: false` to check answers without a "Solution" button. To do that for the whole document, set it under `cell-options`:
+
+```yaml
+webr:
+  cell-options:
+    reveal-solution: false
+```
+
+The solution is still part of the page, as "Check" needs it. A curious reader can find it in the page's source, so don't rely on this for an exam.
 
 ### Common Mistakes
 

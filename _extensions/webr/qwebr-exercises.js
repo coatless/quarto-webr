@@ -219,7 +219,7 @@
 
   /** Let readers find out whether their answer is correct. */
   globalThis.qwebrAddCheck = function (cell, cellData) {
-    const { id, options, solution, checks, mistakes = [] } = cellData;
+    const { id, options, solution, checks, message: praise, mistakes = [] } = cellData;
     if (solution === undefined && checks === undefined) return;
     const button = element('button', 'qwebr-button qwebr-button-check');
     button.type = 'button';
@@ -238,7 +238,8 @@
     verdict.setAttribute('role', 'status');
     verdict.hidden = true;
     cell.querySelector('.qwebr-editor').after(verdict);
-    checked.set(id, { label: options.label, verdict, solution, checks, mistakes });
+    const canCompare = checks === undefined && cell.querySelector('.qwebr-button-solution') !== null;
+    checked.set(id, { label: options.label, verdict, solution, checks, praise, mistakes, canCompare });
   };
 
   /** Ask R about the answer that has just run. Null if it stopped with an error. */
@@ -254,7 +255,7 @@
   /** Say under the code how the answer compares, or clear that away. With `hold` its place stays. */
   globalThis.qwebrShowVerdict = function (id, result, { hold = false } = {}) {
     if (!checked.has(id)) return;
-    const { label, verdict, mistakes } = checked.get(id);
+    const { label, verdict, praise, mistakes, canCompare } = checked.get(id);
     const held = !result && hold && !verdict.hidden;
     verdict.toggleAttribute('data-held', held);
     if (held) return;
@@ -262,17 +263,19 @@
     verdict.replaceChildren();
     if (!result) return;
     const { correct, message, detail, mistake } = result;
-    const known = mistakes[mistake];
     const kind = { true: 'correct', false: 'wrong' }[correct] ?? 'unknown';
+    // What the author has written for this case, in HTML
+    const words = kind === 'correct' && !message ? praise : mistakes[mistake]?.message;
     const { title, icon: iconClass } = VERDICTS[kind];
     verdict.dataset.verdict = kind;
     const mark = element('i', iconClass);
     mark.setAttribute('aria-hidden', 'true');
     // A paragraph, as Quarto only styles code well inside one.
     const text = element('p');
-    if (title) text.append(element('strong', '', title), message || known ? ' ' : '');
-    if (known) text.insertAdjacentHTML('beforeend', known.message);
+    if (title) text.append(element('strong', '', title), message || words ? ' ' : '');
+    if (words) text.insertAdjacentHTML('beforeend', words);
     else text.append(...withCode(message));
+    if (kind === 'unknown' && canCompare) text.append(' Compare it with the solution.');
     verdict.append(mark, text);
     if (detail) console.warn(`quarto-webr: code that checks ${label} stopped with an error.\n${detail}`);
   };

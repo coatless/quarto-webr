@@ -77,7 +77,7 @@ test_that("printed text and assignments count where there is no value", {
 
 test_that("some answers cannot be compared, unless the code is the same", {
   forget_later()
-  unknown <- "This answer can't be checked automatically. Compare it with the solution."
+  unknown <- "This answer can't be checked automatically."
   expect_equal(judged("function(x) x", "function(x) x + 0"), unknown)
   expect_equal(judged("f <- function(x) x", "f <- function(x) x + 0"), unknown)
   expect_equal(judged("new.env()", "new.env( )"), "yes")
