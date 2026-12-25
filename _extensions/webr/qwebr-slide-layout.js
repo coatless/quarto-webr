@@ -126,7 +126,7 @@
 
   // Function to fit a cell into the height that there is on its slide
   function fit(cell, slide, height) {
-    const plots = [...cell.querySelectorAll('.qwebr-canvas-image-plot')];
+    const plots = [...cell.querySelectorAll('.qwebr-canvas-image-plot:not(.qwebr-plot-other)')];
     const editor = globalThis.qwebrEditorInstances?.[cell.id.split('-').at(-1)];
     const code = cell.querySelector('.qwebr-console-area');
     const text = cell.querySelector('.qwebr-output-code-area');
@@ -164,7 +164,7 @@
       }
       plots.forEach((plot) => { plot.hidden = false; });
 
-      const inFigures = figures.map((figure) => figure.querySelectorAll('.qwebr-canvas-image-plot').length);
+      const inFigures = figures.map((figure) => figure.querySelectorAll('.qwebr-canvas-image-plot:not(.qwebr-plot-other)').length);
       const arranged = qwebrArrangePlots({ ...size, figures: inFigures, below, beside: next });
       ({ beside } = arranged);
       cell.style.setProperty('--qwebr-code-width', `${Math.floor(codeWidth)}px`);

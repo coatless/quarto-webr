@@ -501,7 +501,9 @@ globalThis.qwebrComputeEngine = async function(
             addText(qwebrNotice("Execution interrupted."));
         }
 
-        const lastFigure = [...elements.outputGraphDiv.querySelectorAll(":scope > figure")].at(-1);
+        const figures = [...elements.outputGraphDiv.querySelectorAll(":scope > figure")];
+        for (const each of figures) qwebrGroupPlots(each);
+        const lastFigure = figures.at(-1);
         if (lastFigure && options["fig-cap"]) {
             const caption = document.createElement("figcaption");
             caption.textContent = options["fig-cap"];

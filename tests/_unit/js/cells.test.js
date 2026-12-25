@@ -35,7 +35,7 @@ describe('R cells', () => {
   const wait = (ms = 0) => new Promise((resolve) => setTimeout(resolve, ms))
 
   const load = (options = {}) => {
-    const scripts = ['qwebr-document-status.js', 'qwebr-document-dialog.js', 'qwebr-help-pages.js', 'qwebr-document-variables.js', 'qwebr-document-history.js', 'qwebr-cell-elements.js', 'qwebr-document-panel.js', 'qwebr-compute-engine.js']
+    const scripts = ['qwebr-document-status.js', 'qwebr-document-dialog.js', 'qwebr-help-pages.js', 'qwebr-document-variables.js', 'qwebr-document-history.js', 'qwebr-cell-elements.js', 'qwebr-document-panel.js', 'qwebr-plots.js', 'qwebr-compute-engine.js']
     const cell = { id: 1, code: 'x', options: { ...OPTIONS, ...options } }
     ctx = loadBrowserScript(scripts, '<header id="title-block-header"></header><main id="quarto-document-content"><div id="qwebr-insertion-location-1"></div></main>', {
       OffscreenCanvas: class {},
@@ -561,6 +561,39 @@ describe('R cells', () => {
     for (const plot of plots) plot.querySelector('button[aria-label="Download image"]').click()
     expect(saved).toEqual([['fit-1.png', 'data:image/png,1'], ['fit-2.png', 'data:image/png,2']])
     expect(ctx.document.querySelectorAll('figcaption')).toHaveLength(1)
+  })
+
+  describe('with several plots in a row', () => {
+    const images = (count) => Array.from({ length: count }, (_, i) => ({ width: 480 + i, height: 240 }))
+    const plots = () => [...ctx.document.querySelectorAll('.qwebr-canvas-image-plot')]
+    const shown = () => plots().flatMap((plot, i) => plot.matches('.qwebr-plot-other') ? [] : [i + 1])
+    const buttons = () => [...ctx.document.querySelectorAll('.qwebr-plot-strip button')]
+
+    it('shows one at a time from three plots on, and small ones to choose from', async () => {
+      const cell = load({ 'fig-cap': 'Mileage' })
+      await run(cell, { images: images(2) })
+      expect([shown(), buttons().length], 'two of them fit').toEqual([[1, 2], 0])
+      await run(cell, { images: images(3) })
+      expect(shown()).toEqual([1])
+      expect(buttons().map((button) => button.getAttribute('aria-label'))).toEqual(['Show plot 1 of 3', 'Show plot 2 of 3', 'Show plot 3 of 3'])
+      expect(buttons().map((button) => button.querySelector('canvas').width), 'copies are small').toEqual([240, 240, 240])
+      expect($('.qwebr-plot-strip').nextElementSibling.textContent, 'above the caption').toBe('Mileage')
+      const fitted = []
+      ctx.qwebrFitCell = (area) => fitted.push(area.id)
+      buttons()[2].click()
+      expect(shown()).toEqual([3])
+      expect(buttons().map((button) => button.getAttribute('aria-pressed'))).toEqual(['false', 'false', 'true'])
+      expect(fitted, 'which may need other room').toEqual(['qwebr-interactive-area-1'])
+    })
+
+    it('leaves them all in place in cells without an editor, which look like the rest of the page', async () => {
+      load()
+      const figure = ctx.document.createElement('figure')
+      ctx.document.body.append(figure)
+      figure.append(...images(3).map(() => ctx.document.createElement('div')))
+      ctx.qwebrGroupPlots(figure)
+      expect(figure.children).toHaveLength(3)
+    })
   })
 
   it.each([
