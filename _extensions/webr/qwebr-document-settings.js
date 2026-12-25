@@ -26,7 +26,6 @@ globalThis.qwebrIsolationWorker = {{ISOLATIONWORKER}};
 // Describe the webR settings that should be used
 globalThis.qwebrCustomizedWebROptions = {
   "baseUrl": "{{BASEURL}}",
-  "serviceWorkerUrl": "{{SERVICEWORKERURL}}",
   "homedir": "{{HOMEDIR}}", 
   "channelType": "{{CHANNELTYPE}}"
 };

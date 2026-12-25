@@ -16,7 +16,7 @@ tap.eq(utils.buildDefaultCellOptions(false)["context"], "interactive",
 -- convertMetaChannelTypeToWebROption
 tap.eq(utils.convertMetaChannelTypeToWebROption("automatic"), "ChannelType.Automatic", "channel: automatic")
 tap.eq(utils.convertMetaChannelTypeToWebROption("shared-array-buffer"), "ChannelType.SharedArrayBuffer", "channel: sab")
-tap.eq(utils.convertMetaChannelTypeToWebROption("service-worker"), "ChannelType.ServiceWorker", "channel: sw")
+tap.eq(utils.convertMetaChannelTypeToWebROption("service-worker"), "ChannelType.Automatic", "channel: sw, which webR no longer has")
 tap.eq(utils.convertMetaChannelTypeToWebROption("post-message"), "ChannelType.PostMessage", "channel: postmessage")
 tap.eq(utils.convertMetaChannelTypeToWebROption(0), "ChannelType.Automatic", "channel: integer 0")
 tap.eq(utils.convertMetaChannelTypeToWebROption(3), "ChannelType.PostMessage", "channel: integer 3")
@@ -25,7 +25,7 @@ tap.eq(utils.convertMetaChannelTypeToWebROption("nonsense"), "ChannelType.Automa
 -- `channel-type: '3'` both arrive as the string "3".
 tap.eq(utils.convertMetaChannelTypeToWebROption("0"), "ChannelType.Automatic", "channel: string '0'")
 tap.eq(utils.convertMetaChannelTypeToWebROption("1"), "ChannelType.SharedArrayBuffer", "channel: string '1'")
-tap.eq(utils.convertMetaChannelTypeToWebROption("2"), "ChannelType.ServiceWorker", "channel: string '2'")
+tap.eq(utils.convertMetaChannelTypeToWebROption("2"), "ChannelType.Automatic", "channel: string '2', which was sw")
 tap.eq(utils.convertMetaChannelTypeToWebROption("3"), "ChannelType.PostMessage", "channel: string '3'")
 tap.eq(utils.convertMetaChannelTypeToWebROption("4"), "ChannelType.Automatic", "channel: unknown number falls back")
 
