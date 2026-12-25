@@ -1700,6 +1700,7 @@ button.qwebr-button.qwebr-variables-copy {
 
 @media print {
   .qwebr-toast,
+  .qwebr-slide-button,
   .qwebr-panel {
     display: none;
   }
@@ -1815,6 +1816,97 @@ button.qwebr-button.qwebr-variables-copy {
 /* Next to the one of quarto-pyodide, as long as that shows. */
 .reveal .slide-menu-button:has(> .qpyodide-mark):not([data-phase="ready"]) > .qwebr-menu-mark {
   right: -1.35rem;
+}
+
+/* On slides without a menu, a button where the button of the menu would be.
+   quarto-pyodide has the same rules for the corner, as either can come first. */
+.quarto-slide-buttons {
+  position: fixed;
+  bottom: 8px;
+  left: 8px;
+  z-index: 30;
+  display: flex;
+  gap: 0.6rem;
+}
+
+/* Quarto's two buttons for the chalkboard are there too. */
+.reveal:has(.slide-chalkboard-buttons) .quarto-slide-buttons {
+  left: 100px;
+}
+
+.qwebr-slide-button {
+  position: relative;
+  color: var(--qwebr-text);
+  font-size: 1rem;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.qwebr-slide-button summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  color: var(--r-link-color, var(--qwebr-muted));
+  font-size: 1.6rem;
+  list-style: none;
+  border-radius: 0.4rem;
+  cursor: pointer;
+}
+
+.qwebr-slide-button summary::-webkit-details-marker {
+  display: none;
+}
+
+.qwebr-slide-button summary:focus-visible {
+  outline: 2px solid var(--qwebr-focus);
+  outline-offset: 2px;
+}
+
+.qwebr-slide-button .qwebr-panel {
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: 0;
+  box-sizing: border-box;
+  width: min(14rem, calc(100vw - 2rem));
+  margin: 0;
+  padding: 0.35rem;
+  background-color: var(--r-background-color, #ffffff);
+  border: 1px solid var(--qwebr-border);
+  border-radius: 0.6rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 8px 24px rgba(0, 0, 0, 0.14);
+}
+
+.qwebr-slide-button .qwebr-panel-status {
+  display: block;
+  margin: 0 0 0.25rem;
+  padding: 0.4rem 0.6rem 0.5rem;
+  border-bottom: 1px solid var(--qwebr-border);
+}
+
+.qwebr-slide-button .qwebr-panel ul {
+  display: block;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Room for a thumb. */
+.qwebr-slide-button .qwebr-panel a[role="button"]:not([hidden]) {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.5rem 0.6rem;
+  color: inherit;
+  font-size: 0.95rem;
+  text-decoration: none;
+  border-radius: 0.3rem;
+}
+
+.qwebr-slide-button .qwebr-panel a[role="button"]:hover {
+  background-color: color-mix(in srgb, currentColor 8%, transparent);
 }
 
 /* The corner for what R is doing while it starts, on every slide. It keeps

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { loadBrowserScript } from '../../_harness/load-globals.js'
 
 const DECK = `
-  <div class="reveal"><div class="slides"><section id="title-slide"></section></div></div>
+  <div class="reveal"><div class="slides"><section id="title-slide"></section></div><div class="slide-menu-button"></div></div>
   <div class="slide-menu-panel" data-panel="Custom0"><ul class="slide-menu-items"><li class="slide-tool-item" data-item="0"><a>Tool</a></li></ul></div>`
 const NO_MENU = '<div class="reveal"><div class="slides"></div></div>'
 
@@ -120,7 +120,7 @@ describe('what R is doing, on slides', () => {
     expect(openPanel).toHaveBeenCalledWith(null, 'Custom0')
     expect(toast().hidden).toBe(true)
     load(NO_MENU)
-    expect(hint(), 'a deck may have no menu').toBe(null)
+    expect(hint().textContent, 'a deck may have no menu').toBe('Find variables, history and restart at the bottom left.')
   })
 
   it('shares its corner with quarto-pyodide, whichever comes first', () => {

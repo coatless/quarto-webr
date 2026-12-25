@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { loadBrowserScript } from '../../_harness/load-globals.js'
 
 const PAGE = `
@@ -15,7 +15,7 @@ const PAGE = `
 
 const SLIDES = `
   <div class="reveal"><div class="slides"><section id="title-slide"></section><section id="one">
-    <div id="qwebr-insertion-location-1"></div><div id="qwebr-insertion-location-2"></div><div id="qwebr-insertion-location-3"></div></section></div></div>
+    <div id="qwebr-insertion-location-1"></div><div id="qwebr-insertion-location-2"></div><div id="qwebr-insertion-location-3"></div></section></div><div class="slide-menu-button"></div></div>
   <div data-panel="Custom0"><ul class="slide-menu-items"><li class="slide-tool-item" data-item="0"><a>Tool</a></li></ul></div>`
 
 const cell = (id, context = 'interactive', label = `unnamed-chunk-${id}`) => ({ id, code: `code ${id}`, options: { context, label } })
@@ -385,7 +385,94 @@ describe('the R panel', () => {
     expect(button()).toBe('running')
   })
 
-  it('on slides without a tools menu, goes without', () => {
-    expect(() => load('<div class="reveal"><div class="slides"></div></div>')).not.toThrow()
+  describe('on slides without a menu', () => {
+    const DECK = '<div class="reveal"><div class="slides"><section id="one"><div id="qwebr-insertion-location-1"></div></section></div></div>'
+    const button = () => $('.reveal > .quarto-slide-buttons > details.qwebr-slide-button')
+    const press = (target, key) => {
+      const event = new ctx.KeyboardEvent('keydown', { key, bubbles: true })
+      const heard = vi.fn()
+      ctx.document.addEventListener('keydown', heard, { once: true })
+      target.dispatchEvent(event)
+      ctx.document.removeEventListener('keydown', heard)
+      return heard.mock.calls.length > 0
+    }
+
+    it('opens the links from a button in the corner', async () => {
+      load(DECK)
+      fakeEngine()
+      expect(button().open).toBe(false)
+      expect(button().querySelector('summary i').dataset.icon).toBe('r-project')
+      expect(links()).toEqual(['Run all cells', 'View variables', 'View history', 'Restart'])
+      expect([...button().querySelectorAll('ul i')].map((icon) => icon.dataset.icon)).toEqual(['page-run', 'page-variables', 'page-history', 'page-restart'])
+
+      ctx.qwebrMarkReady()
+      button().open = true
+      $('#qwebr-run-all').click()
+      expect(button().open, 'closes after a choice').toBe(false)
+      await settle()
+      expect(runs).toHaveLength(1)
+      expect(links()[0]).toBe('Stop all cells')
+      expect($('#qwebr-run-all i').dataset.icon).toBe('page-stop')
+    })
+
+    it('is there when a menu has no button of its own', () => {
+      load(`${DECK}<div data-panel="Custom0"><ul class="slide-menu-items"></ul></div>`)
+      expect(button()).not.toBe(null)
+      expect($('[data-panel="Custom0"] li')).toBe(null)
+    })
+
+    it('says on the button what R is doing', async () => {
+      load(DECK)
+      fakeEngine()
+      const state = () => [text('.qwebr-slide-button summary'), $('.qwebr-slide-button .qwebr-menu-mark').dataset.phase]
+      expect(state()).toEqual(['Loading R…', 'starting'])
+      ctx.qwebrMarkReady()
+      expect(state()).toEqual(['R is ready', 'ready'])
+      $('#qwebr-run-all').click()
+      await settle()
+      expect(state()).toEqual(['Running cell 1', 'running'])
+    })
+
+    it('closes on Escape and on a click elsewhere, and keeps its keys from the slides', () => {
+      load(DECK)
+      const summary = button().querySelector('summary')
+      button().open = true
+      expect(press(summary, 'Escape')).toBe(false)
+      expect(button().open).toBe(false)
+      expect(ctx.document.activeElement).toBe(summary)
+      expect(press(summary, 'Escape'), 'shows all slides').toBe(true)
+      expect([' ', 'Enter', 'ArrowRight'].map((key) => press(summary, key))).toEqual([false, false, true])
+      button().open = true
+      $('.slides').click()
+      expect(button().open).toBe(false)
+    })
+
+    it('lets go of the keys after a click, so that the space bar moves on', () => {
+      load(DECK)
+      const summary = button().querySelector('summary')
+      const click = (target) => target.dispatchEvent(new ctx.MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }))
+      summary.focus()
+      button().open = true
+      click(summary)
+      expect(ctx.document.activeElement).toBe(ctx.document.body)
+      button().open = true
+      $('#qwebr-view-variables').focus()
+      click($('#qwebr-view-variables'))
+      expect(ctx.document.activeElement).not.toBe(summary)
+    })
+
+    it('shares the corner with quarto-pyodide', () => {
+      load(DECK.replace(/<\/div>$/, '<div class="quarto-slide-buttons"><details class="qpyodide-slide-button"></details></div></div>'))
+      expect($('.quarto-slide-buttons').children).toHaveLength(2)
+      expect(ctx.document.querySelectorAll('.quarto-slide-buttons')).toHaveLength(1)
+    })
+
+    it('can be opened by the message that R is starting', () => {
+      load(DECK, { qwebrShowStartupMessage: true })
+      const hint = $('.qwebr-toast-hint')
+      expect(hint.textContent).toBe('Find variables, history and restart at the bottom left.')
+      hint.querySelector('button').click()
+      expect(button().open).toBe(true)
+    })
   })
 })
