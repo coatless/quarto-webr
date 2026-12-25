@@ -311,10 +311,15 @@ local webrOptions = {
     end },
 }
 
+-- What the document's `df-print` says, once a cell needs to know
+local documentDfPrint
+
 --- Parse the different webr options set in the YAML frontmatter.
 ---@param meta pandoc.Meta
 ---@return pandoc.Meta
 local function setWebRInitializationOptions(meta)
+  -- Quarto 2 has this among the document's options.
+  if meta["df-print"] then documentDfPrint = pandoc.utils.stringify(meta["df-print"]) end
 
   -- Retrieve the webr options from meta. Without them, the defaults apply.
   local webr = meta.webr
@@ -443,6 +448,24 @@ local function includeFileInHTMLTag(location, file, tag)
   includeTextInHTMLTag(location, readTemplateFile(file), tag)
 end
 
+--- Put the service worker next to the pages. Quarto 2 doesn't do that for a
+--- dependency yet, so there we copy the file ourselves.
+--- https://github.com/quarto-dev/q2/issues/1505
+local function provideIsolationWorker()
+  if quarto.version[1] < 2 then
+    quarto.doc.add_html_dependency({
+      name = "qwebr-isolation-worker",
+      serviceworkers = { isolationWorkerFile }
+    })
+    return
+  end
+  local folder = quarto.project.output_directory
+  pandoc.system.make_directory(folder, true)
+  local copy = assert(io.open(pandoc.path.join({ folder, isolationWorkerFile }), "w"))
+  copy:write(readTemplateFile(isolationWorkerFile))
+  copy:close()
+end
+
 --- Setup WebR's pre-requisites once per document.
 local function ensureWebRSetup()
   
@@ -457,10 +480,7 @@ local function ensureWebRSetup()
   -- The service worker looks for this mark, so it comes before the scripts.
   if usesIsolationWorker() then
     quarto.doc.include_text("in-header", '<meta name="quarto-isolation" content="' .. crossOriginIsolation .. '">')
-    quarto.doc.add_html_dependency({
-      name = "qwebr-isolation-worker",
-      serviceworkers = { isolationWorkerFile }
-    })
+    provideIsolationWorker()
   end
 
   -- These stay links in documents with `embed-resources: true` as well. R needs a
@@ -526,9 +546,6 @@ local function ensureWebRSetup()
   -- Insert JS routine to bring webR online
   includeFileInHTMLTag("in-header", "qwebr-document-engine-initialization.js", "js")
 
-  -- Insert the cell data at the end of the document
-  includeFileInHTMLTag("after-body", "qwebr-cell-initialization.js", "js")
-
   -- Insert the extension computational engine that calls webR
   includeFileInHTMLTag("in-header", "qwebr-compute-engine.js", "js")
 
@@ -537,13 +554,17 @@ local function ensureWebRSetup()
   -- drawn, so the text doesn't move.
   quarto.doc.include_text("before-body", '<script>document.body.classList.remove("fullcontent")</script>')
 
-  -- Insert the monaco editor initialization
-  quarto.doc.include_file("before-body", "qwebr-monaco-editor-init.html")
+  -- Insert the monaco editor initialization. All that the cells need comes after
+  -- them, as Quarto 2 leaves out what a filter puts before slides.
+  quarto.doc.include_text("after-body", readTemplateFile("qwebr-monaco-editor-init.html"))
 
-  includeFileInHTMLTag("before-body", "qwebr-theme-switch.js", "js")
+  includeFileInHTMLTag("after-body", "qwebr-theme-switch.js", "js")
 
   -- Insert the extension styling for defined elements
-  includeFileInHTMLTag("before-body", "qwebr-monaco-editor-element.js", "js")
+  includeFileInHTMLTag("after-body", "qwebr-monaco-editor-element.js", "js")
+
+  -- Create the cells
+  includeFileInHTMLTag("after-body", "qwebr-cell-initialization.js", "js")
 
   -- If the ChannelType requires service workers, register and copy them into the 
   -- output directory.
@@ -666,10 +687,7 @@ local function mistakesFor(label)
   return sorted
 end
 
--- What the document's `df-print` says, once a cell needs to know
-local documentDfPrint
-
---- Find out how the document shows data frames. Quarto keeps `df-print` to itself and
+--- Find out how the document shows data frames. Quarto 1 keeps `df-print` to itself and
 --- the engine, so this reads what it has told the engine.
 ---@return string
 local function dfPrintOfDocument()
