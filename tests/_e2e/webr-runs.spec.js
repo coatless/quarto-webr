@@ -338,6 +338,11 @@ test('the variables follow the cells, and data frames open', async ({ page }) =>
   await expect(table.locator('tbody tr').first()).toHaveText(/^Cadillac Fleetwood10\.4/)
   await sort.click()
   await expect(table.locator('tbody tr').first()).toHaveText(/^Toyota Corolla33\.9/)
+  const code = table.getByRole('button', { name: 'Copy code' })
+  await table.getByRole('button', { name: 'Select mpg' }).click()
+  await expect(code).toHaveAttribute('title', /sort\(cars\$mpg, decreasing = TRUE\)/)
+  await table.locator('tbody tr').first().locator('td').nth(1).click()
+  await expect(code).toHaveAttribute('title', /cars\["Toyota Corolla", "cyl"\]/)
   await table.getByRole('button', { name: 'Next rows' }).click()
   await expect(table.locator('.qwebr-table-position')).toHaveText('Rows 101 to 200 of 256')
 

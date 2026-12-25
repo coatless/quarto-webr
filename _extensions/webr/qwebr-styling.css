@@ -789,6 +789,10 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
 }
 
 @media (max-width: 480px) {
+  .qwebr-dialog > header {
+    padding-inline: 0.85rem;
+  }
+
   .qwebr-dialog > header .qwebr-dialog-action {
     padding-inline: 0.2rem;
   }
@@ -1116,6 +1120,10 @@ button.qwebr-button.qwebr-close:hover {
   text-decoration: underline;
 }
 
+.qwebr-variables-list.qwebr-by-mouse:focus-visible {
+  outline: none;
+}
+
 .qwebr-variables-list button:focus-visible {
   outline: 2px solid var(--qwebr-focus);
   outline-offset: -2px;
@@ -1132,6 +1140,84 @@ button.qwebr-button.qwebr-close:hover {
 
 .qwebr-table-position {
   margin-right: 0.25rem;
+}
+
+/* The code for what is open or selected, or how to get some. It stays as high as
+   its buttons, so that nothing moves once they come. */
+.qwebr-variables-code {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.15rem;
+  box-sizing: border-box;
+  min-height: 2.5rem;
+  padding: 0.25rem 0.5rem 0.25rem 0.85rem;
+  color: var(--qwebr-muted);
+  font-size: 0.875em;
+  background-color: var(--qwebr-header-bg);
+  border-top: 1px solid var(--qwebr-border);
+}
+
+.qwebr-variables-code[hidden] {
+  display: none;
+}
+
+.qwebr-variables-about {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.qwebr-variables-code .qwebr-button,
+button.qwebr-button.qwebr-variables-copy {
+  flex: none;
+  gap: 0.4em;
+  font-size: inherit;
+}
+
+.qwebr-dialog > header button.qwebr-variables-copy {
+  font-size: 0.875rem;
+}
+
+.qwebr-variables-code .qwebr-button i,
+.qwebr-variables-copy i {
+  margin: 0;
+}
+
+@media (max-width: 480px) {
+  .qwebr-variables-type {
+    display: none;
+  }
+}
+
+.qwebr-table tbody td {
+  cursor: default;
+}
+
+/* Selected as in a spreadsheet, with the names of whole rows and columns darker */
+.qwebr-variables-list .qwebr-table tbody {
+  user-select: none;
+}
+
+.qwebr-variables-list .qwebr-table-labeled tbody th {
+  cursor: pointer;
+}
+
+.qwebr-variables-list .qwebr-table tbody > tr > td.qwebr-selected {
+  background-color: color-mix(in srgb, var(--qwebr-focus) 14%, transparent);
+}
+
+.qwebr-variables-list .qwebr-table tr > th.qwebr-selected {
+  color: var(--qwebr-text);
+  background-color: color-mix(in srgb, var(--qwebr-focus) 28%, var(--bs-body-bg, #ffffff));
+}
+
+.qwebr-one-value td.qwebr-selected,
+.qwebr-variables-table tr.qwebr-picked {
+  outline: 2px solid var(--qwebr-focus);
+  outline-offset: -2px;
 }
 
 /* The variables of a cell's environment, between its buttons and its code. */
@@ -1193,7 +1279,7 @@ button.qwebr-button.qwebr-close:hover {
 .qwebr-cell-variables-header {
   display: grid;
   flex: none;
-  grid-template-columns: var(--qwebr-gutter, 2.6rem) 1fr;
+  grid-template-columns: var(--qwebr-gutter, 2.6rem) 1fr auto;
   align-items: center;
   padding: 0.1rem 2.4rem 0.1rem 0;
   border-bottom: 1px solid var(--qwebr-border);
@@ -1216,6 +1302,13 @@ button.qwebr-button.qwebr-close:hover {
   color: var(--qwebr-muted);
   font-size: inherit;
   font-weight: 400;
+}
+
+@media (max-width: 480px) {
+  .qwebr-dialog h2 small,
+  .qwebr-cell-variables-title small {
+    font-size: 0.75rem;
+  }
 }
 
 .qwebr-cell-variables .qwebr-table-pages {
@@ -1296,43 +1389,63 @@ button.qwebr-button.qwebr-close:hover {
   font-weight: 400;
 }
 
-/* A click on a title sorts. The arrow is between the columns, so that titles
-   stay in line with what is below them. */
-.qwebr-variables-list .qwebr-table-sort {
-  position: relative;
-  margin: -0.3rem -0.7rem;
+/* The name selects the column, and the arrows sort by it. They are on the left, as
+   the name is in line with the values below it. */
+.qwebr-table-title {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: flex-start;
+}
+
+.qwebr-variables-list .qwebr-table-name {
   max-width: none;
-  padding: 0.3rem 0.7rem;
   color: inherit;
   text-align: inherit;
 }
 
-.qwebr-variables-list .qwebr-table-sort:hover {
+.qwebr-variables-list .qwebr-table-name:hover {
   text-decoration: none;
 }
 
-.qwebr-table-sort::after {
-  position: absolute;
-  top: 0.95em;
-  right: 0.1rem;
-  width: 0.55em;
-  height: 0.38em;
-  background-color: currentColor;
-  clip-path: polygon(50% 0, 100% 100%, 0 100%);
-  opacity: 0;
-  content: "";
+.qwebr-variables-list .qwebr-table-sort {
+  flex: none;
+  max-width: none;
+  margin: -0.3rem 0 -0.3rem -0.45rem;
+  padding: 0.4rem 0.35rem 0.3rem;
+  color: inherit;
+  line-height: 1;
 }
 
-.qwebr-table-sort:is(:hover, :focus-visible)::after {
-  opacity: 0.4;
+.qwebr-table-sort svg {
+  display: block;
+  width: 0.75em;
+  height: 1.2em;
+  fill: currentColor;
 }
 
-[aria-sort] > .qwebr-table-sort::after {
+@media (pointer: coarse) {
+  .qwebr-variables-list .qwebr-table-sort {
+    margin-left: -0.6rem;
+    padding: 0.5rem 0.6rem;
+  }
+}
+
+.qwebr-table-sort path {
+  opacity: 0.35;
+}
+
+.qwebr-table-sort:is(:hover, :focus-visible) path {
+  opacity: 0.7;
+}
+
+[aria-sort="ascending"] .qwebr-table-sort path:first-child,
+[aria-sort="descending"] .qwebr-table-sort path:last-child {
   opacity: 1;
 }
 
-[aria-sort="descending"] > .qwebr-table-sort::after {
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
+[aria-sort="ascending"] .qwebr-table-sort path:last-child,
+[aria-sort="descending"] .qwebr-table-sort path:first-child {
+  opacity: 0;
 }
 
 .qwebr-table tbody th {

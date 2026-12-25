@@ -298,8 +298,51 @@ function qwebrEnvironmentTag(qwebrCounter, { envir, inherit }) {
     inherit: inherit !== 'false',
     prepared: qwebrSetupOf(qwebrCounter).length > 0,
   });
+  if (String(qwebrCellDetails.find(({ id }) => id === qwebrCounter)?.options['read-only']) !== 'true') {
+    // The editor may still be loading.
+    variables.adder = () => qwebrEditorInstances[qwebrCounter] && { add: (code) => qwebrAddCode(qwebrCounter, code) };
+  }
   return { tag, variables };
 }
+
+// The cell that the reader clicked or typed in last
+let qwebrLastCell = null;
+for (const event of ['focusin', 'pointerdown']) {
+  document.addEventListener(event, ({ target }) => { qwebrLastCell = target.closest?.('.qwebr-interactive-area') ?? qwebrLastCell; });
+}
+
+// Function to find the cell that code for variables in `envir` goes to from the
+// window: the one used last, or the closest one to the middle of the screen.
+globalThis.qwebrCellFor = function (envir = 'global') {
+  const cells = qwebrCellDetails.filter(({ id, options }) => {
+    if (!qwebrEditorInstances[id] || String(options['read-only']) === 'true') return false;
+    const own = options.envir || 'global';
+    return own === envir || (envir === 'global' && options.inherit !== 'false');
+  }).map(({ id, options }) => ({ id, options, area: document.getElementById(`qwebr-interactive-area-${id}`) }))
+    // Not in a tab, a callout or a panelize block that shows something else
+    .filter(({ id, area }) => qwebrEditorInstances[id] && !area.closest('[hidden]:not(section), .tab-pane:not(.active), .collapse:not(.show)'));
+  const away = ({ area }) => {
+    const { top, bottom } = area.getBoundingClientRect();
+    // Those on other slides have no place.
+    return area.offsetWidth ? Math.abs((top + bottom - innerHeight) / 2) : Infinity;
+  };
+  const found = cells.find(({ area }) => area === qwebrLastCell) ?? cells.sort((one, other) => away(one) - away(other))[0];
+  return found && { id: found.id, area: found.area, name: qwebrCellName(found.options.label, found.id) };
+}
+
+// Function to add a line at the end of a cell's code, which Undo takes back
+globalThis.qwebrAddCode = function (qwebrCounter, code) {
+  const editor = qwebrEditorInstances[qwebrCounter];
+  const model = editor.getModel();
+  const { endLineNumber, endColumn } = model.getFullModelRange();
+  const range = { startLineNumber: endLineNumber, startColumn: endColumn, endLineNumber, endColumn };
+  editor.pushUndoStop();
+  editor.executeEdits('variables', [{ range, text: (model.getLineContent(endLineNumber).trim() ? '\n' : '') + code }]);
+  editor.pushUndoStop();
+  editor.setPosition({ lineNumber: model.getLineCount(), column: model.getLineMaxColumn(model.getLineCount()) });
+  editor.revealLine(model.getLineCount());
+  editor.focus();
+};
 
 // Function that dispatches the creation request
 globalThis.qwebrCreateHTMLElement = function (
