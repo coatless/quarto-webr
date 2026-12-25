@@ -101,6 +101,14 @@
     }
   }
 
+  // Function to say how a cell is laid out: with classes from the style sheet, or as on a page
+  function shapeCell(cell, ...names) {
+    cell.classList.remove('qwebr-beside', 'qwebr-text-scrolls', 'qwebr-cell-scrolls');
+    cell.classList.add(...names);
+    // Otherwise the editor only notices later, and may then need more lines.
+    globalThis.qwebrEditorInstances?.[cell.id.split('-').at(-1)]?.layout();
+  }
+
   // Cells to look at again once their slide shows
   const waiting = new Set();
 
@@ -110,6 +118,12 @@
     const slide = cell?.closest('.reveal .slides section');
     if (!slide) return;
     waiting.delete(cell);
+    // One that fills the window has the room it needs.
+    if (cell.matches('.qwebr-expanded')) {
+      shapeCell(cell);
+      resize([...cell.querySelectorAll('.qwebr-canvas-image-plot')]);
+      return;
+    }
     if (!globalThis.Reveal?.isReady?.() || !cell.offsetHeight) {
       waiting.add(cell);
       return;
@@ -132,12 +146,7 @@
     const text = cell.querySelector('.qwebr-output-code-area');
     const graphs = cell.querySelector('.qwebr-output-graph-area');
     const missing = () => endWithRest(cell, slide) - height;
-    const shape = (...names) => {
-      cell.classList.remove('qwebr-beside', 'qwebr-text-scrolls', 'qwebr-cell-scrolls');
-      cell.classList.add(...names);
-      // Otherwise the editor only notices later, and may then need more lines.
-      editor?.layout();
-    };
+    const shape = (...names) => shapeCell(cell, ...names);
 
     shape();
     resize(plots);

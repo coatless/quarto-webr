@@ -168,6 +168,15 @@ describe('exercises', () => {
   })
 })
 
+describe('the expanded view', () => {
+  it('is on every page with a cell to edit, unless the author turns it off', () => {
+    const has = (name) => ['qwebrExpandButton = ', '.qwebr-expanded {'].map((part) => renderFixture(name).includes(part))
+    expect(has('basic-cell')).toEqual([true, true])
+    expect(has('no-expanded-view')).toEqual([false, false])
+    expect(has('only-output')).toEqual([false, false])
+  })
+})
+
 describe('slides', () => {
   it('get what fits plots on them, which pages have no use for', () => {
     const has = (html) => [html.includes('qwebrArrangePlots = '), html.includes('.qwebr-beside > *')]

@@ -30,4 +30,11 @@ describe('plots on a slide', () => {
     expect(arrange([3], [900, 60])).toEqual(['below', 240])
     expect(arrange([1], [900, 20], [200, 550])).toEqual(['beside', 200])
   })
+
+  it('have the room they need in a cell that fills the window', () => {
+    const ctx = loadBrowserScript('qwebr-slide-layout.js', '<div class="reveal"><div class="slides"><section><div id="qwebr-interactive-area-1" class="qwebr-expanded qwebr-beside qwebr-text-scrolls"></div></section></div></div>')
+    const cell = ctx.document.getElementById('qwebr-interactive-area-1')
+    ctx.qwebrFitCell(cell)
+    expect(cell.className).toBe('qwebr-expanded')
+  })
 })

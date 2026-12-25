@@ -141,6 +141,18 @@ webr:
 
 Packages and cells with `context: setup` load along with R. A page with a cell that runs by itself, through `autorun: true` or `context: output`, doesn't wait.
 
+### `expanded-view`
+
+- **Description**: Lets readers fill the window with a cell, through a button at its top right. The output then has most of the room, next to the code and its variables, and arrows lead to the other cells. On slides, the cell fills the whole screen. Plots have a button of their own that shows the output alone. Press <kbd>Esc</kbd> to go back to the page.
+- **Default Value**: `true`
+- **Possible Values**: `true` or `false`, which leaves out the buttons.
+- **Example:**
+
+```yaml
+webr:
+  expanded-view: false
+```
+
 ### `cross-origin-isolation`
 
 - **Description**: Lets the Stop button interrupt R and keep your variables. Browsers only allow that on [cross-origin isolated](https://developer.mozilla.org/en-US/docs/Web/API/Window/crossOriginIsolated) pages, which normally takes two response headers from your host. GitHub Pages and many others can't send them, so quarto-webr adds them in the reader's browser instead. Where that isn't possible, Stop restarts R. [Deployment](qwebr-deployment-templates.qmd#keep-variables-when-readers-press-stop) lists what to do on each host.

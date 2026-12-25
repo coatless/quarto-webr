@@ -203,7 +203,10 @@ function qwebrPlot(img, index, options, defaultWidth) {
         link.click();
     });
 
-    plot.append(canvas, downloadButton);
+    // Authors can leave the expanded view out of the page.
+    const isInteractive = options["context"] === "interactive";
+    const enlargeButton = isInteractive ? globalThis.qwebrEnlargeButton?.() ?? [] : [];
+    plot.append(canvas, ...enlargeButton, downloadButton);
     return plot;
 }
 

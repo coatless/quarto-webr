@@ -1,0 +1,57 @@
+import { test, expect } from '@playwright/test'
+import path from 'node:path'
+import { startServer } from '../_harness/serve.js'
+import { renderFixture } from '../_harness/render.js'
+
+let server
+let url
+
+test.beforeAll(async () => {
+  renderFixture('expanded-view')
+  const started = await startServer(path.resolve('tests/_fixtures'))
+  server = started.server
+  url = `http://127.0.0.1:${started.port}/expanded-view.html`
+})
+
+test.afterAll(async () => {
+  await new Promise((resolve) => server.close(resolve))
+})
+
+test('a cell fills the window, with its output next to the code', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 760 })
+  await page.goto(url)
+  const cell = (id) => page.locator(`#qwebr-interactive-area-${id}`)
+  const run = async (id) => {
+    await page.locator(`#qwebr-button-run-${id}`).click()
+    await expect(page.locator(`#qwebr-cell-status-${id}`)).toHaveText(/^Done/, { timeout: 60000 })
+  }
+  await cell(1).getByRole('button', { name: 'Expand' }).click()
+  await expect(page.getByRole('dialog', { name: 'Look at the data' })).toBeVisible()
+  expect(await cell(1).boundingBox()).toEqual({ x: 0, y: 0, width: 1280, height: 760 })
+  await run(1)
+  await expect(cell(1).locator('.qwebr-view-variables')).toContainText('speeds')
+
+  await page.getByRole('button', { name: 'Next cell' }).click()
+  await expect(page.getByRole('dialog', { name: 'Plot it' })).toBeVisible()
+  await run(2)
+  const code = await cell(2).locator('.qwebr-editor').boundingBox()
+  const plot = await cell(2).locator('canvas[role=img]').boundingBox()
+  expect(plot.x).toBeGreaterThanOrEqual(code.x + code.width)
+  expect(plot.height, 'as large as there is room for').toBeGreaterThan(500)
+  expect(plot.y + plot.height).toBeLessThanOrEqual(760)
+
+  // The first Esc leaves the editor, where keys belong to the code.
+  await cell(2).locator('.view-lines').click()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('#qwebr-button-run-2')).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(cell(2).getByRole('button', { name: 'Expand' })).toBeFocused()
+
+  await cell(2).locator('canvas[role=img]').hover()
+  await cell(2).getByRole('button', { name: 'Enlarge' }).click()
+  await expect(cell(2).locator('.qwebr-editor')).toBeHidden()
+  expect((await cell(2).locator('canvas[role=img]').boundingBox()).width).toBeGreaterThan(1100)
+  await page.getByRole('button', { name: 'Back to the page' }).click()
+  await expect(cell(2).locator('.qwebr-editor')).toBeVisible()
+})

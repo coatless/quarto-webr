@@ -111,7 +111,7 @@
   }
 
   // What the buttons in the menu are called, if they don't say so themselves
-  const NAMES = { envir: 'Variables', reset: 'Reset code', copy: 'Copy code' };
+  const NAMES = { envir: 'Variables', reset: 'Reset code', copy: 'Copy code', expand: 'Expand' };
 
   /**
    * Narrow cells have no room for all buttons of an exercise. There, those on the

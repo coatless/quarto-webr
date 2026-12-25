@@ -1,0 +1,620 @@
+/* The expanded view: a cell that fills the window */
+
+html:has(.qwebr-expanded) {
+  overflow: hidden;
+}
+
+/* A bar across the top. Below it, the code and the variables on the left, and the
+   output on the right. Text and plots have a row each, and plots get what is left. */
+.reveal div.qwebr-interactive-area.qwebr-expanded,
+div.qwebr-interactive-area.qwebr-expanded {
+  /* What belongs to the code, what is around it, and small print */
+  --qwebr-view-words: 0.9rem;
+  --qwebr-view-ui: 0.9rem;
+  --qwebr-view-small: 0.8rem;
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto auto fit-content(45%) minmax(0, 1fr);
+  grid-template-columns: var(--qwebr-view-split, 45%) 1px minmax(0, 1fr);
+  box-sizing: border-box;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  color: var(--qwebr-text);
+  font-size: var(--qwebr-view-words);
+  line-height: 1.5;
+  text-align: left;
+  background-color: var(--qwebr-button-bg);
+  border: none;
+  border-radius: 0;
+  outline: none;
+}
+
+/* Slides are read from further away. */
+.reveal div.qwebr-interactive-area.qwebr-expanded {
+  --qwebr-view-words: var(--qwebr-view-text);
+  --qwebr-view-ui: calc(0.82 * var(--qwebr-view-text));
+  --qwebr-view-small: calc(0.72 * var(--qwebr-view-text));
+  /* The buttons and the output are half as large as the text around them. */
+  font-size: calc(2 * var(--qwebr-view-text));
+}
+
+.qwebr-expanded [hidden] {
+  display: none !important;
+}
+
+/* The view has its own list, and its own way back. */
+.qwebr-expanded .qwebr-variables-close,
+.qwebr-expanded > .qwebr-cell-variables {
+  display: none;
+}
+
+/* The bar */
+
+.qwebr-view-bar {
+  grid-area: 1 / 1 / auto / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: 0.3rem 0.4rem;
+  font-size: var(--qwebr-view-ui);
+  background-color: var(--qwebr-header-bg);
+  border-bottom: 1px solid var(--qwebr-border);
+}
+
+.qwebr-view-bar .qwebr-button {
+  flex: none;
+  font-size: inherit;
+}
+
+.qwebr-view-steps {
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+
+.qwebr-expanded .qwebr-view-arrow {
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+}
+
+.qwebr-view-arrow .qwebr-icon {
+  height: 0.8em;
+}
+
+.qwebr-view-arrow[aria-disabled] {
+  background: none;
+  border-color: transparent;
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* As wide for "10 of 12", so the arrows stay in place */
+.qwebr-view-place {
+  min-width: 4.2em;
+  color: var(--qwebr-muted);
+  font-size: var(--qwebr-view-small);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.qwebr-view-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding-left: 0.6rem;
+  font-size: calc(1.06 * var(--qwebr-view-ui));
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.qwebr-view-session {
+  display: flex;
+  gap: 0.15rem;
+  margin-right: 0.25rem;
+  padding-right: 0.5rem;
+  border-right: 1px solid var(--qwebr-border);
+}
+
+/* As wide, so nothing moves when one takes the place of the other */
+.qwebr-view-session :is(.qwebr-view-restart, .qwebr-view-stop) {
+  justify-content: center;
+  min-width: 5.9em;
+}
+
+.qwebr-view-stop .qwebr-icon {
+  color: var(--qwebr-stop);
+}
+
+.qwebr-view-see,
+.qwebr-view-shade {
+  display: none;
+}
+
+/* The parts, and the headings that open and close them */
+
+.qwebr-view-left {
+  grid-area: 2 / 1 / -1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.qwebr-view-part {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.qwebr-view-code {
+  flex: 1 1 55%;
+}
+
+.qwebr-view-variables {
+  flex: 1 1 45%;
+  border-top: 1px solid var(--qwebr-border);
+}
+
+.qwebr-view-code > .qwebr-view-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.qwebr-view-head {
+  flex: none;
+  display: flex;
+  min-width: 0;
+}
+
+.qwebr-view-head-output {
+  grid-area: 2 / 3;
+}
+
+.qwebr-view-head > .qwebr-close {
+  display: none;
+}
+
+.qwebr-expanded .qwebr-view-fold {
+  flex: 1;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.5rem 0.85rem 0.4rem;
+  color: var(--qwebr-muted);
+  font-size: var(--qwebr-view-small);
+  font-weight: 600;
+  background: none;
+  border: none;
+  border-radius: 0;
+  opacity: 1;
+}
+
+.qwebr-expanded .qwebr-view-fold:hover:enabled {
+  color: var(--qwebr-text);
+}
+
+.qwebr-expanded .qwebr-view-fold:focus-visible {
+  outline-offset: -2px;
+}
+
+.qwebr-view-fold .qwebr-icon {
+  height: 0.85em;
+  opacity: 0.75;
+}
+
+/* The code */
+
+.qwebr-expanded .qwebr-editor-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  border-radius: 0;
+}
+
+.qwebr-view-code .qwebr-editor {
+  max-height: none !important;
+  margin-top: 0.35rem;
+}
+
+.qwebr-expanded .qwebr-editor-placeholder {
+  max-height: none !important;
+  font-size: var(--qwebr-view-text) !important;
+}
+
+/* The output has its own heading, which opens and closes the code. */
+.qwebr-expanded .qwebr-plot-enlarge {
+  display: none;
+}
+
+/* The variables */
+
+.qwebr-view-variables > .qwebr-view-body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.qwebr-view-variables .qwebr-cell-variables {
+  flex: 1;
+  min-width: 0;
+  max-height: none;
+  font-size: var(--qwebr-view-small);
+  border: none;
+}
+
+.qwebr-view-variables .qwebr-variables-list {
+  --qwebr-list-left: 0.85rem;
+  flex: 1;
+  max-height: none;
+}
+
+/* Between the two */
+
+.qwebr-view-divider {
+  grid-area: 2 / 2 / -1;
+  z-index: 5;
+  width: 9px;
+  margin-left: -4px;
+  background: linear-gradient(to right, transparent 4px, var(--qwebr-border) 4px 5px, transparent 5px);
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.qwebr-view-divider:is(:hover, :active, :focus-visible) {
+  background: linear-gradient(to right, transparent 3px, var(--qwebr-focus) 3px 6px, transparent 6px);
+  outline: none;
+}
+
+/* The output, which stays in its place on the page */
+
+.qwebr-view-empty {
+  grid-area: 3 / 3 / -1;
+  margin: auto;
+  padding: 1rem;
+  color: var(--qwebr-muted);
+  font-size: var(--qwebr-view-words);
+  text-align: center;
+}
+
+/* Its text and its plots are in different places there. */
+.qwebr-expanded > .qwebr-console-area {
+  display: contents;
+}
+
+.qwebr-expanded .qwebr-output-code-area {
+  grid-area: 3 / 3;
+  min-width: 0;
+  overflow: auto;
+}
+
+.qwebr-expanded > .qwebr-output-graph-area {
+  grid-area: 4 / 3;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: auto;
+}
+
+.qwebr-expanded:has(> .qwebr-output-graph-area:empty) .qwebr-output-code-area {
+  grid-row: 3 / -1;
+}
+
+.qwebr-expanded :is(.qwebr-output-code-area, .qwebr-output-graph-area):empty,
+.qwebr-expanded:not(:has(.qwebr-output-code-area:empty):has(> .qwebr-output-graph-area:empty)) .qwebr-view-empty,
+.qwebr-expanded[data-closed~="output"] :is(.qwebr-output-code-area, .qwebr-output-graph-area, .qwebr-view-empty) {
+  display: none;
+}
+
+.qwebr-interactive-area.qwebr-expanded :is(.qwebr-output-code-area, .qwebr-output-graph-area) {
+  border: none;
+}
+
+/* In line with the heading */
+.qwebr-expanded :is(.qwebr-output-code-area, .qwebr-output-graph-area) {
+  --qwebr-output-left: 0.85rem;
+}
+
+/* The text gets its size from the settings of the cell. */
+.qwebr-expanded .qwebr-output-code-area pre {
+  max-height: none !important;
+  font-size: var(--qwebr-view-text) !important;
+}
+
+/* Plots are as large as they can be. */
+.reveal .slides .qwebr-expanded figure.qwebr-canvas-image,
+.qwebr-expanded figure.qwebr-canvas-image {
+  flex: 1 1 60dvh;
+  flex-flow: column nowrap;
+  box-sizing: border-box;
+  min-height: 60dvh;
+  padding: 0.5rem 1rem 1rem;
+}
+
+/* Text between the plots */
+.qwebr-expanded .qwebr-output-graph-area > :not(figure.qwebr-canvas-image) {
+  flex: none;
+}
+
+.qwebr-expanded .qwebr-canvas-image-plot {
+  flex: 1 1 0;
+  width: 100% !important;
+  min-width: 0;
+  min-height: 0;
+}
+
+.qwebr-expanded .qwebr-canvas-image-plot canvas {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain;
+}
+
+.qwebr-expanded .qwebr-plot-strip {
+  flex: none;
+  justify-content: safe center;
+}
+
+/* Closed parts are a narrow strip with their name. */
+
+.qwebr-expanded[data-closed~="variables"] .qwebr-view-variables {
+  flex: none;
+}
+
+.qwebr-expanded[data-closed~="variables"] .qwebr-view-variables > .qwebr-view-body,
+.qwebr-expanded[data-closed~="code"] :is(.qwebr-view-divider, .qwebr-view-variables, .qwebr-view-code > .qwebr-view-body),
+.qwebr-expanded[data-closed~="output"] .qwebr-view-divider {
+  display: none;
+}
+
+.reveal div.qwebr-expanded.qwebr-interactive-area[data-closed~="code"],
+div.qwebr-expanded.qwebr-interactive-area[data-closed~="code"] {
+  grid-template-columns: 2.5rem 1px minmax(0, 1fr);
+}
+
+.reveal div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"],
+div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
+  grid-template-columns: minmax(0, 1fr) 1px 2.5rem;
+}
+
+.qwebr-expanded[data-closed~="code"] .qwebr-view-code {
+  flex: 1;
+}
+
+.qwebr-expanded[data-closed~="code"] .qwebr-view-left {
+  background-color: var(--qwebr-header-bg);
+  border-right: 1px solid var(--qwebr-border);
+}
+
+.qwebr-expanded[data-closed~="output"] .qwebr-view-head-output {
+  grid-row: 2 / -1;
+  background-color: var(--qwebr-header-bg);
+  border-left: 1px solid var(--qwebr-border);
+}
+
+.qwebr-expanded[data-closed~="code"] .qwebr-view-head-code {
+  flex: 1;
+}
+
+.qwebr-expanded[data-closed~="code"] .qwebr-view-head-code .qwebr-view-fold,
+.qwebr-expanded[data-closed~="output"] .qwebr-view-head-output .qwebr-view-fold {
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.75rem 0 0.6rem;
+}
+
+.qwebr-expanded[data-closed~="code"] .qwebr-view-head-code span,
+.qwebr-expanded[data-closed~="output"] .qwebr-view-head-output span {
+  writing-mode: vertical-rl;
+}
+
+/* Phones: everything in one column that scrolls, below a bar that stays */
+
+@media (max-width: 43rem) {
+  .reveal div.qwebr-interactive-area.qwebr-expanded,
+  div.qwebr-interactive-area.qwebr-expanded {
+    --qwebr-view-words: 0.95rem;
+    --qwebr-view-ui: 1rem;
+    --qwebr-view-small: 0.85rem;
+    /* How high the bar is, for what stays below it */
+    --qwebr-view-top: 3.4rem;
+    display: block;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+  }
+
+  .qwebr-view-bar {
+    position: sticky;
+    top: 0;
+    z-index: 7;
+    box-sizing: border-box;
+    height: var(--qwebr-view-top);
+    background-color: var(--qwebr-button-bg);
+  }
+
+  .qwebr-expanded .qwebr-view-bar .qwebr-button {
+    justify-content: center;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    color: var(--qwebr-muted);
+    font-size: 1.05rem;
+  }
+
+  .qwebr-expanded .qwebr-view-bar .qwebr-view-arrow {
+    min-width: 2.5rem;
+  }
+
+  .qwebr-view-place {
+    font-size: 0.95rem;
+  }
+
+  /* There is no room for a name, which can be long. */
+  .qwebr-view-bar > .qwebr-view-name {
+    visibility: hidden;
+  }
+
+  .qwebr-view-session,
+  .qwebr-view-divider,
+  .qwebr-view-head-code {
+    display: none;
+  }
+
+  .qwebr-expanded .qwebr-view-see {
+    display: inline-flex;
+  }
+
+  .qwebr-view-left,
+  .qwebr-view-code {
+    display: block;
+  }
+
+  .qwebr-view-code > .qwebr-view-body {
+    overflow: visible;
+  }
+
+  .qwebr-expanded .qwebr-editor-toolbar {
+    top: var(--qwebr-view-top);
+  }
+
+  .qwebr-expanded .qwebr-editor-toolbar .qwebr-button {
+    min-height: 2.5rem;
+    font-size: var(--qwebr-view-ui);
+  }
+
+  .qwebr-expanded .qwebr-view-fold {
+    color: var(--qwebr-muted);
+    font-size: 0.9rem;
+    cursor: default;
+  }
+
+  .qwebr-view-fold .qwebr-icon {
+    display: none;
+  }
+
+  .qwebr-view-head-output {
+    margin-top: 0.5rem;
+    border-top: 1px solid var(--qwebr-border);
+  }
+
+  .qwebr-view-empty {
+    margin: 0;
+    padding: 0.3rem 0.85rem 1.2rem;
+    text-align: left;
+  }
+
+  .qwebr-expanded .qwebr-output-graph-area,
+  .qwebr-expanded .qwebr-output-code-area {
+    overflow: visible;
+  }
+
+  .reveal .slides .qwebr-expanded figure.qwebr-canvas-image,
+  .qwebr-expanded figure.qwebr-canvas-image {
+    flex: none;
+    min-height: 0;
+    padding: 0.25rem 0.6rem 0.75rem;
+  }
+
+  .qwebr-expanded .qwebr-canvas-image-plot {
+    flex: none;
+  }
+
+  .qwebr-expanded .qwebr-canvas-image-plot canvas {
+    height: auto !important;
+  }
+
+  .qwebr-expanded .qwebr-plot-strip {
+    justify-content: flex-start;
+  }
+
+  /* What comes up from below, over a shade */
+
+  .qwebr-expanded:not([data-sheet=""]) .qwebr-view-shade {
+    position: fixed;
+    inset: 0;
+    z-index: 8;
+    display: block;
+    background-color: rgb(0 0 0 / 0.4);
+    animation: qwebr-view-fade 0.18s;
+  }
+
+  .qwebr-view-variables {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 9;
+    box-sizing: border-box;
+    min-height: 45dvh;
+    max-height: 78dvh;
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    background-color: var(--qwebr-button-bg);
+    border: none;
+    border-radius: 1rem 1rem 0 0;
+    animation: qwebr-view-rise 0.22s ease-out;
+  }
+
+  .qwebr-expanded:not([data-sheet="variables"]) .qwebr-view-variables {
+    display: none;
+  }
+
+  .qwebr-view-variables .qwebr-view-head {
+    position: relative;
+    align-items: center;
+    padding: 0.9rem 0.5rem 0.3rem;
+    touch-action: none;
+  }
+
+  /* Something to hold on to */
+  .qwebr-view-variables .qwebr-view-head::before {
+    content: "";
+    position: absolute;
+    top: 0.45rem;
+    left: calc(50% - 1.2rem);
+    width: 2.4rem;
+    height: 0.25rem;
+    background-color: var(--qwebr-button-border);
+    border-radius: 1rem;
+  }
+
+  .qwebr-expanded .qwebr-view-variables .qwebr-view-fold {
+    padding: 0 0.35rem;
+    color: var(--qwebr-text);
+    font-size: 1.1rem;
+  }
+
+  .qwebr-expanded .qwebr-view-head > .qwebr-close {
+    display: inline-flex;
+    justify-content: center;
+    min-width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+
+@keyframes qwebr-view-rise {
+  from {
+    translate: 0 100%;
+  }
+}
+
+@keyframes qwebr-view-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qwebr-view-shade,
+  .qwebr-view-variables {
+    animation: none;
+  }
+}

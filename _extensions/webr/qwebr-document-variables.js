@@ -792,7 +792,7 @@
       this.root.id = id;
       this.root.hidden = true;
       this.root.setAttribute('role', 'group');
-      this.root.setAttribute('aria-label', `Variables in ${envir}`);
+      this.root.setAttribute('aria-label', envir ? `Variables in ${envir}` : 'Variables');
       this.closer = qwebrCloseButton('Close the variables', () => this.toggle());
       this.closer.classList.add('qwebr-variables-close');
       this.root.append(this.list, this.code, this.pages, this.closer);
@@ -813,10 +813,15 @@
     }
 
     toggle() {
+      this.setOpen(!this.isOpen);
+    }
+
+    setOpen(isOpen) {
+      if (isOpen === this.isOpen) return;
       const hadFocus = this.root.contains(document.activeElement);
-      this.root.hidden = this.isOpen;
-      this.home.setAttribute('aria-expanded', String(this.isOpen));
-      if (this.isOpen) {
+      this.root.hidden = !isOpen;
+      this.home.setAttribute('aria-expanded', String(isOpen));
+      if (isOpen) {
         this.start();
         return;
       }
@@ -844,13 +849,13 @@
 
     /** What the environment has, then the shared variables that the cell can use too. */
     contents(variables, changed) {
-      const own = variables.filter(({ envir }) => envir === this.envir);
+      const own = variables.filter(({ envir }) => (envir || '') === this.envir);
       const names = new Set(own.map(({ name }) => name));
-      const shared = this.inherit ? variables.filter(({ envir, name }) => !envir && !names.has(name)) : [];
+      const shared = this.inherit && this.envir ? variables.filter(({ envir, name }) => !envir && !names.has(name)) : [];
       const nodes = [
         own.length ? this.tableOf(own.map((variable) => this.row(variable, changed(variable)))) : element('p', '', this.prepared ? EMPTY_PREPARED : EMPTY_CELL),
       ];
-      if (own.length) {
+      if (own.length && this.envir) {
         const line = element('p', 'qwebr-variables-envir', 'In ');
         line.append(element('span', '', this.envir));
         nodes.unshift(line);

@@ -188,7 +188,7 @@ body:is(.quarto-dark, .qwebr-dark),
 }
 
 .qwebr-button:focus-visible,
-.qwebr-canvas-image-download-btn:focus-visible {
+:is(.qwebr-canvas-image-download-btn, .qwebr-plot-enlarge):focus-visible {
   outline: 2px solid var(--qwebr-focus);
   outline-offset: 2px;
 }
@@ -1667,7 +1667,7 @@ button.qwebr-button.qwebr-variables-copy {
 
   .qwebr-button,
   .qwebr-toast,
-  .qwebr-canvas-image-download-btn {
+  :is(.qwebr-canvas-image-download-btn, .qwebr-plot-enlarge) {
     transition: none;
   }
 }
@@ -1773,7 +1773,7 @@ button.qwebr-button.qwebr-variables-copy {
   font-size: 0.9rem;
 }
 
-.qwebr-canvas-image-download-btn {
+:is(.qwebr-canvas-image-download-btn, .qwebr-plot-enlarge) {
   position: absolute;
   top: 0.4rem;
   right: 0.4rem;
@@ -1789,14 +1789,19 @@ button.qwebr-button.qwebr-variables-copy {
   transition: opacity 0.15s ease-in-out;
 }
 
-.qwebr-canvas-image-plot:hover .qwebr-canvas-image-download-btn,
-.qwebr-canvas-image-plot:focus-within .qwebr-canvas-image-download-btn {
+/* To the left of the other */
+.qwebr-plot-enlarge {
+  right: calc(1.3rem + 18px);
+}
+
+.qwebr-canvas-image-plot:hover :is(.qwebr-canvas-image-download-btn, .qwebr-plot-enlarge),
+.qwebr-canvas-image-plot:focus-within :is(.qwebr-canvas-image-download-btn, .qwebr-plot-enlarge) {
   opacity: 1;
 }
 
 /* Touch screens have no pointer to bring the button up. */
 @media (hover: none) {
-  .qwebr-canvas-image-download-btn {
+  :is(.qwebr-canvas-image-download-btn, .qwebr-plot-enlarge) {
     opacity: 1;
   }
 }
@@ -2143,6 +2148,7 @@ button.qwebr-button.qwebr-variables-copy {
 }
 
 .reveal .qwebr-output-code-area pre {
+  box-sizing: border-box;
   width: 100%;
   box-shadow: none;
   line-height: 1.4;
@@ -2151,6 +2157,11 @@ button.qwebr-button.qwebr-variables-copy {
 /* Collapse the inside code tags to avoid extra space between line outputs */
 .reveal .qwebr-output-code-area pre code {
   display: contents;
+}
+
+/* Tables fall apart when their lines wrap. */
+.reveal .qwebr-output-code-area pre code:not(.qwebr-output-code-stderr) {
+  white-space: inherit;
 }
 
 /* Cap output height and allow text to scroll */

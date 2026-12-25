@@ -289,21 +289,30 @@ globalThis.qwebrSetupOf = function(id) {
 
 // Function to add a button for the variables of the cell, if they aren't shared by
 // all. It opens a list of them.
-function qwebrEnvironmentTag(qwebrCounter, { envir, inherit }) {
+function qwebrEnvironmentTag(qwebrCounter, qwebrOptions) {
+  const { envir } = qwebrOptions;
   if (!envir || envir === 'global') return {};
   const title = `This cell keeps its variables in the environment “${envir}”. Click to view them.`;
   const tag = qwebrToolbarButton('envir', qwebrCounter, title, qwebrIcon('table'));
   tag.setAttribute('aria-label', `Environment ${envir}`);
+  return { tag, variables: qwebrListVariables({ id: qwebrCounter, options: qwebrOptions }, { id: `qwebr-variables-${qwebrCounter}`, tag }) };
+}
+
+// Function to list the variables that the code of a cell can use. `tag` is the button
+// that opens the list.
+globalThis.qwebrListVariables = function({ id: qwebrCounter, options }, { id, tag }) {
+  const { envir = 'global', inherit } = options;
   const variables = new QwebrCellVariables(qwebrVariables, {
-    id: `qwebr-variables-${qwebrCounter}`, envir, tag,
+    id, tag,
+    envir: envir === 'global' ? '' : envir,
     inherit: inherit !== 'false',
     prepared: qwebrSetupOf(qwebrCounter).length > 0,
   });
-  if (String(qwebrCellDetails.find(({ id }) => id === qwebrCounter)?.options['read-only']) !== 'true') {
+  if (String(options['read-only']) !== 'true') {
     // The editor may still be loading.
     variables.adder = () => qwebrEditorInstances[qwebrCounter] && { add: (code) => qwebrAddCode(qwebrCounter, code) };
   }
-  return { tag, variables };
+  return variables;
 }
 
 // The cell that the reader clicked or typed in last
@@ -474,7 +483,9 @@ globalThis.qwebrCreateInteractiveElement = function (qwebrCounter, qwebrOptions)
   // Keep everything about running on the left, and about the code on the right
   leftButtonsDiv.append(...qwebrLanguageLogo(), runCodeButton, runNumberSpan, loadingSpan, statusSpan);
   const { tag, variables } = qwebrEnvironmentTag(qwebrCounter, qwebrOptions);
-  rightButtonsDiv.append(...(tag ? [tag] : []), resetButton, copyButton);
+  // Authors can leave the expanded view out of the page.
+  const expandButton = globalThis.qwebrExpandButton?.(mainDiv) ?? [];
+  rightButtonsDiv.append(...(tag ? [tag] : []), resetButton, copyButton, ...expandButton);
 
   // Create console area div
   var consoleAreaDiv = document.createElement('div');

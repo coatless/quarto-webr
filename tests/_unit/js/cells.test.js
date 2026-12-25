@@ -157,7 +157,7 @@ describe('R cells', () => {
     adder().add('cars')
     expect(editor.value, 'without an empty line').toBe('x <- 1\ncars$dist\ncars')
     load({ envir: 'ex01', 'read-only': 'true' })
-    expect(ctx.qwebrEnvironmentTag(1, { envir: 'ex01' }).variables.adder).toBe(undefined)
+    expect(ctx.qwebrEnvironmentTag(1, { envir: 'ex01', 'read-only': 'true' }).variables.adder).toBe(undefined)
   })
 
   it('takes other code in place of its own, wherever it is', () => {
@@ -563,6 +563,13 @@ describe('R cells', () => {
     expect(ctx.document.querySelectorAll('figcaption')).toHaveLength(1)
   })
 
+  it('has a button on every plot to enlarge it, if the page has the expanded view', async () => {
+    const cell = load()
+    ctx.qwebrEnlargeButton = () => [ctx.document.createElement('button')]
+    await run(cell, { images: [{ width: 1, height: 1 }, { width: 2, height: 1 }] })
+    expect([...ctx.document.querySelectorAll('.qwebr-canvas-image-plot')].map((plot) => plot.querySelectorAll('button').length)).toEqual([2, 2])
+  })
+
   describe('with several plots in a row', () => {
     const images = (count) => Array.from({ length: count }, (_, i) => ({ width: 480 + i, height: 240 }))
     const plots = () => [...ctx.document.querySelectorAll('.qwebr-canvas-image-plot')]
@@ -584,6 +591,25 @@ describe('R cells', () => {
       expect(shown()).toEqual([3])
       expect(buttons().map((button) => button.getAttribute('aria-pressed'))).toEqual(['false', 'false', 'true'])
       expect(fitted, 'which may need other room').toEqual(['qwebr-interactive-area-1'])
+    })
+
+    it('goes through them with the arrow keys, and not on to the next slide', async () => {
+      const cell = load()
+      await run(cell, { images: images(3) })
+      const slides = vi.fn()
+      ctx.document.addEventListener('keydown', slides)
+      const press = (key, more) => ctx.document.activeElement.dispatchEvent(new ctx.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...more }))
+      buttons()[0].focus()
+      press('ArrowRight')
+      expect([shown(), ctx.document.activeElement]).toEqual([[2], buttons()[1]])
+      press('ArrowRight')
+      press('ArrowRight')
+      expect([shown(), ctx.document.activeElement], 'the last one').toEqual([[3], buttons()[2]])
+      press('ArrowLeft')
+      expect(shown()).toEqual([2])
+      expect(slides).not.toHaveBeenCalled()
+      press('ArrowLeft', { altKey: true })
+      expect(slides, 'the browser has its own keys').toHaveBeenCalledTimes(1)
     })
 
     it('leaves them all in place in cells without an editor, which look like the rest of the page', async () => {
