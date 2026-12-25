@@ -344,7 +344,7 @@ body:is(.quarto-dark, .qwebr-dark),
 .qwebr-run-number {
   margin-left: 0.35rem;
   color: var(--qwebr-muted);
-  font-family: var(--bs-font-monospace, monospace);
+  font-family: var(--bs-font-monospace, var(--r-code-font, monospace));
   font-size: 0.8rem;
 }
 
@@ -719,7 +719,7 @@ body:is(.quarto-dark, .qwebr-dark),
 
 /* A question of R's, with a box for the answer. */
 .qwebr-output-input {
-  font-family: var(--bs-font-monospace, monospace);
+  font-family: var(--bs-font-monospace, var(--r-code-font, monospace));
   white-space: pre-wrap;
 }
 
