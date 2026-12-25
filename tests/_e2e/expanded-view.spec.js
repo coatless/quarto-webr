@@ -51,6 +51,18 @@ test('a cell fills the window, with its output next to the code', async ({ page 
   await expect(items.nth(0)).toBeFocused()
   await items.nth(1).click()
 
+  // The menu next to Run runs this cell and those above. Esc closes only the menu.
+  const others = page.getByRole('button', { name: 'Run other cells' })
+  await others.click()
+  await expect(page.getByRole('menuitem', { name: 'Run above, 2 cells' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('menu')).toBeHidden()
+  await expect(page.getByRole('dialog', { name: 'Plot it' })).toBeVisible()
+  await others.click()
+  await page.getByRole('menuitem', { name: 'Run above, 2 cells' }).click()
+  await expect(items.nth(1)).not.toHaveAttribute('data-edited')
+  await expect(items.locator('[role=img][data-phase=done]')).toHaveCount(2, { timeout: 60000 })
+
   // The first Esc leaves the editor, where keys belong to the code.
   await cell(2).locator('.view-lines').click()
   await page.keyboard.press('Escape')

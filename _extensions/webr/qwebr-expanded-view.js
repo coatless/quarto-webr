@@ -9,10 +9,17 @@
   const NARROWEST = 260;
   // How far down a reader drags what came up from below to put it away
   const FAR = 60;
+  // Which cells to run, from the one that shows
+  const WAYS = [
+    { name: 'Above', icon: 'page-up', title: 'Run the cells above, then this one', from: (cells, at) => cells.slice(0, at + 1) },
+    { name: 'All', title: 'Run all cells', from: (cells) => cells },
+    { name: 'Below', icon: 'page-down', title: 'Run this cell, then those below', from: (cells, at) => cells.slice(at) },
+  ];
 
   // What R's cells and its panel have for the view
   const idOf = (cell) => Number(cell.id.split('-').pop());
   const dataOf = (cell) => qwebrPanel.cells.find(({ id }) => id === idOf(cell));
+  const cellOf = (id) => document.getElementById(`qwebr-interactive-area-${id}`);
   const page = {
     restartTitle: 'Restart R (clears variables)',
     historyTitle: 'View R history',
@@ -28,6 +35,16 @@
     fit: (cell) => globalThis.qwebrFitCell?.(cell),
     get isReady() { return qwebrPanel.phase === 'ready'; },
     get isBusy() { return qwebrPanel.busy && qwebrPanel.showBusy; },
+    /** Whether several cells can run now */
+    get canRun() { return qwebrPanel.phase !== 'failed' && !qwebrPanel.busy; },
+    run: (cells) => qwebrPanel.runAll(cells.map(dataOf)),
+    /** The cell that runs, waits for an answer or ended the others, and how many are in line */
+    get news() {
+      const { busy, showBusy, running, waiting, inLine, stoppedAt } = qwebrPanel;
+      const about = busy ? showBusy && running : stoppedAt;
+      if (!about) return null;
+      return { cell: cellOf(about.id), phase: !busy ? 'error' : waiting ? 'waiting' : 'running', inLine: inLine.length };
+    },
     restart: () => qwebrRestartR(),
     stop: () => qwebrPanel.stopAll(),
     openHistory: () => qwebrOpenHistory(),
@@ -158,6 +175,9 @@
       this.folds = {};
       this.list = element('div', 'qwebr-view-body');
       this.cellsPart = this.part('cells', 'Cells', this.list);
+      this.list.before(this.buildRuns());
+      this.buildMenu();
+      this.buildNews();
       this.since = element('span', 'qwebr-view-since', 'Edited');
       this.since.title = 'The code changed since it ran';
       this.code = element('div', 'qwebr-view-body');
@@ -309,6 +329,107 @@
       arrow.focus({ preventScroll: true });
     }
 
+    /** Buttons above the list that run several cells */
+    buildRuns() {
+      this.runs = WAYS.map(({ name, icon, title }, i) => {
+        const node = button('', title, () => this.run(i), ...(icon ? [qwebrIcon(icon)] : []), name);
+        node.setAttribute('aria-label', `Run ${name.toLowerCase()}`);
+        return node;
+      });
+      const root = element('div', 'qwebr-view-runs', qwebrIcon('play'), ...this.runs);
+      root.setAttribute('role', 'group');
+      root.setAttribute('aria-label', 'Run several cells');
+      return root;
+    }
+
+    /** The same in a menu next to Run, which says how many cells that is */
+    buildMenu() {
+      this.offers = WAYS.map(({ name, icon, title }, i) => {
+        const sign = element('span', 'qwebr-view-way', ...(icon ? [qwebrIcon(icon)] : []));
+        const node = button('', title, () => this.run(i), sign, element('span', '', name), element('span', 'qwebr-view-many'));
+        node.setAttribute('role', 'menuitem');
+        return node;
+      });
+      const menu = element('div', 'qwebr-view-menu', ...this.offers);
+      menu.popover = 'auto';
+      menu.setAttribute('role', 'menu');
+      this.menu = menu;
+      this.more = iconButton('qwebr-view-more', 'Run other cells', 'chevron-down', () => {});
+      this.more.setAttribute('aria-haspopup', 'menu');
+      menu.addEventListener('toggle', ({ newState }) => {
+        this.more.setAttribute('aria-expanded', String(newState === 'open'));
+        if (newState !== 'open') return;
+        const { left, bottom } = this.more.previousElementSibling.getBoundingClientRect();
+        menu.style.left = `${left}px`;
+        menu.style.top = `${bottom + 4}px`;
+        this.offers.find((offer) => !offer.ariaDisabled)?.focus({ preventScroll: true });
+      });
+      menu.addEventListener('keydown', (event) => {
+        const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+        if (!step) return;
+        event.preventDefault();
+        const at = this.offers.indexOf(document.activeElement);
+        this.offers[(at + step + this.offers.length) % this.offers.length].focus();
+      });
+    }
+
+    /** What another cell does, below the code */
+    buildNews() {
+      const spinner = element('span', 'qwebr-icon-spinner');
+      spinner.setAttribute('aria-hidden', 'true');
+      this.says = element('span', 'qwebr-view-says');
+      this.halt = button('qwebr-view-halt', 'Stop the running cell, and those that wait', () => page.stop(), qwebrIcon('stop'), 'Stop');
+      this.show = button('qwebr-view-show', 'Go to that cell', () => this.showOther(), 'Show it');
+      this.news = element('div', 'qwebr-view-news', spinner, this.says, this.halt, this.show);
+      this.news.setAttribute('role', 'status');
+    }
+
+    showOther() {
+      const { cell } = page.news;
+      this.move(cell);
+      // It may ask for something.
+      const next = page.outputOf(cell).querySelector('input:enabled') ?? cell;
+      next.focus({ preventScroll: true });
+    }
+
+    /** Run the cells of one of the `WAYS`. */
+    run(i) {
+      const cells = this.ways[i];
+      if (this.menu.offsetWidth) this.menu.hidePopover();
+      if (cells.length < 2 || !page.canRun) return;
+      this.closeSheet();
+      page.run(cells);
+    }
+
+    updateRuns() {
+      const { canRun } = page;
+      // Not `disabled`: a button that has the focus would lose it.
+      const turn = (node, isOn) => {
+        if (isOn) node.removeAttribute('aria-disabled');
+        else node.setAttribute('aria-disabled', 'true');
+      };
+      this.ways.forEach((cells, i) => {
+        for (const node of [this.runs[i], this.offers[i]]) turn(node, canRun && cells.length > 1);
+      });
+      turn(this.more, canRun);
+      this.more.popoverTargetElement = canRun ? this.menu : null;
+    }
+
+    updateNews() {
+      const { news } = page;
+      const isElsewhere = Boolean(news) && news.cell !== this.cell;
+      this.news.hidden = !isElsewhere;
+      if (!isElsewhere) return;
+      const { cell, phase, inLine } = news;
+      const words = { running: 'Running', waiting: 'Waiting for an answer in', error: 'Stopped at an error in' };
+      const text = `${words[phase]} “${nameOf(cell) || 'another cell'}”${inLine > 0 ? `, ${inLine} waiting` : ''}`;
+      // Screen readers would read it out each time.
+      if (this.says.textContent !== text) this.says.textContent = text;
+      this.news.dataset.phase = phase;
+      this.halt.hidden = phase === 'error';
+      this.show.hidden = phase === 'running' || !canShow(cell);
+    }
+
     /** Go to a cell of the list, which has the focus on wide screens, and goes away on phones. */
     choose(cell) {
       this.sheet = '';
@@ -372,6 +493,12 @@
       const { scrollTop } = this.list;
       this.items = this.cells.map((each, i) => this.makeItem(each, nameOf(each) || `Cell ${i + 1}`));
       this.list.replaceChildren(...this.items.map((item) => item.button));
+      this.ways = WAYS.map(({ from }) => from(this.cells, at));
+      this.offers.forEach((offer, i) => {
+        const many = `${this.ways[i].length} ${this.ways[i].length === 1 ? 'cell' : 'cells'}`;
+        offer.lastChild.textContent = many;
+        offer.setAttribute('aria-label', `Run ${WAYS[i].name.toLowerCase()}, ${many}`);
+      });
 
       this.pageSize = page.textSize(cell);
       this.editor = null;
@@ -386,11 +513,14 @@
       });
       cell.prepend(this.bar, this.cellsPart, this.left, this.divider);
       cell.querySelector('.qwebr-cell-status').after(this.since);
+      cell.querySelector('.qwebr-button-run').after(this.more);
+      this.more.hidden = this.cells.length < 2;
+      cell.querySelector('.qwebr-activity').after(this.news);
       // The menu of an exercise doesn't list those that are `hidden`.
       this.own = [...cell.querySelectorAll('.qwebr-button-envir, .qwebr-button-expand')];
       for (const each of this.own) each.hidden = true;
       output.before(this.outputHead, this.empty);
-      cell.append(this.shade);
+      cell.append(this.shade, this.menu);
       this.shared = this.listOf(cell);
       this.variables.replaceChildren(this.shared.root);
       this.folds.variables.setAttribute('aria-controls', this.shared.root.id);
@@ -428,7 +558,7 @@
       if (!cell.getAttribute('style')) cell.removeAttribute('style');
       cell.classList.remove('qwebr-expanded');
       for (const [mark, node] of this.moved) mark.replaceWith(node);
-      for (const node of [this.bar, this.cellsPart, this.left, this.divider, this.since, this.outputHead, this.empty, this.shade]) node.remove();
+      for (const node of [this.bar, this.cellsPart, this.left, this.divider, this.since, this.more, this.news, this.outputHead, this.empty, this.shade, this.menu]) node.remove();
       for (const node of this.aside) node.inert = false;
       for (const each of this.own) each.hidden = false;
       const editor = page.editorOf(cell);
@@ -540,6 +670,8 @@
       }
 
       this.updateList();
+      this.updateRuns();
+      this.updateNews();
       const { phase } = cell.dataset;
       const isNews = phase !== this.phase && ['running', 'error'].includes(phase);
       this.phase = phase;
@@ -550,7 +682,7 @@
       if (event.key !== 'Escape') return;
       const { target } = event;
       // The browser closes an open menu.
-      if ([...this.cell.querySelectorAll('.qwebr-menu')].some((menu) => menu.offsetWidth)) return;
+      if ([...this.cell.querySelectorAll('.qwebr-menu, .qwebr-view-menu')].some((menu) => menu.offsetWidth)) return;
       if (target.closest('.monaco-editor')) {
         // The editor closes its suggestions first. Then the keyboard can leave it.
         if (this.cell.querySelector(':is(.suggest-widget, .find-widget, .parameter-hints-widget).visible')) return;

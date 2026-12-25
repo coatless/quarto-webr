@@ -25,6 +25,18 @@ describe('the expanded view', () => {
   const press = (name) => $$('.qwebr-expanded button').find((button) => (button.getAttribute('aria-label') ?? button.textContent.trim()) === name).click()
   const key = (target, name) => target.dispatchEvent(new ctx.KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }))
   const closed = () => view().dataset.closed
+  let ran = () => []
+  /** Have every run end by itself, with an error for the cell `failing` */
+  const play = (failing) => {
+    const run = vi.fn(async (code, id) => {
+      ctx.qwebrCellStarted(id)
+      await null
+      ctx.qwebrCellFinished(id, id === failing, 5)
+      return { error: id === failing, stopped: false }
+    })
+    ctx.qwebrExecuteCode = run
+    ran = () => run.mock.calls.map(([, id]) => id)
+  }
   const type = (id, code) => {
     ctx.qwebrEditorInstances[id].getValue = () => code
     ctx.qwebrFollowEdits(CELLS[id - 1])
@@ -389,6 +401,80 @@ describe('the expanded view', () => {
       items()[1].click()
       expect(view()).toBe(area(2))
       expect(view().dataset.sheet).toBe('')
+    })
+  })
+
+  describe('runs several cells', () => {
+    const runs = () => $$('.qwebr-view-runs button')
+    const offers = () => $$('.qwebr-view-menu button')
+    const names = (all) => all.map((each) => each.getAttribute('aria-label'))
+    const off = (all) => all.map((each) => each.getAttribute('aria-disabled') === 'true')
+    const news = () => $('.qwebr-view-news')
+
+    it('from the list, and from a menu that says how many', async () => {
+      load()
+      expand(2)
+      expect(names(runs())).toEqual(['Run above', 'Run all', 'Run below'])
+      expect(names(offers())).toEqual(['Run above, 2 cells', 'Run all, 3 cells', 'Run below, 2 cells'])
+      play()
+      offers()[2].click()
+      await vi.waitFor(() => expect(ran()).toEqual([2, 4]))
+      await vi.waitFor(() => expect(off(runs())).toEqual([false, false, false]))
+      runs()[0].click()
+      await vi.waitFor(() => expect(ran()).toEqual([2, 4, 1, 2]))
+    })
+
+    it('has none above the first, and none below the last', async () => {
+      load()
+      expand(1)
+      expect([off(runs()), off(offers())]).toEqual([[true, false, false], [true, false, false]])
+      runs()[0].click()
+      press('Next cell: Fit a model')
+      press('Next cell: Plot it')
+      expect([off(runs()), off(offers())]).toEqual([[false, false, true], [false, false, true]])
+      expect(ran()).toEqual([])
+    })
+
+    it('waits for what is running', async () => {
+      load()
+      expand(1)
+      start(4)
+      expect([off(runs()), off(offers())]).toEqual([[true, true, true], [true, true, true]])
+      // The arrow next to Run is off like Run itself, and has no menu to open.
+      expect([off($$('.qwebr-view-more')), $('.qwebr-view-more').popoverTargetElement]).toEqual([[true], null])
+    })
+
+    it('says which other cell is running, and which one failed', async () => {
+      load()
+      expand(1)
+      expect(news().hidden).toBe(true)
+      start(4)
+      expect([news().hidden, news().querySelector('span:not([aria-hidden])').textContent]).toEqual([false, 'Running “Plot it”'])
+      finish(4)
+      expect(news().hidden).toBe(true)
+      play(2)
+      runs()[1].click()
+      await vi.waitFor(() => expect(news().textContent).toContain('Stopped at an error in “Fit a model”'))
+      expect(ran().at(-1), 'the last one did not run').not.toBe(4)
+      press('Show it')
+      expect(view()).toBe(area(2))
+      expect(news().hidden).toBe(true)
+    })
+
+    it('puts the list away on phones', async () => {
+      load({ width: 390 })
+      expand(1)
+      press('Show the cells')
+      play()
+      runs()[1].click()
+      expect(view().dataset.sheet).toBe('')
+      await vi.waitFor(() => expect(ran()).toEqual([1, 2, 4]))
+    })
+
+    it('offers nothing for a single cell', async () => {
+      load({ cells: [cell(1)] })
+      expand(1)
+      expect($('.qwebr-view-more').hidden).toBe(true)
     })
   })
 })
