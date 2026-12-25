@@ -512,6 +512,9 @@ local function ensureWebRSetup()
   -- Insert JS routine to bring webR online
   includeFileInHTMLTag("in-header", "qwebr-document-engine-initialization.js", "js")
 
+  -- Insert the choice between several plots
+  includeFileInHTMLTag("in-header", "qwebr-plots.js", "js")
+
   -- Insert the extension computational engine that calls webR
   includeFileInHTMLTag("in-header", "qwebr-compute-engine.js", "js")
 

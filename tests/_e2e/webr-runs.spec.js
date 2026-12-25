@@ -228,7 +228,7 @@ test('a cell shows its text, plots and widgets in the order of the code', async 
   const shown = async (id) => {
     await page.locator(`#qwebr-button-run-${id}`).click()
     await expect(page.locator(`#qwebr-cell-status-${id}`)).toHaveText(/Done|Error/)
-    return page.locator(`#qwebr-interactive-area-${id} :is(.qwebr-output-code-area code, figure canvas, iframe)`).evaluateAll((nodes) => nodes
+    return page.locator(`#qwebr-interactive-area-${id} :is(.qwebr-output-code-area code, .qwebr-canvas-image-plot canvas, iframe)`).evaluateAll((nodes) => nodes
       .map((node) => ({ CANVAS: '(plot)', IFRAME: '(widget)' })[node.tagName] ?? node.textContent.trim()).filter(Boolean))
   }
 
@@ -639,7 +639,7 @@ test.describe('on a slide', () => {
         top: at(section.querySelector('h2')).top,
         bottom: Math.max(...[...section.children].map((node) => at(node).bottom)),
         code: cell.querySelector('.qwebr-editor') && at(cell.querySelector('.qwebr-editor')),
-        plots: [...cell.querySelectorAll('.qwebr-canvas-image canvas')].map(at),
+        plots: [...cell.querySelectorAll('.qwebr-canvas-image-plot > canvas')].filter((plot) => plot.offsetWidth).map(at),
         scrolls: text.scrollHeight > text.clientHeight + 1,
       }
     })
@@ -672,6 +672,16 @@ test.describe('on a slide', () => {
     const hidden = await show(page, 6, { run: false })
     expect(hidden.plots).toHaveLength(2)
     expect(hidden.bottom).toBeLessThanOrEqual(deckHeight)
+
+    const many = await show(page, 7)
+    expect(many.plots).toHaveLength(1)
+    expect(many.plots[0].width).toBeGreaterThan(450)
+    expect(many.bottom).toBeLessThanOrEqual(deckHeight)
+    const small = page.locator('.slides section').nth(7).getByRole('button', { name: /^Show plot/ })
+    await expect(small).toHaveCount(4)
+    await small.nth(2).click()
+    await expect(small.nth(2)).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('.slides section').nth(7).locator('.qwebr-canvas-image-plot > canvas:visible')).toHaveAttribute('aria-label', /3 from/)
   })
 
   test('long text scrolls in the cell, and nothing is left out', async ({ page }) => {
