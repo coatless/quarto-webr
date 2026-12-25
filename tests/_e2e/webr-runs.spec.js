@@ -502,7 +502,7 @@ test('Check compares an answer with the solution', async ({ page }) => {
   await check(2, '0', 'Not yet. That is nothing: add up prices.')
   await check(5, 'one <- function() { plot(1); 1 }; one()', 'Correct!')
   await check(8, 'twice <- function(x) x', 'Not yet. Try twice(2).')
-  await check(8, 'twice <- function(x) x + x', 'Correct!')
+  await check(8, 'twice <- function(x) x + x', 'Correct! Twice as much.')
   // A solution that takes back what the reader sees would be worse than none.
   await page.locator('#qwebr-button-run-1').click()
   await expect(page.locator('#qwebr-output-code-area-1')).toHaveText('')

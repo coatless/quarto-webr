@@ -98,6 +98,7 @@ twice <- function(x) x
 
 ```{webr-r}
 #| label: ex03-check
+#| message: Twice as much.
 stopifnot("Try `twice(2)`." = twice(2) == 4)
 ```
 
@@ -141,4 +142,16 @@ stock
 #| label: ex07
 #| builds-on: nowhere
 1
+```
+
+```{webr-r}
+#| label: ex08
+#| reveal-solution: false
+sum(1, 2)
+```
+
+```{webr-r}
+#| label: ex08-solution
+#| message: "All **three** make `6`."
+sum(1, 2, 3)
 ```

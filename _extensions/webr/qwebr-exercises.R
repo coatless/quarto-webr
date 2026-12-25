@@ -259,7 +259,7 @@ local({
 
   # Checking an exercise -----------------------------------------------------
 
-  unchecked <- "This answer can't be checked automatically. Compare it with the solution."
+  unchecked <- "This answer can't be checked automatically."
 
   # What the last run of an exercise came to, if it is to be checked
   last_attempt <- NULL

@@ -88,6 +88,7 @@ describe('exercises', () => {
       [5, 'ex02', 'true', 'ex02'], [6, 'plot', 'false', ''], [7, 'plot-hint', 'false', ''],
       [8, 'ex03', 'true', 'ex03'], [9, 'ex04', 'true', 'ex04'],
       [10, 'ex05', 'true', 'ex05'], [11, 'ex06', 'true', 'ex06'], [12, 'ex07', 'true', 'ex07'],
+      [13, 'ex08', 'true', 'ex08'],
     ])
   })
 
@@ -111,7 +112,7 @@ describe('exercises', () => {
 
   it('hands a check the code of the solution, unless readers are not to check', () => {
     expect(cells.map(({ solution }) => solution)).toEqual([
-      undefined, 'total <- sum(c(prices, 8))\ntotal', undefined, undefined, 'one <- function() 1\n\none()', undefined, undefined, undefined, undefined, 'stock[["cake"]] <- 6\ntotal()', undefined, undefined,
+      undefined, 'total <- sum(c(prices, 8))\ntotal', undefined, undefined, 'one <- function() 1\n\none()', undefined, undefined, undefined, undefined, 'stock[["cake"]] <- 6\ntotal()', undefined, undefined, 'sum(1, 2, 3)',
     ])
   })
 
@@ -135,6 +136,17 @@ describe('exercises', () => {
       { code: 'length(prices)', message: 'That is how many there are, not their “sum”.' },
     ]])
     expect($('main').text()).not.toMatch(/stopifnot|That is/)
+  })
+
+  it('has what to say about a correct answer, in Markdown', () => {
+    expect(cells.map(({ options, message }) => [options.label, message]).filter(([, message]) => message)).toEqual([
+      ['ex03', 'Twice as much.'], ['ex08', 'All <strong>three</strong> make <code>6</code>.'],
+    ])
+  })
+
+  it('keeps a solution off the page that readers are not to see', () => {
+    expect($('[data-exercise="ex08"]')).toHaveLength(0)
+    expect($('main').text()).not.toMatch(/sum\(1, 2, 3\)|All three/)
   })
 
   it('leaves names that belong to no exercise as they are', () => {
