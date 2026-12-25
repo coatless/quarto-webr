@@ -13,12 +13,12 @@ const editorOf = (code) => {
       getLineCount: () => editor.value.split('\n').length,
       getLineContent: (line) => editor.value.split('\n')[line - 1],
       getLineMaxColumn: (line) => editor.value.split('\n')[line - 1].length + 1,
-      getFullModelRange() { return { endLineNumber: this.getLineCount(), endColumn: this.getLineMaxColumn(this.getLineCount()) } },
+      getFullModelRange() { return { startLineNumber: 1, startColumn: 1, endLineNumber: this.getLineCount(), endColumn: this.getLineMaxColumn(this.getLineCount()) } },
     }),
     pushUndoStop: () => editor.steps.push('undo'),
     executeEdits: (_, [{ range, text }]) => {
-      expect(range.startColumn, 'at the end').toBe(range.endColumn)
-      editor.value += text
+      // All of it, or a place at the end
+      editor.value = range.startLineNumber === 1 && range.startColumn === 1 ? text : editor.value + text
       editor.steps.push('edit')
     },
     setPosition: (position) => { editor.position = position },
@@ -158,6 +158,24 @@ describe('R cells', () => {
     expect(editor.value, 'without an empty line').toBe('x <- 1\ncars$dist\ncars')
     load({ envir: 'ex01', 'read-only': 'true' })
     expect(ctx.qwebrEnvironmentTag(1, { envir: 'ex01' }).variables.adder).toBe(undefined)
+  })
+
+  it('takes other code in place of its own, wherever it is', () => {
+    load()
+    const editor = editorOf('x <- 1\nx')
+    ctx.qwebrEditorInstances[1] = editor
+    const calls = []
+    $('#qwebr-editor-1').scrollIntoView = (options) => calls.push(options)
+    ctx.qwebrReplaceCode(1, 'y <- 2\ny + 1')
+    expect([editor.value, editor.steps, editor.focused]).toEqual(['y <- 2\ny + 1', ['undo', 'edit', 'undo'], true])
+    expect(calls).toEqual([{ block: 'center' }])
+    // Slides don't scroll.
+    const cell = $('#qwebr-interactive-area-1')
+    ctx.document.body.innerHTML = '<div class="reveal"><div class="slides"><section></section></div></div>'
+    $('section').append(cell)
+    ctx.Reveal = { getIndices: (slide) => ({ h: slide === $('section') ? 3 : 0, v: 1 }), slide: (...at) => calls.push(at) }
+    ctx.qwebrReplaceCode(1, 'z')
+    expect(calls.slice(1)).toEqual([[3, 1]])
   })
 
   it('finds the cell for code from the window', () => {

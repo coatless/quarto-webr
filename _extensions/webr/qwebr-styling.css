@@ -951,6 +951,28 @@ button.qwebr-button.qwebr-close:hover {
   margin-left: auto;
 }
 
+.qwebr-history-run .qwebr-button-reuse {
+  gap: 0.35em;
+  padding-block: 0.15rem;
+  color: var(--qwebr-muted);
+  font-size: inherit;
+}
+
+.qwebr-history-run .qwebr-button-reuse:hover {
+  color: var(--qwebr-text);
+}
+
+/* Phones have no room for all of it. The name of the cell says more than the time. */
+@media (max-width: 480px) {
+  .qwebr-history-run :is(time, .qwebr-button-reuse span) {
+    display: none;
+  }
+
+  .qwebr-history-label {
+    flex: 1;
+  }
+}
+
 /* Runs after this line could not use anything from before it. */
 .qwebr-history-restart {
   display: flex;

@@ -770,7 +770,7 @@ async function qwebrRunCode(
     let hadFocus = run.pressed !== null;
 
     // Evaluate the code and parse the output into the document
-    const entry = qwebrLogRun(options, codeToRun, { id, number: qwebrNumberRun(id) });
+    const entry = qwebrLogRun(options, codeToRun, { id, number: qwebrNumberRun(id), part: run.part });
     qwebrCellStarted(id);
     globalThis.qwebrShowVerdict?.(id, null, { hold: run.check });
     // A webR that gets replaced never answers, so the restart ends the run.

@@ -312,16 +312,21 @@ for (const event of ['focusin', 'pointerdown']) {
   document.addEventListener(event, ({ target }) => { qwebrLastCell = target.closest?.('.qwebr-interactive-area') ?? qwebrLastCell; });
 }
 
+// Function to tell whether code can go to a cell: it has an editor that the reader may
+// type in, and isn't in a tab, a callout or a panelize block that shows something else.
+globalThis.qwebrTakesCode = function ({ id, options }) {
+  if (!globalThis.qwebrEditorInstances?.[id] || String(options['read-only']) === 'true') return false;
+  return !document.getElementById(`qwebr-interactive-area-${id}`).closest('[hidden]:not(section), .tab-pane:not(.active), .collapse:not(.show)');
+};
+
 // Function to find the cell that code for variables in `envir` goes to from the
 // window: the one used last, or the closest one to the middle of the screen.
 globalThis.qwebrCellFor = function (envir = 'global') {
-  const cells = qwebrCellDetails.filter(({ id, options }) => {
-    if (!qwebrEditorInstances[id] || String(options['read-only']) === 'true') return false;
-    const own = options.envir || 'global';
-    return own === envir || (envir === 'global' && options.inherit !== 'false');
-  }).map(({ id, options }) => ({ id, options, area: document.getElementById(`qwebr-interactive-area-${id}`) }))
-    // Not in a tab, a callout or a panelize block that shows something else
-    .filter(({ id, area }) => qwebrEditorInstances[id] && !area.closest('[hidden]:not(section), .tab-pane:not(.active), .collapse:not(.show)'));
+  const cells = qwebrCellDetails.filter((cell) => {
+    if (!qwebrTakesCode(cell)) return false;
+    const own = cell.options.envir || 'global';
+    return own === envir || (envir === 'global' && cell.options.inherit !== 'false');
+  }).map(({ id, options }) => ({ id, options, area: document.getElementById(`qwebr-interactive-area-${id}`) }));
   const away = ({ area }) => {
     const { top, bottom } = area.getBoundingClientRect();
     // Those on other slides have no place.
@@ -331,19 +336,38 @@ globalThis.qwebrCellFor = function (envir = 'global') {
   return found && { id: found.id, area: found.area, name: qwebrCellName(found.options.label, found.id) };
 }
 
-// Function to add a line at the end of a cell's code, which Undo takes back
+// Function to add a line at the end of a cell's code
 globalThis.qwebrAddCode = function (qwebrCounter, code) {
-  const editor = qwebrEditorInstances[qwebrCounter];
-  const model = editor.getModel();
+  const model = qwebrEditorInstances[qwebrCounter].getModel();
   const { endLineNumber, endColumn } = model.getFullModelRange();
   const range = { startLineNumber: endLineNumber, startColumn: endColumn, endLineNumber, endColumn };
+  qwebrEditCode(qwebrCounter, range, (model.getLineContent(endLineNumber).trim() ? '\n' : '') + code);
+};
+
+// Function to put other code in the place of a cell's, and to go there
+globalThis.qwebrReplaceCode = function (qwebrCounter, code) {
+  const place = document.getElementById(`qwebr-editor-${qwebrCounter}`);
+  const slide = place.closest('.reveal .slides section');
+  if (slide) {
+    const { h, v } = Reveal.getIndices(slide);
+    Reveal.slide(h, v);
+  } else {
+    place.scrollIntoView({ block: 'center' });
+  }
+  qwebrEditCode(qwebrCounter, qwebrEditorInstances[qwebrCounter].getModel().getFullModelRange(), code);
+};
+
+// Function to change a cell's code, which Undo takes back, and to go on typing at its end
+function qwebrEditCode(qwebrCounter, range, text) {
+  const editor = qwebrEditorInstances[qwebrCounter];
+  const model = editor.getModel();
   editor.pushUndoStop();
-  editor.executeEdits('variables', [{ range, text: (model.getLineContent(endLineNumber).trim() ? '\n' : '') + code }]);
+  editor.executeEdits('quarto-webr', [{ range, text }]);
   editor.pushUndoStop();
   editor.setPosition({ lineNumber: model.getLineCount(), column: model.getLineMaxColumn(model.getLineCount()) });
   editor.revealLine(model.getLineCount());
   editor.focus();
-};
+}
 
 // Function that dispatches the creation request
 globalThis.qwebrCreateHTMLElement = function (
