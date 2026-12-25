@@ -46,6 +46,29 @@ attach(list(.qwebr = local({
     force(work)
   }
 
+  # Function to replace a function of R's own, so that all code finds the new one
+  replace_function <- function(name, value, env) {
+    unlockBinding(name, env)
+    assign(name, value, env)
+    lockBinding(name, env)
+  }
+
+  # Function to leave out the packages that have no help on a topic. Their lists of
+  # topics come with R, while the help of each is a download of its own.
+  with_topic <- function(topic, paths) {
+    has <- function(path) {
+      topics <- file.path(path, "Meta", "Rd.rds")
+      !file.exists(topics) || topic %in% unlist(readRDS(topics)$Aliases)
+    }
+    paths[vapply(paths, has, NA)]
+  }
+
+  # Function to have `?` and `help()` search no other packages
+  search_less_help <- function() {
+    search <- utils:::index.search
+    replace_function("index.search", function(topic, paths, ...) search(topic, with_topic(topic, paths), ...), asNamespace("utils"))
+  }
+
   # Function to get a help page as HTML, as the pager only gets its text. It is empty
   # if there is none, and has formulas that need no script.
   help_page <- function(topic, package) {
@@ -324,14 +347,9 @@ attach(list(.qwebr = local({
 
   # Function to put these two where all code finds them
   ask_readers <- function() {
-    put <- function(name, value, env) {
-      unlockBinding(name, env)
-      assign(name, value, env)
-      lockBinding(name, env)
-    }
-    put("readline", readline, baseenv())
-    put("menu", menu, asNamespace("utils"))
-    put("menu", menu, as.environment("package:utils"))
+    replace_function("readline", readline, baseenv())
+    replace_function("menu", menu, asNamespace("utils"))
+    replace_function("menu", menu, as.environment("package:utils"))
   }
 
   # Function to run the code of a setup cell

@@ -195,6 +195,9 @@ async function qwebrStartWebR() {
   // This might not be available in old webr version
   await mainWebR.evalRVoid('try({ webr::viewer_install() })');
 
+  // Download the help of a package only for its own topics
+  await mainWebR.evalRVoid('try(.qwebr$search_less_help(), silent = TRUE)');
+
   // Have readline() and menu() ask the reader
   await mainWebR.evalRVoid('.qwebr$ask_readers()');
 
