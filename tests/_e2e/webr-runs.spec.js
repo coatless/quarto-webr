@@ -276,6 +276,16 @@ test('a stuck download of webR is started again', async ({ browser }) => {
   await page.close()
 })
 
+test('cells show and run their code without the editor', async ({ browser }) => {
+  const page = await browser.newPage({ serviceWorkers: 'block' })
+  await page.route(/monaco-editor/, (route) => route.abort())
+  await page.goto(`${baseURL}/basic-cell.html`)
+  await expect(page.locator('#qwebr-editor-1')).toHaveText('1 + 1')
+  await page.locator('#qwebr-button-run-1').click()
+  await expect(page.locator('#qwebr-output-code-area-1')).toContainText('[1] 2')
+  await page.close()
+})
+
 test('all of webR comes from the address in the document', async ({ browser }) => {
   const page = await browser.newPage({ serviceWorkers: 'block' })
   const own = []

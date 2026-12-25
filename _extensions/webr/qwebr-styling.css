@@ -357,6 +357,20 @@ body:is(.quarto-dark, .qwebr-dark),
   --vscode-editorLineNumber-foreground: var(--qwebr-muted);
 }
 
+/* The code until the editor is there, sized like the editor, with room for its line
+   numbers. */
+.qwebr-editor .qwebr-editor-placeholder {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 8px 0 10px calc(3ch + 12px);
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  line-height: 1.5;
+  overflow: auto;
+}
+
 .qwebr-editor-highlight-line {
   background-color: var(--qwebr-highlight-line);
 }

@@ -7,6 +7,27 @@ function isValidCodeLineNumbers(stringCodeLineNumbers) {
   return regex.test(stringCodeLineNumbers);
 }
 
+// Building an editor holds up scrolling and typing, on slower computers for a while.
+// So the first comes at once, and the others whenever the browser has time.
+const qwebrEditorQueue = [];
+let qwebrEditorsWait = false;
+
+function qwebrBuildEditor(build) {
+  if (qwebrEditorsWait) {
+    qwebrEditorQueue.push(build);
+    return;
+  }
+  qwebrEditorsWait = true;
+  const next = () => {
+    qwebrEditorsWait = false;
+    if (qwebrEditorQueue.length) qwebrBuildEditor(qwebrEditorQueue.shift());
+  };
+  // Safari can't tell when it has time.
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(next, { timeout: 1000 });
+  else setTimeout(next, 10);
+  build();
+}
+
 // Function that builds and registers a Monaco Editor instance    
 globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
 
@@ -20,9 +41,22 @@ globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
   let copyButton = document.getElementById(`qwebr-button-copy-${qwebrCounter}`);
   let editorDiv = document.getElementById(`qwebr-editor-${qwebrCounter}`);
 
+  // Show the code as text until its editor is there, and for good if that can't load.
+  // The cell runs all the same.
+  const placeholder = document.createElement('pre');
+  placeholder.className = 'qwebr-editor-placeholder';
+  placeholder.textContent = qwebrCodeOf(cellData);
+  placeholder.style.fontSize = `${qwebrScaledFontSize(editorDiv, qwebrOptions)}px`;
+  if (qwebrOptions['editor-max-height']) placeholder.style.maxHeight = `${qwebrOptions['editor-max-height']}px`;
+  editorDiv.replaceChildren(placeholder);
+  const withoutEditor = (error) => {
+    console.warn(`quarto-webr: the editor for ${qwebrOptions['label'] ?? `cell ${qwebrCounter}`} could not be loaded.`, error);
+  };
+
   // Load the Monaco Editor and create an instance
   let editor;
-  require(['vs/editor/editor.main'], function () {
+  const createEditor = function () {
+    placeholder.remove();
     editor = monaco.editor.create(editorDiv, {
       value: qwebrCodeOf(cellData),
       language: 'r',
@@ -227,7 +261,10 @@ globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
     // Offer to reset the code once there is something to go back to, and keep edits
     editor.onDidChangeModelContent(() => qwebrFollowEdits(cellData));
 
-  });
+  };
+  // Its loader is missing if the network blocks it.
+  if (typeof globalThis.require === 'function') require(['vs/editor/editor.main'], () => qwebrBuildEditor(createEditor), withoutEditor);
+  else withoutEditor();
 
   // Add a click event listener to the run button
   runButton.onclick = function () {
@@ -251,7 +288,13 @@ globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
   
   // Add a click event listener to the reset button
   resetButton.onclick = function () {
-    editor.setValue(editor.__qwebrinitialCode);
+    if (editor) {
+      editor.setValue(editor.__qwebrinitialCode);
+      return;
+    }
+    qwebrForgetEdit(cellData);
+    placeholder.textContent = initialCode;
+    qwebrFollowEdits(cellData);
   };
   
 }

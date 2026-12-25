@@ -21,7 +21,7 @@ describe('suggestions while typing', () => {
   const suggestions = (option) => {
     let settings
     const monaco = { editor: { create: (_div, given) => { settings = given; throw new Error('enough') } } }
-    const page = loadBrowserScript('qwebr-monaco-editor-element.js', '', {
+    const page = loadBrowserScript('qwebr-monaco-editor-element.js', '<div id="qwebr-editor-1"></div>', {
       monaco, require: (_names, done) => done(), qwebrCodeOf: (cell) => cell.code, qwebrMonacoTheme: () => 'vs', qwebrScaledFontSize: () => 14,
     })
     const options = { 'editor-font-scale': '1', 'editor-quick-suggestions': option }
