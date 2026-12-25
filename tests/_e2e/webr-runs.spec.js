@@ -82,9 +82,13 @@ test.describe('with load-on-demand', () => {
     await expect(page.locator('#qwebr-interactive-area-2')).not.toHaveAttribute('data-starting')
     await page.waitForLoadState('networkidle')
     expect(downloads).toEqual([])
+    // The setup cell has nothing to say yet, and later the cell that runs says it.
+    const setup = page.locator('#qwebr-non-interactive-loading-container-1')
+    await expect(setup).toBeHidden()
 
     await page.locator('#qwebr-button-run-2').click()
     await expect(page.locator('.qwebr-panel > h2')).toHaveAttribute('data-phase', 'starting')
+    await expect(setup).toBeHidden()
     await expect(page.locator('#qwebr-output-code-area-2')).toHaveText('[1] 42')
     await ready(page)
     expect(downloads.length).toBeGreaterThan(0)
