@@ -8136,6 +8136,8 @@ attach(list(.qwebr = local({
     }
     if (inherits(value, "tinytable")) return(c("page", tinytable::save_tt(value, "html")))
     if (inherits(value, "flextable")) value <- flextable::htmltools_value(value)
+    # A widget that doesn't say how wide it is would be 960 pixels, however wide the cell is.
+    if (inherits(value, "htmlwidget") && is.null(value$sizingPolicy$defaultWidth)) value$sizingPolicy$defaultWidth <- "100%"
     if (inherits(value, c("gt_tbl", "gt_group", "htmlwidget"))) value <- htmltools::as.tags(value)
     if (!inherits(value, c("shiny.tag", "shiny.tag.list", "html"))) return(NULL)
 
