@@ -84,9 +84,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-294c318918178e6644cc5b7826cf49fd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-67de81e92973872f83744183e72ec281.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-294c318918178e6644cc5b7826cf49fd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-eda6d349c1577040fd99b649042f7ccb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-9e64b39255f63df88307ea218a11abe6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-eda6d349c1577040fd99b649042f7ccb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -743,7 +743,7 @@ Note
 <li>R can wait to load until a reader runs a cell or clicks into its code. Pages do so by default if every cell is hidden at first. The new <a href="./qwebr-meta-options.html#load-on-demand"><code>load-on-demand</code></a> document option makes any page wait, or none.</li>
 <li>Cells say when they are running or queued. Afterwards they show next to “Run” how long they took or that they ended with an error, and a number such as <code>[3]</code> for the third run since R started.</li>
 <li>On pages that also use <a href="https://github.com/coatless-quarto/pyodide">quarto-pyodide</a>, each cell shows the logo of its language. The new <code>show-language-logo</code> document option shows it on every page or on none.</li>
-<li>Let a cell fill the window with the new button at its top right. The output gets most of the room, next to the code and its variables, and arrows lead to the other cells. The new <a href="./qwebr-meta-options.html#expanded-view"><code>expanded-view</code></a> document option leaves the button out.</li>
+<li>Let a cell fill the window with the new button at its top right. The output gets most of the room, next to the code and its variables. A list and arrows lead to the other cells, and the list shows which ones ran and which were edited since. The new <a href="./qwebr-meta-options.html#expanded-view"><code>expanded-view</code></a> document option leaves the button out.</li>
 <li>Every plot has its own download button, which also works on phones and with the keyboard. The file is named after the cell’s label.</li>
 <li>Slides say in the bottom right corner what webR is doing while it starts, whichever slide is showing. The message leads to the variables, the history and the restart in the “Tools” menu. Decks that also use <a href="https://github.com/coatless-quarto/pyodide">quarto-pyodide</a> show both messages, one above the other.</li>
 <li>Added the <code>fig-alt</code> cell option, which describes a plot to people who use a screen reader.</li>

@@ -48,9 +48,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-294c318918178e6644cc5b7826cf49fd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-67de81e92973872f83744183e72ec281.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-294c318918178e6644cc5b7826cf49fd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-eda6d349c1577040fd99b649042f7ccb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-9e64b39255f63df88307ea218a11abe6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-eda6d349c1577040fd99b649042f7ccb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -2348,6 +2348,10 @@ iframe.qwebr-output-code-browse {
   --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M64 256V160H224v96H64zm0 64H224v96H64V320zm224 96V320H448v96H288zM448 256H288V160H448v96zM64 32C28.7 32 0 60.7 0 96V416c0 35.3 28.7 64 64 64H448c35.3 0 64-28.7 64-64V96c0-35.3-28.7-64-64-64H64z'/%3E%3C/svg%3E");
 }
 
+.qwebr-icon[data-icon="list"] {
+  --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24H88c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zM192 64c-17.7 0-32 14.3-32 32s14.3 32 32 32H480c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32H480c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32H480c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24H88c13.3 0 24-10.7 24-24V232c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zM40 368c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24H88c13.3 0 24-10.7 24-24V392c0-13.3-10.7-24-24-24H40z'/%3E%3C/svg%3E");
+}
+
 .qwebr-icon[data-icon="plus"] {
   width: 0.875em;
   --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath d='M256 80c0-17.7-14.3-32-32-32s-32 14.3-32 32V224H48c-17.7 0-32 14.3-32 32s14.3 32 32 32H192V432c0 17.7 14.3 32 32 32s32-14.3 32-32V288H400c17.7 0 32-14.3 32-32s-14.3-32-32-32H256V80z'/%3E%3C/svg%3E");
@@ -4574,21 +4578,17 @@ class QwebrPanel {
   }
 
   markContents() {
-    const phases = new Map();
+    const sections = new Map();
     for (const cell of this.cells) {
       const entry = this.entryFor(cell);
-      if (entry) phases.set(entry, [...(phases.get(entry) || []), this.markOf(cell)]);
+      if (entry) sections.set(entry, [...(sections.get(entry) || []), cell]);
     }
     for (const [entry, mark] of this.marks) {
-      if (phases.has(entry)) continue;
+      if (sections.has(entry)) continue;
       mark.remove();
       this.marks.delete(entry);
     }
-    for (const [entry, list] of phases) {
-      const active = Object.keys(qwebrMarkTitles).find((name) => list.includes(name));
-      const finished = list.every((each) => each === 'done');
-      const phase = active ?? (finished ? 'done' : 'idle');
-      const title = qwebrMarkTitles[active] ?? (finished ? 'Done' : qwebrWhyUnfinished(list));
+    for (const [entry, cells] of sections) {
       let mark = this.marks.get(entry);
       if (!mark) {
         mark = qwebrElement('span', 'qwebr-toc-mark');
@@ -4596,10 +4596,29 @@ class QwebrPanel {
         entry.append(mark);
         this.marks.set(entry, mark);
       }
-      mark.dataset.phase = phase;
-      mark.title = title;
-      mark.setAttribute('aria-label', title);
+      this.showMark(mark, cells);
     }
+  }
+
+  /** Let a mark say how far these cells are. */
+  showMark(mark, cells) {
+    const list = cells.map((cell) => this.markOf(cell));
+    const active = Object.keys(qwebrMarkTitles).find((name) => list.includes(name));
+    const finished = list.every((each) => each === 'done');
+    mark.dataset.phase = active ?? (finished ? 'done' : 'idle');
+    mark.title = qwebrMarkTitles[active] ?? (finished ? 'Done' : qwebrWhyUnfinished(list));
+    mark.setAttribute('aria-label', mark.title);
+  }
+
+  /** Remember the code that a cell is about to run. */
+  noteCode(id) {
+    const cell = this.cells.find((each) => each.id === id);
+    if (cell) cell.ranCode = qwebrCodeOf(cell);
+  }
+
+  /** Whether a cell shows what came out of other code than it has now. */
+  isEdited(cell) {
+    return ['done', 'error', 'stopped'].includes(this.phaseOf(cell)) && cell.ranCode !== qwebrCodeOf(cell);
   }
 }
 
@@ -5449,6 +5468,7 @@ globalThis.qwebrFollowEdits = function(cellData) {
   const code = qwebrCodeOf(cellData);
   const original = qwebrIsSameCode(code, cellData.code);
   cell.querySelector('.qwebr-button-reset').hidden = original;
+  globalThis.qwebrExpandedView?.update();
   if (original && status.textContent === qwebrRestoredNote) status.textContent = '';
   if (!qwebrSavesEdits(cellData)) return;
   try {
@@ -7724,6 +7744,7 @@ globalThis.qwebrExecuteCode = async function (codeToRun, id, options = {}, { par
     const pressed = [`qwebr-button-run-${id}`, `qwebr-button-check-${id}`].includes(document.activeElement?.id) ? document.activeElement : null;
     if (!["running", "waiting"].includes(cell?.dataset.phase)) qwebrShowCellPhase(id, "queued");
     if (!startup) qwebrRunStarted();
+    qwebrPanel.noteCode(id);
     const done = qwebrEnqueue({ id, part, check, startup, pressed, start: (run) => qwebrRunCode(codeToRun, id, options, run) });
     qwebrPanel.update();
     return done;

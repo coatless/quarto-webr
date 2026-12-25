@@ -85,9 +85,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-294c318918178e6644cc5b7826cf49fd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-67de81e92973872f83744183e72ec281.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-294c318918178e6644cc5b7826cf49fd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-eda6d349c1577040fd99b649042f7ccb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-9e64b39255f63df88307ea218a11abe6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-eda6d349c1577040fd99b649042f7ccb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -2394,6 +2394,10 @@ iframe.qwebr-output-code-browse {
   --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M64 256V160H224v96H64zm0 64H224v96H64V320zm224 96V320H448v96H288zM448 256H288V160H448v96zM64 32C28.7 32 0 60.7 0 96V416c0 35.3 28.7 64 64 64H448c35.3 0 64-28.7 64-64V96c0-35.3-28.7-64-64-64H64z'/%3E%3C/svg%3E");
 }
 
+.qwebr-icon[data-icon="list"] {
+  --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24H88c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zM192 64c-17.7 0-32 14.3-32 32s14.3 32 32 32H480c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32H480c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32H480c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24H88c13.3 0 24-10.7 24-24V232c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zM40 368c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24H88c13.3 0 24-10.7 24-24V392c0-13.3-10.7-24-24-24H40z'/%3E%3C/svg%3E");
+}
+
 .qwebr-icon[data-icon="plus"] {
   width: 0.875em;
   --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath d='M256 80c0-17.7-14.3-32-32-32s-32 14.3-32 32V224H48c-17.7 0-32 14.3-32 32s14.3 32 32 32H192V432c0 17.7 14.3 32 32 32s32-14.3 32-32V288H400c17.7 0 32-14.3 32-32s-14.3-32-32-32H256V80z'/%3E%3C/svg%3E");
@@ -4620,21 +4624,17 @@ class QwebrPanel {
   }
 
   markContents() {
-    const phases = new Map();
+    const sections = new Map();
     for (const cell of this.cells) {
       const entry = this.entryFor(cell);
-      if (entry) phases.set(entry, [...(phases.get(entry) || []), this.markOf(cell)]);
+      if (entry) sections.set(entry, [...(sections.get(entry) || []), cell]);
     }
     for (const [entry, mark] of this.marks) {
-      if (phases.has(entry)) continue;
+      if (sections.has(entry)) continue;
       mark.remove();
       this.marks.delete(entry);
     }
-    for (const [entry, list] of phases) {
-      const active = Object.keys(qwebrMarkTitles).find((name) => list.includes(name));
-      const finished = list.every((each) => each === 'done');
-      const phase = active ?? (finished ? 'done' : 'idle');
-      const title = qwebrMarkTitles[active] ?? (finished ? 'Done' : qwebrWhyUnfinished(list));
+    for (const [entry, cells] of sections) {
       let mark = this.marks.get(entry);
       if (!mark) {
         mark = qwebrElement('span', 'qwebr-toc-mark');
@@ -4642,10 +4642,29 @@ class QwebrPanel {
         entry.append(mark);
         this.marks.set(entry, mark);
       }
-      mark.dataset.phase = phase;
-      mark.title = title;
-      mark.setAttribute('aria-label', title);
+      this.showMark(mark, cells);
     }
+  }
+
+  /** Let a mark say how far these cells are. */
+  showMark(mark, cells) {
+    const list = cells.map((cell) => this.markOf(cell));
+    const active = Object.keys(qwebrMarkTitles).find((name) => list.includes(name));
+    const finished = list.every((each) => each === 'done');
+    mark.dataset.phase = active ?? (finished ? 'done' : 'idle');
+    mark.title = qwebrMarkTitles[active] ?? (finished ? 'Done' : qwebrWhyUnfinished(list));
+    mark.setAttribute('aria-label', mark.title);
+  }
+
+  /** Remember the code that a cell is about to run. */
+  noteCode(id) {
+    const cell = this.cells.find((each) => each.id === id);
+    if (cell) cell.ranCode = qwebrCodeOf(cell);
+  }
+
+  /** Whether a cell shows what came out of other code than it has now. */
+  isEdited(cell) {
+    return ['done', 'error', 'stopped'].includes(this.phaseOf(cell)) && cell.ranCode !== qwebrCodeOf(cell);
   }
 }
 
@@ -5495,6 +5514,7 @@ globalThis.qwebrFollowEdits = function(cellData) {
   const code = qwebrCodeOf(cellData);
   const original = qwebrIsSameCode(code, cellData.code);
   cell.querySelector('.qwebr-button-reset').hidden = original;
+  globalThis.qwebrExpandedView?.update();
   if (original && status.textContent === qwebrRestoredNote) status.textContent = '';
   if (!qwebrSavesEdits(cellData)) return;
   try {
@@ -5876,7 +5896,7 @@ html:has(.qwebr-expanded) {
   overflow: hidden;
 }
 
-/* A bar across the top. Below it, the code and the variables on the left, and the
+/* A bar across the top. Below it, the list of cells, the code and the variables, and the
    output on the right. Text and plots have a row each, and plots get what is left. */
 .reveal div.qwebr-interactive-area.qwebr-expanded,
 div.qwebr-interactive-area.qwebr-expanded {
@@ -5888,7 +5908,7 @@ div.qwebr-interactive-area.qwebr-expanded {
   inset: 0;
   display: grid;
   grid-template-rows: auto auto fit-content(45%) minmax(0, 1fr);
-  grid-template-columns: var(--qwebr-view-split, 45%) 1px minmax(0, 1fr);
+  grid-template-columns: [cells] auto [code] var(--qwebr-view-split, minmax(0, 45fr)) [divider] 1px [output] minmax(0, 55fr);
   box-sizing: border-box;
   width: 100vw;
   height: 100dvh;
@@ -6007,15 +6027,14 @@ div.qwebr-interactive-area.qwebr-expanded {
   color: var(--qwebr-stop);
 }
 
-.qwebr-view-see,
-.qwebr-view-shade {
+.qwebr-expanded :is(.qwebr-view-overview, .qwebr-view-see, .qwebr-view-shade) {
   display: none;
 }
 
 /* The parts, and the headings that open and close them */
 
 .qwebr-view-left {
-  grid-area: 2 / 1 / -1;
+  grid-area: 2 / code / -1;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -6051,7 +6070,7 @@ div.qwebr-interactive-area.qwebr-expanded {
 }
 
 .qwebr-view-head-output {
-  grid-area: 2 / 3;
+  grid-area: 2 / output;
 }
 
 .qwebr-view-head > .qwebr-close {
@@ -6084,6 +6103,93 @@ div.qwebr-interactive-area.qwebr-expanded {
 .qwebr-view-fold .qwebr-icon {
   height: 0.85em;
   opacity: 0.75;
+}
+
+/* The list of cells */
+
+.qwebr-view-cells {
+  grid-area: 2 / cells / -1;
+  width: clamp(13rem, 17vw, 18rem);
+  background-color: var(--qwebr-header-bg);
+  border-right: 1px solid var(--qwebr-border);
+}
+
+.qwebr-view-cells > .qwebr-view-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 0.4rem 0.6rem;
+}
+
+.qwebr-view-cell {
+  display: grid;
+  grid-template-columns: 1.1rem auto minmax(0, 1fr);
+  align-items: center;
+  width: 100%;
+  margin: 0 0 0.1rem;
+  padding: 0.35rem 0.45rem;
+  color: var(--qwebr-text);
+  font: inherit;
+  font-size: var(--qwebr-view-ui);
+  line-height: 1.35;
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: 0.3rem;
+  cursor: pointer;
+}
+
+.qwebr-view-cell:hover {
+  background-color: var(--qwebr-button-hover);
+}
+
+.qwebr-view-cell[aria-current] {
+  font-weight: 600;
+  background-color: var(--qwebr-button-bg);
+  box-shadow: 0 0 0 1px var(--qwebr-border);
+}
+
+.qwebr-view-cell:focus-visible {
+  outline: 2px solid var(--qwebr-focus);
+}
+
+.qwebr-view-cell .qwebr-toc-mark {
+  margin: 0;
+}
+
+/* The name has what the note next to it leaves. */
+.qwebr-view-cell-name {
+  grid-column: 2 / -1;
+}
+
+.qwebr-view-cell[data-edited] .qwebr-view-cell-name {
+  grid-column: 2;
+}
+
+.qwebr-expanded .qwebr-view-cell code {
+  grid-column: 2 / -1;
+  overflow: hidden;
+  padding: 0;
+  color: var(--qwebr-muted);
+  font-size: var(--qwebr-view-small);
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: none;
+}
+
+.qwebr-view-edited,
+.qwebr-view-since {
+  margin-left: 0.5rem;
+  color: var(--qwebr-muted);
+  font-size: var(--qwebr-view-small);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+/* Edited since it ran: the mark is empty again, but keeps its color. */
+.qwebr-view-cell[data-edited] .qwebr-toc-mark {
+  background-color: transparent;
 }
 
 /* The code */
@@ -6135,7 +6241,7 @@ div.qwebr-interactive-area.qwebr-expanded {
 /* Between the two */
 
 .qwebr-view-divider {
-  grid-area: 2 / 2 / -1;
+  grid-area: 2 / divider / -1;
   z-index: 5;
   width: 9px;
   margin-left: -4px;
@@ -6152,7 +6258,7 @@ div.qwebr-interactive-area.qwebr-expanded {
 /* The output, which stays in its place on the page */
 
 .qwebr-view-empty {
-  grid-area: 3 / 3 / -1;
+  grid-area: 3 / output / -1;
   margin: auto;
   padding: 1rem;
   color: var(--qwebr-muted);
@@ -6166,13 +6272,13 @@ div.qwebr-interactive-area.qwebr-expanded {
 }
 
 .qwebr-expanded .qwebr-output-code-area {
-  grid-area: 3 / 3;
+  grid-area: 3 / output;
   min-width: 0;
   overflow: auto;
 }
 
 .qwebr-expanded > .qwebr-output-graph-area {
-  grid-area: 4 / 3;
+  grid-area: 4 / output;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -6237,7 +6343,29 @@ div.qwebr-interactive-area.qwebr-expanded {
   justify-content: safe center;
 }
 
-/* Closed parts are a narrow strip with their name. */
+/* Closed parts are a narrow strip with their name. The list keeps its marks, too. */
+
+.qwebr-expanded[data-closed~="cells"] .qwebr-view-cells {
+  width: 2.5rem;
+}
+
+.qwebr-expanded[data-closed~="cells"] .qwebr-view-cells > .qwebr-view-body {
+  padding: 0 0.3rem;
+}
+
+.qwebr-expanded[data-closed~="cells"] .qwebr-view-cell {
+  display: flex;
+  justify-content: center;
+  padding: 0.55rem 0;
+}
+
+.qwebr-expanded[data-closed~="cells"] .qwebr-view-cell > :not(.qwebr-toc-mark) {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
 
 .qwebr-expanded[data-closed~="variables"] .qwebr-view-variables {
   flex: none;
@@ -6251,12 +6379,12 @@ div.qwebr-interactive-area.qwebr-expanded {
 
 .reveal div.qwebr-expanded.qwebr-interactive-area[data-closed~="code"],
 div.qwebr-expanded.qwebr-interactive-area[data-closed~="code"] {
-  grid-template-columns: 2.5rem 1px minmax(0, 1fr);
+  grid-template-columns: [cells] auto [code] 2.5rem [divider] 1px [output] minmax(0, 1fr);
 }
 
 .reveal div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"],
 div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
-  grid-template-columns: minmax(0, 1fr) 1px 2.5rem;
+  grid-template-columns: [cells] auto [code] minmax(0, 1fr) [divider] 1px [output] 2.5rem;
 }
 
 .qwebr-expanded[data-closed~="code"] .qwebr-view-code {
@@ -6278,6 +6406,7 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
   flex: 1;
 }
 
+.qwebr-expanded[data-closed~="cells"] .qwebr-view-head-cells .qwebr-view-fold,
 .qwebr-expanded[data-closed~="code"] .qwebr-view-head-code .qwebr-view-fold,
 .qwebr-expanded[data-closed~="output"] .qwebr-view-head-output .qwebr-view-fold {
   flex-direction: column-reverse;
@@ -6287,6 +6416,7 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
   padding: 0.75rem 0 0.6rem;
 }
 
+.qwebr-expanded[data-closed~="cells"] .qwebr-view-head-cells span,
 .qwebr-expanded[data-closed~="code"] .qwebr-view-head-code span,
 .qwebr-expanded[data-closed~="output"] .qwebr-view-head-output span {
   writing-mode: vertical-rl;
@@ -6337,13 +6467,12 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
     visibility: hidden;
   }
 
-  .qwebr-view-session,
   .qwebr-view-divider,
   .qwebr-view-head-code {
     display: none;
   }
 
-  .qwebr-expanded .qwebr-view-see {
+  .qwebr-expanded :is(.qwebr-view-overview, .qwebr-view-see) {
     display: inline-flex;
   }
 
@@ -6421,11 +6550,13 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
     animation: qwebr-view-fade 0.18s;
   }
 
+  .qwebr-view-cells,
   .qwebr-view-variables {
     position: fixed;
     inset: auto 0 0;
     z-index: 9;
     box-sizing: border-box;
+    width: auto;
     min-height: 45dvh;
     max-height: 78dvh;
     padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
@@ -6435,11 +6566,12 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
     animation: qwebr-view-rise 0.22s ease-out;
   }
 
+  .qwebr-expanded:not([data-sheet="cells"]) .qwebr-view-cells,
   .qwebr-expanded:not([data-sheet="variables"]) .qwebr-view-variables {
     display: none;
   }
 
-  .qwebr-view-variables .qwebr-view-head {
+  :is(.qwebr-view-cells, .qwebr-view-variables) > .qwebr-view-head {
     position: relative;
     align-items: center;
     padding: 0.9rem 0.5rem 0.3rem;
@@ -6447,7 +6579,7 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
   }
 
   /* Something to hold on to */
-  .qwebr-view-variables .qwebr-view-head::before {
+  :is(.qwebr-view-cells, .qwebr-view-variables) > .qwebr-view-head::before {
     content: "";
     position: absolute;
     top: 0.45rem;
@@ -6458,7 +6590,7 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
     border-radius: 1rem;
   }
 
-  .qwebr-expanded .qwebr-view-variables .qwebr-view-fold {
+  .qwebr-expanded :is(.qwebr-view-cells, .qwebr-view-variables) .qwebr-view-fold {
     padding: 0 0.35rem;
     color: var(--qwebr-text);
     font-size: 1.1rem;
@@ -6469,6 +6601,32 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
     justify-content: center;
     min-width: 2.75rem;
     height: 2.75rem;
+  }
+
+  .qwebr-view-cell {
+    padding: 0.55rem 0.5rem;
+  }
+
+  .qwebr-view-cell[aria-current] {
+    background-color: var(--qwebr-header-bg);
+    box-shadow: none;
+  }
+
+  /* What the bar has on wide screens */
+  .qwebr-view-session {
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.6rem 0.85rem 0;
+    border: none;
+    border-top: 1px solid var(--qwebr-border);
+  }
+
+  .qwebr-expanded .qwebr-view-session .qwebr-button {
+    flex: 1;
+    justify-content: center;
+    min-height: 2.6rem;
+    font-size: 1rem;
+    border-color: var(--qwebr-button-border);
   }
 }
 
@@ -6486,6 +6644,7 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
 
 @media (prefers-reduced-motion: reduce) {
   .qwebr-view-shade,
+  .qwebr-view-cells,
   .qwebr-view-variables {
     animation: none;
   }
@@ -6494,8 +6653,8 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
 </style>
 <script type="module">
 // The expanded view. A cell fills the window, with its output next to its code and its
-// variables below that, and arrows lead to the other cells of the page. Phones have the
-// output below the code, and the variables come up from the bottom of the screen.
+// variables below that. A list and arrows lead to the other cells of the page. Phones have
+// the output below the code, and the list and the variables come up from below.
 (function () {
   const PHONE = '(max-width: 43rem)';
   // Narrower screens start without the variables, so the code has all the height.
@@ -6507,7 +6666,7 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
 
   // What R's cells and its panel have for the view
   const idOf = (cell) => Number(cell.id.split('-').pop());
-  const dataOf = (cell) => qwebrCellDetails.find(({ id }) => id === idOf(cell));
+  const dataOf = (cell) => qwebrPanel.cells.find(({ id }) => id === idOf(cell));
   const page = {
     restartTitle: 'Restart R (clears variables)',
     historyTitle: 'View R history',
@@ -6516,6 +6675,9 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
     outputOf: (cell) => cell.querySelector('.qwebr-output-code-area'),
     editorOf: (cell) => qwebrEditorInstances[idOf(cell)],
     textSize: (cell) => qwebrScaledFontSize(cell.querySelector('.qwebr-editor'), dataOf(cell).options),
+    codeOf: (cell) => qwebrCodeOf(dataOf(cell)),
+    isEdited: (cell) => qwebrPanel.isEdited(dataOf(cell)),
+    showMark: (mark, cell) => qwebrPanel.showMark(mark, [dataOf(cell)]),
     listVariables: (cell, id, tag) => qwebrListVariables(dataOf(cell), { id, tag }),
     fit: (cell) => globalThis.qwebrFitCell?.(cell),
     get isReady() { return qwebrPanel.phase === 'ready'; },
@@ -6596,12 +6758,14 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
       this.phone = matchMedia(PHONE);
       this.phone.addEventListener('change', () => { if (this.cell) this.layout(); });
       // What is open on a wide screen. It stays that way from cell to cell.
-      this.shown = { code: true, variables: innerWidth >= ROOMY && !onSlides(), output: true };
+      const isRoomy = innerWidth >= ROOMY && !onSlides();
+      this.shown = { cells: isRoomy, code: true, variables: isRoomy, output: true };
       // What has come up from below on a phone
       this.sheet = '';
       // How wide the reader made the code
       this.split = null;
       this.lists = new Map();
+      this.items = [];
       this.moved = [];
       this.aside = [];
       this.isFullScreen = false;
@@ -6640,11 +6804,16 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
       this.session = element('div', 'qwebr-view-session', history, this.restart, this.stop);
 
       this.see = iconButton('qwebr-view-see', 'Show the variables', 'table', () => this.openSheet('variables', this.see));
+      this.overview = iconButton('qwebr-view-overview', 'Show the cells', 'list', () => this.openSheet('cells', this.overview));
       const leave = qwebrCloseButton('Back to the page', () => this.close());
       leave.title = 'Back to the page (Esc)';
-      this.bar = element('div', 'qwebr-view-bar', this.steps, this.name, this.session, this.see, leave);
+      this.bar = element('div', 'qwebr-view-bar', this.overview, this.steps, this.name, this.session, this.see, leave);
 
       this.folds = {};
+      this.list = element('div', 'qwebr-view-body');
+      this.cellsPart = this.part('cells', 'Cells', this.list);
+      this.since = element('span', 'qwebr-view-since', 'Edited');
+      this.since.title = 'The code changed since it ran';
       this.code = element('div', 'qwebr-view-body');
       this.variables = element('div', 'qwebr-view-body');
       this.variablesPart = this.part('variables', 'Variables', this.variables);
@@ -6735,6 +6904,9 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
     async open(cell, { outputOnly = false } = {}) {
       if (this.cell) this.leave();
       else if (onSlides()) await this.fillScreen();
+      // The output alone has no list next to it, but the next cell gets it back.
+      this.hadList = outputOnly && this.shown.cells;
+      if (outputOnly) this.shown.cells = false;
       Object.assign(this.shown, { code: !outputOnly, output: true });
       const { scrollX, scrollY } = globalThis;
       this.from = { cell, scrollX, scrollY, focus: document.activeElement };
@@ -6760,6 +6932,7 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
       const { cell, from } = this;
       this.leave();
       this.sheet = '';
+      if (this.hadList) this.shown.cells = true;
       if (this.isFullScreen) {
         this.isFullScreen = false;
         navigator.keyboard?.unlock?.();
@@ -6790,6 +6963,44 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
       arrow.focus({ preventScroll: true });
     }
 
+    /** Go to a cell of the list, which has the focus on wide screens, and goes away on phones. */
+    choose(cell) {
+      this.sheet = '';
+      if (cell === this.cell) this.layout();
+      else this.move(cell);
+      const next = this.phone.matches ? cell : this.itemOf(cell).button;
+      next.focus({ preventScroll: true });
+    }
+
+    itemOf(cell) {
+      return this.items.find((item) => item.cell === cell);
+    }
+
+    /** The entry of a cell in the list */
+    makeItem(cell, title) {
+      const item = { cell, title, mark: element('span', 'qwebr-toc-mark'), code: element('code') };
+      item.mark.setAttribute('role', 'img');
+      item.edited = element('span', 'qwebr-view-edited', 'edited');
+      item.button = element('button', 'qwebr-view-cell', item.mark, element('span', 'qwebr-view-cell-name', title), item.edited, item.code);
+      item.button.type = 'button';
+      if (cell === this.cell) item.button.setAttribute('aria-current', 'true');
+      item.button.addEventListener('click', () => this.choose(cell));
+      return item;
+    }
+
+    /** Say how far each cell is, and whose code has changed since it ran. */
+    updateList() {
+      for (const { cell, title, button: entry, mark, edited, code } of this.items) {
+        const isEdited = page.isEdited(cell);
+        page.showMark(mark, cell);
+        edited.hidden = !isEdited;
+        entry.toggleAttribute('data-edited', isEdited);
+        entry.title = isEdited ? `${title} (edited since it ran)` : title;
+        code.textContent = page.codeOf(cell).split('\n').find((line) => line.trim()) ?? '';
+        if (cell === this.cell) this.since.hidden = !isEdited;
+      }
+    }
+
     /** Go to a cell that the history names, if the view is open. Tells whether the view shows it. */
     follow(id) {
       if (!this.cell) return false;
@@ -6812,6 +7023,9 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
       this.steps.hidden = this.cells.length < 2;
       this.point(this.back, 'Previous cell', this.cells[at - 1]);
       this.point(this.forth, 'Next cell', this.cells[at + 1]);
+      const { scrollTop } = this.list;
+      this.items = this.cells.map((each, i) => this.makeItem(each, nameOf(each) || `Cell ${i + 1}`));
+      this.list.replaceChildren(...this.items.map((item) => item.button));
 
       this.pageSize = page.textSize(cell);
       this.editor = null;
@@ -6824,15 +7038,16 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
         this.code.append(node);
         return [mark, node];
       });
-      cell.prepend(this.bar, this.left, this.divider);
+      cell.prepend(this.bar, this.cellsPart, this.left, this.divider);
+      cell.querySelector('.qwebr-cell-status').after(this.since);
       // The menu of an exercise doesn't list those that are `hidden`.
       this.own = [...cell.querySelectorAll('.qwebr-button-envir, .qwebr-button-expand')];
       for (const each of this.own) each.hidden = true;
       output.before(this.outputHead, this.empty);
       cell.append(this.shade);
-      this.list = this.listOf(cell);
-      this.variables.replaceChildren(this.list.root);
-      this.folds.variables.setAttribute('aria-controls', this.list.root.id);
+      this.shared = this.listOf(cell);
+      this.variables.replaceChildren(this.shared.root);
+      this.folds.variables.setAttribute('aria-controls', this.shared.root.id);
 
       this.aside = setAside(cell);
       cell.classList.add('qwebr-expanded');
@@ -6849,13 +7064,16 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
       cell.showPopover();
       this.layout();
       this.update();
+      // The list stays where it was.
+      this.list.scrollTop = scrollTop;
+      this.items[at]?.button.scrollIntoView({ block: 'nearest' });
       page.fit(cell);
     }
 
     leave() {
       const { cell } = this;
       this.cell = null;
-      this.list.setOpen(false);
+      this.shared.setOpen(false);
       cell.hidePopover();
       cell.removeEventListener('keydown', this.onKey, true);
       cell.removeEventListener('keydown', this.keepKey);
@@ -6864,7 +7082,7 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
       if (!cell.getAttribute('style')) cell.removeAttribute('style');
       cell.classList.remove('qwebr-expanded');
       for (const [mark, node] of this.moved) mark.replaceWith(node);
-      for (const node of [this.bar, this.left, this.divider, this.outputHead, this.empty, this.shade]) node.remove();
+      for (const node of [this.bar, this.cellsPart, this.left, this.divider, this.since, this.outputHead, this.empty, this.shade]) node.remove();
       for (const node of this.aside) node.inert = false;
       for (const each of this.own) each.hidden = false;
       const editor = page.editorOf(cell);
@@ -6920,7 +7138,8 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
       this.sheet = name;
       this.opener = opener;
       this.layout();
-      this.left.querySelector(`.qwebr-view-${name} .qwebr-close`).focus({ preventScroll: true });
+      const first = name === 'cells' ? this.itemOf(this.cell).button : this.variablesPart.querySelector('.qwebr-close');
+      first.focus({ preventScroll: true });
     }
 
     closeSheet() {
@@ -6933,9 +7152,9 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
     layout() {
       const { cell, shown, split } = this;
       const isPhone = this.phone.matches;
-      this.list.setOpen(isPhone ? this.sheet === 'variables' : shown.code && shown.variables);
+      this.shared.setOpen(isPhone ? this.sheet === 'variables' : shown.code && shown.variables);
       // Each part closes in the direction of its arrow.
-      const icons = { code: ['chevron-left', 'chevron-right'], variables: ['chevron-down', 'chevron-up'], output: ['chevron-right', 'chevron-left'] };
+      const icons = { cells: ['chevron-left', 'chevron-right'], code: ['chevron-left', 'chevron-right'], variables: ['chevron-down', 'chevron-up'], output: ['chevron-right', 'chevron-left'] };
       for (const [name, fold] of Object.entries(this.folds)) {
         fold.disabled = isPhone;
         fold.title = isPhone ? '' : `${shown[name] ? 'Close' : 'Open'} this part`;
@@ -6944,6 +7163,11 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
       }
       cell.dataset.closed = isPhone ? '' : Object.keys(shown).filter((name) => !shown[name]).join(' ');
       cell.dataset.sheet = isPhone ? this.sheet : '';
+      // Phones have no room for these in the bar, and need the list for them.
+      this.cellsPart.hidden = !isPhone && this.cells.length < 2;
+      const home = isPhone ? this.cellsPart : this.bar;
+      // Moving it would take the focus from its buttons.
+      if (this.session.parentElement !== home) home.insertBefore(this.session, isPhone ? null : this.see);
       if (split) cell.style.setProperty('--qwebr-view-split', `${split}px`);
       else cell.style.removeProperty('--qwebr-view-split');
       page.editorOf(cell)?.layout();
@@ -6969,6 +7193,7 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
         editor.updateOptions({ fontSize: this.textSize });
       }
 
+      this.updateList();
       const { phase } = cell.dataset;
       const isNews = phase !== this.phase && ['running', 'error'].includes(phase);
       this.phase = phase;
@@ -9022,6 +9247,7 @@ globalThis.qwebrExecuteCode = async function (codeToRun, id, options = {}, { par
     const pressed = [`qwebr-button-run-${id}`, `qwebr-button-check-${id}`].includes(document.activeElement?.id) ? document.activeElement : null;
     if (!["running", "waiting"].includes(cell?.dataset.phase)) qwebrShowCellPhase(id, "queued");
     if (!startup) qwebrRunStarted();
+    qwebrPanel.noteCode(id);
     const done = qwebrEnqueue({ id, part, check, startup, pressed, start: (run) => qwebrRunCode(codeToRun, id, options, run) });
     qwebrPanel.update();
     return done;
