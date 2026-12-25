@@ -258,6 +258,11 @@ describe('restarting R', () => {
       expect(signals.slice(0, 3)).toEqual([true, true, true])
     })
 
+    it('keeps an R that gets ready while it tries another connection', async () => {
+      await slowly(() => vi.waitFor(() => expect(ctx.asked).not.toEqual([]), { interval: 1 }), 10000)
+      expect(instances.map((webR) => webR.closed)).toEqual([false])
+    })
+
     it('waits for a connection that is gone to come back', async () => {
       await slowly(() => after(150), null)
       expect(instances.map((webR) => webR.closed)).toEqual([false])
