@@ -74,18 +74,11 @@ function qwebrAfter(ms, value) {
   return new Promise((resolve) => setTimeout(resolve, ms, value));
 }
 
-// Another server with the same files, or undefined. It has webR's npm package, whose
-// webr.mjs is for Node. So that file always comes from the first server.
-let qwebrOtherServer = qwebrCustomizedWebROptions.baseUrl
-  .match(/^https:\/\/webr\.r-wasm\.org\/v([\d.]+)\/$/)?.[1]
-  .replace(/.+/, 'https://cdn.jsdelivr.net/npm/webr@$&/dist/');
-
-// Function to estimate how long the download of webR from a server takes at the moment
-async function qwebrDownloadTime(server) {
-  if (!server) return Infinity;
+// Function to estimate how long the download of webR takes at the moment
+async function qwebrDownloadTime() {
   const sample = new AbortController();
   const measure = async () => {
-    const response = await fetch(`${server}R.wasm`, { cache: 'no-store', signal: sample.signal });
+    const response = await fetch(`${qwebrCustomizedWebROptions.baseUrl}R.wasm`, { cache: 'no-store', signal: sample.signal });
     if (!response.ok) return Infinity;
     const reader = response.body.getReader();
     let { value, done } = await reader.read();
@@ -154,7 +147,7 @@ function qwebrCreateWebR(WebR) {
 
 // Function to start webR, and start it again if it got stuck on the way. The
 // page can't see webR's downloads. But if a connection that is fast enough
-// hasn't been, then nothing is coming anymore. The next start uses the faster server.
+// hasn't been, then nothing is coming anymore.
 async function qwebrInitialize(WebR) {
   for (let starts = 1; ; starts += 1) {
     // Populate WebR options with defaults or new values based on `webr` meta
@@ -169,13 +162,8 @@ async function qwebrInitialize(WebR) {
       if (await Promise.race([started, qwebrAfter(patience, false)])) return;
       qwebrUpdateStatusHeader(`Still loading R. ${last ? 'Reload the page to try again.' : 'The connection seems slow.'}`);
       if (last) continue;
-      const { baseUrl } = qwebrCustomizedWebROptions;
-      const [here, there] = await Promise.all([baseUrl, qwebrOtherServer].map(qwebrDownloadTime));
-      stuck = performance.now() - begun > 2 * Math.min(here, there);
-      if (stuck && there < here) {
-        qwebrCustomizedWebROptions.baseUrl = qwebrOtherServer;
-        qwebrOtherServer = baseUrl;
-      }
+      const needed = await qwebrDownloadTime();
+      stuck = performance.now() - begun > 2 * needed;
     }
     // It may have made it in the meantime.
     if (await Promise.race([started, false])) return;
