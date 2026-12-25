@@ -127,9 +127,9 @@ globalThis.qwebrFillStatus = function(status, phase, ms = 0) {
     const prefix = document.createElement('span');
     prefix.className = 'qwebr-visually-hidden';
     prefix.textContent = 'Done in ';
-    status.append(qwebrIcon('fa-solid fa-check'), prefix, qwebrFormatDuration(ms));
+    status.append(qwebrIcon('check'), prefix, qwebrFormatDuration(ms));
   } else if (phase === 'error') {
-    status.append(qwebrIcon('fa-solid fa-xmark'), 'Error');
+    status.append(qwebrIcon('xmark'), 'Error');
   } else if (phase === 'stopped') {
     status.append('Stopped');
   } else if (phase === 'skipped') {
@@ -175,7 +175,7 @@ function qwebrLanguageLogo() {
   logo.title = 'R';
   logo.setAttribute('role', 'img');
   logo.setAttribute('aria-label', 'R');
-  logo.append(qwebrIcon('fa-brands fa-r-project'));
+  logo.append(qwebrIcon('r-project'));
   return [logo];
 }
 
@@ -184,14 +184,6 @@ function qwebrStopTitle(phase) {
   if (phase === 'queued') return 'Take this cell out of the queue';
   if (phase === 'waiting') return 'Stop';
   return globalThis.qwebrCanInterrupt?.() ? 'Stop' : 'Stop (restarts R and clears variables)';
-}
-
-// Function to create an icon, which screen readers skip
-globalThis.qwebrIcon = function(className) {
-  const icon = document.createElement('i');
-  icon.className = className;
-  icon.setAttribute('aria-hidden', 'true');
-  return icon;
 }
 
 // Function to say which sides hide part of a wide table or of long code, so that
@@ -291,7 +283,7 @@ globalThis.qwebrSetupOf = function(id) {
 function qwebrEnvironmentTag(qwebrCounter, { envir, inherit }) {
   if (!envir || envir === 'global') return {};
   const title = `This cell keeps its variables in the environment “${envir}”. Click to view them.`;
-  const tag = qwebrToolbarButton('envir', qwebrCounter, title, qwebrIcon('fa-solid fa-table'));
+  const tag = qwebrToolbarButton('envir', qwebrCounter, title, qwebrIcon('table'));
   tag.setAttribute('aria-label', `Environment ${envir}`);
   const variables = new QwebrCellVariables(qwebrVariables, {
     id: `qwebr-variables-${qwebrCounter}`, envir, tag,
@@ -419,7 +411,7 @@ globalThis.qwebrCreateInteractiveElement = function (qwebrCounter, qwebrOptions)
   rightButtonsDiv.className = 'qwebr-editor-toolbar-right-buttons';
 
   // Create Run button
-  var runCodeButton = qwebrToolbarButton('run', qwebrCounter, 'Run code (Shift + Enter)', qwebrIcon('fa-solid fa-play'), 'Run');
+  var runCodeButton = qwebrToolbarButton('run', qwebrCounter, 'Run code (Shift + Enter)', qwebrIcon('play'), 'Run');
 
   // Number the last run
   var runNumberSpan = document.createElement('span');
@@ -438,12 +430,12 @@ globalThis.qwebrCreateInteractiveElement = function (qwebrCounter, qwebrOptions)
   // Create Reset button, which shows once the code has changed
   const resetText = document.createElement('span');
   resetText.textContent = 'Reset';
-  var resetButton = qwebrToolbarButton('reset', qwebrCounter, 'Go back to the original code', qwebrIcon('fa-solid fa-rotate-left'), resetText);
+  var resetButton = qwebrToolbarButton('reset', qwebrCounter, 'Go back to the original code', qwebrIcon('rotate-left'), resetText);
   resetButton.setAttribute('aria-label', 'Reset code');
   resetButton.hidden = true;
 
   // Create Copy button
-  var copyButton = qwebrToolbarButton('copy', qwebrCounter, 'Copy code', qwebrIcon('fa-regular fa-copy'));
+  var copyButton = qwebrToolbarButton('copy', qwebrCounter, 'Copy code', qwebrIcon('copy'));
   copyButton.setAttribute('aria-label', 'Copy code');
 
   // Keep everything about running on the left, and about the code on the right
@@ -475,7 +467,7 @@ globalThis.qwebrCreateInteractiveElement = function (qwebrCounter, qwebrOptions)
   var timeSpan = document.createElement('span');
   timeSpan.className = 'qwebr-activity-time';
   // Create Stop button, which is there only while there is something to stop
-  var stopButton = qwebrToolbarButton('stop', qwebrCounter, 'Stop', qwebrIcon('fa-solid fa-stop'), 'Stop');
+  var stopButton = qwebrToolbarButton('stop', qwebrCounter, 'Stop', qwebrIcon('stop'), 'Stop');
   stopButton.addEventListener('click', () => {
     if (!qwebrPanel.withdraw(qwebrCounter)) qwebrStopCell(qwebrCounter);
   });
@@ -580,8 +572,8 @@ globalThis.createLoadingContainer = function(qwebrCounter) {
   container.className = 'qwebr-non-interactive-loading-container qwebr-cell-needs-evaluation';
 
   // Create an R project logo to indicate its a code space
-  const rProjectIcon = document.createElement('i');
-  rProjectIcon.className = 'fa-brands fa-r-project qwebr-r-project-logo';
+  const rProjectIcon = qwebrIcon('r-project');
+  rProjectIcon.classList.add('qwebr-r-project-logo');
 
   // Setup a loading icon
   const spinnerIcon = document.createElement('span');

@@ -25,9 +25,7 @@
     button.type = 'button';
     button.title = label;
     button.setAttribute('aria-label', label);
-    const picture = element('i', `fa-solid ${icon}`);
-    picture.setAttribute('aria-hidden', 'true');
-    button.append(picture);
+    button.append(qwebrIcon(icon));
     button.addEventListener('click', onClick);
     return button;
   }
@@ -190,8 +188,8 @@
       const blob = Promise.resolve(text).then((words) => new Blob([words], { type: 'text/plain' }));
       await navigator.clipboard.write([new ClipboardItem({ 'text/plain': blob })]);
     } else await navigator.clipboard.writeText(await text);
-    icon.className = 'fa-solid fa-check';
-    setTimeout(() => { icon.className = 'fa-regular fa-copy'; }, 2000);
+    icon.dataset.icon = 'check';
+    setTimeout(() => { icon.dataset.icon = 'copy'; }, 2000);
   }
 
   // What a table in the output of a cell is made of, too
@@ -224,7 +222,7 @@
       this.place = null;
 
       this.backLabel = backLabel;
-      this.back = iconButton('fa-chevron-left', backLabel, () => this.goBack());
+      this.back = iconButton('chevron-left', backLabel, () => this.goBack());
       this.list = element('div', 'qwebr-variables-list');
       // Lets keyboard users scroll it.
       this.list.tabIndex = 0;
@@ -363,8 +361,7 @@
 
     /** A button that copies the text that `getText` returns, or will return. */
     copyButton(label, getText) {
-      const button = iconButton('fa-copy', label, () => copyFrom(button, getText()));
-      button.firstChild.className = 'fa-regular fa-copy';
+      const button = iconButton('copy', label, () => copyFrom(button, getText()));
       button.append(element('span', '', label));
       return button;
     }
@@ -378,7 +375,7 @@
       const { add, name } = this.adder?.() ?? {};
       const copy = this.copyButton('Copy code', () => code);
       if (add) {
-        const button = iconButton('fa-plus', name ? `Add this code to “${name}”` : 'Add this code to the cell', () => add(code));
+        const button = iconButton('plus', name ? `Add this code to “${name}”` : 'Add this code to the cell', () => add(code));
         button.append(element('span', '', 'Code'));
         this.code.append(button);
       }
@@ -590,7 +587,7 @@
             button.disabled = to < 0 || to >= rows;
             return button;
           };
-          this.pages.append(turn('fa-chevron-left', 'Previous', start - 1), turn('fa-chevron-right', 'Next', start + many));
+          this.pages.append(turn('chevron-left', 'Previous', start - 1), turn('chevron-right', 'Next', start + many));
         },
         () => (left && this.buttonFor(left)) ?? this.back,
       );

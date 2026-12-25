@@ -165,16 +165,16 @@ function qwebrTimeElement(date) {
 
 // Function to create a button that copies the code of a run
 function qwebrCopyRunButton({ number, code }) {
-    const button = qwebrElement('button', 'qwebr-button qwebr-button-copy', qwebrIcon('fa-regular fa-copy'));
+    const button = qwebrElement('button', 'qwebr-button qwebr-button-copy', qwebrIcon('copy'));
     button.type = 'button';
     button.title = 'Copy code';
     button.setAttribute('aria-label', number ? `Copy the code of run ${number}` : 'Copy code');
     let timer = null;
     button.addEventListener('click', () => {
         navigator.clipboard?.writeText(code).then(() => {
-            button.replaceChildren(qwebrIcon('fa-solid fa-check'));
+            button.replaceChildren(qwebrIcon('check'));
             clearTimeout(timer);
-            timer = setTimeout(() => button.replaceChildren(qwebrIcon('fa-regular fa-copy')), 2000);
+            timer = setTimeout(() => button.replaceChildren(qwebrIcon('copy')), 2000);
         }, () => {});
     });
     return button;
@@ -255,7 +255,7 @@ globalThis.qwebrOpenHistory = function() {
         list.append(qwebrElement('p', '', 'No code has been run yet.'));
     }
 
-    const download = qwebrElement('button', 'qwebr-button qwebr-dialog-action', qwebrIcon('fa-solid fa-download'), 'Download .R');
+    const download = qwebrElement('button', 'qwebr-button qwebr-dialog-action', qwebrIcon('download'), 'Download .R');
     download.type = 'button';
     download.title = 'Download all of this code as an R script';
     download.addEventListener('click', downloadRHistory);

@@ -58,8 +58,8 @@
         start = turnTo(start + by);
         update();
       });
-      const previous = turn('fa-chevron-left', 'Previous rows', -PAGE_ROWS);
-      const next = turn('fa-chevron-right', 'Next rows', PAGE_ROWS);
+      const previous = turn('chevron-left', 'Previous rows', -PAGE_ROWS);
+      const next = turn('chevron-right', 'Next rows', PAGE_ROWS);
       const update = () => {
         position.textContent = text;
         previous.disabled = start === 0;

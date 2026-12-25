@@ -4,7 +4,7 @@
 // solution or the author's own code, comes with the cell's data.
 (function () {
   const TITLES = { hint: 'Hint', solution: 'Solution' };
-  const ICONS = { hint: 'fa-regular fa-lightbulb', solution: 'fa-solid fa-key' };
+  const ICONS = { hint: 'lightbulb', solution: 'key' };
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -18,9 +18,7 @@
     const button = element('button', `qwebr-button qwebr-button-help qwebr-button-${kind}`);
     button.type = 'button';
     button.setAttribute('aria-controls', help.id);
-    const icon = element('i', ICONS[kind]);
-    icon.setAttribute('aria-hidden', 'true');
-    button.append(icon, element('span', '', TITLES[kind]));
+    button.append(qwebrIcon(ICONS[kind]), element('span', '', TITLES[kind]));
     button.addEventListener('click', onClick);
     return button;
   }
@@ -204,9 +202,9 @@
   };
 
   const VERDICTS = {
-    correct: { title: 'Correct!', icon: 'fa-solid fa-circle-check' },
-    wrong: { title: 'Not yet.', icon: 'fa-solid fa-circle-xmark' },
-    unknown: { title: '', icon: 'fa-solid fa-circle-info' },
+    correct: { title: 'Correct!', icon: 'circle-check' },
+    wrong: { title: 'Not yet.', icon: 'circle-xmark' },
+    unknown: { title: '', icon: 'circle-info' },
   };
 
   // The exercises that can be checked, by the id of their cell
@@ -225,9 +223,7 @@
     button.type = 'button';
     button.id = `qwebr-button-check-${id}`;
     button.title = 'Run the code and check the answer';
-    const icon = element('i', 'fa-regular fa-circle-check');
-    icon.setAttribute('aria-hidden', 'true');
-    button.append(icon, element('span', '', 'Check'));
+    button.append(qwebrIcon('circle-check-outline'), element('span', '', 'Check'));
     button.addEventListener('click', () => {
       qwebrExecuteCode(qwebrCodeOf(cellData), id, options, { check: true });
     });
@@ -266,17 +262,15 @@
     const kind = { true: 'correct', false: 'wrong' }[correct] ?? 'unknown';
     // What the author has written for this case, in HTML
     const words = kind === 'correct' && !message ? praise : mistakes[mistake]?.message;
-    const { title, icon: iconClass } = VERDICTS[kind];
+    const { title, icon } = VERDICTS[kind];
     verdict.dataset.verdict = kind;
-    const mark = element('i', iconClass);
-    mark.setAttribute('aria-hidden', 'true');
     // A paragraph, as Quarto only styles code well inside one.
     const text = element('p');
     if (title) text.append(element('strong', '', title), message || words ? ' ' : '');
     if (words) text.insertAdjacentHTML('beforeend', words);
     else text.append(...withCode(message));
     if (kind === 'unknown' && canCompare) text.append(' Compare it with the solution.');
-    verdict.append(mark, text);
+    verdict.append(qwebrIcon(icon), text);
     if (detail) console.warn(`quarto-webr: code that checks ${label} stopped with an error.\n${detail}`);
   };
 })();

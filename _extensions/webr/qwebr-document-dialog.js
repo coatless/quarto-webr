@@ -1,6 +1,15 @@
 // Windows in the middle of the page, such as the history, with a title above
 // what they show, a button to close them next to it, and other buttons below.
 (function () {
+  /** An icon, which screen readers skip. Its shape is in `qwebr-icons.css`. */
+  globalThis.qwebrIcon = function(name) {
+    const icon = document.createElement('i');
+    icon.className = 'qwebr-icon';
+    icon.dataset.icon = name;
+    icon.setAttribute('aria-hidden', 'true');
+    return icon;
+  };
+
   /** A button with a cross that closes something. */
   function closeButton(label, onClick) {
     const button = document.createElement('button');

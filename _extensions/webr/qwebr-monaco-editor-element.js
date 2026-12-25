@@ -243,9 +243,9 @@ globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
     
     // Write code data onto the clipboard, and show for a moment that it worked.
     navigator.clipboard?.writeText(data || "").then(() => {
-      copyButton.replaceChildren(qwebrIcon('fa-solid fa-check'));
+      copyButton.replaceChildren(qwebrIcon('check'));
       clearTimeout(copyTimer);
-      copyTimer = setTimeout(() => copyButton.replaceChildren(qwebrIcon('fa-regular fa-copy')), 2000);
+      copyTimer = setTimeout(() => copyButton.replaceChildren(qwebrIcon('copy')), 2000);
     }, () => {});
   };
   
