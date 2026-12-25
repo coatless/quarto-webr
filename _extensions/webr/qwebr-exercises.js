@@ -3,6 +3,7 @@
 // move into the cell, behind buttons in its toolbar. What checks an answer, the
 // solution or the author's own code, comes with the cell's data.
 (function () {
+  const TITLES = { hint: 'Hint', solution: 'Solution' };
   const ICONS = { hint: 'fa-regular fa-lightbulb', solution: 'fa-solid fa-key' };
 
   function element(tag, className, text) {
@@ -19,16 +20,9 @@
     button.setAttribute('aria-controls', help.id);
     const icon = element('i', ICONS[kind]);
     icon.setAttribute('aria-hidden', 'true');
-    const text = element('span');
-    button.append(icon, text);
+    button.append(icon, element('span', '', TITLES[kind]));
     button.addEventListener('click', onClick);
-    return {
-      button,
-      say(label, open) {
-        text.textContent = label;
-        button.setAttribute('aria-expanded', String(open));
-      },
-    };
+    return button;
   }
 
   /** One hint or solution, as it was in the page. */
@@ -46,47 +40,60 @@
     part.setAttribute('aria-label', title);
     part.hidden = true;
     const heading = element('div', 'qwebr-help-title');
-    const text = element('span', '', title);
-    heading.append(text);
+    heading.append(element('span', '', title));
     part.append(heading, ...bodies);
-    return { part, heading, text };
+    return { part, heading };
   }
 
-  /** A button that opens and closes `part`. */
-  function helpToggle(kind, name, part, help) {
-    const toggle = helpButton(kind, help, () => {
-      part.hidden = !part.hidden;
-      say();
-    });
-    const say = () => toggle.say(part.hidden ? name : `Hide ${name.toLowerCase()}`, !part.hidden);
-    say();
-    return toggle.button;
+  /** A small button with a drawing, for the title of a part */
+  function iconButton(kind, label, path, onClick) {
+    const button = element('button', `qwebr-button qwebr-button-${kind}`);
+    button.type = 'button';
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    button.innerHTML = `<svg class="qwebr-drawing" viewBox="0 0 16 16" aria-hidden="true"><path d="${path}"/></svg>`;
+    button.addEventListener('click', onClick);
+    return button;
+  }
+
+  /** A button that opens and closes `part`, which also has one to close it. */
+  function helpToggle(kind, { part, heading }, help) {
+    const show = (open) => {
+      part.hidden = !open;
+      button.setAttribute('aria-expanded', String(open));
+    };
+    const button = helpButton(kind, help, () => show(part.hidden));
+    heading.append(iconButton('close', `Close the ${kind}`, 'M4 4l8 8M12 4l-8 8', () => {
+      show(false);
+      button.focus();
+    }));
+    show(false);
+    return button;
   }
 
   /** Hints show one at a time, so that readers can stop at the first that helps. */
   function addHints(sources, help) {
     const hints = sources.map(helpBody);
-    const { part, heading, text } = helpPart('Hint', hints);
+    const made = helpPart('Hint', hints);
+    const { part, heading } = made;
     help.append(part);
     if (hints.length > 1) {
       let current = 0;
       const steps = [
-        ['Previous', -1],
-        ['Next', 1],
-      ].map(([label, by]) => {
-        const button = element('button', 'qwebr-button qwebr-button-step', label);
-        button.type = 'button';
-        button.setAttribute('aria-label', `${label} hint`);
+        ['Previous', -1, 'M10 3L5 8l5 5'],
+        ['Next', 1, 'M6 3l5 5-5 5'],
+      ].map(([label, by, path]) => {
         const possible = () => Boolean(hints[current + by]);
-        button.addEventListener('click', () => {
+        const button = iconButton('step', `${label} hint`, path, () => {
           if (possible()) current += by;
           show();
         });
         return { button, possible };
       });
+      const place = element('span', 'qwebr-help-place');
       const show = () => {
-        text.textContent = `Hint ${current + 1} of ${hints.length}`;
-        part.setAttribute('aria-label', text.textContent);
+        place.textContent = `${current + 1} of ${hints.length}`;
+        part.setAttribute('aria-label', `Hint ${place.textContent}`);
         hints.forEach((hint, index) => {
           hint.hidden = index !== current;
         });
@@ -94,15 +101,85 @@
         for (const { button, possible } of steps) button.setAttribute('aria-disabled', String(!possible()));
       };
       show();
-      heading.append(...steps.map(({ button }) => button));
+      heading.append(steps[0].button, ' ', place, steps[1].button);
     }
-    return helpToggle('hint', 'Hint', part, help);
+    return helpToggle('hint', made, help);
   }
 
   function addSolution(sources, help) {
-    const { part } = helpPart('Solution', sources.map(helpBody));
-    help.append(part);
-    return helpToggle('solution', 'Solution', part, help);
+    const made = helpPart('Solution', sources.map(helpBody));
+    help.append(made.part);
+    return helpToggle('solution', made, help);
+  }
+
+  // What the buttons in the menu are called, if they don't say so themselves
+  const NAMES = { envir: 'Variables', reset: 'Reset code', copy: 'Copy code' };
+
+  /**
+   * Narrow cells have no room for all buttons of an exercise. There, those on the
+   * right go into a menu, which presses the real ones.
+   */
+  function addMenu(cell, buttons) {
+    // Without it, the buttons wrap.
+    if (!HTMLElement.prototype.togglePopover) return;
+    const menu = element('div', 'qwebr-menu');
+    menu.popover = 'auto';
+    menu.setAttribute('role', 'menu');
+    const more = iconButton('more', 'More', 'M3 8h.01M8 8h.01M13 8h.01', () => {});
+    more.setAttribute('aria-haspopup', 'menu');
+    more.popoverTargetElement = menu;
+    // Outside of the buttons, as those are what the menu lists
+    cell.append(menu);
+    buttons.append(more);
+
+    const itemFor = (button) => {
+      const kind = [...button.classList].map((name) => name.replace('qwebr-button-', '')).find((name) => name in NAMES);
+      const item = element('button', 'qwebr-button');
+      item.type = 'button';
+      item.setAttribute('role', 'menuitem');
+      const name = element('span', '', NAMES[kind] ?? (button.textContent.trim() || button.title));
+      item.append(button.querySelector('i, svg').cloneNode(true), name);
+      if (button.getAttribute('aria-expanded') === 'true') item.setAttribute('aria-expanded', 'true');
+      item.addEventListener('click', () => {
+        if (kind !== 'copy') menu.hidePopover();
+        button.click();
+        if (kind !== 'copy') return;
+        name.textContent = 'Copied';
+        setTimeout(() => menu.hidePopover(), 900);
+      });
+      return item;
+    };
+    menu.addEventListener('beforetoggle', ({ newState }) => {
+      if (newState !== 'open') return;
+      const hidden = [...buttons.children].filter((button) => button !== more && !button.hidden && !button.offsetWidth);
+      const isHelp = (button) => button.matches('.qwebr-button-help');
+      menu.replaceChildren(...[...hidden.filter(isHelp), ...hidden.filter((button) => !isHelp(button))].map(itemFor));
+    });
+    let place;
+    menu.addEventListener('toggle', ({ newState }) => {
+      more.setAttribute('aria-expanded', String(newState === 'open'));
+      if (newState !== 'open') return;
+      // Below the button, or above it at the bottom of the screen
+      const { top, bottom, right } = more.getBoundingClientRect();
+      place = top;
+      const { offsetWidth, offsetHeight } = menu;
+      const below = bottom + 4 + offsetHeight <= innerHeight;
+      menu.style.top = `${below ? bottom + 4 : Math.max(4, top - 4 - offsetHeight)}px`;
+      menu.style.left = `${Math.max(4, right - offsetWidth)}px`;
+      menu.querySelector('button')?.focus({ preventScroll: true });
+    });
+    menu.addEventListener('keydown', (event) => {
+      event.stopPropagation();
+      const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      const items = [...menu.children];
+      items[(items.indexOf(document.activeElement) + step + items.length) % items.length].focus();
+    });
+    // It would stay where it is while its button moves away.
+    addEventListener('scroll', () => {
+      if (more.getAttribute('aria-expanded') === 'true' && more.getBoundingClientRect().top !== place) menu.hidePopover();
+    }, { capture: true, passive: true });
   }
 
   /** Give the exercise in `cell` the hints and the solution that name it. */
@@ -122,6 +199,7 @@
     for (const source of sources) source.remove();
 
     cell.querySelector('.qwebr-button-reset').before(...buttons);
+    addMenu(cell, buttons[0].parentElement);
     cell.querySelector('.qwebr-editor').after(help);
   };
 

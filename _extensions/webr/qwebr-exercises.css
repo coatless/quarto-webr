@@ -13,26 +13,100 @@
   }
 }
 
+.qwebr-button-check:not(:disabled) i {
+  color: var(--qwebr-focus);
+}
+
 .qwebr-button-help {
   color: var(--qwebr-muted);
   white-space: nowrap;
 }
 
-.qwebr-button-help[aria-expanded="true"] {
-  color: var(--qwebr-text);
+/* The bulb is lit. */
+.qwebr-button-hint[aria-expanded="true"] i {
+  font-weight: 900;
 }
 
-/* On phones the buttons of an exercise need a line of their own. */
-.qwebr-editor-toolbar:has(.qwebr-button-help),
-.qwebr-editor-toolbar:has(.qwebr-button-help) .qwebr-editor-toolbar-right-buttons {
+/* Without room for all buttons, those on the right are in a menu. */
+.qwebr-button-more {
+  display: none;
+  order: 1;
+}
+
+.qwebr-button-more .qwebr-drawing {
+  width: 1rem;
+  height: 1em;
+  stroke-width: 2.5;
+}
+
+@container (max-width: 38rem) {
+  .qwebr-editor-toolbar-right-buttons:has(> .qwebr-button-more) .qwebr-button-reset span {
+    display: none;
+  }
+}
+
+@container (max-width: 35rem) {
+  .qwebr-editor-toolbar-right-buttons:has(> .qwebr-button-more) > :not(.qwebr-button-more) {
+    display: none;
+  }
+
+  .qwebr-editor-toolbar .qwebr-button-more {
+    display: inline-flex;
+  }
+}
+
+/* The text is larger on slides. */
+@container (max-width: 46rem) {
+  .reveal .qwebr-editor-toolbar-right-buttons:has(> .qwebr-button-more) > :not(.qwebr-button-more) {
+    display: none;
+  }
+
+  .reveal .qwebr-editor-toolbar .qwebr-button-more {
+    display: inline-flex;
+  }
+}
+
+/* Without the menu, the buttons need a line of their own on phones. */
+.qwebr-editor-toolbar:has(.qwebr-button-help):not(:has(.qwebr-button-more)),
+.qwebr-editor-toolbar:has(.qwebr-button-help):not(:has(.qwebr-button-more)) .qwebr-editor-toolbar-right-buttons {
   flex-wrap: wrap;
   row-gap: 0.2rem;
 }
 
-.qwebr-editor-toolbar:has(.qwebr-button-help) .qwebr-editor-toolbar-right-buttons {
-  flex-shrink: 1;
-  justify-content: flex-end;
-  margin-left: auto;
+.qwebr-menu {
+  position: fixed;
+  inset: auto;
+  min-width: 12rem;
+  margin: 0;
+  padding: 0.3rem;
+  color: var(--qwebr-text);
+  background-color: var(--qwebr-button-bg);
+  border: 1px solid var(--qwebr-button-border);
+  border-radius: 0.4rem;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.14);
+}
+
+.qwebr-menu .qwebr-button {
+  display: flex;
+  gap: 0.7rem;
+  width: 100%;
+  min-height: 2.6rem;
+  font-size: 0.95rem;
+}
+
+.qwebr-menu .qwebr-button :is(i, svg) {
+  flex: none;
+  width: 1.1rem;
+  color: var(--qwebr-muted);
+  text-align: center;
+}
+
+.qwebr-menu .qwebr-button[aria-expanded="true"] {
+  background-color: color-mix(in srgb, var(--qwebr-focus) 13%, transparent);
+}
+
+.qwebr-menu .qwebr-button[aria-expanded="true"] i {
+  color: var(--qwebr-focus);
 }
 
 /* The hints and the solution of an exercise, under its code. */
@@ -58,19 +132,39 @@
   font-weight: 600;
 }
 
-.qwebr-help-title span {
-  margin-right: auto;
+.qwebr-help-title .qwebr-help-place {
+  font-weight: 400;
 }
 
-/* Hints of different heights leave these in place, as they are above them. */
-.qwebr-help-title .qwebr-button-step {
-  margin: -0.25rem 0;
-  padding: 0.3rem 0.5rem;
+/* Small buttons that are only a drawing */
+.qwebr-help-title .qwebr-button {
+  justify-content: center;
+  width: 2.2em;
+  height: 2.2em;
+  margin: -0.4rem 0;
+  padding: 0;
+  color: inherit;
   font-size: inherit;
 }
 
-.qwebr-button-step:last-child {
-  margin-right: -0.5rem;
+.qwebr-drawing {
+  width: 1.25em;
+  height: 1.25em;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.75;
+}
+
+/* Hints of different heights leave these in place, as they are above them. */
+.qwebr-help-title span:first-child + .qwebr-button-step {
+  margin-left: 0.35rem;
+}
+
+.qwebr-help-title .qwebr-button-close {
+  margin-right: -0.4rem;
+  margin-left: auto;
 }
 
 .qwebr-button-step[aria-disabled="true"] {
@@ -143,6 +237,10 @@
 .reveal .qwebr-help-part,
 .reveal .qwebr-verdict {
   font-size: 0.5em;
+}
+
+.reveal .qwebr-help-part .qwebr-help-title {
+  font-size: 0.85em;
 }
 
 .reveal .qwebr-help-part .qwebr-button {

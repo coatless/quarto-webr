@@ -7,12 +7,17 @@ const help = (exercise, kind, text, number = '') =>
 describe('exercises', () => {
   let ctx
   let cell
+  let closed
 
   const load = (bodyHtml) => {
+    closed = []
     ctx = loadBrowserScript(['qwebr-exercises.js'], bodyHtml)
+    // jsdom has no popovers.
+    ctx.HTMLElement.prototype.togglePopover = () => {}
+    ctx.HTMLElement.prototype.hidePopover = function hidePopover() { closed.push(this.className) }
     const { document } = ctx
     const element = document.createElement('div')
-    element.innerHTML = '<div class="qwebr-editor-toolbar-right-buttons"><button id="envir"></button><button id="reset" class="qwebr-button-reset"></button></div><div class="qwebr-editor"></div><div class="qwebr-output"></div>'
+    element.innerHTML = '<div class="qwebr-editor-toolbar-right-buttons"><button class="qwebr-button qwebr-button-envir"><i></i></button><button class="qwebr-button qwebr-button-reset"><i></i><span>Reset</span></button><button class="qwebr-button qwebr-button-copy"><i></i></button></div><div class="qwebr-editor"></div><div class="qwebr-output"></div>'
     cell = { element, editorArea: element.querySelector('.qwebr-editor') }
     ctx.qwebrAddHelp(element, 3, 'ex01')
   }
@@ -21,7 +26,7 @@ describe('exercises', () => {
   const step = (name) => cell.element.querySelector(`.qwebr-help button[aria-label="${name} hint"]`)
   // Each open part of the help: its title, then the text it shows.
   const shown = () => [...cell.element.querySelectorAll('.qwebr-help > :not([hidden])')]
-    .map((part) => [part.querySelector('.qwebr-help-title span').textContent, ...[...part.querySelectorAll('p')]
+    .map((part) => [part.getAttribute('aria-label'), ...[...part.querySelectorAll('p')]
       .filter((text) => !text.closest('[hidden]')).map((text) => text.textContent)])
 
   beforeEach(() => load([
@@ -38,7 +43,7 @@ describe('exercises', () => {
 
   it('puts the buttons before Reset and the help under the code', () => {
     const toolbar = cell.element.querySelector('.qwebr-editor-toolbar-right-buttons')
-    expect([...toolbar.children].map((each) => each.textContent.trim() || each.id)).toEqual(['envir', 'Hint', 'Solution', 'reset'])
+    expect([...toolbar.children].map((each) => each.className.split('-').at(-1))).toEqual(['envir', 'hint', 'solution', 'reset', 'copy', 'more'])
     expect(cell.editorArea.nextElementSibling.className).toBe('qwebr-help')
   })
 
@@ -47,11 +52,11 @@ describe('exercises', () => {
     expect(cell.element.querySelector('section')).toBe(null)
   })
 
-  it('shows and hides the hints with one button', () => {
+  it('shows and hides the hints with one button, which keeps its name', () => {
     const hint = button('hint')
     const press = () => { hint.click(); return [hint.textContent.trim(), hint.getAttribute('aria-expanded')] }
     expect(hint.getAttribute('aria-expanded')).toBe('false')
-    expect(press()).toEqual(['Hide hint', 'true'])
+    expect(press()).toEqual(['Hint', 'true'])
     expect(shown()).toEqual([['Hint 1 of 2', 'first']])
     expect(press(), 'without having seen the next one').toEqual(['Hint', 'false'])
     expect(shown()).toEqual([])
@@ -72,17 +77,90 @@ describe('exercises', () => {
     expect(shown(), 'opens where the reader left off').toEqual([['Hint 2 of 2', 'second']])
     step('Previous').click()
     expect(shown()).toEqual([['Hint 1 of 2', 'first']])
+    expect(cell.element.querySelector('.qwebr-help-title').textContent, 'with arrows around the numbers').toBe('Hint 1 of 2')
+  })
+
+  it('has a cross to close each part, which goes back to its button', () => {
+    ctx.document.body.append(cell.element)
+    for (const kind of ['hint', 'solution']) {
+      button(kind).click()
+      cell.element.querySelector(`[aria-label="Close the ${kind}"]`).click()
+      expect(shown()).toEqual([])
+      expect(button(kind).getAttribute('aria-expanded')).toBe('false')
+      expect(ctx.document.activeElement).toBe(button(kind))
+    }
+  })
+
+  describe('the menu of narrow cells', () => {
+    const menu = () => cell.element.querySelector('.qwebr-menu')
+    const items = () => [...menu().children]
+    const toggle = (type, newState) => menu().dispatchEvent(Object.assign(new ctx.Event(type), { newState }))
+    const open = () => { toggle('beforetoggle', 'open'); toggle('toggle', 'open') }
+
+    beforeEach(() => ctx.document.body.append(cell.element))
+
+    it('lists the buttons that have no room, the help first', () => {
+      open()
+      expect(items().map((item) => item.textContent)).toEqual(['Hint', 'Solution', 'Variables', 'Reset code', 'Copy code'])
+      expect(button('more').getAttribute('aria-expanded')).toBe('true')
+      expect(ctx.document.activeElement).toBe(items()[0])
+      toggle('toggle', 'closed')
+      expect(button('more').getAttribute('aria-expanded')).toBe('false')
+    })
+
+    it('leaves out what does not apply', () => {
+      button('reset').hidden = true
+      Object.defineProperty(button('copy'), 'offsetWidth', { value: 30 })
+      open()
+      expect(items().map((item) => item.textContent)).toEqual(['Hint', 'Solution', 'Variables'])
+    })
+
+    it('presses the buttons, and shows which ones are pressed', () => {
+      open()
+      items()[1].click()
+      expect(shown()).toEqual([['Solution', 'the answer']])
+      expect(closed).toEqual(['qwebr-menu'])
+      open()
+      expect(items().map((item) => item.getAttribute('aria-expanded'))).toEqual([null, 'true', null, null, null])
+    })
+
+    it('says that it copied before it closes', () => {
+      open()
+      items().at(-1).click()
+      expect(items().at(-1).textContent).toBe('Copied')
+      expect(closed).toEqual([])
+    })
+
+    it('closes when its button scrolls away, not before', () => {
+      let top = 100
+      button('more').getBoundingClientRect = () => ({ top, bottom: top + 30, right: 300 })
+      const scroll = (to) => { top = to; ctx.dispatchEvent(new ctx.Event('scroll')); return closed.length }
+      expect(scroll(80), 'while it is closed').toBe(0)
+      open()
+      expect(scroll(80)).toBe(0)
+      expect(scroll(60)).toBe(1)
+    })
+
+    it('goes through its items with the arrow keys', () => {
+      open()
+      const press = (key) => ctx.document.activeElement.dispatchEvent(new ctx.KeyboardEvent('keydown', { key, bubbles: true }))
+      press('ArrowDown')
+      expect(ctx.document.activeElement).toBe(items()[1])
+      press('ArrowUp')
+      press('ArrowUp')
+      expect(ctx.document.activeElement).toBe(items().at(-1))
+    })
   })
 
   it('shows the solution apart from the hints', () => {
     button('solution').click()
     expect(shown()).toEqual([['Solution', 'the answer']])
-    expect(button('solution').textContent.trim()).toBe('Hide solution')
+    expect(button('solution').getAttribute('aria-expanded')).toBe('true')
     button('hint').click()
     expect(shown()).toEqual([['Hint 1 of 2', 'first'], ['Solution', 'the answer']])
     button('solution').click()
     expect(shown()).toEqual([['Hint 1 of 2', 'first']])
-    expect(button('solution').textContent.trim()).toBe('Solution')
+    expect(button('solution').getAttribute('aria-expanded')).toBe('false')
   })
 
   it('does not number a hint that is alone', () => {
@@ -96,7 +174,7 @@ describe('exercises', () => {
   it('leaves an exercise without help as it is', () => {
     load(help('ex02', 'hint', 'of another exercise'))
     expect(cell.element.querySelector('.qwebr-help')).toBe(null)
-    expect(cell.element.querySelectorAll('button')).toHaveLength(2)
+    expect(cell.element.querySelectorAll('button')).toHaveLength(3)
   })
 
   describe('checking the answer', () => {

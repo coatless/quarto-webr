@@ -1,7 +1,7 @@
 <svg id="drawing-exercise" xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 768 377" role="img" aria-label="Where the parts of an exercise end up. The cell labelled ex01 is the code that readers change. The solution, a cell labelled ex01-solution, is behind the Solution button, and Check compares the answer with it. The hint, a div with the id ex01-hint-1, opens below the code. The common mistake, a cell labelled ex01-mistake-1, has a message that shows below the output.">
   <style>
-    #drawing-exercise { --text: var(--qwebr-text, #212529); --muted: var(--qwebr-muted, #6c757d); --border: var(--qwebr-border, #dee2e6); --toolbar-bg: var(--qwebr-header-bg, #f6f7f8); --button-bg: var(--qwebr-button-bg, #ffffff); --button-border: var(--qwebr-button-border, #c9ced4); --input-bg: var(--qwebr-activity-bg, #f0f6ff); --caution: var(--qwebr-caution, #9a5b00); --logo: var(--qwebr-logo, #276dc3); --code-comment: var(--qwebr-code-comment, #008000); --code-number: var(--qwebr-code-number, #098658); }
-    .quarto-dark #drawing-exercise { --text: var(--qwebr-text, #e9ecef); --muted: var(--qwebr-muted, #adb5bd); --border: var(--qwebr-border, #3d4247); --toolbar-bg: var(--qwebr-header-bg, #2b2f33); --button-bg: var(--qwebr-button-bg, #363b40); --button-border: var(--qwebr-button-border, #545b62); --input-bg: var(--qwebr-activity-bg, #262d38); --caution: var(--qwebr-caution, #f0b429); --logo: var(--qwebr-logo, #6ea3dc); --code-comment: var(--qwebr-code-comment, #608b4e); --code-number: var(--qwebr-code-number, #b5cea8); }
+    #drawing-exercise { --text: var(--qwebr-text, #212529); --muted: var(--qwebr-muted, #6c757d); --border: var(--qwebr-border, #dee2e6); --toolbar-bg: var(--qwebr-header-bg, #f6f7f8); --button-bg: var(--qwebr-button-bg, #ffffff); --button-border: var(--qwebr-button-border, #c9ced4); --input-bg: var(--qwebr-activity-bg, #f0f6ff); --caution: var(--qwebr-caution, #9a5b00); --ready: var(--qwebr-ready, #0d7a20); --focus: var(--qwebr-focus, #0d6efd); --logo: var(--qwebr-logo, #276dc3); --code-comment: var(--qwebr-code-comment, #008000); --code-number: var(--qwebr-code-number, #098658); }
+    .quarto-dark #drawing-exercise { --text: var(--qwebr-text, #e9ecef); --muted: var(--qwebr-muted, #adb5bd); --border: var(--qwebr-border, #3d4247); --toolbar-bg: var(--qwebr-header-bg, #2b2f33); --button-bg: var(--qwebr-button-bg, #363b40); --button-border: var(--qwebr-button-border, #545b62); --input-bg: var(--qwebr-activity-bg, #262d38); --caution: var(--qwebr-caution, #f0b429); --ready: var(--qwebr-ready, #5cd17a); --focus: var(--qwebr-focus, #6ea8fe); --logo: var(--qwebr-logo, #6ea3dc); --code-comment: var(--qwebr-code-comment, #608b4e); --code-number: var(--qwebr-code-number, #b5cea8); }
     #drawing-exercise { display:block; width:100%; min-width:31rem; height:auto; margin:1rem 0; font-family:var(--bs-body-font-family,system-ui,sans-serif); font-size:13.5px }
     #drawing-exercise text { fill:var(--text); white-space:pre }
     #drawing-exercise .muted { fill:var(--muted) }
@@ -58,21 +58,23 @@
   <path d="M342 234.5L760 234.5" class="frame"/>
   <path d="M342 284.5L760 284.5" class="frame"/>
   <rect x="350" y="54" width="64" height="28" rx="4" class="button"/>
-  <g transform="translate(358 60) scale(1.0)" class="icon"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"/></g>
+  <g transform="translate(358 60) scale(1.0)" class="icon" style="fill:var(--ready)"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"/></g>
   <text x="378" y="72.8">Run</text>
   <rect x="420" y="54" width="78" height="28" rx="4" class="button"/>
-  <g transform="translate(429 61.5) scale(0.812)" class="icon"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/><path d="m10.97 4.97-.02.022-3.473 4.425-2.093-2.094a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-1.071-1.05"/></g>
+  <g transform="translate(429 61.5) scale(0.812)" class="icon" style="fill:var(--focus)"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/><path d="m10.97 4.97-.02.022-3.473 4.425-2.093-2.094a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-1.071-1.05"/></g>
   <text x="448" y="72.8">Check</text>
-  <g transform="translate(554 61) scale(0.875)" class="icon"><path d="M2 6a6 6 0 1 1 10.174 4.31c-.203.196-.359.4-.453.619l-.762 1.769A.5.5 0 0 1 10.5 13a.5.5 0 0 1 0 1 .5.5 0 0 1 0 1l-.224.447a1 1 0 0 1-.894.553H6.618a1 1 0 0 1-.894-.553L5.5 15a.5.5 0 0 1 0-1 .5.5 0 0 1 0-1 .5.5 0 0 1-.46-.302l-.761-1.77a2 2 0 0 0-.453-.618A5.98 5.98 0 0 1 2 6m6-5a5 5 0 0 0-3.479 8.592c.263.254.514.564.676.941L5.83 12h4.342l.632-1.467c.162-.377.413-.687.676-.941A5 5 0 0 0 8 1"/></g>
-  <text x="572" y="73">Hide hint</text>
+  <rect x="579" y="54" width="56" height="28" rx="4" fill-opacity=".13" style="fill:var(--focus)"/>
+  <g transform="translate(585 61) scale(0.875)" class="icon" style="fill:var(--focus)"><path d="M2 6a6 6 0 1 1 10.174 4.31c-.203.196-.359.4-.453.619l-.762 1.769A.5.5 0 0 1 10.5 13a.5.5 0 0 1 0 1 .5.5 0 0 1 0 1l-.224.447a1 1 0 0 1-.894.553H6.618a1 1 0 0 1-.894-.553L5.5 15a.5.5 0 0 1 0-1 .5.5 0 0 1 0-1 .5.5 0 0 1-.46-.302l-.761-1.77a2 2 0 0 0-.453-.618A5.98 5.98 0 0 1 2 6m6-5a5 5 0 0 0-3.479 8.592c.263.254.514.564.676.941L5.83 12h4.342l.632-1.467c.162-.377.413-.687.676-.941A5 5 0 0 0 8 1"/></g>
+  <text x="602" y="73">Hint</text>
   <g transform="translate(644 61) scale(0.875)" class="icon muted"><path d="M3.5 11.5a3.5 3.5 0 1 1 3.163-5H14L15.5 8 14 9.5l-1-1-1 1-1-1-1 1-1-1-1 1H6.663a3.5 3.5 0 0 1-3.163 2M2.5 9a1 1 0 1 0 0-2 1 1 0 0 0 0 2"/></g>
   <text x="663" y="73" class="muted">Solution</text>
   <g transform="translate(730 61) scale(0.875)" class="icon muted"><path fill-rule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"/></g>
   <text x="368" y="128" class="mono muted" text-anchor="end">1</text>
   <text x="382" y="128" class="mono">sum(c(<tspan class="num">3</tspan>, <tspan class="num">5</tspan>))</text>
-  <text x="358" y="187" class="muted">Hint 1 of 2</text>
-  <text x="704" y="187" class="muted" text-anchor="end">Previous</text>
-  <text x="744" y="187" text-anchor="end">Next</text>
+  <text x="358" y="187" class="muted key">Hint</text>
+  <path d="M401 178l-4.5 4.5 4.5 4.5" class="muted" style="fill:none;stroke:var(--muted);stroke-width:1.5;opacity:.45"/>
+  <text x="411" y="187" class="muted">1 of 2</text>
+  <path d="M457 178l4.5 4.5-4.5 4.5M734 178l9 9M743 178l-9 9" style="fill:none;stroke:var(--muted);stroke-width:1.5"/>
   <text x="358" y="212">The prices are 3, 5 and 8.</text>
   <text x="382" y="264" class="mono">[1] 8</text>
   <g transform="translate(358 301) scale(0.875)" class="icon" style="fill:var(--caution)"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M5.354 4.646a.5.5 0 1 0-.708.708L7.293 8l-2.647 2.646a.5.5 0 0 0 .708.708L8 8.707l2.646 2.647a.5.5 0 0 0 .708-.708L8.707 8l2.647-2.646a.5.5 0 0 0-.708-.708L8 7.293z"/></g>
