@@ -44,7 +44,8 @@ globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
       lineDecorationsWidth: 12,
       scrollbar: { alwaysConsumeMouseWheel: false }, // Let the page scroll with the pointer over a cell
       readOnly: qwebrOptions['read-only'] ?? false,
-      quickSuggestions: qwebrOptions['editor-quick-suggestions'] ?? false,
+      quickSuggestions: qwebrOptions['editor-quick-suggestions'] !== 'false',
+      acceptSuggestionOnEnter: 'smart', // Start a new line after a word that is complete
       wordWrap: (qwebrOptions['editor-word-wrap'] == 'true' ? "on" : "off")
     });
 
@@ -154,6 +155,9 @@ globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
     const addWebRKeyboardShortCutCommands = () => {
       // Add a keydown event listener for Shift+Enter to run all code in cell
       editor.addCommand(monaco.KeyMod.Shift | monaco.KeyCode.Enter, () => {
+
+        // The list of suggestions would cover the output
+        editor.trigger("keyboard", "hideSuggestWidget");
 
         // Retrieve all text inside the editor
         qwebrExecuteCode(editor.getValue(), editor.__qwebrCounter, editor.__qwebrOptions);

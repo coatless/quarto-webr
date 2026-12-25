@@ -183,7 +183,7 @@ function M.buildDefaultCellOptions(isRevealJS)
     ["out-height"] = "",
     ["editor-font-scale"] = isRevealJS and "0.5" or "1",
     ["editor-max-height"] = "",
-    ["editor-quick-suggestions"] = "false",
+    ["editor-quick-suggestions"] = "true",
     ["editor-word-wrap"] = "true"
   }
 end
