@@ -269,7 +269,7 @@ test('a stuck download of webR is started again', async ({ browser }) => {
   await page.goto(`${baseURL}/basic-cell.html`)
   await expect(page.locator('#qwebr-status-message-text')).toHaveText(/The connection seems slow/)
   await ready(page)
-  // The one that got stuck, the look at the speed, and the one that made it
+  // The one that got stuck, the one over another connection, and the one that made it
   expect(requests).toBeGreaterThanOrEqual(3)
   await page.locator('#qwebr-button-run-1').click()
   await expect(page.locator('#qwebr-output-code-area-1')).toContainText('[1] 2')
