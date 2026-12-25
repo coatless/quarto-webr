@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="JJB">
-<meta name="dcterms.date" content="2026-12-24">
+<meta name="dcterms.date" content="2026-12-25">
 
 <title>Sample quarto-webr Book Project</title>
 <style>
@@ -49,7 +49,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-953cbbf9eb6b304aa6f5ef369840a512.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-eab3c115cb955a37a7a6a68dbc0838e2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -1860,7 +1860,7 @@ globalThis.qwebrCustomizedWebROptions = {
 };
 
 // Store cell data
-globalThis.qwebrCellDetails = [{"code":"print(\"Hello there! Welcome to a quarto-webR powered book!\")","id":1,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"false","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-1","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}}];
+globalThis.qwebrCellDetails = [{"code":"print(\"Hello there! Welcome to a quarto-webR powered book!\")","id":1,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"true","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-1","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}}];
 
 </script>
 <script type="module">
@@ -5977,7 +5977,8 @@ globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
       lineDecorationsWidth: 12,
       scrollbar: { alwaysConsumeMouseWheel: false }, // Let the page scroll with the pointer over a cell
       readOnly: qwebrOptions['read-only'] ?? false,
-      quickSuggestions: qwebrOptions['editor-quick-suggestions'] ?? false,
+      quickSuggestions: qwebrOptions['editor-quick-suggestions'] !== 'false',
+      acceptSuggestionOnEnter: 'smart', // Start a new line after a word that is complete
       wordWrap: (qwebrOptions['editor-word-wrap'] == 'true' ? "on" : "off")
     });
 
@@ -6087,6 +6088,9 @@ globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
     const addWebRKeyboardShortCutCommands = () => {
       // Add a keydown event listener for Shift+Enter to run all code in cell
       editor.addCommand(monaco.KeyMod.Shift | monaco.KeyCode.Enter, () => {
+
+        // The list of suggestions would cover the output
+        editor.trigger("keyboard", "hideSuggestWidget");
 
         // Retrieve all text inside the editor
         qwebrExecuteCode(editor.getValue(), editor.__qwebrCounter, editor.__qwebrOptions);
@@ -6205,7 +6209,7 @@ globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 24, 2026</p>
+      <p class="date">December 25, 2026</p>
     </div>
   </div>
   
