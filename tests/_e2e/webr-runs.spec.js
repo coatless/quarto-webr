@@ -16,6 +16,7 @@ test.beforeAll(async () => {
   renderFixture('early-runs')
   renderFixture('exercise')
   renderFixture('slides', 'revealjs')
+  renderFixture('slide-plots', 'revealjs')
   renderFixture('dashboard', 'dashboard')
   renderFixture('meta-base-url')
   renderFixture('load-on-demand')
@@ -533,4 +534,97 @@ test('suggestions show while typing, and in full around a line of code', async (
   await expect(page.locator('#qwebr-cell-status-1')).toHaveText(/Done|Error/)
   await expect(list).toBeHidden({ timeout: 5000 })
   expect(await code()).toBe('sugg')
+})
+
+test.describe('on a slide', () => {
+  /** Go to a slide, run its cell if it has a button, and tell where everything is, in the slide's own pixels. */
+  const show = async (page, number, { run = true } = {}) => {
+    await page.evaluate((index) => globalThis.Reveal.slide(index), number)
+    const slide = page.locator('.slides section').nth(number)
+    if (run) {
+      await slide.locator('.qwebr-button-run').click()
+      await expect(slide.locator('.qwebr-cell-status')).toHaveText(/Done|Error/)
+    }
+    // Slides move in.
+    await page.waitForTimeout(900)
+    return slide.evaluate((section) => {
+      const scale = section.getBoundingClientRect().width / section.offsetWidth
+      const top = (section.closest('.scroll-page') ?? document.querySelector('.slides')).getBoundingClientRect().top
+      const at = (node) => {
+        const box = node.getBoundingClientRect()
+        return { left: box.left / scale, right: box.right / scale, top: (box.top - top) / scale, bottom: (box.bottom - top) / scale, width: box.width / scale }
+      }
+      const cell = section.querySelector('.qwebr-interactive-area, .qwebr-noninteractive-area')
+      const text = cell.querySelector('.qwebr-output-code-area')
+      return {
+        top: at(section.querySelector('h2')).top,
+        bottom: Math.max(...[...section.children].map((node) => at(node).bottom)),
+        code: cell.querySelector('.qwebr-editor') && at(cell.querySelector('.qwebr-editor')),
+        plots: [...cell.querySelectorAll('.qwebr-canvas-image canvas')].map(at),
+        scrolls: text.scrollHeight > text.clientHeight + 1,
+      }
+    })
+  }
+  const deckHeight = 700
+
+  test('plots take the room next to the code, or share a row', async ({ page }) => {
+    await page.setViewportSize({ width: 1050, height: 700 })
+    await page.goto(`${baseURL}/slide-plots.html`)
+    const message = page.locator('.qwebr-toast')
+    await expect(message).toContainText('R is ready')
+
+    // The message would cover the plot.
+    const one = await show(page, 1)
+    await expect(message).toBeHidden({ timeout: 1000 })
+    expect(one.plots[0].left).toBeGreaterThanOrEqual(one.code.right)
+    expect(one.plots[0].width).toBeGreaterThan(450)
+    expect(one.bottom).toBeLessThanOrEqual(deckHeight)
+    expect(await show(page, 1)).toEqual(one)
+
+    // Without a plot, the code has the whole width again.
+    await page.evaluate(() => globalThis.qwebrEditorInstances[1].setValue('fit'))
+    expect((await show(page, 1)).code.width).toBeGreaterThan(900)
+
+    const two = await show(page, 2)
+    expect(two.plots.map(({ top }) => Math.round(top))).toEqual(Array(2).fill(Math.round(two.plots[0].top)))
+    expect(two.plots[0].width).toBeGreaterThan(400)
+    expect(two.bottom).toBeLessThanOrEqual(deckHeight)
+
+    const hidden = await show(page, 6, { run: false })
+    expect(hidden.plots).toHaveLength(2)
+    expect(hidden.bottom).toBeLessThanOrEqual(deckHeight)
+  })
+
+  test('long text scrolls in the cell, and nothing is left out', async ({ page }) => {
+    await page.setViewportSize({ width: 1050, height: 700 })
+    await page.goto(`${baseURL}/slide-plots.html`)
+    await expect(page.locator('#qwebr-status-message-text')).toHaveText('R is ready')
+
+    const long = await show(page, 3)
+    expect(long.scrolls).toBe(true)
+    expect(long.plots[0].width).toBeGreaterThan(350)
+    expect(long.plots[0].bottom).toBeLessThanOrEqual(deckHeight)
+    expect(long.bottom).toBeLessThanOrEqual(deckHeight)
+
+    // The slide scrolls, so the plot can be as large as the author wants it.
+    expect((await show(page, 4)).plots[0].width).toBeCloseTo(700, -1)
+
+    const middle = await show(page, 5)
+    expect(middle.plots[0].width).toBeGreaterThan(450)
+    expect(middle.top).toBeGreaterThanOrEqual(0)
+    expect(middle.bottom).toBeLessThanOrEqual(deckHeight)
+  })
+
+  test('a phone keeps plots large, as there is room below the slide', async ({ browser }) => {
+    const phone = await browser.newContext({ viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true })
+    const page = await phone.newPage()
+    await page.goto(`${baseURL}/slide-plots.html`)
+    await expect(page.locator('#qwebr-status-message-text')).toHaveText('R is ready')
+    const one = await show(page, 1)
+    expect(one.plots[0].width).toBeCloseTo(700, -1)
+    const long = await show(page, 3)
+    const pageHeight = await page.evaluate(() => innerHeight / globalThis.Reveal.getScale())
+    expect(long.bottom).toBeLessThanOrEqual(pageHeight)
+    await phone.close()
+  })
 })

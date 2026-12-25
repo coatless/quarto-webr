@@ -1,0 +1,53 @@
+---
+title: Plots on slides
+format: revealjs
+engine: markdown
+filters:
+  - webr
+---
+
+## One
+
+```{webr-r}
+fit <- lm(dist ~ speed, data = cars)
+fit
+plot(cars)
+```
+
+## Two plots
+
+```{webr-r}
+plot(1:10)
+hist(cars$speed)
+```
+
+## Long text
+
+- Look at the slope
+
+```{webr-r}
+summary(lm(dist ~ speed, data = cars))
+plot(cars)
+```
+
+One more line
+
+## Scrolls by itself {.scrollable}
+
+```{webr-r}
+plot(1:10)
+```
+
+## In the middle {.center}
+
+```{webr-r}
+plot(1:10)
+```
+
+## Without code
+
+```{webr-r}
+#| context: output
+plot(1:10)
+plot(10:1)
+```

@@ -1,0 +1,81 @@
+/* Where plots and long output go on a slide, which qwebr-slide-layout.js decides */
+
+/* Plots share a row if they are small enough. */
+.reveal .slide figure.qwebr-canvas-image {
+  flex-flow: row wrap;
+}
+
+.reveal .slide figure.qwebr-canvas-image > figcaption {
+  flex-basis: 100%;
+}
+
+/* The code and its text on the left, and the plots on the right. Everything else in the
+   cell is as wide as both. */
+.reveal div.qwebr-interactive-area.qwebr-beside {
+  display: grid;
+  grid-template-columns: var(--qwebr-code-width) minmax(0, 1fr);
+}
+
+.qwebr-beside > * {
+  grid-column: 1 / -1;
+}
+
+.qwebr-beside > .qwebr-console-area {
+  display: flex;
+  flex-direction: column;
+  grid-column: 1;
+  min-width: 0;
+  border-right: 1px solid var(--qwebr-border);
+}
+
+.qwebr-beside > .qwebr-output-graph-area {
+  grid-column: 2;
+  min-width: 0;
+}
+
+.qwebr-interactive-area.qwebr-beside > .qwebr-output-graph-area:not(:empty) {
+  border-top: none;
+}
+
+.qwebr-beside .qwebr-canvas-image {
+  padding-left: 0.75rem;
+}
+
+/* Text gets a scroll bar once there is no more room for it, and not before. */
+.reveal .qwebr-beside .qwebr-output-code-area pre,
+.reveal .qwebr-text-scrolls .qwebr-output-code-area pre {
+  max-height: none;
+}
+
+/* The list of suggestions hangs out of the code, so only what is next to the code scrolls. */
+.qwebr-text-scrolls:not(.qwebr-beside) > .qwebr-console-area > .qwebr-output-code-area,
+.qwebr-beside.qwebr-text-scrolls > .qwebr-output-graph-area {
+  max-height: var(--qwebr-room);
+  overflow: hidden auto;
+}
+
+.qwebr-beside.qwebr-text-scrolls > .qwebr-console-area {
+  max-height: var(--qwebr-room);
+}
+
+.qwebr-beside.qwebr-text-scrolls > .qwebr-console-area > * {
+  flex: none;
+}
+
+.qwebr-beside.qwebr-text-scrolls > .qwebr-console-area > .qwebr-output-code-area {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: hidden auto;
+}
+
+/* If the code leaves too little room for that, all of the cell scrolls below its buttons. */
+.reveal div.qwebr-cell-scrolls {
+  max-height: var(--qwebr-room);
+  overflow-y: auto;
+}
+
+.qwebr-cell-scrolls > .qwebr-editor-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+}

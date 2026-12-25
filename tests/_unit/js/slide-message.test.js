@@ -46,6 +46,36 @@ describe('what R is doing, on slides', () => {
     expect([headline(), detail().hidden, detail().textContent]).toEqual(['Still loading R', false, 'The connection seems slow.'])
   })
 
+  it('goes once the reader runs something, as it would cover the output', () => {
+    load()
+    ctx.qwebrMarkReady()
+    ctx.qwebrRunStarted()
+    expect(toast().hidden).toBe(true)
+
+    // R may not be ready yet, which is still news.
+    load()
+    ctx.qwebrRunStarted()
+    expect(toast().hidden).toBe(false)
+    ctx.qwebrMarkReady()
+    expect(toast().hidden).toBe(true)
+
+    ctx.qwebrUpdateStatusHeader('Restarting R…')
+    ctx.qwebrMarkReady()
+    expect(toast().hidden).toBe(false)
+  })
+
+  it('does not stay over the output of the run that made R load', () => {
+    load()
+    ctx.qwebrUpdateStatusHeader('Loads when you run code', 'idle')
+    expect(toast().hidden).toBe(true)
+    ctx.qwebrRunStarted()
+    ctx.qwebrUpdateStatusHeader('Loading R…')
+    expect(toast().hidden).toBe(false)
+    expect(hint(), 'nobody has read it yet').not.toBe(null)
+    ctx.qwebrMarkReady()
+    expect(toast().hidden).toBe(true)
+  })
+
   it('goes away by itself once R is ready, but not from under the pointer', () => {
     load()
     vi.advanceTimersByTime(60000)

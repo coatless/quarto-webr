@@ -97,6 +97,9 @@ class QwebrToast {
   constructor(deck, lines) {
     this.timer = null;
     this.starting = false;
+    this.waiting = false;
+    this.ready = false;
+    this.needless = false;
     this.hint = null;
     this.root = document.createElement("div");
     this.root.className = "qwebr-toast";
@@ -149,17 +152,28 @@ class QwebrToast {
     const failed = phase === "failed";
     if (failed || (starting && !this.starting)) {
       // The reader has seen it, or has something more important to read.
-      if (failed || this.root.hidden) this.hint?.remove();
+      if (failed || (this.root.hidden && !this.waiting)) this.hint?.remove();
       this.root.hidden = false;
+      // The run that made R load says so before R starts to.
+      if (!this.waiting) this.needless = false;
     }
     this.starting = starting;
+    this.waiting = phase === "idle";
     // Nothing happens until the reader runs something.
-    if (phase === "idle") this.root.hidden = true;
-    if (phase === "ready") this.leave();
+    if (this.waiting) this.root.hidden = true;
+    this.ready = phase === "ready";
+    if (this.ready) this.leave();
+  }
+
+  // The reader knows that code can run, and the message would cover the output.
+  dismiss() {
+    this.needless = true;
+    if (this.ready) this.hide();
   }
 
   // Go away in a moment, but not from under the reader's pointer.
   leave() {
+    if (this.needless) return this.hide();
     this.timer = setTimeout(() => {
       if (this.root.matches(":hover, :focus-within")) this.leave();
       else this.hide();
@@ -177,6 +191,11 @@ class QwebrToast {
 // Function for the panel to say that the deck's menu has tools for R
 globalThis.qwebrOfferTools = function(openTools) {
   qwebrToast?.addHint(openTools);
+}
+
+// Function for cells to say that the reader runs one
+globalThis.qwebrRunStarted = function() {
+  qwebrToast?.dismiss();
 }
 
 function qwebrPlaceMessageContents(content, html_location = "title-block-header", revealjs_location = "title-slide") {

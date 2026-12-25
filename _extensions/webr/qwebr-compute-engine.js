@@ -267,6 +267,7 @@ function qwebrHTML(kind, code, area) {
             const body = node.contentDocument.body;
             const fit = () => { node.style.height = `${Math.ceil(Math.max(body.scrollHeight, body.getBoundingClientRect().height))}px`; };
             fit();
+            globalThis.qwebrFitCell?.(node.closest(".qwebr-interactive-area"));
             const { ResizeObserver } = node.contentWindow;
             if (ResizeObserver) new ResizeObserver(fit).observe(body);
         });
@@ -575,6 +576,7 @@ globalThis.qwebrAsk = function (question, types, text) {
         document.getElementById(`qwebr-output-graph-area-${run.id}`).replaceChildren();
         area.replaceChildren(...soFar, line);
         qwebrCellWaiting(run.id, true);
+        globalThis.qwebrFitCell?.(cell);
 
         // Go to the box, unless the reader is busy elsewhere on the page.
         const active = document.activeElement;
@@ -666,6 +668,7 @@ globalThis.qwebrExecuteCode = async function (codeToRun, id, options = {}, { par
     // A disabled button loses the keyboard, which it gets back in the end.
     const pressed = [`qwebr-button-run-${id}`, `qwebr-button-check-${id}`].includes(document.activeElement?.id) ? document.activeElement : null;
     if (!["running", "waiting"].includes(cell?.dataset.phase)) qwebrShowCellPhase(id, "queued");
+    if (!startup) qwebrRunStarted();
     const done = qwebrEnqueue({ id, part, check, startup, pressed, start: (run) => qwebrRunCode(codeToRun, id, options, run) });
     qwebrPanel.update();
     return done;
@@ -783,6 +786,7 @@ async function qwebrRunCode(
         qwebrFinishRun(entry, { error, stopped, ms });
         qwebrCellFinished(id, error, ms, stopped, verdict);
         if (verdict) qwebrShowVerdict(id, verdict);
+        globalThis.qwebrFitCell?.(document.getElementById(`qwebr-interactive-area-${id}`));
         if (hadFocus && [document.body, stopButton].includes(document.activeElement)) {
             (run.pressed ?? elements.runButton).focus({ preventScroll: true });
         }
