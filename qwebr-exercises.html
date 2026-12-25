@@ -7569,43 +7569,47 @@ let qwebrModule;
 const qwebrImport = () => qwebrModule ??= import(qwebrCustomizedWebROptions.baseUrl + "webr.mjs");
 if (!qwebrWaits) qwebrImport();
 
-// Now and then a download gets stuck, and webR waits for it forever. This is how
-// long it may take, in milliseconds, before the page looks into it.
-globalThis.qwebrPatience ??= 20000;
+// Now and then a connection crawls for no reason the reader can do anything about,
+// while a new one is many times faster. This is how long webR may take to start,
+// in milliseconds, before the page looks into it.
+globalThis.qwebrPatience ??= 15000;
 
 // How often webR may start before it is left to finish
 const qwebrMaxStarts = 3;
 
-// The size of webR's largest file, and how much of it tells the speed
-const qwebrWasmSize = 19e6;
-const qwebrSampleSize = 25e4;
+// The files of webR that take longest to download
+const qwebrLargeFiles = ['R.wasm', 'libRblas.so', 'libRlapack.so'];
 
 function qwebrAfter(ms, value) {
   return new Promise((resolve) => setTimeout(resolve, ms, value));
 }
 
-// Function to estimate how long the download of webR takes at the moment
-async function qwebrDownloadTime() {
-  const sample = new AbortController();
-  const measure = async () => {
-    const response = await fetch(`${qwebrCustomizedWebROptions.baseUrl}R.wasm`, { cache: 'no-store', signal: sample.signal });
-    if (!response.ok) return Infinity;
-    const reader = response.body.getReader();
-    let { value, done } = await reader.read();
-    const start = performance.now();
-    let size = 0;
-    while (!done && size < qwebrSampleSize) {
-      ({ value, done } = await reader.read());
-      size += value?.length ?? 0;
-    }
-    return size ? (performance.now() - start) * qwebrWasmSize / size : Infinity;
-  };
+// Function to download webR's large files again, over another connection. Tells
+// whether all of them came within `ms`. If so, starting again finds them in the
+// browser's cache. If the reader's own connection is slow, a second download is no
+// faster, so it soon ends, to leave the bandwidth to the first.
+//
+// Chrome, Edge and Safari don't use the same connection for requests with and
+// without credentials. The page may not read the answers to these, and only finds
+// out that they are complete by putting them somewhere.
+async function qwebrDownloadAgain(ms) {
+  const downloads = new AbortController();
+  const timer = setTimeout(() => downloads.abort(), ms);
+  const name = 'quarto-webr-downloads';
   try {
-    return await Promise.race([measure(), qwebrAfter(qwebrPatience / 2, Infinity)]);
+    const store = await caches.open(name);
+    await Promise.all(qwebrLargeFiles.map(async (file) => {
+      const url = qwebrCustomizedWebROptions.baseUrl + file;
+      const response = await fetch(url, { mode: 'no-cors', credentials: 'include', cache: 'reload', signal: downloads.signal });
+      await store.put(url, response);
+    }));
+    return true;
   } catch {
-    return Infinity;
+    return false;
   } finally {
-    sample.abort();
+    clearTimeout(timer);
+    downloads.abort();
+    globalThis.caches?.delete(name).catch(() => {});
   }
 }
 
@@ -7655,28 +7659,26 @@ function qwebrCreateWebR(WebR) {
   }
 }
 
-// Function to start webR, and start it again if it got stuck on the way. The
-// page can't see webR's downloads. But if a connection that is fast enough
-// hasn't been, then nothing is coming anymore.
+// Function to start webR, and start it again if it got stuck on the way. The page
+// can't see webR's downloads. But if the files came over another connection in the
+// meantime, then its own is stuck.
 async function qwebrInitialize(WebR) {
   for (let starts = 1; ; starts += 1) {
     // Populate WebR options with defaults or new values based on `webr` meta
     globalThis.mainWebR = qwebrCreateWebR(WebR);
-    const begun = performance.now();
     const started = mainWebR.init().then(() => true);
-    // Slow computers need longer too.
-    const patience = qwebrPatience * starts;
     const last = starts === qwebrMaxStarts;
     let stuck = false;
-    while (!stuck) {
+    // Slow computers need longer too, and slow connections shouldn't be asked too often.
+    for (let patience = qwebrPatience * starts; !stuck; patience *= 2) {
       if (await Promise.race([started, qwebrAfter(patience, false)])) return;
       qwebrUpdateStatusHeader(`Still loading R. ${last ? 'Reload the page to try again.' : 'The connection seems slow.'}`);
-      if (last) continue;
-      const needed = await qwebrDownloadTime();
-      stuck = performance.now() - begun > 2 * needed;
+      if (last) return void await started;
+      stuck = await Promise.race([started, qwebrDownloadAgain(patience / 3)]);
     }
     // It may have made it in the meantime.
     if (await Promise.race([started, false])) return;
+    // This also ends its downloads, which hold up what else goes over the connection.
     mainWebR.close();
   }
 }
