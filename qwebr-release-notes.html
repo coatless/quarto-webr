@@ -546,7 +546,11 @@ gtag('config', 'G-S8CXP9TZG0', { 'anonymize_ip': true});
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#live-from-old-faithful-12-25-2026" id="toc-live-from-old-faithful-12-25-2026" class="nav-link active" data-scroll-target="#live-from-old-faithful-12-25-2026">0.4.4: Live from Old Faithful (12-25-2026)</a>
+  <li><a href="#dev.1---" id="toc-dev.1---" class="nav-link active" data-scroll-target="#dev.1---">0.4.5-dev.1: ??? (??-??-????)</a>
+  <ul class="collapse">
+  <li><a href="#sliders" id="toc-sliders" class="nav-link" data-scroll-target="#sliders">Sliders</a></li>
+  </ul></li>
+  <li><a href="#live-from-old-faithful-12-25-2026" id="toc-live-from-old-faithful-12-25-2026" class="nav-link" data-scroll-target="#live-from-old-faithful-12-25-2026">0.4.4: Live from Old Faithful (12-25-2026)</a>
   <ul class="collapse">
   <li><a href="#more-room-to-work" id="toc-more-room-to-work" class="nav-link" data-scroll-target="#more-room-to-work">More Room to Work</a></li>
   <li><a href="#exercises-that-check-answers" id="toc-exercises-that-check-answers" class="nav-link" data-scroll-target="#exercises-that-check-answers">Exercises That Check Answers</a></li>
@@ -702,10 +706,23 @@ gtag('config', 'G-S8CXP9TZG0', { 'anonymize_ip': true});
 </header>
 
 
+<section id="dev.1---" class="level1">
+<h1>0.4.5-dev.1: ??? (??-??-????)</h1>
+<section id="sliders" class="level2">
+<h2 class="anchored" data-anchor-id="sliders">Sliders</h2>
+<p>Let readers <a href="./qwebr-code-cell-demos.html#sliders">drag a number</a> in your code and watch the result follow:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode md code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{webr-r}</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="in">#| sliders:</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="in">#|   bw: [1, 15]</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="in">plot(density(faithful$waiting, bw = 4))</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The code stays editable, and the slider follows what readers type. (<a href="https://github.com/coatless/quarto-webr/pull/341">#341</a>)</p>
+</section>
+</section>
 <section id="live-from-old-faithful-12-25-2026" class="level1">
 <h1>0.4.4: Live from Old Faithful (12-25-2026)</h1>
 <p>Cells now open across the whole window, show the data behind your results and check a reader’s answer on the spot. You also choose when R loads and which cells share their variables.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> update extension coatless/quarto-webr</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">quarto</span> update extension coatless/quarto-webr</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <section id="more-room-to-work" class="level2">
 <h2 class="anchored" data-anchor-id="more-room-to-work">More Room to Work</h2>
 <p>A new button lets a cell <a href="./qwebr-expanded-view.html">fill the window</a>. The output gets most of the space, the code and its variables stay in view and every other cell is a click away. It works on slides, tablets and phones too.</p>
@@ -713,16 +730,16 @@ gtag('config', 'G-S8CXP9TZG0', { 'anonymize_ip': true});
 <section id="exercises-that-check-answers" class="level2">
 <h2 class="anchored" data-anchor-id="exercises-that-check-answers">Exercises That Check Answers</h2>
 <p>Give a cell a label, then write a solution that shares its name. Hints work the same way. That makes it an <a href="./qwebr-exercises.html">exercise</a>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode md code-with-copy"><code class="sourceCode markdown"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{webr-r}</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="in">#| label: ex01</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="in">mean(faithful$eruptions)</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="in">```{webr-r}</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="in">#| label: ex01-solution</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="in">#| message: "That's the average wait in minutes."</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="in">mean(faithful$waiting)</span></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode md code-with-copy"><code class="sourceCode markdown"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{webr-r}</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="in">#| label: ex01</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="in">mean(faithful$eruptions)</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="in">```{webr-r}</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="in">#| label: ex01-solution</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="in">#| message: "That's the average wait in minutes."</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="in">mean(faithful$waiting)</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Readers press <strong>Check</strong> to compare their answer with yours. You can reply to <a href="./qwebr-exercises.html#common-mistakes">common mistakes</a> or <a href="./qwebr-exercises.html#your-own-checks">write the check yourself</a>. The solution is in the page’s source, so use exercises to practice and not to grade.</p>
 </section>
 <section id="data-you-can-look-through" class="level2">
@@ -1138,11 +1155,11 @@ Note
 <li>To use the new hidden code cell feature, the code cell needs <code>#| context: &lt;value&gt;</code> like so:</li>
 </ul></li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode md code-with-copy"><code class="sourceCode markdown"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{webr-r}</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="in">#| context: setup</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="in">my_hidden_variable = 11</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode md code-with-copy"><code class="sourceCode markdown"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="in">```{webr-r}</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="in">#| context: setup</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="in">my_hidden_variable = 11</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="bugfixes-5" class="level2">
 <h2 class="anchored" data-anchor-id="bugfixes-5">Bugfixes</h2>
@@ -1306,8 +1323,8 @@ add_one &lt;- \(x) x + 1
 add_one(2)
 ```</code></pre>
 <p>Should now appear in a webR code cell as:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>add_one <span class="ot">&lt;-</span> \(x) x <span class="sc">+</span> <span class="dv">1</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">add_one</span>(<span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>add_one <span class="ot">&lt;-</span> \(x) x <span class="sc">+</span> <span class="dv">1</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">add_one</span>(<span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="documentation-8" class="level2">
 <h2 class="anchored" data-anchor-id="documentation-8">Documentation</h2>

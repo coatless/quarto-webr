@@ -484,6 +484,17 @@
     ]
   },
   {
+    "objectID": "qwebr-code-cell-demos.html#sliders",
+    "href": "qwebr-code-cell-demos.html#sliders",
+    "title": "Exploring Interactive Code Cells",
+    "section": "Sliders",
+    "text": "Sliders\nLet readers drag a number instead of typing it. Below sliders, name the number as your code does and give its lowest and highest value:\n```{webr-r}\n#| label: old-faithful\n#| sliders:\n#|   bw: [1, 15]\nwaits &lt;- density(faithful$waiting, bw = 4)\nplot(\n  waits, col = \"steelblue\", lwd = 3,\n  main = \"\", xlab = \"Minutes until the next eruption\"\n)\n```\n\nPlease enable JavaScript to experience the dynamic code cell content on this page.\nMoving a slider changes the code and runs the cell. Everything stays editable: type another number and the slider follows, or change the rest of the code and keep sliding.\nAdd a third number to set the step, such as cex: [0.5, 4, 0.1]. Without it, sliders between whole numbers go up by 1.\nA slider changes the first name = number or name &lt;- number in the cell. To let readers change nothing but the numbers, add read-only: true.",
+    "crumbs": [
+      "Getting Started",
+      "Exploring Interactive Code Cells"
+    ]
+  },
+  {
     "objectID": "qwebr-code-cell-demos.html#fill-in-the-blanks",
     "href": "qwebr-code-cell-demos.html#fill-in-the-blanks",
     "title": "Exploring Interactive Code Cells",
@@ -926,7 +937,7 @@
     "href": "qwebr-cell-options.html#quarto-webr",
     "title": "Code Cell Options",
     "section": "quarto-webr",
-    "text": "quarto-webr\n\n\n\n\n\n\nNote\n\n\n\nOptions listed here are unique to the {quarto-webr} extension and do not have a Quarto equivalent.\n\n\n\nRun Options\n\n\n\n\n\n\n\n\nOption\nDefault Value\nDescription\n\n\n\n\ncontext\ninteractive\nDescribe how the cell should operate on the page through either interactive (Runnable code editor), output (Output only of executed at runtime), or setup (execute code without seeing output at runtime).\n\n\nautorun\nfalse\nAllow interactive cells to be run during document initialization without a user pressing run code.\n\n\n\n\n\n\n\n\n\nNote\n\n\n\nFor details regarding run options, please see Hiding and Executing Code.\n\n\n\n\nMonaco Editor Options\n\n\n\nOption\nDefault Value\nDescription\n\n\n\n\nread-only\nfalse\nPrevent code in interactive cells from being modified by disallowing code input.\n\n\nsave-edits\ntrue\nKeep a reader’s edits in their browser and bring them back on their next visit.\n\n\neditor-max-height\n0\nSet a threshold to prevent infinite growth of the editor window.\n\n\neditor-quick-suggestions\ntrue\nSuggest matching words from the code on the page while a reader types.\n\n\neditor-font-scale\n1\nModify the size of code cell and output relative to the page font size. Values less than 1 shrink the text size and values greater than 1 increase the text size.\n\n\neditor-word-wrap\ntrue\nAllow long lines to be wrapped to avoid code going off the screen causing a scroll bar to appear.",
+    "text": "quarto-webr\n\n\n\n\n\n\nNote\n\n\n\nOptions listed here are unique to the {quarto-webr} extension and do not have a Quarto equivalent.\n\n\n\nRun Options\n\n\n\n\n\n\n\n\nOption\nDefault Value\nDescription\n\n\n\n\ncontext\ninteractive\nDescribe how the cell should operate on the page through either interactive (Runnable code editor), output (Output only of executed at runtime), or setup (execute code without seeing output at runtime).\n\n\nautorun\nfalse\nAllow interactive cells to be run during document initialization without a user pressing run code.\n\n\n\n\n\n\n\n\n\nNote\n\n\n\nFor details regarding run options, please see Hiding and Executing Code.\n\n\n\n\nMonaco Editor Options\n\n\n\nOption\nDefault Value\nDescription\n\n\n\n\nread-only\nfalse\nPrevent code in interactive cells from being modified by disallowing code input.\n\n\nsliders\nnone\nSliders for numbers in the code, each with its lowest and highest value.\n\n\nsave-edits\ntrue\nKeep a reader’s edits in their browser and bring them back on their next visit.\n\n\neditor-max-height\n0\nSet a threshold to prevent infinite growth of the editor window.\n\n\neditor-quick-suggestions\ntrue\nSuggest matching words from the code on the page while a reader types.\n\n\neditor-font-scale\n1\nModify the size of code cell and output relative to the page font size. Values less than 1 shrink the text size and values greater than 1 increase the text size.\n\n\neditor-word-wrap\ntrue\nAllow long lines to be wrapped to avoid code going off the screen causing a scroll bar to appear.",
     "crumbs": [
       "Options Reference",
       "Code Cell Options"
@@ -1201,7 +1212,18 @@
     "href": "qwebr-release-notes.html",
     "title": "Release Notes",
     "section": "",
-    "text": "Cells now open across the whole window, show the data behind your results and check a reader’s answer on the spot. You also choose when R loads and which cells share their variables.\nquarto update extension coatless/quarto-webr\n\n\nA new button lets a cell fill the window. The output gets most of the space, the code and its variables stay in view and every other cell is a click away. It works on slides, tablets and phones too.\n\n\n\nGive a cell a label, then write a solution that shares its name. Hints work the same way. That makes it an exercise:\n```{webr-r}\n#| label: ex01\nmean(faithful$eruptions)\n```\n\n```{webr-r}\n#| label: ex01-solution\n#| message: \"That's the average wait in minutes.\"\nmean(faithful$waiting)\n```\nReaders press Check to compare their answer with yours. You can reply to common mistakes or write the check yourself. The solution is in the page’s source, so use exercises to practice and not to grade.\n\n\n\nView variables lists everything your cells have made. Open a data frame to sort it, then copy the values you select or the R code that gets them. View history keeps every run and can put any of them back into its cell.\n\n\n\nGraphs from plotly, leaflet and other HTML widgets respond to the mouse. Tables from gt, flextable, tinytable and kableExtra look the way they do in a rendered document. Set df-print: paged to show data frames as tables too.\n\n\n\nStop ends a long run and keeps the variables wherever the browser allows it. readline() and menu() wait for the reader’s answer. With load-on-demand: true, R waits until somebody uses a cell, so people who only read skip the download.\n\n\n\n\nquarto-webr now needs Quarto 1.11 or later.\nchannel-type no longer takes service-worker and the service-worker-url option is gone, because webR dropped this channel. Documents that ask for it use automatic.\nPages no longer load Font Awesome. Load it yourself if your own text uses its icons.\nThe filter no longer shares its table.clone() function with other Lua filters. Filters that relied on it need a copy of their own.\n\n\n\n\n\nenvir gives a cell variables of its own. Add inherit: false to keep the shared ones out.\nsave-edits keeps what readers change until their next visit. Set it to false to turn this off.\nfig-alt describes a plot to people who use a screen reader.\nhistory: false leaves a cell out of the history.\neditor-quick-suggestions is on by default, so suggestions show while a reader types.\nbase-url applies to all of webR.\nRun all cells and Restart are in the right margin and in Revealjs’ “Tools” menu. The table of contents shows which sections are done.\nReaders can press Run before R is ready. The cell waits for its turn, then shows how long it took.\nText, plots and help appear in the order of the code. Three or more plots share one place and every plot has a download button.\nHelp pages such as ?lm keep their sections and load faster.\nErrors have a box of their own and show even with warning: false.\nPlots fit on slides, phones and dashboards.\nPages show their code right away and stay responsive while the editors load.\nR runs on pages opened from disk in Firefox and Safari and in documents with server: shiny. (#4)\nresults: asis output is part of the page. (#166)\nDocuments with embed-resources: true keep their icons and are about a quarter of the size.\nPages with a dark theme get dark cells and readable output.\nPages that also use quarto-pyodide show the logo of each cell’s language.\nPages, dashboards and slides also work with the pre-release of Quarto 2.\nThe embedded webR is now 0.6.1, which comes with R 4.6.0.",
+    "text": "Let readers drag a number in your code and watch the result follow:\n```{webr-r}\n#| sliders:\n#|   bw: [1, 15]\nplot(density(faithful$waiting, bw = 4))\n```\nThe code stays editable, and the slider follows what readers type. (#341)",
+    "crumbs": [
+      "Extra Information",
+      "Release Notes"
+    ]
+  },
+  {
+    "objectID": "qwebr-release-notes.html#sliders",
+    "href": "qwebr-release-notes.html#sliders",
+    "title": "Release Notes",
+    "section": "",
+    "text": "Let readers drag a number in your code and watch the result follow:\n```{webr-r}\n#| sliders:\n#|   bw: [1, 15]\nplot(density(faithful$waiting, bw = 4))\n```\nThe code stays editable, and the slider follows what readers type. (#341)",
     "crumbs": [
       "Extra Information",
       "Release Notes"
@@ -1211,8 +1233,8 @@
     "objectID": "qwebr-release-notes.html#more-room-to-work",
     "href": "qwebr-release-notes.html#more-room-to-work",
     "title": "Release Notes",
-    "section": "",
-    "text": "A new button lets a cell fill the window. The output gets most of the space, the code and its variables stay in view and every other cell is a click away. It works on slides, tablets and phones too.",
+    "section": "More Room to Work",
+    "text": "More Room to Work\nA new button lets a cell fill the window. The output gets most of the space, the code and its variables stay in view and every other cell is a click away. It works on slides, tablets and phones too.",
     "crumbs": [
       "Extra Information",
       "Release Notes"
@@ -1222,8 +1244,8 @@
     "objectID": "qwebr-release-notes.html#exercises-that-check-answers",
     "href": "qwebr-release-notes.html#exercises-that-check-answers",
     "title": "Release Notes",
-    "section": "",
-    "text": "Give a cell a label, then write a solution that shares its name. Hints work the same way. That makes it an exercise:\n```{webr-r}\n#| label: ex01\nmean(faithful$eruptions)\n```\n\n```{webr-r}\n#| label: ex01-solution\n#| message: \"That's the average wait in minutes.\"\nmean(faithful$waiting)\n```\nReaders press Check to compare their answer with yours. You can reply to common mistakes or write the check yourself. The solution is in the page’s source, so use exercises to practice and not to grade.",
+    "section": "Exercises That Check Answers",
+    "text": "Exercises That Check Answers\nGive a cell a label, then write a solution that shares its name. Hints work the same way. That makes it an exercise:\n```{webr-r}\n#| label: ex01\nmean(faithful$eruptions)\n```\n\n```{webr-r}\n#| label: ex01-solution\n#| message: \"That's the average wait in minutes.\"\nmean(faithful$waiting)\n```\nReaders press Check to compare their answer with yours. You can reply to common mistakes or write the check yourself. The solution is in the page’s source, so use exercises to practice and not to grade.",
     "crumbs": [
       "Extra Information",
       "Release Notes"
@@ -1233,8 +1255,8 @@
     "objectID": "qwebr-release-notes.html#data-you-can-look-through",
     "href": "qwebr-release-notes.html#data-you-can-look-through",
     "title": "Release Notes",
-    "section": "",
-    "text": "View variables lists everything your cells have made. Open a data frame to sort it, then copy the values you select or the R code that gets them. View history keeps every run and can put any of them back into its cell.",
+    "section": "Data You Can Look Through",
+    "text": "Data You Can Look Through\nView variables lists everything your cells have made. Open a data frame to sort it, then copy the values you select or the R code that gets them. View history keeps every run and can put any of them back into its cell.",
     "crumbs": [
       "Extra Information",
       "Release Notes"
@@ -1244,8 +1266,8 @@
     "objectID": "qwebr-release-notes.html#tables-and-interactive-graphs",
     "href": "qwebr-release-notes.html#tables-and-interactive-graphs",
     "title": "Release Notes",
-    "section": "",
-    "text": "Graphs from plotly, leaflet and other HTML widgets respond to the mouse. Tables from gt, flextable, tinytable and kableExtra look the way they do in a rendered document. Set df-print: paged to show data frames as tables too.",
+    "section": "Tables and Interactive Graphs",
+    "text": "Tables and Interactive Graphs\nGraphs from plotly, leaflet and other HTML widgets respond to the mouse. Tables from gt, flextable, tinytable and kableExtra look the way they do in a rendered document. Set df-print: paged to show data frames as tables too.",
     "crumbs": [
       "Extra Information",
       "Release Notes"
@@ -1255,8 +1277,8 @@
     "objectID": "qwebr-release-notes.html#r-on-your-terms",
     "href": "qwebr-release-notes.html#r-on-your-terms",
     "title": "Release Notes",
-    "section": "",
-    "text": "Stop ends a long run and keeps the variables wherever the browser allows it. readline() and menu() wait for the reader’s answer. With load-on-demand: true, R waits until somebody uses a cell, so people who only read skip the download.",
+    "section": "R on Your Terms",
+    "text": "R on Your Terms\nStop ends a long run and keeps the variables wherever the browser allows it. readline() and menu() wait for the reader’s answer. With load-on-demand: true, R waits until somebody uses a cell, so people who only read skip the download.",
     "crumbs": [
       "Extra Information",
       "Release Notes"
@@ -1266,8 +1288,8 @@
     "objectID": "qwebr-release-notes.html#breaking-changes",
     "href": "qwebr-release-notes.html#breaking-changes",
     "title": "Release Notes",
-    "section": "",
-    "text": "quarto-webr now needs Quarto 1.11 or later.\nchannel-type no longer takes service-worker and the service-worker-url option is gone, because webR dropped this channel. Documents that ask for it use automatic.\nPages no longer load Font Awesome. Load it yourself if your own text uses its icons.\nThe filter no longer shares its table.clone() function with other Lua filters. Filters that relied on it need a copy of their own.",
+    "section": "Breaking Changes",
+    "text": "Breaking Changes\n\nquarto-webr now needs Quarto 1.11 or later.\nchannel-type no longer takes service-worker and the service-worker-url option is gone, because webR dropped this channel. Documents that ask for it use automatic.\nPages no longer load Font Awesome. Load it yourself if your own text uses its icons.\nThe filter no longer shares its table.clone() function with other Lua filters. Filters that relied on it need a copy of their own.",
     "crumbs": [
       "Extra Information",
       "Release Notes"
@@ -1277,8 +1299,8 @@
     "objectID": "qwebr-release-notes.html#minor-improvements-and-bug-fixes",
     "href": "qwebr-release-notes.html#minor-improvements-and-bug-fixes",
     "title": "Release Notes",
-    "section": "",
-    "text": "envir gives a cell variables of its own. Add inherit: false to keep the shared ones out.\nsave-edits keeps what readers change until their next visit. Set it to false to turn this off.\nfig-alt describes a plot to people who use a screen reader.\nhistory: false leaves a cell out of the history.\neditor-quick-suggestions is on by default, so suggestions show while a reader types.\nbase-url applies to all of webR.\nRun all cells and Restart are in the right margin and in Revealjs’ “Tools” menu. The table of contents shows which sections are done.\nReaders can press Run before R is ready. The cell waits for its turn, then shows how long it took.\nText, plots and help appear in the order of the code. Three or more plots share one place and every plot has a download button.\nHelp pages such as ?lm keep their sections and load faster.\nErrors have a box of their own and show even with warning: false.\nPlots fit on slides, phones and dashboards.\nPages show their code right away and stay responsive while the editors load.\nR runs on pages opened from disk in Firefox and Safari and in documents with server: shiny. (#4)\nresults: asis output is part of the page. (#166)\nDocuments with embed-resources: true keep their icons and are about a quarter of the size.\nPages with a dark theme get dark cells and readable output.\nPages that also use quarto-pyodide show the logo of each cell’s language.\nPages, dashboards and slides also work with the pre-release of Quarto 2.\nThe embedded webR is now 0.6.1, which comes with R 4.6.0.",
+    "section": "Minor Improvements and Bug Fixes",
+    "text": "Minor Improvements and Bug Fixes\n\nenvir gives a cell variables of its own. Add inherit: false to keep the shared ones out.\nsave-edits keeps what readers change until their next visit. Set it to false to turn this off.\nfig-alt describes a plot to people who use a screen reader.\nhistory: false leaves a cell out of the history.\neditor-quick-suggestions is on by default, so suggestions show while a reader types.\nbase-url applies to all of webR.\nRun all cells and Restart are in the right margin and in Revealjs’ “Tools” menu. The table of contents shows which sections are done.\nReaders can press Run before R is ready. The cell waits for its turn, then shows how long it took.\nText, plots and help appear in the order of the code. Three or more plots share one place and every plot has a download button.\nHelp pages such as ?lm keep their sections and load faster.\nErrors have a box of their own and show even with warning: false.\nPlots fit on slides, phones and dashboards.\nPages show their code right away and stay responsive while the editors load.\nR runs on pages opened from disk in Firefox and Safari and in documents with server: shiny. (#4)\nresults: asis output is part of the page. (#166)\nDocuments with embed-resources: true keep their icons and are about a quarter of the size.\nPages with a dark theme get dark cells and readable output.\nPages that also use quarto-pyodide show the logo of each cell’s language.\nPages, dashboards and slides also work with the pre-release of Quarto 2.\nThe embedded webR is now 0.6.1, which comes with R 4.6.0.",
     "crumbs": [
       "Extra Information",
       "Release Notes"

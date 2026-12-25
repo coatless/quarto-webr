@@ -2518,7 +2518,7 @@ globalThis.qwebrCellsCanRun = false;
 // Function to let a cell run, unless it does already or waits for its turn. Until R
 // has loaded, the cell looks like that will take a while.
 globalThis.qwebrUpdateRunButtons = function(cell) {
-  const busy = ["queued", "running", "waiting"].includes(cell.dataset.phase);
+  const busy = ["queued", "running", "waiting"].includes(cell.dataset.phase) && !cell.hasAttribute("data-quiet");
   const starting = globalThis.qwebrPanel?.phase === "starting";
   cell.toggleAttribute("data-starting", starting);
   cell.querySelectorAll(".qwebr-button-run, .qwebr-button-check").forEach((btn) => {
@@ -3823,7 +3823,7 @@ qwebrOffScreenCanvasSupportWarningMessage();
 // Everything that has run in R, as { label, code, hidden, part, date, number, context,
 // id, target, result }, with { restart, date } where R was restarted. `part` says that
 // it was only some of the cell's code, `target` is where the cell is on the page, and
-// `result` stays empty until the run is over.
+// `result` stays empty until the run is over. `slider` says that one started it.
 globalThis.qwebrRCommandHistory = [];
 
 // Setup and output cells run by themselves, which the numbers leave out.
@@ -3845,15 +3845,26 @@ function qwebrAddToHistory(entry) {
 }
 
 // Function to note a run that has just started. Returns its entry.
-globalThis.qwebrLogRun = function(options, code, { id = null, number = null, part = false, date = new Date() } = {}) {
+globalThis.qwebrLogRun = function(options, code, { id = null, number = null, part = false, slider = false, date = new Date() } = {}) {
     const hidden = String(options.history) === 'false';
     return qwebrAddToHistory({
-        label: options.label, code: hidden ? '' : code, hidden, part, date, number,
+        label: options.label, code: hidden ? '' : code, hidden, part, slider, date, number,
         context: options.context,
         id,
         target: id === null ? null : `qwebr-insertion-location-${id}`,
         result: null,
     });
+}
+
+// Function to let a run take the place of the last one, if that also came from a slider
+// of this cell. Returns its entry, or null.
+globalThis.qwebrLogAgain = function(id, code) {
+    const entry = qwebrRCommandHistory.at(-1);
+    if (!entry?.slider || entry.id !== id) return null;
+    Object.assign(entry, { code: entry.hidden ? '' : code, date: new Date(), result: null });
+    const { element } = entry;
+    if (element) element.replaceWith(qwebrEntryElement(entry));
+    return entry;
 }
 
 // Function to note how a run went once it is over
@@ -5291,6 +5302,10 @@ globalThis.qwebrShowCellPhase = function(id, phase, ms = 0) {
   const cell = document.getElementById(`qwebr-interactive-area-${id}`);
   if (!cell) return;
   cell.dataset.phase = phase;
+  const busy = phase in qwebrActivityMessages;
+  // Quick runs would make the buttons blink while a slider moves.
+  if (!busy || phase === 'waiting') cell.removeAttribute('data-quiet');
+  const quiet = cell.hasAttribute('data-quiet');
   qwebrUpdateRunButtons(cell);
 
   const activity = cell.querySelector('.qwebr-activity');
@@ -5298,13 +5313,19 @@ globalThis.qwebrShowCellPhase = function(id, phase, ms = 0) {
   const status = cell.querySelector('.qwebr-cell-status');
   const timers = qwebrActivityTimers.get(id) ?? {};
   clearInterval(timers.tick);
-  status.replaceChildren();
+  if (!quiet) status.replaceChildren();
   time.textContent = '';
 
-  if (phase in qwebrActivityMessages) {
+  if (busy) {
     qwebrDescribeActivity(cell);
     cell.querySelector('.qwebr-button-stop').title = qwebrStopTitle(phase);
-    timers.show ??= setTimeout(() => { activity.hidden = false; }, phase === 'waiting' ? 0 : qwebrActivityDelay);
+    timers.show ??= setTimeout(() => {
+      activity.hidden = false;
+      if (!cell.hasAttribute('data-quiet')) return;
+      cell.removeAttribute('data-quiet');
+      status.replaceChildren();
+      qwebrUpdateRunButtons(cell);
+    }, phase === 'waiting' ? 0 : qwebrActivityDelay);
     if (phase === 'waiting') {
       activity.hidden = false;
       timers.before = Date.now() - timers.start;
@@ -5470,7 +5491,7 @@ globalThis.qwebrForgetEdit = function(cellData) {
 // Function to get the code that a cell shows
 globalThis.qwebrCodeOf = function(cellData) {
   const editor = globalThis.qwebrEditorInstances?.[cellData.id];
-  return editor ? editor.getValue() : qwebrSavedEdit(cellData) ?? cellData.code;
+  return editor ? editor.getValue() : cellData.draft ?? qwebrSavedEdit(cellData) ?? cellData.code;
 }
 
 // Function to keep track of what the reader makes of a cell's code: whether there is
@@ -5481,6 +5502,8 @@ globalThis.qwebrFollowEdits = function(cellData) {
   const code = qwebrCodeOf(cellData);
   const original = qwebrIsSameCode(code, cellData.code);
   cell.querySelector('.qwebr-button-reset').hidden = original;
+  // Only pages with sliders have this function.
+  globalThis.qwebrShowSliders?.(cellData, code);
   globalThis.qwebrExpandedView?.update();
   if (original && status.textContent === qwebrRestoredNote) status.textContent = '';
   if (!qwebrSavesEdits(cellData)) return;
@@ -5613,6 +5636,7 @@ globalThis.qwebrCreateHTMLElement = function (
         qwebrAddHelp(qwebrElement, qwebrCounter, cellData.options.label);
         qwebrAddCheck(qwebrElement, cellData);
       }
+      if (cellData.sliders?.length) qwebrElement.querySelector('.qwebr-console-area').before(qwebrCreateSliders(cellData));
       qwebrUpdateRunButtons(qwebrElement);
       break;
     case EvalTypes.Output: 
@@ -7103,10 +7127,10 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
     return '';
   }
 
-  /** The buttons, the code, and what the cell says about it, which all come before the output */
+  /** The buttons, sliders, the code, and what the cell says about it, which all come before the output */
   function partsAbove(output, cell) {
     const around = [...output.parentElement.children];
-    const nodes = new Set([cell.querySelector('.qwebr-editor-toolbar'), ...around.slice(0, around.indexOf(output))]);
+    const nodes = new Set([...cell.querySelectorAll('.qwebr-editor-toolbar, .qwebr-sliders'), ...around.slice(0, around.indexOf(output))]);
     return [...nodes].filter((node) => !node.matches('.qwebr-cell-variables, .qwebr-menu'));
   }
 
@@ -9706,16 +9730,20 @@ globalThis.qwebrRunHidden = (task, { startup = false } = {}) => qwebrEnqueue({ i
 
 // Function to execute the code (accepts code as an argument) once it is its
 // turn. Tells whether it ended with an R error, and whether it was stopped. Say so
-// if it is only a `part` of the cell's code, if it is an answer to `check`, or if
-// the page runs it by itself at its `startup`.
-globalThis.qwebrExecuteCode = async function (codeToRun, id, options = {}, { part = false, check = false, startup = false } = {}) {
+// if it is only a `part` of the cell's code, if it is an answer to `check`, if the page
+// runs it by itself at its `startup`, or if a `slider` moved. Sliders pass a function
+// that gets the code once it is its turn.
+globalThis.qwebrExecuteCode = async function (codeToRun, id, options = {}, { part = false, check = false, startup = false, slider = false } = {}) {
     const cell = document.getElementById(`qwebr-interactive-area-${id}`);
     // A disabled button loses the keyboard, which it gets back in the end.
     const pressed = [`qwebr-button-run-${id}`, `qwebr-button-check-${id}`].includes(document.activeElement?.id) ? document.activeElement : null;
-    if (!["running", "waiting"].includes(cell?.dataset.phase)) qwebrShowCellPhase(id, "queued");
+    if (!["running", "waiting"].includes(cell?.dataset.phase)) {
+        if (slider) cell.dataset.quiet = "";
+        qwebrShowCellPhase(id, "queued");
+    }
     if (!startup) qwebrRunStarted();
     qwebrPanel.noteCode(id);
-    const done = qwebrEnqueue({ id, part, check, startup, pressed, start: (run) => qwebrRunCode(codeToRun, id, options, run) });
+    const done = qwebrEnqueue({ id, part, check, startup, pressed, slider, start: (run) => qwebrRunCode(codeToRun, id, options, run) });
     qwebrPanel.update();
     return done;
 }
@@ -9793,6 +9821,11 @@ async function qwebrRunCode(
 
     run.options = options;
 
+    if (run.slider) {
+        codeToRun = codeToRun();
+        qwebrPanel.noteCode(id);
+    }
+
     // Next, we access the compute areas values
     const elements = {
         runButton: document.getElementById(`qwebr-button-run-${id}`),
@@ -9806,7 +9839,9 @@ async function qwebrRunCode(
     let hadFocus = run.pressed !== null;
 
     // Evaluate the code and parse the output into the document
-    const entry = qwebrLogRun(options, codeToRun, { id, number: qwebrNumberRun(id), part: run.part });
+    // Moves of a slider in a row count as one run.
+    const entry = (run.slider && qwebrLogAgain(id, codeToRun))
+        || qwebrLogRun(options, codeToRun, { id, number: qwebrNumberRun(id), part: run.part, slider: run.slider });
     qwebrCellStarted(id);
     globalThis.qwebrShowVerdict?.(id, null, { hold: run.check });
     // A webR that gets replaced never answers, so the restart ends the run.
@@ -11175,6 +11210,7 @@ globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
       editor.setValue(editor.__qwebrinitialCode);
       return;
     }
+    delete cellData.draft;
     qwebrForgetEdit(cellData);
     placeholder.textContent = initialCode;
     qwebrFollowEdits(cellData);
