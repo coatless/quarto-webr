@@ -388,6 +388,12 @@ gtag('config', 'G-S8CXP9TZG0', { 'anonymize_ip': true});
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="./qwebr-expanded-view.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Expanded View</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="./qwebr-loading-data.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Loading Data</span></a>
   </div>
@@ -542,6 +548,7 @@ gtag('config', 'G-S8CXP9TZG0', { 'anonymize_ip': true});
   <ul>
   <li><a href="#presenting" id="toc-presenting" class="nav-link active" data-scroll-target="#presenting">Presenting</a></li>
   <li><a href="#making-room" id="toc-making-room" class="nav-link" data-scroll-target="#making-room">Making Room</a></li>
+  <li><a href="#filling-the-screen-with-a-cell" id="toc-filling-the-screen-with-a-cell" class="nav-link" data-scroll-target="#filling-the-screen-with-a-cell">Filling the Screen with a Cell</a></li>
   <li><a href="#showing-plots-and-long-output" id="toc-showing-plots-and-long-output" class="nav-link" data-scroll-target="#showing-plots-and-long-output">Showing Plots and Long Output</a></li>
   <li><a href="#showing-help-pages" id="toc-showing-help-pages" class="nav-link" data-scroll-target="#showing-help-pages">Showing Help Pages</a></li>
   <li><a href="#using-a-dark-theme" id="toc-using-a-dark-theme" class="nav-link" data-scroll-target="#using-a-dark-theme">Using a Dark Theme</a></li>
@@ -727,6 +734,117 @@ gtag('config', 'G-S8CXP9TZG0', { 'anonymize_ip': true});
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">cell-options</span><span class="kw">:</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">editor-font-scale</span><span class="kw">:</span><span class="at"> </span><span class="fl">0.6</span></span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">editor-max-height</span><span class="kw">:</span><span class="at"> </span><span class="dv">300</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="filling-the-screen-with-a-cell" class="level2">
+<h2 class="anchored" data-anchor-id="filling-the-screen-with-a-cell">Filling the Screen with a Cell</h2>
+<p>Press the button at the top right of a cell while you present. The output gets most of the room, and the text stays as large as on the slide. The arrow keys leave the deck alone until you close it.</p>
+<div style="overflow-x: auto;">
+<svg id="drawing-expanded-slides" xmlns="http://www.w3.org/2000/svg" viewbox="-4 -4 768 304" role="img" aria-label="A cell on a slide has a button at the top right that opens it to fill the screen. A cross there leads back to the slide.">
+  <style>
+    #drawing-expanded-slides { --text: var(--qwebr-text, #212529); --muted: var(--qwebr-muted, #6c757d); --border: var(--qwebr-border, #dee2e6); --focus: var(--qwebr-focus, #0d6efd); --logo: var(--qwebr-logo, #276dc3); --header-bg: var(--qwebr-header-bg, #f6f7f8); --table-header-bg: var(--qwebr-table-header-bg, #eceef0); --table-stripe: var(--qwebr-table-stripe, rgba(33,37,41,.04)); }
+    .quarto-dark #drawing-expanded-slides { --text: var(--qwebr-text, #e9ecef); --muted: var(--qwebr-muted, #adb5bd); --border: var(--qwebr-border, #3d4247); --focus: var(--qwebr-focus, #6ea8fe); --logo: var(--qwebr-logo, #6ea3dc); --header-bg: var(--qwebr-header-bg, #2b2f33); --table-header-bg: var(--qwebr-table-header-bg, #343a40); --table-stripe: var(--qwebr-table-stripe, rgba(255,255,255,.045)); }
+    #drawing-expanded-slides { display:block; width:100%; min-width:31rem; height:auto; margin:1rem 0; font-family:var(--bs-body-font-family,system-ui,sans-serif); font-size:13.5px }
+    #drawing-expanded-slides text { fill:var(--text); white-space:pre }
+    #drawing-expanded-slides .muted { fill:var(--muted) }
+    #drawing-expanded-slides .mono { font-family:var(--bs-font-monospace,ui-monospace,Menlo,Consolas,monospace); font-size:13px }
+    #drawing-expanded-slides .small { font-size:12px }
+    #drawing-expanded-slides .tiny { font-size:10.5px }
+    #drawing-expanded-slides .head2 { font-weight:600 }
+    #drawing-expanded-slides .frame { fill:none; stroke:var(--border) }
+    #drawing-expanded-slides .paper { fill:var(--bs-body-bg,#fff) }
+    #drawing-expanded-slides .link { fill:var(--focus) }
+    #drawing-expanded-slides .icon { fill:var(--text) }
+    #drawing-expanded-slides .close { fill:none; stroke:var(--muted); stroke-width:1.4; stroke-linecap:round }
+    #drawing-expanded-slides .icon.muted { fill:var(--muted) }
+    #drawing-expanded-slides .note text { fill:var(--logo) }
+    #drawing-expanded-slides .key { font-weight:600 }
+    #drawing-expanded-slides .lead { fill:none; stroke:var(--logo); stroke-width:1.25 }
+    #drawing-expanded-slides .dot { fill:var(--logo) }
+    #drawing-expanded-slides .ring { fill:var(--logo); fill-opacity:.1; stroke:var(--logo); stroke-width:1.5; opacity:0; transition:opacity .15s }
+    #drawing-expanded-slides .note { transition:opacity .15s }
+    #drawing-expanded-slides .note:hover .ring { opacity:1 }
+    #drawing-expanded-slides:has(.note:hover) .note:not(:hover) { opacity:.25 }
+    #drawing-expanded-slides .on { fill:var(--focus); fill-opacity:.3 }
+    #drawing-expanded-slides .in { fill:var(--focus); fill-opacity:.15 }
+    #drawing-expanded-slides .line { fill:none; stroke:var(--text); stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round }
+    #drawing-expanded-slides .run { fill:var(--qwebr-ok, #198754) }
+    #drawing-expanded-slides .kw { fill:var(--focus) }
+    #drawing-expanded-slides .shade { fill:#000; fill-opacity:.32 }
+    #drawing-expanded-slides .fill { fill:var(--header-bg) }
+    #drawing-expanded-slides .btn { fill:var(--bs-body-bg,#fff); stroke:var(--border) }
+    #drawing-expanded-slides .thin { stroke:var(--muted); stroke-width:1.2 }
+    #drawing-expanded-slides .tiny2 { font-size:11.5px }
+  </style>
+  <rect x="0" y="48" width="322" height="190" rx="6" class="paper"></rect>
+  <rect x="0.5" y="48.5" width="321" height="189" rx="6" class="frame"></rect>
+  <text x="22" y="84" class="head2" style="font-size:20px">Fit a line</text>
+  <rect x="22" y="102" width="278" height="110" rx="5" class="paper"></rect>
+  <rect x="23" y="103" width="276" height="28" rx="0" class="fill"></rect>
+  <rect x="29.5" y="107.5" width="46" height="19" rx="3" class="btn"></rect>
+  <path d="M36 112.5l7 4.5l-7 4.5z" class="run"></path>
+  <text x="47" y="121" class="small">Run</text>
+  <text x="84" y="121" class="muted tiny">[2]</text>
+  <path d="M23 131.5h276" class="frame"></path>
+  <path d="M279.5 115.5v-3h3M285.5 112.5h3v3M288.5 118.5v3h-3M282.5 121.5h-3v-3" class="line thin"></path>
+  <text x="42" y="150" class="mono muted tiny" text-anchor="end">1</text>
+  <text x="50" y="150" class="mono tiny2">fit &lt;- lm(dist ~ speed, cars)</text>
+  <text x="42" y="167" class="mono muted tiny" text-anchor="end">2</text>
+  <text x="50" y="167" class="mono tiny2">plot(cars)</text>
+  <text x="42" y="184" class="mono muted tiny" text-anchor="end">3</text>
+  <text x="50" y="184" class="mono tiny2">abline(fit)</text>
+  <rect x="22.5" y="102.5" width="277" height="109" rx="5" class="frame"></rect>
+  <path d="M0 236.5H128.8" style="stroke:var(--focus);stroke-width:3"></path>
+  <path d="M12 218h11m-11 4h11m-11 4h11" class="line thin"></path>
+  <rect x="438" y="48" width="322" height="190" rx="6" class="paper"></rect>
+  <rect x="438" y="48" width="322" height="24" rx="6" class="fill"></rect>
+  <rect x="438" y="72" width="18" height="165.5" rx="0" class="fill"></rect>
+  <path d="M451.75 56.5l-3.5 3.5l3.5 3.5" class="line thin"></path>
+  <text x="460" y="64" class="muted tiny">2 of 4</text>
+  <path d="M498.25 56.5l3.5 3.5l-3.5 3.5" class="line thin"></path>
+  <text x="516" y="64" class="head2 tiny">Fit a line</text>
+  <path d="M742 56l8 8m0 -8l-8 8" class="line thin"></path>
+  <path d="M445.5 81l3 3l-3 3" class="line thin"></path>
+  <rect x="457" y="73" width="143" height="28" rx="0" class="fill"></rect>
+  <path d="M466.5 77.5h60a3 3 0 0 1 3 3v13a3 3 0 0 1 -3 3h-60a3 3 0 0 1 -3 -3v-13a3 3 0 0 1 3 -3zM509.5 77.5v19" class="btn"></path>
+  <path d="M470 82.5l7 4.5l-7 4.5z" class="run"></path>
+  <text x="481" y="91" class="small">Run</text>
+  <path d="M516 85.5l3 3l3 -3" class="line thin"></path>
+  <text x="535" y="91" class="muted tiny">[2]</text>
+  <path d="M457 101.5h143" class="frame"></path>
+  <text x="474" y="120" class="mono muted tiny" text-anchor="end">1</text>
+  <text x="482" y="120" class="mono tiny2">fit &lt;- lm(dist ~</text>
+  <text x="474" y="137" class="mono muted tiny" text-anchor="end">2</text>
+  <text x="482" y="137" class="mono tiny2">plot(cars)</text>
+  <text x="474" y="154" class="mono muted tiny" text-anchor="end">3</text>
+  <text x="482" y="154" class="mono tiny2">abline(fit)</text>
+  <path d="M456 214.5H600" class="frame"></path>
+  <text x="466" y="230" class="muted small">Variables</text>
+  <path d="M586.5 223l3 3l-3 3" class="line thin"></path>
+  <rect x="614" y="92" width="130" height="112" class="frame" style="stroke:var(--muted)"></rect>
+  <path d="M614 197.3L744 109.9" class="lead"></path>
+  <circle cx="621.8" cy="192.8" r="2.2" class="line thin"></circle>
+  <circle cx="632.2" cy="181.6" r="2.2" class="line thin"></circle>
+  <circle cx="640.0" cy="186.1" r="2.2" class="line thin"></circle>
+  <circle cx="650.4" cy="165.9" r="2.2" class="line thin"></circle>
+  <circle cx="658.2" cy="174.9" r="2.2" class="line thin"></circle>
+  <circle cx="668.6" cy="159.2" r="2.2" class="line thin"></circle>
+  <circle cx="679.0" cy="161.4" r="2.2" class="line thin"></circle>
+  <circle cx="685.5" cy="139.0" r="2.2" class="line thin"></circle>
+  <circle cx="694.6" cy="148.0" r="2.2" class="line thin"></circle>
+  <circle cx="705.0" cy="132.3" r="2.2" class="line thin"></circle>
+  <circle cx="712.8" cy="141.3" r="2.2" class="line thin"></circle>
+  <circle cx="724.5" cy="114.4" r="2.2" class="line thin"></circle>
+  <circle cx="734.9" cy="118.9" r="2.2" class="line thin"></circle>
+  <path d="M438 72.5h322M456.5 72V238M600.5 72V238" class="frame"></path>
+  <rect x="438.5" y="48.5" width="321" height="189" rx="6" class="frame"></rect>
+  <g class="note"><rect x="274" y="107" width="20" height="20" rx="4" class="ring"></rect><path d="M284 111V28H528V44" class="lead"></path><path d="M523.5 38l4.5 6l4.5 -6" class="lead" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="284" cy="111" r="2.5" class="dot"></circle><text x="276" y="20"><tspan class="key">Open a cell</tspan> to fill the screen</text></g>
+  <g class="note"><rect x="736" y="50" width="20" height="20" rx="4" class="ring"></rect><path d="M746 55V20" class="lead"></path><circle cx="746" cy="55" r="2.5" class="dot"></circle><text x="760" y="13" text-anchor="end"><tspan class="key">Go back</tspan> to the slide</text></g>
+  <g class="note"><rect x="439" y="74" width="16" height="20" rx="4" class="ring"></rect><path d="M447 88V256" class="lead"></path><circle cx="447" cy="88" r="2.5" class="dot"></circle><text x="408" y="272"><tspan class="key">Open the cells</tspan></text></g>
+  <g class="note"><rect x="458" y="215" width="140" height="21" rx="4" class="ring"></rect><path d="M548 232V256" class="lead"></path><circle cx="548" cy="232" r="2.5" class="dot"></circle><text x="530" y="272"><tspan class="key">or the variables</tspan> when you need them</text></g>
+</svg>
+
+</div>
+<p><a href="./qwebr-expanded-view.html">Expanded View</a> describes the rest.</p>
 </section>
 <section id="showing-plots-and-long-output" class="level2">
 <h2 class="anchored" data-anchor-id="showing-plots-and-long-output">Showing Plots and Long Output</h2>
