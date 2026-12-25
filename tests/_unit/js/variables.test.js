@@ -11,8 +11,8 @@ function makeEngine() {
     on(event, handler) { (listeners[event] ??= []).push(handler); return this },
     emit(event, ...args) { for (const handler of listeners[event] ?? []) handler(...args) },
     requestVariables() { this.requests += 1 },
-    tables: [],
-    requestTable(table) { this.tables.push(table) },
+    parts: [],
+    requestPart(part) { this.parts.push(part) },
   }
 }
 
@@ -120,14 +120,14 @@ describe('the R variables window', () => {
   })
 
   describe('opening a table', () => {
-    const DF = { name: 'df', type: 'data.frame', value: '250 rows × 2 columns', table: true, envir: 'ex01' }
+    const DF = { name: 'df', type: 'data.frame', value: '250 rows × 2 columns', opens: 'table', envir: 'ex01' }
     const LIST = [int('x', 1), DF]
     const part = (start, count, more = {}) => ({
-      type: 'data.frame', size: '250 rows × 2 columns', rows: 250, columns: 2, width: 2, start, count,
+      code: 'df', type: 'data.frame', size: '250 rows × 2 columns', rows: 250, columns: 2, width: 2, start, count,
       names: ['n', 't'], types: ['numeric', 'character'], labels: [`${start + 1}`, `${start + 2}`], cells: ['1', '2', 'a', '<b>'],
       ...more,
     })
-    const answer = (table, { envir = 'ex01', name = 'df' } = {}) => engine.emit('table', { view: engine.tables.at(-1).view, envir, name, table })
+    const answer = (table, { envir = 'ex01', name = 'df', path = engine.parts.at(-1).path } = {}) => engine.emit('part', { view: engine.parts.at(-1).view, envir, name, path, part: table })
     const heading = () => $('#qwebr-variables h2').textContent
     const button = (label) => $(`#qwebr-variables button[aria-label="${label}"]`)
     const open = (table = part(0, 100)) => {
@@ -143,9 +143,9 @@ describe('the R variables window', () => {
       engine.emit('variables', LIST)
       expect([...ctx.document.querySelectorAll('tbody button')].map((each) => each.textContent)).toEqual(['df'])
       rows()[1].click()
-      expect(engine.tables).toEqual([])
+      expect(engine.parts).toEqual([])
       rows()[3].lastChild.click()
-      expect(engine.tables).toEqual([{ view: view.id, envir: 'ex01', name: 'df', start: 0 }])
+      expect(engine.parts).toEqual([{ view: view.id, envir: 'ex01', name: 'df', path: [], start: 0 }])
       expect(heading(), 'the list stays until the table is there').toBe('R variables')
     })
 
@@ -169,7 +169,7 @@ describe('the R variables window', () => {
       expect(position()).toBe('Rows 1 to 100 of 250')
       expect(button('Previous rows').disabled).toBe(true)
       button('Next rows').click()
-      expect(engine.tables.at(-1)).toMatchObject({ envir: 'ex01', name: 'df', start: 100 })
+      expect(engine.parts.at(-1)).toMatchObject({ envir: 'ex01', name: 'df', start: 100 })
       answer(part(100, 100))
       expect(position()).toBe('Rows 101 to 200 of 250')
       button('Next rows').click()
@@ -177,7 +177,7 @@ describe('the R variables window', () => {
       expect(position()).toBe('Rows 201 to 250 of 250')
       expect(button('Next rows').disabled).toBe(true)
       button('Previous rows').click()
-      expect(engine.tables.at(-1).start, 'R finds the part with this row').toBe(199)
+      expect(engine.parts.at(-1).start, 'R finds the part with this row').toBe(199)
       answer(part(0, 3, { rows: 3 }))
       expect($('.qwebr-table-position'), 'all of it is there').toBe(null)
       answer(part(0, 3, { rows: 3, columns: 1000, width: 100 }))
@@ -192,25 +192,25 @@ describe('the R variables window', () => {
       expect(sorted()).toEqual([null, null, null])
       button('Sort by t').focus()
       button('Sort by t').click()
-      expect(engine.tables.at(-1), 'from the first row').toMatchObject({ start: 0, sort: { column: 1, down: false } })
+      expect(engine.parts.at(-1), 'from the first row').toMatchObject({ start: 0, sort: { column: 1, down: false } })
       answer(part(0, 100))
       expect(sorted()).toEqual([null, null, 'ascending'])
       expect(ctx.document.activeElement, 'to press it again').toBe(button('Sort by t'))
       button('Next rows').click()
-      expect(engine.tables.at(-1), 'the others stay sorted').toMatchObject({ start: 100, sort: { column: 1, down: false } })
+      expect(engine.parts.at(-1), 'the others stay sorted').toMatchObject({ start: 100, sort: { column: 1, down: false } })
       answer(part(100, 100))
       engine.emit('ran')
-      expect(engine.tables.at(-1)).toMatchObject({ start: 100, sort: { column: 1, down: false } })
+      expect(engine.parts.at(-1)).toMatchObject({ start: 100, sort: { column: 1, down: false } })
       button('Sort by t').click()
       answer(part(0, 100))
-      expect(engine.tables.at(-1).sort).toMatchObject({ column: 1, down: true })
+      expect(engine.parts.at(-1).sort).toMatchObject({ column: 1, down: true })
       expect(sorted()).toEqual([null, null, 'descending'])
       button('Sort by n').click()
-      expect(engine.tables.at(-1).sort).toMatchObject({ column: 0, down: false })
+      expect(engine.parts.at(-1).sort).toMatchObject({ column: 0, down: false })
       answer(part(0, 100))
       for (const _ of [1, 2]) button('Sort by n').click()
       answer(part(0, 100))
-      expect(engine.tables.at(-1).sort).toBe(undefined)
+      expect(engine.parts.at(-1).sort).toBe(undefined)
       expect(sorted()).toEqual([null, null, null])
     })
 
@@ -219,28 +219,28 @@ describe('the R variables window', () => {
       button('Sort by t').click()
       answer(part(0, 100))
       engine.emit('ran')
-      const before = engine.tables.length
+      const before = engine.parts.length
       answer(part(0, 100, { names: ['n', 'other'] }))
-      expect(engine.tables, 'asks again').toHaveLength(before + 1)
-      expect(engine.tables.at(-1).sort).toBe(undefined)
+      expect(engine.parts, 'asks again').toHaveLength(before + 1)
+      expect(engine.parts.at(-1).sort).toBe(undefined)
       answer(part(0, 100, { names: ['n', 'other'] }))
-      expect(engine.tables).toHaveLength(before + 1)
+      expect(engine.parts).toHaveLength(before + 1)
       button('Back to all variables').click()
       button('View df in ex01').click()
-      expect(engine.tables.at(-1).sort).toBe(undefined)
+      expect(engine.parts.at(-1).sort).toBe(undefined)
     })
 
     it('follows the cells, and goes back once the table is gone', () => {
       open()
       const before = engine.requests
       engine.emit('ran')
-      expect(engine.tables).toHaveLength(2)
+      expect(engine.parts).toHaveLength(2)
       expect(engine.requests, 'so that the list is ready too').toBe(before + 1)
       engine.emit('variables', [int('x', 2), DF])
       expect(heading(), 'the list waits').toMatch(/^df/)
       answer(part(0, 7, { size: '7 rows × 2 columns' }))
       expect(heading()).toContain('7 rows')
-      engine.emit('table', { view: engine.tables.at(-1).view, envir: undefined, name: 'df', table: part(0, 9) })
+      engine.emit('part', { view: engine.parts.at(-1).view, envir: undefined, name: 'df', path: [], part: part(0, 9) })
       expect(heading(), 'another variable of that name').toContain('7 rows')
       answer(null)
       expect(heading()).toBe('R variables')
@@ -253,7 +253,7 @@ describe('the R variables window', () => {
       expect(heading()).toBe('R variables')
       expect(note()).toBe('R is starting.')
       engine.emit('ran')
-      expect(engine.tables).toHaveLength(1)
+      expect(engine.parts).toHaveLength(1)
     })
 
     it('says when it has to wait, or cannot show it', () => {
@@ -284,6 +284,108 @@ describe('the R variables window', () => {
       expect(list().scrollTop).toBe(80)
     })
 
+    describe('opening a list', () => {
+      const FIT = { name: 'fit', type: 'lm', value: 'lm(dist ~ speed)', opens: 'items' }
+      const items = (more = {}) => ({
+        code: 'fit', type: 'lm', size: '2 items', rows: 2, start: 0, count: 2, items: [int('rank', 2), { name: 'model', type: 'data.frame', value: '32 rows × 2 columns', opens: 'table' }], ...more,
+      })
+      const model = (more) => part(0, 32, { code: 'fit$model', size: '32 rows × 2 columns', rows: 32, ...more })
+      const reply = (part, more = {}) => engine.emit('part', { ...engine.parts.at(-1), ...more, part })
+      const openFit = (list = items()) => {
+        view.open()
+        engine.emit('variables', [FIT])
+        button('View fit').focus()
+        button('View fit').click()
+        reply(list)
+      }
+
+      it('shows its items like the variables', () => {
+        openFit()
+        expect(engine.parts).toEqual([{ view: view.id, envir: undefined, name: 'fit', path: [], start: 0 }])
+        expect(heading()).toBe('fit lm, 2 items')
+        expect(table()).toEqual([['rank', 'numeric', '2'], ['model', 'data.frame', '32 rows × 2 columns']])
+        rows()[0].click()
+        expect(engine.parts, 'opens nothing').toHaveLength(1)
+        expect($('.qwebr-table-position')).toBe(null)
+      })
+
+      it('opens what is in it, and goes back one step at a time', () => {
+        openFit()
+        $('.qwebr-variables-list').scrollTop = 40
+        button('View model').focus()
+        rows()[1].lastChild.click()
+        expect(engine.parts.at(-1)).toEqual({ view: view.id, envir: undefined, name: 'fit', path: [2], start: 0 })
+        reply(items(), { path: [] })
+        expect(heading(), 'an answer that comes late').toMatch(/^fit lm/)
+        reply(model())
+        expect(heading()).toBe('fit$model data.frame, 32 rows × 2 columns')
+        expect($('.qwebr-variables-list').scrollTop).toBe(0)
+        expect(ctx.document.activeElement).toBe(button('Back to fit'))
+        button('Back to fit').click()
+        expect(engine.parts.at(-1)).toMatchObject({ name: 'fit', path: [], start: 0 })
+        reply(items())
+        expect(heading()).toBe('fit lm, 2 items')
+        expect($('.qwebr-variables-list').scrollTop).toBe(40)
+        expect(ctx.document.activeElement).toBe(button('View model'))
+        button('Back to all variables').click()
+        expect(heading()).toBe('R variables')
+        expect(ctx.document.activeElement).toBe(button('View fit'))
+      })
+
+      it('goes through a long one in parts, and opens the right item', () => {
+        openFit(items({ rows: 250, count: 100 }))
+        expect($('.qwebr-table-position').textContent).toBe('Items 1 to 100 of 250')
+        button('Next items').click()
+        reply(items({ rows: 250, start: 100, count: 100 }))
+        button('View model').click()
+        expect(engine.parts.at(-1).path).toEqual([102])
+        reply(model())
+        button('Back to fit').click()
+        expect(engine.parts.at(-1), 'where the reader was').toMatchObject({ path: [], start: 100 })
+      })
+
+      it('goes back to the variables once it is gone, or R restarts', () => {
+        openFit()
+        button('View model').click()
+        reply(model())
+        engine.emit('ran')
+        expect(engine.parts.at(-1).path).toEqual([2])
+        reply(null)
+        expect(heading()).toBe('R variables')
+        button('View fit').click()
+        reply(items())
+        button('Back to all variables').click()
+        expect(heading()).toBe('R variables')
+        button('View fit').click()
+        reply(items())
+        button('View model').click()
+        engine.emit('restarting')
+        expect(note()).toBe('R is starting.')
+      })
+
+      it('Escape goes back one step', () => {
+        openFit()
+        button('View model').click()
+        reply(model())
+        const escape = () => ctx.document.activeElement.dispatchEvent(new ctx.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+        escape()
+        reply(items())
+        expect(heading()).toMatch(/^fit lm/)
+        escape()
+        expect(heading()).toBe('R variables')
+      })
+
+      it('says when it has to wait', () => {
+        openFit()
+        engine.active = {}
+        button('View model').click()
+        expect(note()).toBe('Waiting for the running cell.')
+        button('Back to fit').click()
+        expect(note()).toBe('Waiting for the running cell.')
+        expect(engine.parts.at(-1).path).toEqual([])
+      })
+    })
+
     it('Escape goes back first', () => {
       open()
       const escape = () => ctx.document.activeElement.dispatchEvent(new ctx.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
@@ -310,7 +412,7 @@ describe('asking R for its variables', () => {
     ctx.qwebrRunHidden = (task) => task()
     ctx.mainWebR = { evalRRaw: (code, as) => new Promise((resolve, reject) => calls.push({ code, as, resolve, reject })) }
     source.on('variables', (variables) => heard.push(variables))
-    source.on('table', (answer) => heard.push(answer))
+    source.on('part', (answer) => heard.push(answer))
   })
   const settle = () => new Promise((resolve) => setTimeout(resolve))
 
@@ -323,28 +425,39 @@ describe('asking R for its variables', () => {
     expect(calls).toMatchObject([{ code: '.qwebr$variables()', as: 'string[]' }])
     calls[0].resolve(['a', 'numeric', '1', '', '', 'cars', 'data.frame', '50 rows × 2 columns', 'table', 'ex01'])
     await settle()
-    expect(heard).toEqual([[{ name: 'a', type: 'numeric', value: '1' }, { name: 'cars', type: 'data.frame', value: '50 rows × 2 columns', table: true, envir: 'ex01' }]])
+    expect(heard).toEqual([[{ name: 'a', type: 'numeric', value: '1' }, { name: 'cars', type: 'data.frame', value: '50 rows × 2 columns', opens: 'table', envir: 'ex01' }]])
     source.requestVariables()
     expect(calls).toHaveLength(2)
   })
 
   it('gets the rows of a table, column by column', async () => {
     source.emit('ready')
-    source.requestTable({ view: 7, name: 'a "b"', start: 100 })
-    expect(calls[0].code).toBe('.qwebr$table_part("a \\"b\\"", 100, "")')
-    calls[0].resolve(['data.frame', '102 rows × 2 columns', '102', '2', '100', '2', '2', 'n', 't', 'numeric', 'character', '101', '102', '1', '2', 'x', 'y'])
+    source.requestPart({ view: 7, name: 'a "b"', path: [], start: 100 })
+    expect(calls[0].code).toBe('.qwebr$look_into("a \\"b\\"", list(), 100, "")')
+    calls[0].resolve(['table', '`a "b"`', 'data.frame', '102 rows × 2 columns', '102', '2', '100', '2', '2', 'n', 't', 'numeric', 'character', '101', '102', '1', '2', 'x', 'y'])
     await settle()
-    expect(heard).toEqual([{ view: 7, name: 'a "b"', table: {
-      type: 'data.frame', size: '102 rows × 2 columns', rows: 102, columns: 2, start: 100, count: 2, width: 2,
+    expect(heard).toEqual([{ view: 7, name: 'a "b"', path: [], part: {
+      code: '`a "b"`', type: 'data.frame', size: '102 rows × 2 columns', rows: 102, columns: 2, start: 100, count: 2, width: 2,
       names: ['n', 't'], types: ['numeric', 'character'], labels: ['101', '102'], cells: ['1', '2', 'x', 'y'],
     } }])
-    source.requestTable({ view: 7, name: 'gone', start: 0, sort: { column: 1, down: true } })
-    expect(calls[1].code).toBe('.qwebr$table_part("gone", 0, "", 2, TRUE)')
+    source.requestPart({ view: 7, name: 'gone', path: [2, 1], start: 0, sort: { column: 1, down: true } })
+    expect(calls[1].code).toBe('.qwebr$look_into("gone", list(2, 1), 0, "", 2, TRUE)')
     calls[1].resolve([])
-    source.requestTable({ view: 7, name: 'odd', start: 0 })
+    source.requestPart({ view: 7, name: 'odd', path: [], start: 0 })
     calls[2].reject(new Error('no'))
     await settle()
-    expect(heard.slice(1).map(({ table }) => table)).toEqual([null, { error: 'no' }])
+    expect(heard.slice(1).map(({ part }) => part)).toEqual([null, { error: 'no' }])
+  })
+
+  it('gets the items of a list, one by one', async () => {
+    source.emit('ready')
+    source.requestPart({ view: 7, name: 'fit', path: [], start: 0 })
+    calls[0].resolve(['items', 'fit', 'lm', '2 items', '2', '0', '2', 'rank', 'integer', '2', '', 'model', 'data.frame', '32 rows × 2 columns', 'table'])
+    await settle()
+    expect(heard[0].part).toEqual({
+      code: 'fit', type: 'lm', size: '2 items', rows: 2, start: 0, count: 2,
+      items: [{ name: 'rank', type: 'integer', value: '2' }, { name: 'model', type: 'data.frame', value: '32 rows × 2 columns', opens: 'table' }],
+    })
   })
 
   it('does not wait for a webR that was replaced', async () => {
@@ -361,9 +474,9 @@ describe('asking R for its variables', () => {
 
 describe('the variables inside a cell', () => {
   const EMPTY = 'No variables yet. Run code that creates some.'
-  const table = (name, envir) => ({ name, type: 'data.frame', value: '3 rows × 2 columns', table: true, ...(envir ? { envir } : {}) })
+  const table = (name, envir) => ({ name, type: 'data.frame', value: '3 rows × 2 columns', opens: 'table', ...(envir ? { envir } : {}) })
   const part = {
-    type: 'data.frame', size: '3 rows × 2 columns', rows: 1, columns: 1, width: 1, start: 0, count: 1, names: ['n'], types: ['numeric'], labels: ['1'], cells: ['1'],
+    code: 'fruit', type: 'data.frame', size: '3 rows × 2 columns', rows: 1, columns: 1, width: 1, start: 0, count: 1, names: ['n'], types: ['numeric'], labels: ['1'], cells: ['1'],
   }
   let ctx
   let engine
@@ -431,15 +544,25 @@ describe('the variables inside a cell', () => {
     engine.emit('variables', [table('prices'), table('fruit', 'ex01')])
     button('View fruit').focus()
     button('View fruit').click()
-    expect(engine.tables).toEqual([{ view: view.id, envir: 'ex01', name: 'fruit', start: 0 }])
-    engine.emit('table', { view: view.id, envir: 'ex01', name: 'fruit', table: part })
+    expect(engine.parts).toEqual([{ view: view.id, envir: 'ex01', name: 'fruit', path: [], start: 0 }])
+    engine.emit('part', { view: view.id, envir: 'ex01', name: 'fruit', path: [], part })
     expect(view.root.querySelector('.qwebr-cell-variables-title').textContent).toBe('fruit data.frame, 3 rows × 2 columns')
     expect(ctx.document.activeElement).toBe(button('Back to the variables'))
     press('Escape')
     expect(view.root.querySelector('.qwebr-cell-variables-title')).toBe(null)
     expect(ctx.document.activeElement).toBe(button('View fruit'))
     button('View prices').click()
-    expect(engine.tables.at(-1)).toEqual({ view: view.id, envir: undefined, name: 'prices', start: 0 })
+    expect(engine.parts.at(-1)).toEqual({ view: view.id, envir: undefined, name: 'prices', path: [], start: 0 })
+  })
+
+  it('open lists in the same place, without the names of the columns', () => {
+    engine.emit('variables', [{ name: 'fit', type: 'lm', value: '', opens: 'items', envir: 'ex01' }])
+    button('View fit').click()
+    engine.emit('part', { view: view.id, envir: 'ex01', name: 'fit', path: [], part: { code: 'fit', type: 'lm', size: '1 item', rows: 1, start: 0, count: 1, items: [int('rank', 2)] } })
+    expect(rows()).toEqual([['rank', 'numeric', '2']])
+    expect(view.root.querySelector('thead').className).toBe('qwebr-visually-hidden')
+    press('Escape', view.list)
+    expect(rows()).toEqual([['fit', 'lm', '']])
   })
 
   it('leave the tables of other lists alone', () => {
@@ -447,7 +570,7 @@ describe('the variables inside a cell', () => {
     other.open()
     engine.emit('variables', [table('fruit', 'ex01')])
     for (const each of [button('View fruit'), other.list.querySelector('button')]) each.click()
-    engine.emit('table', { view: view.id, envir: 'ex01', name: 'fruit', table: part })
+    engine.emit('part', { view: view.id, envir: 'ex01', name: 'fruit', path: [], part })
     expect(view.root.querySelector('.qwebr-table')).not.toBe(null)
     expect(other.list.querySelector('.qwebr-table')).toBe(null)
   })
