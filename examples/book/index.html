@@ -1032,6 +1032,28 @@ button.qwebr-button.qwebr-close:hover {
   margin-left: auto;
 }
 
+.qwebr-history-run .qwebr-button-reuse {
+  gap: 0.35em;
+  padding-block: 0.15rem;
+  color: var(--qwebr-muted);
+  font-size: inherit;
+}
+
+.qwebr-history-run .qwebr-button-reuse:hover {
+  color: var(--qwebr-text);
+}
+
+/* Phones have no room for all of it. The name of the cell says more than the time. */
+@media (max-width: 480px) {
+  .qwebr-history-run :is(time, .qwebr-button-reuse span) {
+    display: none;
+  }
+
+  .qwebr-history-label {
+    flex: 1;
+  }
+}
+
 /* Runs after this line could not use anything from before it. */
 .qwebr-history-restart {
   display: flex;
@@ -2307,6 +2329,10 @@ iframe.qwebr-output-code-browse {
 
 .qwebr-icon[data-icon="circle-info"] {
   --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM216 336h24V272H216c-13.3 0-24-10.7-24-24s10.7-24 24-24h48c13.3 0 24 10.7 24 24v88h8c13.3 0 24 10.7 24 24s-10.7 24-24 24H216c-13.3 0-24-10.7-24-24s10.7-24 24-24zm40-208a32 32 0 1 1 0 64 32 32 0 1 1 0-64z'/%3E%3C/svg%3E");
+}
+
+.qwebr-icon[data-icon="reply"] {
+  --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M205 34.8c11.5 5.1 19 16.6 19 29.2v64H336c97.2 0 176 78.8 176 176c0 113.3-81.5 163.9-100.2 174.1c-2.5 1.4-5.3 1.9-8.1 1.9c-10.9 0-19.7-8.9-19.7-19.7c0-7.5 4.3-14.4 9.8-19.5c9.4-8.8 22.2-26.4 22.2-56.7c0-53-43-96-96-96H224v64c0 12.6-7.4 24.1-19 29.2s-25 3-34.4-5.4l-160-144C3.9 225.7 0 217.1 0 208s3.9-17.7 10.6-23.8l160-144c9.4-8.5 22.9-10.6 34.4-5.4z'/%3E%3C/svg%3E");
 }
 
 .qwebr-icon[data-icon="r-project"] {
@@ -3691,9 +3717,10 @@ qwebrOffScreenCanvasSupportWarningMessage();
 <script type="module">
 // Define a global storage and retrieval solution ----
 
-// Everything that has run in R, as { label, code, hidden, date, number, context,
-// target, result }, with { restart, date } where R was restarted. `target` is the id
-// of the cell on the page, and `result` stays empty until the run is over.
+// Everything that has run in R, as { label, code, hidden, part, date, number, context,
+// id, target, result }, with { restart, date } where R was restarted. `part` says that
+// it was only some of the cell's code, `target` is where the cell is on the page, and
+// `result` stays empty until the run is over.
 globalThis.qwebrRCommandHistory = [];
 
 // Setup and output cells run by themselves, which the numbers leave out.
@@ -3715,11 +3742,12 @@ function qwebrAddToHistory(entry) {
 }
 
 // Function to note a run that has just started. Returns its entry.
-globalThis.qwebrLogRun = function(options, code, { id = null, number = null, date = new Date() } = {}) {
+globalThis.qwebrLogRun = function(options, code, { id = null, number = null, part = false, date = new Date() } = {}) {
     const hidden = String(options.history) === 'false';
     return qwebrAddToHistory({
-        label: options.label, code: hidden ? '' : code, hidden, date, number,
+        label: options.label, code: hidden ? '' : code, hidden, part, date, number,
         context: options.context,
+        id,
         target: id === null ? null : `qwebr-insertion-location-${id}`,
         result: null,
     });
@@ -3871,6 +3899,22 @@ function qwebrCopyRunButton({ number, code }) {
     return button;
 }
 
+// Function to create a button that puts the code of a run back into its cell. Runs of
+// only a part of the code have none, as the rest would be gone.
+function qwebrReuseRunButton({ id, code, hidden, part, number }) {
+    const cell = id !== null && !hidden && !part && qwebrCellDetails.find((each) => each.id === id);
+    if (!cell || !qwebrTakesCode(cell)) return [];
+    const button = qwebrElement('button', 'qwebr-button qwebr-button-reuse', qwebrIcon('reply'), qwebrElement('span', '', 'Reuse'));
+    button.type = 'button';
+    button.title = `Put this code back into “${qwebrCellName(cell.options.label, id)}”`;
+    button.setAttribute('aria-label', `Reuse the code of run ${number}`);
+    button.addEventListener('click', () => {
+        qwebrHistoryDialog.close();
+        qwebrReplaceCode(id, code);
+    });
+    return [button];
+}
+
 // Function to say in the window how a run went. Hidden cells leave it out.
 function qwebrShowResult({ element, number, result }) {
     const status = element.querySelector('.qwebr-cell-status');
@@ -3909,7 +3953,7 @@ function qwebrEntryElement(entry) {
         qwebrMarkHiddenSides(pre);
     }
     entry.element = qwebrElement('section', 'qwebr-history-run',
-        qwebrElement('header', '', kind, name, qwebrElement('span', 'qwebr-cell-status'), qwebrTimeElement(date), ...(hidden ? [] : [qwebrCopyRunButton(entry)])),
+        qwebrElement('header', '', kind, name, qwebrElement('span', 'qwebr-cell-status'), qwebrTimeElement(date), ...qwebrReuseRunButton(entry), ...(hidden ? [] : [qwebrCopyRunButton(entry)])),
         pre
     );
     qwebrShowResult(entry);
@@ -5356,16 +5400,21 @@ for (const event of ['focusin', 'pointerdown']) {
   document.addEventListener(event, ({ target }) => { qwebrLastCell = target.closest?.('.qwebr-interactive-area') ?? qwebrLastCell; });
 }
 
+// Function to tell whether code can go to a cell: it has an editor that the reader may
+// type in, and isn't in a tab, a callout or a panelize block that shows something else.
+globalThis.qwebrTakesCode = function ({ id, options }) {
+  if (!globalThis.qwebrEditorInstances?.[id] || String(options['read-only']) === 'true') return false;
+  return !document.getElementById(`qwebr-interactive-area-${id}`).closest('[hidden]:not(section), .tab-pane:not(.active), .collapse:not(.show)');
+};
+
 // Function to find the cell that code for variables in `envir` goes to from the
 // window: the one used last, or the closest one to the middle of the screen.
 globalThis.qwebrCellFor = function (envir = 'global') {
-  const cells = qwebrCellDetails.filter(({ id, options }) => {
-    if (!qwebrEditorInstances[id] || String(options['read-only']) === 'true') return false;
-    const own = options.envir || 'global';
-    return own === envir || (envir === 'global' && options.inherit !== 'false');
-  }).map(({ id, options }) => ({ id, options, area: document.getElementById(`qwebr-interactive-area-${id}`) }))
-    // Not in a tab, a callout or a panelize block that shows something else
-    .filter(({ id, area }) => qwebrEditorInstances[id] && !area.closest('[hidden]:not(section), .tab-pane:not(.active), .collapse:not(.show)'));
+  const cells = qwebrCellDetails.filter((cell) => {
+    if (!qwebrTakesCode(cell)) return false;
+    const own = cell.options.envir || 'global';
+    return own === envir || (envir === 'global' && cell.options.inherit !== 'false');
+  }).map(({ id, options }) => ({ id, options, area: document.getElementById(`qwebr-interactive-area-${id}`) }));
   const away = ({ area }) => {
     const { top, bottom } = area.getBoundingClientRect();
     // Those on other slides have no place.
@@ -5375,19 +5424,38 @@ globalThis.qwebrCellFor = function (envir = 'global') {
   return found && { id: found.id, area: found.area, name: qwebrCellName(found.options.label, found.id) };
 }
 
-// Function to add a line at the end of a cell's code, which Undo takes back
+// Function to add a line at the end of a cell's code
 globalThis.qwebrAddCode = function (qwebrCounter, code) {
-  const editor = qwebrEditorInstances[qwebrCounter];
-  const model = editor.getModel();
+  const model = qwebrEditorInstances[qwebrCounter].getModel();
   const { endLineNumber, endColumn } = model.getFullModelRange();
   const range = { startLineNumber: endLineNumber, startColumn: endColumn, endLineNumber, endColumn };
+  qwebrEditCode(qwebrCounter, range, (model.getLineContent(endLineNumber).trim() ? '\n' : '') + code);
+};
+
+// Function to put other code in the place of a cell's, and to go there
+globalThis.qwebrReplaceCode = function (qwebrCounter, code) {
+  const place = document.getElementById(`qwebr-editor-${qwebrCounter}`);
+  const slide = place.closest('.reveal .slides section');
+  if (slide) {
+    const { h, v } = Reveal.getIndices(slide);
+    Reveal.slide(h, v);
+  } else {
+    place.scrollIntoView({ block: 'center' });
+  }
+  qwebrEditCode(qwebrCounter, qwebrEditorInstances[qwebrCounter].getModel().getFullModelRange(), code);
+};
+
+// Function to change a cell's code, which Undo takes back, and to go on typing at its end
+function qwebrEditCode(qwebrCounter, range, text) {
+  const editor = qwebrEditorInstances[qwebrCounter];
+  const model = editor.getModel();
   editor.pushUndoStop();
-  editor.executeEdits('variables', [{ range, text: (model.getLineContent(endLineNumber).trim() ? '\n' : '') + code }]);
+  editor.executeEdits('quarto-webr', [{ range, text }]);
   editor.pushUndoStop();
   editor.setPosition({ lineNumber: model.getLineCount(), column: model.getLineMaxColumn(model.getLineCount()) });
   editor.revealLine(model.getLineCount());
   editor.focus();
-};
+}
 
 // Function that dispatches the creation request
 globalThis.qwebrCreateHTMLElement = function (
@@ -7580,7 +7648,7 @@ async function qwebrRunCode(
     let hadFocus = run.pressed !== null;
 
     // Evaluate the code and parse the output into the document
-    const entry = qwebrLogRun(options, codeToRun, { id, number: qwebrNumberRun(id) });
+    const entry = qwebrLogRun(options, codeToRun, { id, number: qwebrNumberRun(id), part: run.part });
     qwebrCellStarted(id);
     globalThis.qwebrShowVerdict?.(id, null, { hold: run.check });
     // A webR that gets replaced never answers, so the restart ends the run.
