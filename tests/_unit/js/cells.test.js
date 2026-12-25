@@ -267,10 +267,19 @@ describe('R cells', () => {
     })
 
     it('has no verdict for code that fails', async () => {
-      await setup([err("Error: object 'x' not found")])
+      await setup()
+      answer = ['no', 'Wrong.', '', '']
+      await press('check')
+      const { captureR } = ctx.mainWebRCodeShelter
+      let held
+      ctx.mainWebRCodeShelter.captureR = async (...args) => {
+        held = $('.qwebr-verdict').hasAttribute('data-held')
+        return { ...await captureR(...args), output: [err("Error: object 'x' not found")] }
+      }
       answer = []
       await press('check')
-      expect([$('.qwebr-verdict').hidden, finished[0][1], finished[0][4]]).toEqual([true, true, null])
+      expect(held, 'the last one keeps its place until then').toBe(true)
+      expect([$('.qwebr-verdict').hidden, finished[1][1], finished[1][4]]).toEqual([true, true, null])
     })
   })
 

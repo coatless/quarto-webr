@@ -772,7 +772,7 @@ async function qwebrRunCode(
     // Evaluate the code and parse the output into the document
     const entry = qwebrLogRun(options, codeToRun, { id, number: qwebrNumberRun(id) });
     qwebrCellStarted(id);
-    globalThis.qwebrShowVerdict?.(id, null);
+    globalThis.qwebrShowVerdict?.(id, null, { hold: run.check });
     // A webR that gets replaced never answers, so the restart ends the run.
     const restarted = new Promise((resolve) => {
         run.restart = () => {
@@ -795,7 +795,7 @@ async function qwebrRunCode(
         hadFocus ||= run.keepFocus || (stopButton !== null && document.activeElement === stopButton);
         qwebrFinishRun(entry, { error, stopped, ms });
         qwebrCellFinished(id, error, ms, stopped, verdict);
-        if (verdict) qwebrShowVerdict(id, verdict);
+        globalThis.qwebrShowVerdict?.(id, verdict);
         globalThis.qwebrFitCell?.(document.getElementById(`qwebr-interactive-area-${id}`));
         if (hadFocus && [document.body, stopButton].includes(document.activeElement)) {
             (run.pressed ?? elements.runButton).focus({ preventScroll: true });
