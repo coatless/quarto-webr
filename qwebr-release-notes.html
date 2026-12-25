@@ -84,9 +84,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-eda6d349c1577040fd99b649042f7ccb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-9e64b39255f63df88307ea218a11abe6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-eda6d349c1577040fd99b649042f7ccb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-294c318918178e6644cc5b7826cf49fd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-67de81e92973872f83744183e72ec281.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-294c318918178e6644cc5b7826cf49fd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -728,7 +728,7 @@ Note
 <li>What readers change in a cell is kept in their browser and is there again on their next visit. Reset brings back the original. Set the new <code>save-edits</code> cell option to <code>false</code> to turn this off.</li>
 <li>Data frames show as tables if the document or the cell sets Quarto’s <code>df-print</code> option to <code>paged</code> or <code>kable</code>. The tables have a header band and striped rows, and <a href="./qwebr-theming.html">CSS variables</a> set their colors. The new <code>column-types</code> and <code>row-numbers</code> options say what else they show.</li>
 <li>Tables from gt, flextable, tinytable, kableExtra and <code>knitr::kable()</code> show as they look in a rendered document, and HTML widgets such as those of DT, reactable and leaflet show at all.</li>
-<li>“View variables” opens a window that lists what the cells have defined, with types and short values. Click a data frame or matrix in it to look through its rows. The list follows along as cells run.</li>
+<li>“View variables” opens a window that lists what the cells have defined, with types and short values. Click a data frame or matrix in it to look through its rows and sort them. Select rows, columns or values to copy them, or to get the R code for them and add it to a cell. Lists, models and long vectors open too. The list follows along as cells run.</li>
 <li>New <code>envir</code> cell option to give cells an environment of their own, so that examples on one page don’t overwrite each other’s variables. Click the table button above the code to list its variables inside the cell. With <code>inherit: false</code>, a cell starts clean and can’t read the shared variables either.</li>
 <li>New <a href="./qwebr-exercises.html">exercises</a>: give a cell the label <code>ex01</code>, and cells or divs named <code>ex01-hint-1</code>, <code>ex01-hint-2</code> and <code>ex01-solution</code> become its help. Readers open the hints one at a time from the cell’s toolbar. Every run starts over, in an environment of its own. Lines that aren’t the point of an exercise go into a cell such as <code>ex01-setup</code>, which runs out of sight first. With <code>builds-on: ex01</code>, an exercise starts where the solution of another one ends. A “Check” button compares the reader’s answer with the solution, or runs your own code in a cell such as <code>ex01-check</code>, unless the new <code>check</code> option is <code>false</code>. Cells such as <code>ex01-mistake</code> hold common wrong answers and what to tell readers who give them.</li>
 <li>The R history opens in a new window that highlights the code and shows the number of each run, how it went and when. Every run has a button to copy its code, and a line marks where R was restarted. Set the new <code>history</code> cell option to <code>false</code> to leave out a cell’s code.</li>
@@ -749,7 +749,10 @@ Note
 <li>Interactive cells have a new look: one frame around the code and its output, which starts where the code does. “Run Code” is now “Run”, and “Start over” is now “Reset” and only shows once the code has changed.</li>
 <li>Text, plots, HTML widgets and help pages appear in the order of the code. Before, all of the text came first.</li>
 <li>Suggestions show while a reader types. The <code>editor-quick-suggestions</code> cell option is now <code>true</code> by default, and <code>false</code> turns them off, which it didn’t before.</li>
+<li>Plots fit on slides. They go below the code, or next to it if that makes them larger, and several plots share a row. Output that is still too long scrolls inside its cell. Slides with the class <code>.scrollable</code> keep plots at their full size.</li>
+<li>Help pages such as <code>?mean</code> show with their sections instead of as plain text. Pages fold all but the first ones, and slides have a tab for each. Next to other results, help is one line that opens it: in place on pages, in a window on slides.</li>
 <li>Errors have a box of their own and show even if a cell sets <code>warning: false</code> or <code>message: false</code>. Messages and warnings are no longer red.</li>
+<li>Pages, dashboards and slides also work with the pre-release of <a href="https://github.com/quarto-dev/q2">Quarto 2</a>. Its slides have no menu yet, so the links to the variables, the history and the restart are missing there.</li>
 </ul>
 </section>
 <section id="bugfixes" class="level2">
@@ -762,7 +765,9 @@ Note
 <li>Buttons have their icons in documents with <code>embed-resources: true</code>, and such a file is down from about 6 MB to 1.5 MB.</li>
 <li>The code no longer has a blue line on its left in Firefox.</li>
 <li>The list of suggestions shows in full. Before, the edges of the code cut it off.</li>
-<li>When the download of webR gets stuck, the page notices and starts it again, from another server if that one is faster. Before, it said “Loading webR…” until the reader reloaded it.</li>
+<li>The buttons of a cell stay inside it on phones and in narrow columns. Reset is only its icon there, and the time of a run shows if there is room for it.</li>
+<li>Long code in the history fades out on the side where it goes on, and the editor’s keyboard button on phones and tablets no longer hides the code.</li>
+<li>When the download of webR gets stuck, the page notices and starts it again. Before, it said “Loading webR…” until the reader reloaded it.</li>
 <li><code>base-url</code> now applies to all of webR. Before, most of it still came from webr.r-wasm.org.</li>
 <li>R runs in documents with <code>server: shiny</code>, next to Shiny’s inputs and outputs. (<a href="https://github.com/coatless/quarto-webr/issues/4">#4</a>)</li>
 <li>Plots fit on narrow screens, and no longer cover the next cell on a dashboard.</li>

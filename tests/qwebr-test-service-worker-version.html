@@ -48,9 +48,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-eda6d349c1577040fd99b649042f7ccb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-9e64b39255f63df88307ea218a11abe6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-eda6d349c1577040fd99b649042f7ccb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-294c318918178e6644cc5b7826cf49fd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-67de81e92973872f83744183e72ec281.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-294c318918178e6644cc5b7826cf49fd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -156,6 +156,16 @@ body:is(.quarto-dark, .qwebr-dark),
   background-color: unset !important;
 }
 
+/* The editor's button for the keyboard, on phones and tablets. It stays as large to
+   tap, but doesn't hide the code. */
+.qwebr-editor .monaco-editor .iPadShowKeyboard {
+  background-color: transparent;
+  background-position: right 4px bottom 4px;
+  background-size: 26px auto;
+  border: none;
+  opacity: 0.45;
+}
+
 /* One card: the buttons, the code, what the cell is doing, and its output. */
 .qwebr-interactive-area {
   margin: 1rem 0;
@@ -233,6 +243,8 @@ body:is(.quarto-dark, .qwebr-dark),
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  /* Slides have a font of their own, which buttons don't take up by themselves. */
+  font-family: inherit;
   font-weight: 400;
   line-height: 1;
   color: var(--qwebr-text);
@@ -357,6 +369,49 @@ body:is(.quarto-dark, .qwebr-dark),
 
 [data-phase="error"] .qwebr-cell-status {
   color: var(--qwebr-error);
+}
+
+/* In a narrow cell, such as on a phone, the time of a run gives way to the buttons.
+   Without room for all of it, it moves to a line that doesn't show. Its check mark stays. */
+.qwebr-editor-toolbar-right-buttons {
+  flex-shrink: 0;
+}
+
+.qwebr-cell-status:has(i) {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.35rem;
+  min-width: 1em;
+  height: 1lh;
+}
+
+.qwebr-cell-status:has(i) i {
+  margin-right: 0;
+  line-height: inherit;
+}
+
+.qwebr-editor-toolbar {
+  container-type: inline-size;
+}
+
+@container (max-width: 27rem) {
+  .qwebr-button-reset span {
+    display: none;
+  }
+
+  .qwebr-editor-toolbar .qwebr-button {
+    padding-inline: 0.5rem;
+  }
+}
+
+@container (max-width: 18rem) {
+  .qwebr-editor-toolbar .qwebr-button {
+    padding-inline: 0.35rem;
+  }
+
+  .qwebr-editor-toolbar :is(.qwebr-run-number, .qwebr-cell-status) {
+    margin-left: 0;
+  }
 }
 
 .qwebr-editor {
@@ -625,8 +680,8 @@ body:is(.quarto-dark, .qwebr-dark),
   border-bottom: none;
 }
 
-/* Fade the side that hides part of a wide table: many systems only show a
-   scrollbar while scrolling. */
+/* Fade the side that hides part of a wide table or of long code: many systems
+   only show a scrollbar while scrolling. */
 .qwebr-more-left,
 .qwebr-more-right {
   mask-image: linear-gradient(
@@ -794,12 +849,69 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   border-bottom: 1px solid var(--qwebr-border);
 }
 
-/* The button comes on top of the space that is there without one. */
+/* The buttons come on top of the space that is there without them. */
 .qwebr-dialog > header .qwebr-button {
+  flex: none;
   margin: -0.4rem 0 -0.4rem -0.6rem;
 }
 
+.qwebr-dialog > header h2 ~ .qwebr-button {
+  margin-left: 0;
+}
+
+.qwebr-dialog > header h2 + .qwebr-button {
+  margin-left: auto;
+}
+
+.qwebr-dialog > header .qwebr-dialog-action {
+  gap: 0.4em;
+  font-size: 0.875rem;
+}
+
+.qwebr-dialog-action i {
+  margin: 0;
+}
+
+@media (max-width: 480px) {
+  .qwebr-dialog > header {
+    padding-inline: 0.85rem;
+  }
+
+  .qwebr-dialog > header .qwebr-dialog-action {
+    padding-inline: 0.2rem;
+  }
+}
+
+.qwebr-dialog > header .qwebr-close {
+  margin-right: -0.5rem;
+  padding: 0.4rem;
+}
+
+/* The crosses that close windows and variables */
+button.qwebr-button.qwebr-close {
+  color: var(--qwebr-muted);
+}
+
+button.qwebr-button.qwebr-close:hover {
+  color: var(--qwebr-text);
+}
+
+.qwebr-close svg {
+  display: block;
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+/* What stands behind the title goes below it where it doesn't fit. */
 .qwebr-dialog h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.6rem;
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -809,7 +921,6 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
 }
 
 .qwebr-dialog h2 small {
-  margin-left: 0.35rem;
   color: var(--qwebr-muted);
   font-size: 0.85rem;
   font-weight: 400;
@@ -823,6 +934,10 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   gap: 0.5rem;
   padding: 0.75rem 1.25rem;
   border-top: 1px solid var(--qwebr-border);
+}
+
+.qwebr-dialog-actions:not(:has(button, .qwebr-table-pages:not(:empty))) {
+  display: none;
 }
 
 .qwebr-history-list {
@@ -934,6 +1049,8 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   margin: 0;
   padding: 0.6rem 0.75rem;
   overflow-x: auto;
+  /* A swipe at its end doesn't lead to another page. */
+  overscroll-behavior-x: contain;
   color: var(--qwebr-code);
   font-size: 0.875rem;
   line-height: 1.5;
@@ -978,21 +1095,6 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
 
 .reveal-viewport .qwebr-dialog pre {
   font-family: var(--r-code-font, monospace);
-}
-
-.reveal-viewport .qwebr-dialog .btn {
-  padding: 0.375rem 0.75rem;
-  color: inherit;
-  font: inherit;
-  background-color: transparent;
-  border: 1px solid var(--qwebr-border);
-  border-radius: 0.25rem;
-  cursor: pointer;
-}
-
-.reveal-viewport .qwebr-dialog .btn:disabled {
-  opacity: 0.65;
-  cursor: default;
 }
 
 /* The variables window */
@@ -1102,6 +1204,10 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   text-decoration: underline;
 }
 
+.qwebr-variables-list.qwebr-by-mouse:focus-visible {
+  outline: none;
+}
+
 .qwebr-variables-list button:focus-visible {
   outline: 2px solid var(--qwebr-focus);
   outline-offset: -2px;
@@ -1120,8 +1226,87 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   margin-right: 0.25rem;
 }
 
+/* The code for what is open or selected, or how to get some. It stays as high as
+   its buttons, so that nothing moves once they come. */
+.qwebr-variables-code {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.15rem;
+  box-sizing: border-box;
+  min-height: 2.5rem;
+  padding: 0.25rem 0.5rem 0.25rem 0.85rem;
+  color: var(--qwebr-muted);
+  font-size: 0.875em;
+  background-color: var(--qwebr-header-bg);
+  border-top: 1px solid var(--qwebr-border);
+}
+
+.qwebr-variables-code[hidden] {
+  display: none;
+}
+
+.qwebr-variables-about {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.qwebr-variables-code .qwebr-button,
+button.qwebr-button.qwebr-variables-copy {
+  flex: none;
+  gap: 0.4em;
+  font-size: inherit;
+}
+
+.qwebr-dialog > header button.qwebr-variables-copy {
+  font-size: 0.875rem;
+}
+
+.qwebr-variables-code .qwebr-button i,
+.qwebr-variables-copy i {
+  margin: 0;
+}
+
+@media (max-width: 480px) {
+  .qwebr-variables-type {
+    display: none;
+  }
+}
+
+.qwebr-table tbody td {
+  cursor: default;
+}
+
+/* Selected as in a spreadsheet, with the names of whole rows and columns darker */
+.qwebr-variables-list .qwebr-table tbody {
+  user-select: none;
+}
+
+.qwebr-variables-list .qwebr-table-labeled tbody th {
+  cursor: pointer;
+}
+
+.qwebr-variables-list .qwebr-table tbody > tr > td.qwebr-selected {
+  background-color: color-mix(in srgb, var(--qwebr-focus) 14%, transparent);
+}
+
+.qwebr-variables-list .qwebr-table tr > th.qwebr-selected {
+  color: var(--qwebr-text);
+  background-color: color-mix(in srgb, var(--qwebr-focus) 28%, var(--bs-body-bg, #ffffff));
+}
+
+.qwebr-one-value td.qwebr-selected,
+.qwebr-variables-table tr.qwebr-picked {
+  outline: 2px solid var(--qwebr-focus);
+  outline-offset: -2px;
+}
+
 /* The variables of a cell's environment, between its buttons and its code. */
 .qwebr-cell-variables {
+  position: relative;
   display: flex;
   flex-direction: column;
   max-height: min(18rem, 45vh);
@@ -1132,6 +1317,13 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
 
 .qwebr-cell-variables[hidden] {
   display: none;
+}
+
+.qwebr-cell-variables > button.qwebr-variables-close {
+  position: absolute;
+  top: 0.15rem;
+  right: 0.35rem;
+  padding: 0.35rem;
 }
 
 /* Names start where the code does. */
@@ -1171,9 +1363,9 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
 .qwebr-cell-variables-header {
   display: grid;
   flex: none;
-  grid-template-columns: var(--qwebr-gutter, 2.6rem) 1fr;
+  grid-template-columns: var(--qwebr-gutter, 2.6rem) 1fr auto;
   align-items: center;
-  padding: 0.1rem 0;
+  padding: 0.1rem 2.4rem 0.1rem 0;
   border-bottom: 1px solid var(--qwebr-border);
 }
 
@@ -1182,16 +1374,25 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
 }
 
 .qwebr-cell-variables-title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
   min-width: 0;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 
 .qwebr-cell-variables-title small {
-  margin-left: 0.25rem;
   color: var(--qwebr-muted);
   font-size: inherit;
   font-weight: 400;
+}
+
+@media (max-width: 480px) {
+  .qwebr-dialog h2 small,
+  .qwebr-cell-variables-title small {
+    font-size: 0.75rem;
+  }
 }
 
 .qwebr-cell-variables .qwebr-table-pages {
@@ -1270,6 +1471,65 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   color: color-mix(in srgb, var(--qwebr-table-header-text, currentColor) 65%, transparent);
   font-size: 0.875em;
   font-weight: 400;
+}
+
+/* The name selects the column, and the arrows sort by it. They are on the left, as
+   the name is in line with the values below it. */
+.qwebr-table-title {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: flex-start;
+}
+
+.qwebr-variables-list .qwebr-table-name {
+  max-width: none;
+  color: inherit;
+  text-align: inherit;
+}
+
+.qwebr-variables-list .qwebr-table-name:hover {
+  text-decoration: none;
+}
+
+.qwebr-variables-list .qwebr-table-sort {
+  flex: none;
+  max-width: none;
+  margin: -0.3rem 0 -0.3rem -0.45rem;
+  padding: 0.4rem 0.35rem 0.3rem;
+  color: inherit;
+  line-height: 1;
+}
+
+.qwebr-table-sort svg {
+  display: block;
+  width: 0.75em;
+  height: 1.2em;
+  fill: currentColor;
+}
+
+@media (pointer: coarse) {
+  .qwebr-variables-list .qwebr-table-sort {
+    margin-left: -0.6rem;
+    padding: 0.5rem 0.6rem;
+  }
+}
+
+.qwebr-table-sort path {
+  opacity: 0.35;
+}
+
+.qwebr-table-sort:is(:hover, :focus-visible) path {
+  opacity: 0.7;
+}
+
+[aria-sort="ascending"] .qwebr-table-sort path:first-child,
+[aria-sort="descending"] .qwebr-table-sort path:last-child {
+  opacity: 1;
+}
+
+[aria-sort="ascending"] .qwebr-table-sort path:last-child,
+[aria-sort="descending"] .qwebr-table-sort path:first-child {
+  opacity: 0;
 }
 
 .qwebr-table tbody th {
@@ -1766,7 +2026,7 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   font-size: 0.45em;
 }
 
-.reveal .slide figure.qwebr-canvas-image > figcaption,
+.reveal .slides figure.qwebr-canvas-image > figcaption,
 .reveal .qwebr-output-notice,
 .reveal .qwebr-non-interactive-loading-container,
 .reveal .qwebr-output-code-pager {
@@ -1963,6 +2223,9 @@ class QwebrToast {
   constructor(deck, lines) {
     this.timer = null;
     this.starting = false;
+    this.waiting = false;
+    this.ready = false;
+    this.needless = false;
     this.hint = null;
     this.root = document.createElement("div");
     this.root.className = "qwebr-toast";
@@ -2015,17 +2278,28 @@ class QwebrToast {
     const failed = phase === "failed";
     if (failed || (starting && !this.starting)) {
       // The reader has seen it, or has something more important to read.
-      if (failed || this.root.hidden) this.hint?.remove();
+      if (failed || (this.root.hidden && !this.waiting)) this.hint?.remove();
       this.root.hidden = false;
+      // The run that made R load says so before R starts to.
+      if (!this.waiting) this.needless = false;
     }
     this.starting = starting;
+    this.waiting = phase === "idle";
     // Nothing happens until the reader runs something.
-    if (phase === "idle") this.root.hidden = true;
-    if (phase === "ready") this.leave();
+    if (this.waiting) this.root.hidden = true;
+    this.ready = phase === "ready";
+    if (this.ready) this.leave();
+  }
+
+  // The reader knows that code can run, and the message would cover the output.
+  dismiss() {
+    this.needless = true;
+    if (this.ready) this.hide();
   }
 
   // Go away in a moment, but not from under the reader's pointer.
   leave() {
+    if (this.needless) return this.hide();
     this.timer = setTimeout(() => {
       if (this.root.matches(":hover, :focus-within")) this.leave();
       else this.hide();
@@ -2043,6 +2317,11 @@ class QwebrToast {
 // Function for the panel to say that the deck's menu has tools for R
 globalThis.qwebrOfferTools = function(openTools) {
   qwebrToast?.addHint(openTools);
+}
+
+// Function for cells to say that the reader runs one
+globalThis.qwebrRunStarted = function() {
+  qwebrToast?.dismiss();
 }
 
 function qwebrPlaceMessageContents(content, html_location = "title-block-header", revealjs_location = "title-slide") {
@@ -2190,8 +2469,20 @@ qwebrOffScreenCanvasSupportWarningMessage();
 </script>
 <script type="module">
 // Windows in the middle of the page, such as the history, with a title above
-// what they show and buttons below it.
+// what they show, a button to close them next to it, and other buttons below.
 (function () {
+  /** A button with a cross that closes something. */
+  function closeButton(label, onClick) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'qwebr-button qwebr-close';
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    button.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>';
+    button.addEventListener('click', onClick);
+    return button;
+  }
+
   class QwebrDialog {
     constructor(id, title) {
       this.onClose = null;
@@ -2209,18 +2500,13 @@ qwebrOffScreenCanvasSupportWarningMessage();
       this.heading.textContent = title;
       this.element.setAttribute('aria-labelledby', this.heading.id);
       this.header = document.createElement('header');
-      this.header.append(this.heading);
 
-      this.closer = document.createElement('button');
-      this.closer.type = 'button';
-      this.closer.className = 'btn btn-secondary';
-      this.closer.textContent = 'Close';
+      this.closer = closeButton('Close', () => this.close());
       // Otherwise the content, which comes first, opens with a focus ring.
       this.closer.autofocus = true;
-      this.closer.addEventListener('click', () => this.close());
+      this.header.append(this.heading, this.closer);
       this.actions = document.createElement('div');
       this.actions.className = 'qwebr-dialog-actions';
-      this.actions.append(this.closer);
       this.element.append(this.header, this.actions);
 
       this.element.addEventListener('keydown', (event) => {
@@ -2258,12 +2544,14 @@ qwebrOffScreenCanvasSupportWarningMessage();
   }
 
   globalThis.QwebrDialog = QwebrDialog;
+  globalThis.qwebrCloseButton = closeButton;
 })();
 
 </script>
 <script type="module">
-// The variables: lists of what the reader's code has defined, which can show the
-// rows of one table instead. They follow along as cells run.
+// The variables: lists of what the reader's code has defined, which can show what
+// is in one of them instead: the rows of a table or the items of a list. They
+// follow along as cells run.
 (function () {
   const COLUMNS = ['Name', 'Type', 'Value'];
 
@@ -2296,6 +2584,7 @@ qwebrOffScreenCanvasSupportWarningMessage();
   }
 
   const count = (number) => number.toLocaleString('en');
+  const amount = (number, thing) => (number ? `${count(number)} ${thing}${number === 1 ? '' : 's'}` : '');
   const inEnvir = ({ envir }) => (envir ? ` in ${envir}` : '');
   const keyOf = ({ envir = '', name }) => JSON.stringify([envir, name]);
 
@@ -2325,24 +2614,47 @@ qwebrOffScreenCanvasSupportWarningMessage();
     return table;
   }
 
-  /** What `variables()` in R returns, as objects. */
-  function readVariables(fields) {
-    const variables = [];
+  /** The variables or items that R describes with five fields each, as objects. `last` names the fifth. */
+  function readList(fields, last) {
+    const list = [];
     for (let i = 0; i < fields.length; i += 5) {
-      const [name, type, value, table, envir] = fields.slice(i, i + 5);
-      variables.push({ name, type, value, ...(table && { table: true }), ...(envir && { envir }) });
+      const [name, type, value, opens, more] = fields.slice(i, i + 5);
+      list.push({ name, type, value, ...(opens && { opens }), ...(more && { [last]: more }) });
     }
-    return variables;
+    return list;
   }
 
-  /** What `part_of_table()` in R returns, as an object, or null if the table is gone. */
+  /** What `part_of_table()` in R returns, as an object. */
   function readTable(fields) {
-    if (!fields.length) return null;
     const [type, size] = fields;
     const [rows, columns, start, count, width] = fields.slice(2, 7).map(Number);
     let next = 7;
     const take = (many) => fields.slice(next, (next += many));
-    return { type, size, rows, columns, start, count, width, names: take(width), types: take(width), labels: take(count), cells: take(count * width) };
+    return { type, size, rows, columns, start, count, width, names: take(width), types: take(width), labels: take(count), cells: take(count * width), order: take(1)[0], at: { row: take(count), before: take(width), after: take(width), around: take(2), columns: take(width), names: take(width), order: take(1)[0] } };
+  }
+
+  /** The code for rows and columns of a table, by their numbers on show. None of one kind stands for all of them. */
+  function codeOfSelection({ code, at }, rows, columns) {
+    const several = (refs) => {
+      const isRange = refs.every((ref, i) => Number(ref) === Number(refs[0]) + i);
+      return refs.length === 1 ? refs[0] : isRange ? `${refs[0]}:${refs.at(-1)}` : `c(${refs.join(', ')})`;
+    };
+    const chosen = rows.length && several(rows.map((row) => at.row[row]));
+    const named = columns.length > 1 && several(columns.map((column) => at.names[column]));
+    // A vector has no rows of its own, and [[ ]] is for one value.
+    if (!at.around[0]) return rows.length > 1 ? `${code}[${chosen}]` : rows.length ? at.before[0] + chosen + at.after[0] : '';
+    if (!columns.length) return rows.length ? at.around[0] + chosen + at.around[1] : '';
+    if (named) return `${code}[${chosen || at.order}, ${named}]`;
+    return rows.length ? at.before[columns[0]] + chosen + at.after[columns[0]] : at.columns[columns[0]];
+  }
+
+  /** What `look_into()` in R returns, as an object, or null if there is nothing to show. */
+  function readPart([opens, code, ...fields]) {
+    if (!opens) return null;
+    if (opens === 'table') return { code, ...readTable(fields) };
+    const [type, size] = fields;
+    const [rows, start, count] = fields.slice(2, 5).map(Number);
+    return { code, type, size, rows, start, count, items: readList(fields.slice(5), 'code') };
   }
 
   /** Stands between the lists and R: asks once R has time, and passes on what happens on the page. */
@@ -2394,24 +2706,43 @@ qwebrOffScreenCanvasSupportWarningMessage();
       this.asking = true;
       try {
         const fields = await this.ask(qwebrCallR('variables'));
-        if (fields) this.emit('variables', readVariables(fields));
+        if (fields) this.emit('variables', readList(fields, 'envir'));
       } finally {
         this.asking = false;
       }
     }
 
-    async requestTable({ view, envir, name, start }) {
-      if (this.state !== 'ready') return;
-      let table;
-      try {
-        const fields = await this.ask(qwebrCallR('table_part', name, start, envir ?? ''));
-        if (!fields) return;
-        table = readTable(fields);
-      } catch (error) {
-        table = { error: error.message };
-      }
-      this.emit('table', { view, envir, name, table });
+    /** An open table with all its rows, or what is selected in it, as text for a spreadsheet. */
+    async copyTable({ envir, name, path, sort, copied }) {
+      const { column = -1, down = false } = sort ?? {};
+      const [text = ''] = (await this.ask(qwebrCallR('copy_table', name, path, envir ?? '', column + 1, down, ...copied))) ?? [];
+      return text;
     }
+
+    async requestPart({ view, envir, name, path, start, sort }) {
+      if (this.state !== 'ready') return;
+      let part;
+      try {
+        const fields = await this.ask(qwebrCallR('look_into', name, path, start, envir ?? '', ...(sort ? [sort.column + 1, sort.down] : [])));
+        if (!fields) return;
+        part = readPart(fields);
+      } catch (error) {
+        part = { error: error.message };
+      }
+      this.emit('part', { view, envir, name, path, part });
+    }
+  }
+
+  /** Put text that is still on its way on the clipboard, and say on the button that it is there. */
+  async function copyFrom(button, text) {
+    const icon = button.querySelector('i');
+    // Safari only lets a page copy right after a click, so it gets the promise.
+    if (globalThis.ClipboardItem && navigator.clipboard.write) {
+      const blob = Promise.resolve(text).then((words) => new Blob([words], { type: 'text/plain' }));
+      await navigator.clipboard.write([new ClipboardItem({ 'text/plain': blob })]);
+    } else await navigator.clipboard.writeText(await text);
+    icon.className = 'fa-solid fa-check';
+    setTimeout(() => { icon.className = 'fa-regular fa-copy'; }, 2000);
   }
 
   // What a table in the output of a cell is made of, too
@@ -2427,22 +2758,33 @@ qwebrOffScreenCanvasSupportWarningMessage();
   class VariablesView {
     constructor(engine, backLabel) {
       this.engine = engine;
-      // Answers with tables come back with this.
+      // Answers about what is open come back with this.
       this.id = ++lastId;
       this.following = false;
       // What the list shows, by name. Null until R has answered.
       this.shown = null;
       // The variables as R last listed them.
       this.latest = [];
-      // The table that is open instead of the list: {envir, name, start}.
-      this.table = null;
+      // What is open instead of the list: {envir, name, path, start, sort}. The
+      // numbers in `path` lead to an item of the variable, counted from 1. `sort`
+      // has the number and name of a column, and whether it goes `down`.
+      this.opened = null;
+      // The lists that it is in, from the variable on.
+      this.outer = [];
+      // Which one the page shows, as the answer may take a while.
+      this.place = null;
 
-      this.back = iconButton('fa-chevron-left', backLabel, () => this.backToList());
+      this.backLabel = backLabel;
+      this.back = iconButton('fa-chevron-left', backLabel, () => this.goBack());
       this.list = element('div', 'qwebr-variables-list');
       // Lets keyboard users scroll it.
       this.list.tabIndex = 0;
-      // Which rows of a table these are, and buttons for the others.
+      this.list.addEventListener('blur', () => this.list.classList.remove('qwebr-by-mouse'));
+      // Which rows or items these are, and buttons for the others.
       this.pages = element('div', 'qwebr-table-pages');
+      // The R code for what is open, in the order it is in, or for the value picked in it.
+      this.code = element('div', 'qwebr-variables-code');
+      this.code.hidden = true;
     }
 
     start() {
@@ -2453,18 +2795,29 @@ qwebrOffScreenCanvasSupportWarningMessage();
 
     forget() {
       this.shown = null;
-      this.table = null;
+      this.opened = null;
+      this.outer = [];
     }
 
-    /** What the button that opens a table is called. */
+    /** What the button that opens a variable is called. */
     viewLabel({ name }) {
       return `View ${name}`;
     }
 
-    /** Name the open table, or go back to the title of the list. */
-    showTitle(name, detail) {
-      this.title(name, name ? [name, ...(detail ? [' ', element('small', '', detail)] : [])] : []);
+    /** Name what is open, or go back to the title of the list. */
+    showTitle(name, kind, size) {
+      this.back.title = this.outer.length ? `Back to ${this.outer.at(-1).code}` : this.backLabel;
+      this.back.setAttribute('aria-label', this.back.title);
+      const parts = [name];
+      if (kind) {
+        // Phones only have room for the size.
+        const detail = element('small');
+        detail.append(element('span', 'qwebr-variables-type', `${kind}, `), size);
+        parts.push(' ', detail);
+      }
+      this.title(name, name ? parts : []);
       this.pages.replaceChildren();
+      this.showCode('');
     }
 
     /** Do `work`, which may replace the button that has the focus. */
@@ -2490,7 +2843,7 @@ qwebrOffScreenCanvasSupportWarningMessage();
       const lost = (reason) =>
         whenOpen(() => {
           this.latest = [];
-          if (this.table) this.backToList();
+          if (this.opened) this.backToList();
           this.explain(reason);
         });
       this.engine.on('restarting', lost(STARTING));
@@ -2501,14 +2854,15 @@ qwebrOffScreenCanvasSupportWarningMessage();
           // Another list on the page may have asked. That is no news here.
           const same = this.shown && JSON.stringify(variables) === JSON.stringify(this.latest);
           this.latest = variables;
-          if (!this.table && !same) this.keepFocus(() => this.show(variables));
+          if (!this.opened && !same) this.keepFocus(() => this.show(variables));
         }),
       );
       this.engine.on(
-        'table',
-        whenOpen(({ view, envir, name, table }) => {
-          if (view !== this.id || name !== this.table?.name || envir !== this.table.envir) return;
-          if (table) this.showTable(table);
+        'part',
+        whenOpen(({ view, envir, name, path, part }) => {
+          if (view !== this.id || name !== this.opened?.name || envir !== this.opened.envir) return;
+          if (String(path) !== String(this.opened.path)) return;
+          if (part) this.showPart(part);
           else this.backToList();
         }),
       );
@@ -2516,82 +2870,310 @@ qwebrOffScreenCanvasSupportWarningMessage();
 
     refresh() {
       // Once R is ready, the list takes the place of this at once.
-      if (this.shown === null && !this.table) {
+      if (this.shown === null && !this.opened) {
         this.explain({ ready: this.engine.active ? WAITING : '', failed: FAILED, idle: UNUSED }[this.engine.state] ?? STARTING);
       }
       this.engine.requestVariables();
-      if (this.table) this.requestTable(this.table.start);
+      if (this.opened) this.requestPart(this.opened.start);
     }
 
-    requestTable(start) {
-      const { envir, name } = this.table;
-      this.engine.requestTable({ view: this.id, envir, name, start });
+    requestPart(start) {
+      const { envir, name, path, sort } = this.opened;
+      this.engine.requestPart({ view: this.id, envir, name, path, start, sort });
     }
 
-    openTable({ envir, name }) {
-      this.table = { envir, name, start: 0 };
+    /** Give the titles of a table a button that selects their column, and one that sorts by it: up, down, then as it was. */
+    addTitles(titles, names, { isVector, rows }) {
+      titles.forEach((title, column) => {
+        const name = names[column];
+        const { sort } = this.opened;
+        const isSorted = sort?.column === column;
+        const label = element('button', 'qwebr-table-name');
+        label.type = 'button';
+        label.title = `Select ${name}`;
+        label.setAttribute('aria-label', label.title);
+        label.append(...title.childNodes);
+        const button = element('button', 'qwebr-table-sort');
+        button.type = 'button';
+        button.title = `Sort by ${name}`;
+        button.setAttribute('aria-label', button.title);
+        button.innerHTML = '<svg viewBox="0 0 10 16" aria-hidden="true"><path d="M5 2.5L8.5 6.5h-7z"/><path d="M5 13.5L1.5 9.5h7z"/></svg>';
+        button.addEventListener('click', () => {
+          // Not `sort`: a second click may come before the answer to the first one.
+          const now = this.opened.sort;
+          this.opened.sort = now?.column !== column ? { column, name, down: false } : now.down ? undefined : { ...now, down: true };
+          this.requestPart(0);
+        });
+        // All of a vector is what is open already.
+        const parts = element('div', 'qwebr-table-title');
+        parts.append(...(isVector ? label.childNodes : [label]), ...(rows > 1 ? [button] : []));
+        title.replaceChildren(parts);
+        if (isSorted) title.setAttribute('aria-sort', sort.down ? 'descending' : 'ascending');
+      });
+    }
+
+    /** A button that copies the text that `getText` returns, or will return. */
+    copyButton(label, getText) {
+      const button = iconButton('fa-copy', label, () => copyFrom(button, getText()));
+      button.firstChild.className = 'fa-regular fa-copy';
+      button.append(element('span', '', label));
+      return button;
+    }
+
+    /** Offer the code for what is on show, to copy or to add to a cell, and say in a few words what it is for. */
+    showCode(code, about = '') {
+      this.code.hidden = !code && !about;
+      this.code.replaceChildren(element('span', 'qwebr-variables-about', about));
+      if (!code) return;
+      // The function that adds code, and the name of the cell if that isn't plain to see
+      const { add, name } = this.adder?.() ?? {};
+      const copy = this.copyButton('Copy code', () => code);
+      if (add) {
+        const button = iconButton('fa-plus', name ? `Add this code to “${name}”` : 'Add this code to the cell', () => add(code));
+        button.append(element('span', '', 'Code'));
+        this.code.append(button);
+      }
+      this.code.append(copy);
+      // The code itself could take a lot of room.
+      for (const button of this.code.querySelectorAll('button')) button.title += `\n${code}`;
+    }
+
+    /**
+     * Let the reader select in a table as in a spreadsheet: a value, or whole
+     * rows and columns with a click on their names, each of which adds one or
+     * takes it back. The Shift key and dragging select all in between.
+     */
+    addSelecting(holder, part) {
+      const { at, names, code, order, start } = part;
+      const [table, button] = [holder.querySelector('table'), this.copyTable];
+      const body = table.tBodies[0];
+      const titles = [...table.tHead.querySelectorAll('.qwebr-table-name')];
+      const otherwise = order || (this.opened.path.length ? code : '');
+      const { selection } = this.opened;
+      // The code may have changed the table since.
+      let rows = new Set((selection?.rows ?? []).map((row) => at.row.indexOf(row)).filter((row) => row >= 0));
+      let columns = new Set((selection?.columns ?? []).filter(({ name, column }) => names[column] === name).map(({ column }) => column));
+      // Whether these are values, not whole rows or columns
+      let values = selection?.values && rows.size > 0 && columns.size > 0;
+      if (selection?.values && !values) rows = columns = new Set();
+      // Where Shift and dragging start
+      let from = null;
+
+      const sorted = (set) => [...set].sort((one, other) => one - other);
+      const show = () => {
+        const some = rows.size + columns.size > 0;
+        [...body.rows].forEach((line, row) => {
+          const inRow = some && (!rows.size || rows.has(row));
+          line.cells[0].classList.toggle('qwebr-selected', !values && rows.has(row));
+          [...line.cells].slice(1).forEach((cell, column) => cell.classList.toggle('qwebr-selected', inRow && (!columns.size || columns.has(column))));
+        });
+        titles.forEach((title, column) => {
+          const isOn = !values && columns.has(column);
+          title.setAttribute('aria-pressed', String(isOn));
+          title.closest('th').classList.toggle('qwebr-selected', isOn);
+        });
+        table.classList.toggle('qwebr-one-value', values && rows.size === 1 && columns.size === 1);
+        const chosen = { rows: sorted(rows), columns: sorted(columns) };
+        this.opened.selection = some ? { values, rows: chosen.rows.map((row) => at.row[row]), columns: chosen.columns.map((column) => ({ name: names[column], column })) } : undefined;
+        // What the button above copies, by number in the order on show
+        this.opened.copied = some ? [chosen.rows.map((row) => start + row + 1), chosen.columns.map((column) => column + 1)] : [];
+        button.title = some ? 'Copy the selected values, to paste into a spreadsheet' : 'Copy all values, to paste into a spreadsheet';
+        const { sort } = this.opened;
+        const about = values ? amount(rows.size * columns.size, 'value') : [amount(rows.size, 'row'), amount(columns.size, 'column')].filter(Boolean).join(', ');
+        this.showCode(codeOfSelection(part, chosen.rows, chosen.columns) || otherwise, about || (sort ? `Sorted by ${sort.name}` : 'Select something to get its code'));
+      };
+      const between = (one, other) => Array.from({ length: Math.abs(one - other) + 1 }, (_, i) => Math.min(one, other) + i);
+
+      const selectValues = (row, column, isMore) => {
+        const isSame = values && rows.size === 1 && columns.size === 1 && rows.has(row) && columns.has(column);
+        if (!isMore || from?.row === undefined || from.column === undefined) from = { row, column };
+        values = isMore || !isSame;
+        rows = new Set(values ? between(from.row, row) : []);
+        columns = new Set(values ? between(from.column, column) : []);
+        show();
+      };
+      const selectWhole = (kind, number, isMore) => {
+        if (values) rows = columns = new Set();
+        const now = new Set(kind === 'row' ? rows : columns);
+        if (isMore && from?.[kind] !== undefined) between(from[kind], number).forEach((each) => now.add(each));
+        else if (!now.delete(number)) now.add(number);
+        from = { [kind]: number };
+        values = false;
+        if (kind === 'row') rows = now;
+        else columns = now;
+        show();
+      };
+
+      const placeOf = ({ target }) => {
+        const cell = target.closest?.('tbody > tr > *');
+        return cell && { row: cell.parentElement.sectionRowIndex, column: cell.cellIndex - 1 };
+      };
+      // The value where the mouse went down, and whether it has left that since
+      let pressed = null;
+      let isDragged = false;
+      // The list gets the focus, but with the Shift key browsers would show a ring for that.
+      body.addEventListener('mousedown', (event) => {
+        event.preventDefault();
+        this.list.classList.add('qwebr-by-mouse');
+        this.list.focus({ preventScroll: true });
+      });
+      body.addEventListener('pointerdown', (event) => {
+        const place = placeOf(event);
+        // A finger that moves scrolls.
+        pressed = event.pointerType === 'mouse' && place?.column >= 0 && !event.shiftKey ? place : null;
+        isDragged = false;
+      });
+      body.addEventListener('pointerover', (event) => {
+        const place = placeOf(event);
+        if (!pressed || event.buttons !== 1 || !(place?.column >= 0)) return;
+        isDragged ||= place.row !== pressed.row || place.column !== pressed.column;
+        if (!isDragged) return;
+        from = pressed;
+        selectValues(place.row, place.column, true);
+      });
+      body.addEventListener('click', (event) => {
+        const place = placeOf(event);
+        if (!place || isDragged) return;
+        // The only column of a vector has no name to click.
+        if (place.column < 0 && titles.length) selectWhole('row', place.row, event.shiftKey);
+        else selectValues(place.row, Math.max(place.column, 0), event.shiftKey);
+      });
+      titles.forEach((title, column) => title.addEventListener('click', (event) => selectWhole('column', column, event.shiftKey)));
+      show();
+    }
+
+    /** Open a variable. */
+    openVariable({ envir, name }) {
       this.scrolled = this.list.scrollTop;
-      // The list stays until the table is there, which takes a moment only
-      // unless a cell is running.
+      this.lookAt({ envir, name, path: [], start: 0 });
+    }
+
+    /** Open an item of the list that is open, by its number. */
+    openItem(item, number) {
+      const { envir, name, path } = this.opened;
+      this.outer.push({ ...this.opened, scrolled: this.list.scrollTop, left: this.viewLabel(item) });
+      this.lookAt({ envir, name, path: [...path, number], start: 0 });
+    }
+
+    /** One step back: to the list that has the open item, or to the variables. */
+    goBack() {
+      if (this.outer.length) this.lookAt(this.outer.pop());
+      else this.backToList();
+    }
+
+    /** Ask for what is to open. */
+    lookAt(opened) {
+      this.opened = opened;
+      // What the page shows stays until the answer is there, which takes a
+      // moment only unless a cell is running.
       if (this.engine.active) {
         this.keepFocus(() => {
-          this.showTitle(name);
+          this.showTitle(opened.name);
           this.explain(WAITING);
         }, this.back);
       }
-      this.requestTable(0);
+      this.requestPart(opened.start);
     }
 
+    /** Back to the variables. */
     backToList() {
-      const label = this.viewLabel(this.table);
-      this.table = null;
+      const label = this.viewLabel(this.opened);
+      this.opened = null;
+      this.outer = [];
       this.keepFocus(
         () => {
           this.showTitle();
           this.show(this.latest);
           this.list.scrollTop = this.scrolled;
         },
-        () => [...this.list.querySelectorAll('button')].find((button) => button.getAttribute('aria-label') === label) ?? this.home,
+        () => this.buttonFor(label) ?? this.home,
       );
     }
 
-    showTable(table) {
-      const { name } = this.table;
-      this.keepFocus(() => {
-        if (table.error) {
-          this.showTitle(name);
-          this.explain(`R couldn't show this one. ${table.error}`);
-          return;
-        }
-        const { size, rows, start, count: many, columns, width } = table;
-        const turned = start !== this.table.start;
-        this.table.start = start;
-        this.showTitle(name, `${this.kindOf(table)}, ${size}`);
-        const { scrollTop, scrollLeft } = this.list;
-        const again = this.list.querySelector('.qwebr-table');
-        const holder = element('div', 'qwebr-table');
-        holder.append(tableElement(table));
-        this.list.replaceChildren(holder);
-        this.list.scrollTop = again && !turned ? scrollTop : 0;
-        this.list.scrollLeft = again ? scrollLeft : 0;
-
-        const parts = [];
-        if (many < rows) parts.push(`rows ${count(start + 1)} to ${count(start + many)} of ${count(rows)}`);
-        if (width < columns) parts.push(`first ${count(width)} of ${count(columns)} columns`);
-        if (!parts.length) return;
-        const text = parts.join(', ');
-        this.pages.append(element('span', 'qwebr-table-position', text[0].toUpperCase() + text.slice(1)));
-        if (many === rows) return;
-        const turn = (icon, label, to) => {
-          const button = iconButton(icon, label, () => this.requestTable(to));
-          button.disabled = to < 0 || to >= rows;
-          return button;
-        };
-        this.pages.append(turn('fa-chevron-left', 'Previous rows', start - 1), turn('fa-chevron-right', 'Next rows', start + many));
-      }, this.back);
+    /** The button in the list that is called `label`. */
+    buttonFor(label) {
+      return [...this.list.querySelectorAll('button')].find((button) => button.getAttribute('aria-label') === label);
     }
 
-    /** What the title of an open table says it is. */
+    showPart(part) {
+      const { name, path, sort, scrolled, left } = this.opened;
+      if (sort && !part.error && part.names?.[sort.column] !== sort.name) {
+        // The code has made another table, which has something else there.
+        this.opened.sort = undefined;
+        this.requestPart(0);
+        return;
+      }
+      this.keepFocus(
+        () => {
+          if (part.error) {
+            this.showTitle(name);
+            this.explain(`R couldn't show this one. ${part.error}`);
+            return;
+          }
+          const { code, size, rows, start, count: many, columns, width, items } = part;
+          const again = this.place === String(path);
+          const turned = start !== this.opened.start;
+          this.place = String(path);
+          Object.assign(this.opened, { code, start, scrolled: undefined, left: undefined });
+          this.showTitle(code, this.kindOf(part), size);
+          const { scrollTop, scrollLeft } = this.list;
+          this.list.replaceChildren(items ? this.itemsOf(part) : this.rowsOf(part));
+          this.list.scrollTop = scrolled ?? (again && !turned ? scrollTop : 0);
+          this.list.scrollLeft = again ? scrollLeft : 0;
+          if (items) this.showCode(path.length ? code : '');
+          else {
+            this.copyTable = this.copyButton('Copy values', () => this.engine.copyTable(this.opened));
+            this.copyTable.classList.add('qwebr-variables-copy');
+            this.back.parentElement.children[1].after(this.copyTable);
+            this.addSelecting(this.list, part);
+          }
+
+          const parts = [];
+          const things = items ? 'items' : 'rows';
+          if (many < rows) parts.push(`${things} ${count(start + 1)} to ${count(start + many)} of ${count(rows)}`);
+          if (width < columns) parts.push(`first ${count(width)} of ${count(columns)} columns`);
+          if (!parts.length) return;
+          const text = parts.join(', ');
+          this.pages.append(element('span', 'qwebr-table-position', text[0].toUpperCase() + text.slice(1)));
+          if (many === rows) return;
+          const turn = (icon, label, to) => {
+            const button = iconButton(icon, `${label} ${things}`, () => this.requestPart(to));
+            button.disabled = to < 0 || to >= rows;
+            return button;
+          };
+          this.pages.append(turn('fa-chevron-left', 'Previous', start - 1), turn('fa-chevron-right', 'Next', start + many));
+        },
+        () => (left && this.buttonFor(left)) ?? this.back,
+      );
+    }
+
+    /** The rows of a table. */
+    rowsOf(part) {
+      const holder = element('div', 'qwebr-table');
+      holder.append(tableElement(part));
+      this.addTitles([...holder.querySelectorAll('thead th')].slice(-part.width || Infinity), part.names, { isVector: !part.at.around[0], rows: part.rows });
+      return holder;
+    }
+
+    /** The items of a list, which look like the variables. */
+    itemsOf({ items, start, code }) {
+      const rows = items.map((item, i) => {
+        const row = this.row(item, false, () => this.openItem(item, start + i + 1));
+        // One that doesn't open shows its code instead, until the next click.
+        if (!item.opens) {
+          row.addEventListener('click', () => {
+            if (String(getSelection())) return;
+            const isPicked = row.classList.toggle('qwebr-picked');
+            for (const other of rows) if (other !== row) other.classList.remove('qwebr-picked');
+            this.showCode(isPicked ? item.code : this.opened.path.length ? code : '', isPicked ? item.name : '');
+          });
+        }
+        return row;
+      });
+      return this.tableOf(rows);
+    }
+
+    /** What the title of an open variable says it is. */
     kindOf({ type }) {
       return type;
     }
@@ -2599,6 +3181,7 @@ qwebrOffScreenCanvasSupportWarningMessage();
     /** Say why nothing is listed. */
     explain(text) {
       this.shown = null;
+      this.place = null;
       this.list.replaceChildren(element('p', '', text));
     }
 
@@ -2606,6 +3189,7 @@ qwebrOffScreenCanvasSupportWarningMessage();
       const before = this.shown;
       this.shown = new Map(variables.map((variable) => [keyOf(variable), `${variable.type} ${variable.value}`]));
       const changed = (variable) => before !== null && before.get(keyOf(variable)) !== this.shown.get(keyOf(variable));
+      this.place = null;
       this.list.replaceChildren(...this.contents(variables, changed));
     }
 
@@ -2628,9 +3212,10 @@ qwebrOffScreenCanvasSupportWarningMessage();
       return table;
     }
 
-    row(variable, changed) {
+    /** One line of the list, and what a click on it does if it opens. */
+    row(variable, changed, open = () => this.openVariable(variable)) {
       const { name, type, value } = variable;
-      const row = element('tr', changed(variable) ? 'qwebr-changed' : '');
+      const row = element('tr', changed ? 'qwebr-changed' : '');
       const title = element('th', '', name);
       title.scope = 'row';
       const text = element('td', '', value);
@@ -2640,16 +3225,16 @@ qwebrOffScreenCanvasSupportWarningMessage();
         [text, value],
       ])
         cell.title = full;
-      if (variable.table) {
-        title.replaceChildren(this.tableLink(variable));
+      if (variable.opens) {
+        title.replaceChildren(this.link(variable));
         row.classList.add('qwebr-variables-link');
-        row.addEventListener('click', () => this.openTable(variable));
+        row.addEventListener('click', open);
       }
       row.append(title, element('td', '', type), text);
       return row;
     }
 
-    tableLink(variable) {
+    link(variable) {
       const link = element('button', '', variable.name);
       link.type = 'button';
       link.setAttribute('aria-label', this.viewLabel(variable));
@@ -2666,14 +3251,26 @@ qwebrOffScreenCanvasSupportWarningMessage();
       this.dialog = new QwebrDialog('qwebr-variables', TITLE);
       this.dialog.onClose = () => this.forget();
       this.dialog.onEscape = () => {
-        if (!this.table) return false;
-        this.backToList();
+        if (!this.opened) return false;
+        this.goBack();
         return true;
       };
-      this.dialog.header.after(this.list);
+      this.dialog.header.after(this.list, this.code);
       this.dialog.actions.prepend(this.pages);
       this.root = this.dialog.element;
       this.home = this.dialog.closer;
+      this.adder = () => {
+        const cell = qwebrCellFor(this.opened.envir);
+        return cell && { name: cell.name, add: (code) => {
+          this.close();
+          const slide = cell.area.closest('.reveal .slides section');
+          if (slide) {
+            const { h, v } = Reveal.getIndices(slide);
+            Reveal.slide(h, v);
+          } else cell.area.scrollIntoView({ block: 'center' });
+          qwebrAddCode(cell.id, code);
+        } };
+      };
     }
 
     get isOpen() {
@@ -2690,18 +3287,20 @@ qwebrOffScreenCanvasSupportWarningMessage();
       this.dialog.close();
     }
 
-    title(table, nodes) {
-      const { heading, header } = this.dialog;
-      heading.replaceChildren(...(table ? nodes : [TITLE]));
-      header.replaceChildren(...(table ? [this.back] : []), heading);
+    title(opened, nodes) {
+      const { heading } = this.dialog;
+      heading.replaceChildren(...(opened ? nodes : [TITLE]));
+      // Not the cross, which would lose the focus.
+      for (const button of [this.back, this.copyTable]) button?.remove();
+      if (opened) heading.before(this.back);
     }
 
     viewLabel(variable) {
       return super.viewLabel(variable) + inEnvir(variable);
     }
 
-    kindOf(table) {
-      return super.kindOf(table) + inEnvir(this.table);
+    kindOf(part) {
+      return super.kindOf(part) + inEnvir(this.opened);
     }
 
     /** By environment, the shared one first and the others in the order of the page. */
@@ -2719,7 +3318,7 @@ qwebrOffScreenCanvasSupportWarningMessage();
       return [
         this.tableOf(
           used.flatMap(([envir, members]) => {
-            const rows = members.map((variable) => this.row(variable, changed));
+            const rows = members.map((variable) => this.row(variable, changed(variable)));
             if (!named) return rows;
             const heading = element('th', '', envir);
             heading.scope = 'rowgroup';
@@ -2748,12 +3347,14 @@ qwebrOffScreenCanvasSupportWarningMessage();
       this.root.hidden = true;
       this.root.setAttribute('role', 'group');
       this.root.setAttribute('aria-label', `Variables in ${envir}`);
-      this.root.append(this.list, this.pages);
+      this.closer = qwebrCloseButton('Close the variables', () => this.toggle());
+      this.closer.classList.add('qwebr-variables-close');
+      this.root.append(this.list, this.code, this.pages, this.closer);
       this.root.addEventListener('keydown', (event) => {
         // The arrow keys scroll in here, and must not turn a slide as well.
         event.stopPropagation();
         if (event.key !== 'Escape') return;
-        if (this.table) this.backToList();
+        if (this.opened) this.goBack();
         else this.toggle();
       });
       tag.setAttribute('aria-controls', id);
@@ -2777,15 +3378,22 @@ qwebrOffScreenCanvasSupportWarningMessage();
       if (hadFocus) this.home.focus({ preventScroll: true });
     }
 
-    /** Only an open table has a title. The list names its environment itself. */
-    title(table, nodes) {
+    /** Only an open variable has a title. The list names its environment itself. */
+    title(opened, nodes) {
       this.header?.remove();
-      if (!table) return;
+      if (!opened) return;
       this.header = element('div', 'qwebr-cell-variables-header');
       const title = element('div', 'qwebr-cell-variables-title');
       title.append(...nodes);
       this.header.append(this.back, title);
       this.root.prepend(this.header);
+    }
+
+    /** What the columns are goes without saying in here. */
+    tableOf(rows) {
+      const table = super.tableOf(rows);
+      table.tHead.className = 'qwebr-visually-hidden';
+      return table;
     }
 
     /** What the environment has, then the shared variables that the cell can use too. */
@@ -2794,11 +3402,9 @@ qwebrOffScreenCanvasSupportWarningMessage();
       const names = new Set(own.map(({ name }) => name));
       const shared = this.inherit ? variables.filter(({ envir, name }) => !envir && !names.has(name)) : [];
       const nodes = [
-        own.length ? this.tableOf(own.map((variable) => this.row(variable, changed))) : element('p', '', this.prepared ? EMPTY_PREPARED : EMPTY_CELL),
+        own.length ? this.tableOf(own.map((variable) => this.row(variable, changed(variable)))) : element('p', '', this.prepared ? EMPTY_PREPARED : EMPTY_CELL),
       ];
       if (own.length) {
-        // What the columns are goes without saying next to so few.
-        nodes[0].tHead.className = 'qwebr-visually-hidden';
         const line = element('p', 'qwebr-variables-envir', 'In ');
         line.append(element('span', '', this.envir));
         nodes.unshift(line);
@@ -2807,9 +3413,9 @@ qwebrOffScreenCanvasSupportWarningMessage();
         const line = element('p', 'qwebr-variables-shared', 'Also available: ');
         shared.forEach((variable, index) => {
           if (index) line.append(', ');
-          const name = variable.table ? this.tableLink(variable) : element('span', '', variable.name);
+          const name = variable.opens ? this.link(variable) : element('span', '', variable.name);
           name.title = `${variable.type} ${variable.value}`;
-          if (variable.table) name.addEventListener('click', () => this.openTable(variable));
+          if (variable.opens) name.addEventListener('click', () => this.openVariable(variable));
           line.append(name);
         });
         nodes.push(line);
@@ -3041,7 +3647,10 @@ function qwebrEntryElement(entry) {
     }
 
     const pre = hidden ? qwebrElement('p', 'qwebr-history-hidden', qwebrHiddenCode) : qwebrElement('pre', '', code);
-    if (!hidden) qwebrColourCode(pre, code);
+    if (!hidden) {
+        qwebrColourCode(pre, code);
+        qwebrMarkHiddenSides(pre);
+    }
     entry.element = qwebrElement('section', 'qwebr-history-run',
         qwebrElement('header', '', kind, name, qwebrElement('span', 'qwebr-cell-status'), qwebrTimeElement(date), ...(hidden ? [] : [qwebrCopyRunButton(entry)])),
         pre
@@ -3067,7 +3676,7 @@ let qwebrHistoryDialog = null;
 // Function to open the window with everything that has run so far
 globalThis.qwebrOpenHistory = function() {
     qwebrHistoryDialog ??= new QwebrDialog('qwebr-history-dialog', 'R history');
-    const { element, header, actions, closer, heading } = qwebrHistoryDialog;
+    const { element, header, heading, closer } = qwebrHistoryDialog;
     heading.textContent = 'R history';
 
     const list = qwebrElement('div', 'qwebr-history-list');
@@ -3080,13 +3689,13 @@ globalThis.qwebrOpenHistory = function() {
         list.append(qwebrElement('p', '', 'No code has been run yet.'));
     }
 
-    const download = qwebrElement('button', 'btn btn-primary', 'Download .R');
+    const download = qwebrElement('button', 'qwebr-button qwebr-dialog-action', qwebrIcon('fa-solid fa-download'), 'Download .R');
     download.type = 'button';
+    download.title = 'Download all of this code as an R script';
     download.addEventListener('click', downloadRHistory);
-    download.disabled = !qwebrRCommandHistory.length;
-    actions.replaceChildren(download, closer);
+    header.replaceChildren(heading, ...(qwebrRCommandHistory.length ? [download] : []), closer);
 
-    element.replaceChildren(header, list, actions);
+    element.replaceChildren(header, list);
     qwebrHistoryList = list;
     qwebrRCommandHistory.forEach(qwebrShowEntry);
     qwebrHistoryDialog.open();
@@ -3542,6 +4151,570 @@ globalThis.qwebrCellWaiting = (id, waiting) => qwebrPanel.asks(id, waiting);
 globalThis.qwebrCellFinished = (id, error = false, ms = 0, stopped = false, verdict = null) => qwebrPanel.finished(id, error, ms, stopped, verdict);
 
 </script>
+<style type="text/css">
+/* Help pages, which qwebr-help-pages.js lays out */
+
+.qwebr-doc-item {
+  padding: 0.35rem 0.75rem 0.35rem calc(var(--qwebr-output-left, 0.75rem) - 0.6rem);
+  color: var(--qwebr-text);
+  text-align: left;
+  white-space: normal;
+}
+
+/* The line with the title. All of it is the button that opens the help. */
+.qwebr-doc-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  width: 100%;
+  margin: 0;
+  padding: 0.35em 0.6rem;
+  color: inherit;
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: 0.25rem;
+  cursor: pointer;
+}
+
+.qwebr-doc-row svg {
+  flex: none;
+  align-self: center;
+  width: 1.05em;
+  height: 1.05em;
+  color: var(--qwebr-muted);
+}
+
+.qwebr-doc-row strong {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+.qwebr-doc-row code {
+  padding: 0;
+  color: inherit;
+  font-size: 0.95em;
+  background: none;
+}
+
+.qwebr-doc-source {
+  color: var(--qwebr-muted);
+}
+
+/* The part that looks like a button */
+.qwebr-doc-toggle {
+  margin-left: 0.4em;
+  padding: 0.1em 0.6em;
+  font-size: 0.95em;
+  white-space: nowrap;
+  background-color: var(--qwebr-button-bg);
+  border: 1px solid var(--qwebr-button-border);
+  border-radius: 0.25rem;
+}
+
+.qwebr-doc-row:hover .qwebr-doc-toggle {
+  border-color: var(--qwebr-muted);
+}
+
+/* While the help shows, there is only the way to close it. */
+.qwebr-doc-row[aria-expanded="true"] .qwebr-doc-toggle {
+  display: flex;
+  margin: -0.1em -0.4rem -0.1em auto;
+  padding: 0.35em;
+  color: var(--qwebr-muted);
+  background: none;
+  border-color: transparent;
+}
+
+.qwebr-doc-row[aria-expanded="true"]:hover .qwebr-doc-toggle {
+  color: var(--qwebr-text);
+  background-color: var(--qwebr-button-hover);
+}
+
+.qwebr-doc-toggle svg {
+  width: 1rem;
+  height: 1rem;
+  color: inherit;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.75;
+}
+
+:is(.qwebr-doc-row, .qwebr-doc-panel):focus-visible,
+.qwebr-doc :is(summary, button):focus-visible {
+  outline: 2px solid var(--qwebr-focus);
+  outline-offset: 1px;
+}
+
+/* The help itself */
+.qwebr-doc {
+  container-type: inline-size;
+  padding: 0 0.6rem 0.5rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.qwebr-doc[hidden] {
+  display: none;
+}
+
+.qwebr-doc h5 {
+  margin: 0.8em 0 0.15em;
+  color: inherit;
+  font-size: 1em;
+  font-weight: 600;
+}
+
+.qwebr-doc h5:first-child {
+  margin-top: 0.3em;
+}
+
+.qwebr-doc p,
+.reveal .qwebr-doc p {
+  margin: 0.25em 0;
+  font-size: 1em;
+}
+
+.qwebr-doc pre,
+.qwebr-interactive-area .qwebr-output-code-area .qwebr-doc pre,
+.reveal .qwebr-output-code-area .qwebr-doc pre {
+  width: auto;
+  max-height: none;
+  margin: 0.3em 0;
+  padding: 0.5em 0.8em;
+  overflow-x: auto;
+  font-size: 0.9em;
+  line-height: 1.5;
+  background-color: var(--qwebr-header-bg);
+  border-radius: 0.25rem;
+  box-shadow: none;
+}
+
+.qwebr-doc pre code,
+.reveal .qwebr-output-code-area .qwebr-doc pre code {
+  display: block;
+  max-height: none;
+  padding: 0;
+  overflow: visible;
+  color: inherit;
+  font-size: 1em;
+  white-space: pre;
+  background: none;
+}
+
+.qwebr-doc :not(pre) > code {
+  padding: 0;
+  color: inherit;
+  font-size: 0.92em;
+  background: none;
+}
+
+.qwebr-doc dl {
+  margin: 0.2em 0;
+}
+
+.qwebr-doc dl > div {
+  display: grid;
+  grid-template-columns: minmax(4.5em, max-content) 1fr;
+  gap: 0 1em;
+  padding: 0.3em 0;
+}
+
+.qwebr-doc dl > div + div {
+  border-top: 1px solid var(--qwebr-border);
+}
+
+.qwebr-doc dt {
+  max-width: 9em;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.qwebr-doc dd {
+  min-width: 0;
+  margin: 0;
+}
+
+.qwebr-doc dd > p:first-child {
+  margin-top: 0;
+}
+
+@container (max-width: 26rem) {
+  .qwebr-doc dl > div {
+    display: block;
+  }
+
+  .qwebr-doc dt {
+    max-width: none;
+  }
+}
+
+.qwebr-doc details {
+  margin: 0;
+  border-top: 1px solid var(--qwebr-border);
+}
+
+.qwebr-doc details:first-of-type {
+  margin-top: 0.8em;
+}
+
+.qwebr-doc details[open] {
+  padding-bottom: 0.6em;
+}
+
+.qwebr-doc summary {
+  padding: 0.55em 0;
+  color: inherit;
+  font-size: 1em;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.qwebr-doc-tabs {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 0.2em 1.1em;
+  border-bottom: 1px solid var(--qwebr-border);
+}
+
+.qwebr-doc-tabs button {
+  padding: 0.25em 0;
+  color: var(--qwebr-muted);
+  font: inherit;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+
+.qwebr-doc-tabs button[aria-selected="true"] {
+  color: var(--qwebr-text);
+  border-color: var(--qwebr-focus);
+}
+
+.qwebr-doc-panel {
+  box-sizing: border-box;
+  padding: 0.4em 0.6em 0.2em 0;
+  overflow: auto;
+}
+
+/* Slides are drawn larger than pages. */
+.reveal .qwebr-doc,
+.reveal .qwebr-doc-row {
+  font-size: 0.5em;
+}
+
+/* Next to a plot there is room for the title only. */
+.qwebr-beside .qwebr-doc-row :is(code, .qwebr-doc-source) {
+  display: none;
+}
+
+.qwebr-beside .qwebr-doc-row strong {
+  white-space: nowrap;
+}
+
+/* The window. It has one height for all tabs. */
+.qwebr-doc-window {
+  width: min(50em, 94vw);
+}
+
+.qwebr-doc-window[open] {
+  height: min(32em, 84vh);
+}
+
+.qwebr-doc-window > header {
+  align-items: baseline;
+  gap: 0.6em;
+}
+
+.qwebr-doc-window h2 {
+  flex: 1;
+  font-size: 1.2em;
+  font-weight: 600;
+}
+
+.qwebr-doc-window h2 code {
+  padding: 0;
+  color: inherit;
+  font-size: 0.85em;
+  font-weight: 400;
+  background: none;
+}
+
+.qwebr-doc-window h2 small {
+  margin: 0;
+  font-size: 0.8em;
+}
+
+.reveal-viewport .qwebr-doc-window code {
+  font-family: var(--r-code-font, monospace);
+}
+
+.qwebr-doc-window .qwebr-doc {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0.5em 1.25em 1em;
+  font-size: 1em;
+}
+
+.qwebr-doc-window .qwebr-doc-panel {
+  flex: 1;
+  min-height: 0;
+}
+
+/* A sheet that comes from below, whose tabs scroll sideways */
+@media (max-width: 480px) {
+  .qwebr-doc-row :is(code, .qwebr-doc-source) {
+    display: none;
+  }
+
+  .qwebr-doc-window {
+    width: 100vw;
+    max-width: 100vw;
+    margin: auto 0 0;
+    border-radius: 0.75rem 0.75rem 0 0;
+  }
+
+  .qwebr-doc-window[open] {
+    height: 88dvh;
+    max-height: none;
+  }
+
+  .qwebr-doc-window .qwebr-doc-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+}
+
+</style>
+<script type="module">
+// Help pages. R shows them as text, which can be longer than ten slides. Here they get
+// their sections back: tabs on slides, and parts to unfold on pages. If a cell only shows
+// help, it opens there. Next to other results it is one line, which opens it in place, or
+// in a window where there is no room for that.
+(function () {
+  const icon = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1 2.8c.9-.4 2-.6 3.2-.6 1.4 0 2.7.3 3.8 1v10.6c-1.1-.7-2.4-1-3.8-1-1.2 0-2.3.2-3.2.6zM15 2.8c-.9-.4-2-.6-3.2-.6-1 0-1.9.2-2.7.5v10.5c.8-.3 1.7-.4 2.7-.4 1.2 0 2.3.2 3.2.6z"/></svg>';
+
+  // What readers look for first
+  const first = ['Description', 'Usage'];
+  // How many arguments a page shows without unfolding them, also on a phone
+  const fewArguments = 6;
+  const fewOnPhones = 1;
+  const phone = '(max-width: 480px)';
+  // How high tabs are, if there is room, on slides that scroll and at least
+  const highest = 330;
+  const lowest = 120;
+
+  let count = 0;
+
+  function element(tag, className, ...contents) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    node.append(...contents);
+    return node;
+  }
+
+  // Function to take out of a part of a page what could run or change the document
+  function clean(part) {
+    part.querySelectorAll('script, style, link, iframe, object, embed').forEach((node) => node.remove());
+    for (const node of part.querySelectorAll('*')) {
+      const href = node.localName === 'a' && /^https?:/.test(node.getAttribute('href')) ? node.getAttribute('href') : null;
+      for (const { name } of [...node.attributes]) {
+        if (!['colspan', 'rowspan'].includes(name)) node.removeAttribute(name);
+      }
+      if (href) Object.assign(node, { href, target: '_blank', rel: 'noopener' });
+      // Links to other help pages lead nowhere from here.
+      else if (node.localName === 'a') node.replaceWith(...node.childNodes);
+    }
+    return part;
+  }
+
+  // Function to make a list out of the table of arguments, which narrow cells can stack
+  function argumentList(table) {
+    return element('dl', '', ...[...table.rows].map(({ cells: [name, text] }) => element('div', '',
+      element('dt', '', ...name.childNodes), element('dd', '', ...(text?.childNodes ?? [])))));
+  }
+
+  // Function to read the title and the sections of a page in HTML
+  function parse(html) {
+    const page = new DOMParser().parseFromString(html, 'text/html');
+    const main = clean(page.querySelector('main') ?? page.querySelector('.container') ?? page.body);
+    const sections = [];
+    for (const node of [...main.childNodes]) {
+      if (node.nodeName === 'H3') sections.push({ name: node.textContent.trim(), nodes: [] });
+      else sections.at(-1)?.nodes.push(document.importNode(node, true));
+    }
+    for (const section of sections) {
+      const table = section.name === 'Arguments' && section.nodes.find((node) => node.nodeName === 'TABLE');
+      if (table) section.nodes = section.nodes.map((node) => (node === table ? argumentList(table) : node));
+    }
+    return { title: main.querySelector('h2')?.textContent.trim() ?? '', sections };
+  }
+
+  // Function to read the page that R showed as `text`. There is none for files, and
+  // for pages that R can't find again: those stay text.
+  globalThis.qwebrReadHelp = async function (text) {
+    const [, topic, source] = text.match(/^(\S+)\s+package:(\S+)\s+R Documentation/) ?? [];
+    if (!topic) return null;
+    try {
+      const { title, sections } = parse(await mainWebR.evalRString(qwebrCallR('help_page', topic, source)));
+      return title && sections.length ? { title, topic, source, sections } : null;
+    } catch {
+      return null;
+    }
+  };
+
+  const withTitle = ({ name, nodes }) => [element('h5', '', name), ...nodes];
+
+  // Function to lay out sections one below the other, with most of them folded
+  function foldable(sections) {
+    const few = globalThis.matchMedia?.(phone).matches ? fewOnPhones : fewArguments;
+    const isShown = ({ name, nodes }) => first.includes(name)
+      || (name === 'Arguments' && nodes.reduce((sum, node) => sum + (node.nodeName === 'DL' ? node.children.length : 0), 0) <= few);
+    return sections.flatMap((section) => (isShown(section)
+      ? withTitle(section)
+      : [element('details', '', element('summary', '', section.name), ...section.nodes)]));
+  }
+
+  // Function to lay out sections as tabs
+  function tabbed(sections, id) {
+    const isFirst = ({ name }) => first.includes(name);
+    const parts = [{ name: 'Overview', nodes: sections.filter(isFirst).flatMap(withTitle) }, ...sections.filter((section) => !isFirst(section))]
+      .filter(({ nodes }) => nodes.length);
+    const list = element('div', 'qwebr-doc-tabs');
+    list.setAttribute('role', 'tablist');
+    const panel = element('div', 'qwebr-doc-panel');
+    panel.id = `${id}-panel`;
+    panel.tabIndex = 0;
+    panel.setAttribute('role', 'tabpanel');
+
+    let current = 0;
+    const pick = (index) => {
+      current = index;
+      [...list.children].forEach((tab, i) => {
+        tab.setAttribute('aria-selected', String(i === index));
+        tab.tabIndex = i === index ? 0 : -1;
+      });
+      panel.setAttribute('aria-labelledby', list.children[index].id);
+      panel.replaceChildren(...parts[index].nodes);
+      panel.scrollTop = 0;
+    };
+    parts.forEach(({ name }, i) => {
+      const tab = element('button', '', name);
+      tab.type = 'button';
+      tab.id = `${id}-tab-${i + 1}`;
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-controls', panel.id);
+      tab.addEventListener('click', () => pick(i));
+      list.append(tab);
+    });
+    list.addEventListener('keydown', (event) => {
+      const next = { ArrowRight: current + 1, ArrowLeft: current - 1, Home: 0, End: parts.length - 1 }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      pick((next + parts.length) % parts.length);
+      list.children[current].focus();
+    });
+    pick(0);
+
+    // All tabs are as high as the longest, so that nothing moves from one to the next.
+    levels.set(panel, (room) => {
+      const [shown, top] = [current, panel.scrollTop];
+      panel.style.height = '';
+      const heights = parts.map((_, i) => { pick(i); return panel.scrollHeight; });
+      pick(shown);
+      panel.scrollTop = top;
+      panel.style.height = `${Math.min(Math.max(...heights) + 2, room)}px`;
+    });
+    return [list, panel];
+  }
+  const levels = new WeakMap();
+
+  // Function to give the open help in a cell its height, out of the room that
+  // `measure` finds for it while it takes none itself
+  globalThis.qwebrFitHelp = function (cell, measure = () => highest) {
+    const panel = cell.querySelector('.qwebr-doc:not([hidden]) > .qwebr-doc-panel');
+    if (!panel) return;
+    panel.style.height = '0px';
+    levels.get(panel)(Math.max(lowest, measure()));
+  };
+
+  // Function to open help in a window. It goes back to its place afterwards.
+  function openWindow({ title, topic, source }, body, opener) {
+    const dialog = new QwebrDialog('qwebr-help-window', '');
+    dialog.heading.append(title, ' ', element('code', '', topic), ' ', element('small', '', source));
+    dialog.element.classList.add('qwebr-doc-window');
+
+    // The tabs get the focus.
+    dialog.closer.autofocus = false;
+    dialog.actions.replaceWith(body);
+
+    dialog.element.addEventListener('click', (event) => {
+      const { left, right, top, bottom } = dialog.element.getBoundingClientRect();
+      const isInside = event.clientX >= left && event.clientX <= right && event.clientY >= top && event.clientY <= bottom;
+      if (event.target === dialog.element && !isInside) dialog.close();
+    });
+    dialog.onClose = () => opener.focus();
+    // As large as the slides are, which this isn't one of
+    const scale = globalThis.Reveal?.getScale?.() ?? 1;
+    dialog.element.style.fontSize = `${Math.max(16, Math.min(28, 20 * scale))}px`;
+    dialog.open();
+    body.querySelector('[role=tab]')?.focus();
+  }
+
+  // Function to lay out a help page: `open` from the start, or only its title. It goes
+  // on a `slide` or on a page, or into a `window` that its title opens.
+  globalThis.qwebrHelpPage = function (help, { open = false, slide = false, window = false } = {}) {
+    count += 1;
+    const id = `qwebr-doc-${count}`;
+    const body = element('div', 'qwebr-doc', ...(slide ? tabbed(help.sections, id) : foldable(help.sections)));
+    body.id = id;
+    // Keys are for the help, not for the slides or the page. A window sees to that itself.
+    if (!window) body.addEventListener('keydown', (event) => event.stopPropagation());
+
+    const say = element('span', 'qwebr-doc-toggle', 'Show help');
+    const row = element('button', 'qwebr-doc-row');
+    row.type = 'button';
+    row.innerHTML = icon;
+    row.append(element('strong', '', help.title), ' ', element('code', '', help.topic), ' ', element('span', 'qwebr-doc-source', help.source), ' ', say);
+    // Slides would move on at the space bar.
+    row.addEventListener('keydown', (event) => {
+      if (event.key === ' ' || event.key === 'Enter') event.stopPropagation();
+    });
+
+    const item = element('div', 'qwebr-doc-item', row);
+    if (window) {
+      row.setAttribute('aria-haspopup', 'dialog');
+      row.addEventListener('click', () => openWindow(help, body, row));
+      return item;
+    }
+    const show = (isOpen) => {
+      body.hidden = !isOpen;
+      row.setAttribute('aria-expanded', String(isOpen));
+      say.innerHTML = isOpen ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>' : 'Show help';
+      row.title = isOpen ? 'Close the help' : '';
+    };
+    row.setAttribute('aria-controls', id);
+    row.addEventListener('click', () => {
+      show(body.hidden);
+      globalThis.qwebrFitCell?.(item.closest('.qwebr-interactive-area, .qwebr-noninteractive-area'));
+    });
+    item.append(body);
+    show(open);
+    return item;
+  };
+})();
+
+</script>
 <script type="module">
 // Supported Evaluation Types for Context
 globalThis.EvalTypes = Object.freeze({
@@ -3739,6 +4912,22 @@ globalThis.qwebrIcon = function(className) {
   return icon;
 }
 
+// Function to say which sides hide part of a wide table or of long code, so that
+// they can look like it
+globalThis.qwebrMarkHiddenSides = function(holder) {
+  const mark = () => {
+    const { scrollLeft, scrollWidth, clientWidth } = holder;
+    const hidden = scrollWidth - clientWidth;
+    holder.classList.toggle('qwebr-more-left', scrollLeft > 1);
+    holder.classList.toggle('qwebr-more-right', hidden - scrollLeft > 1);
+    // Lets keyboard users scroll it.
+    if (hidden > 1) holder.tabIndex = 0;
+    else holder.removeAttribute('tabindex');
+  };
+  holder.addEventListener('scroll', mark, { passive: true });
+  if (globalThis.ResizeObserver) new ResizeObserver(mark).observe(holder);
+}
+
 // Function to create a toolbar button
 function qwebrToolbarButton(name, qwebrCounter, title, ...contents) {
   const button = document.createElement('button');
@@ -3827,8 +5016,51 @@ function qwebrEnvironmentTag(qwebrCounter, { envir, inherit }) {
     inherit: inherit !== 'false',
     prepared: qwebrSetupOf(qwebrCounter).length > 0,
   });
+  if (String(qwebrCellDetails.find(({ id }) => id === qwebrCounter)?.options['read-only']) !== 'true') {
+    // The editor may still be loading.
+    variables.adder = () => qwebrEditorInstances[qwebrCounter] && { add: (code) => qwebrAddCode(qwebrCounter, code) };
+  }
   return { tag, variables };
 }
+
+// The cell that the reader clicked or typed in last
+let qwebrLastCell = null;
+for (const event of ['focusin', 'pointerdown']) {
+  document.addEventListener(event, ({ target }) => { qwebrLastCell = target.closest?.('.qwebr-interactive-area') ?? qwebrLastCell; });
+}
+
+// Function to find the cell that code for variables in `envir` goes to from the
+// window: the one used last, or the closest one to the middle of the screen.
+globalThis.qwebrCellFor = function (envir = 'global') {
+  const cells = qwebrCellDetails.filter(({ id, options }) => {
+    if (!qwebrEditorInstances[id] || String(options['read-only']) === 'true') return false;
+    const own = options.envir || 'global';
+    return own === envir || (envir === 'global' && options.inherit !== 'false');
+  }).map(({ id, options }) => ({ id, options, area: document.getElementById(`qwebr-interactive-area-${id}`) }))
+    // Not in a tab, a callout or a panelize block that shows something else
+    .filter(({ id, area }) => qwebrEditorInstances[id] && !area.closest('[hidden]:not(section), .tab-pane:not(.active), .collapse:not(.show)'));
+  const away = ({ area }) => {
+    const { top, bottom } = area.getBoundingClientRect();
+    // Those on other slides have no place.
+    return area.offsetWidth ? Math.abs((top + bottom - innerHeight) / 2) : Infinity;
+  };
+  const found = cells.find(({ area }) => area === qwebrLastCell) ?? cells.sort((one, other) => away(one) - away(other))[0];
+  return found && { id: found.id, area: found.area, name: qwebrCellName(found.options.label, found.id) };
+}
+
+// Function to add a line at the end of a cell's code, which Undo takes back
+globalThis.qwebrAddCode = function (qwebrCounter, code) {
+  const editor = qwebrEditorInstances[qwebrCounter];
+  const model = editor.getModel();
+  const { endLineNumber, endColumn } = model.getFullModelRange();
+  const range = { startLineNumber: endLineNumber, startColumn: endColumn, endLineNumber, endColumn };
+  editor.pushUndoStop();
+  editor.executeEdits('variables', [{ range, text: (model.getLineContent(endLineNumber).trim() ? '\n' : '') + code }]);
+  editor.pushUndoStop();
+  editor.setPosition({ lineNumber: model.getLineCount(), column: model.getLineMaxColumn(model.getLineCount()) });
+  editor.revealLine(model.getLineCount());
+  editor.focus();
+};
 
 // Function that dispatches the creation request
 globalThis.qwebrCreateHTMLElement = function (
@@ -3922,7 +5154,9 @@ globalThis.qwebrCreateInteractiveElement = function (qwebrCounter, qwebrOptions)
   statusSpan.setAttribute('aria-live', 'polite');
 
   // Create Reset button, which shows once the code has changed
-  var resetButton = qwebrToolbarButton('reset', qwebrCounter, 'Go back to the original code', qwebrIcon('fa-solid fa-rotate-left'), 'Reset');
+  const resetText = document.createElement('span');
+  resetText.textContent = 'Reset';
+  var resetButton = qwebrToolbarButton('reset', qwebrCounter, 'Go back to the original code', qwebrIcon('fa-solid fa-rotate-left'), resetText);
   resetButton.setAttribute('aria-label', 'Reset code');
   resetButton.hidden = true;
 
@@ -4209,6 +5443,17 @@ attach(list(.qwebr = local({
     }, add = TRUE)
 
     force(work)
+  }
+
+  # Function to get a help page as HTML, as the pager only gets its text. It is empty
+  # if there is none, and has formulas that need no script.
+  help_page <- function(topic, package) {
+    tryCatch({
+      file <- utils::help((topic), package = (package), help_type = "text")
+      if (!length(file)) return("")
+      page <- utils:::.getHelpFile(file)
+      paste(utils::capture.output(tools::Rd2HTML(page, texmath = "")), collapse = "\n")
+    }, error = function(e) "")
   }
 
   # Environments -------------------------------------------------------------
@@ -4574,6 +5819,9 @@ attach(list(.qwebr = local({
     paste(size, paste0(c("row", "column"), ifelse(size == 1, "", "s")), collapse = " \u00d7 ")
   }
 
+  # Function to show how much is in a list
+  show_count <- function(count) paste(count, if (count == 1) "item" else "items")
+
   # Function to show with which arguments to call a function
   show_arguments <- function(f) {
     lines <- deparse(args(f))
@@ -4586,9 +5834,10 @@ attach(list(.qwebr = local({
     if (is.language(value)) return(deparse(value))
     if (length(dim(value)) > 1) return(show_size(dim(value)))
     if (is_plain(value)) return(show_values(value))
+    if (!is.list(value)) return("")
     # Most models keep the call that made them.
-    call <- if (is.list(value)) unclass(value)[["call"]]
-    if (is.call(call)) deparse(call) else ""
+    items <- unclass(value)
+    if (is.call(items[["call"]])) deparse(items[["call"]]) else show_count(length(items))
   }
 
   # Function to describe a value by its type and a short version of it
@@ -4597,23 +5846,124 @@ attach(list(.qwebr = local({
     c(type = type_of(value), value = shorten(text, most_width))
   }
 
+  # Function to tell how the page can open a value: as a "table", which long
+  # vectors are too, as the "items" of a list, or not at all
+  opens_as <- function(value) {
+    if (is_table(value)) return("table")
+    if (is.list(value) && !inherits(value, "POSIXt")) return(if (length(unclass(value))) "items" else "")
+    is_vector <- (is.atomic(value) || inherits(value, "POSIXt")) && length(dim(value)) < 2
+    if (is_vector && length(value) > most_values) "table" else ""
+  }
+
+  # Function to get what a list of values says about one: its type, a short
+  # version of it and how it opens
+  summarize <- function(value) c(describe(value), opens_as(value))
+
   # Function to list what the cells have defined. For each variable there are
-  # its name, type and value, "table" if the page can open it, and the name of
-  # its environment if it isn't a shared one.
+  # its name, type and value, how the page can open it, and the name of its
+  # environment if it isn't a shared one.
   variables <- function() {
     list_in <- function(env, envir) {
       names <- ls(env)
       lapply(names[order(tolower(names), names)], function(name) {
         # Looking at one of these would run code.
         if (bindingIsActive(as.name(name), env)) return(c(name, "active binding", "", "", envir))
-        tryCatch(suppressWarnings({
-          value <- get(name, env)
-          c(name, describe(value), if (is_table(value)) "table" else "", envir)
-        }), error = function(cnd) c(name, "", "", "", envir))
+        tryCatch(suppressWarnings(c(name, summarize(get(name, env)), envir)), error = function(cnd) c(name, "", "", "", envir))
       })
     }
     own <- lapply(ls(environments, all.names = TRUE), function(envir) list_in(environments[[envir]], envir))
     as.character(unlist(c(list_in(globalenv(), ""), own)))
+  }
+
+  # Function to get the code for item `i` of a list that `code` stands for
+  code_of_item <- function(code, items, i) {
+    name <- names(items)[i]
+    if (length(name) && name %in% names(items)[-i]) name <- ""
+    if (length(name) && !is.na(name) && nzchar(name)) {
+      paste0(code, "$", deparse(as.name(name), backtick = TRUE))
+    } else {
+      paste0(code, "[[", i, "]]")
+    }
+  }
+
+  # Function to get what the numbers in `path` lead to in a variable, and the code
+  # for it. The value is NULL if it is gone.
+  find_part <- function(name, path, envir) {
+    env <- environment_for(envir)
+    value <- if (name %in% ls(env, all.names = TRUE) && !bindingIsActive(as.name(name), env)) get(name, env)
+    code <- deparse(as.name(name), backtick = TRUE)
+    for (i in path) {
+      if (opens_as(value) != "items") return(NULL)
+      items <- unclass(value)
+      if (i > length(items)) return(NULL)
+      code <- code_of_item(code, items, i)
+      value <- .subset2(items, i)
+    }
+    list(value = value, code = code)
+  }
+
+  # Function to get an open table as text that spreadsheets take, with a tab between
+  # cells, in the order of the column `by` if it isn't 0. Gaps stay empty. With the
+  # numbers of some `rows`, in that order, or of some `columns`, only those are in it.
+  copy_table <- function(name, path = list(), envir = "", by = 0, down = FALSE, rows = list(), columns = list()) {
+    value <- find_part(name, path, envir)$value
+    if (opens_as(value) != "table") return(character())
+    is_vector <- !is_table(value)
+    size <- if (is_vector) c(length(value), 1) else dim(value)
+    is_part <- length(rows) + length(columns) > 0
+    titled <- !is_vector && !length(rows)
+    shown <- if (length(rows)) unlist(rows) else seq_len(size[1])
+    shown <- rows_in_order(value, shown, by, down, size[2])
+    chosen <- if (length(columns)) unlist(columns) else seq_len(size[2])
+    columns <- lapply(chosen, function(i) {
+      column <- column_of(value, i)
+      if (length(dim(column)) > 1) return(rep(show_nested(column), length(shown)))
+      column <- column[shown]
+      text <- if (is.list(column) && !inherits(column, "POSIXt")) vapply(column, show_nested, "") else as.character(column)
+      ifelse(is.na(text), "", gsub("[\t\r\n]+", " ", text))
+    })
+    # Row names that only count the rows are left out.
+    labels <- if (is_vector) names(value) else if (is.data.frame(value)) attr(value, "row.names") else rownames(value)
+    names <- names_of_columns(value)
+    titles <- if (is.null(names)) as.character(chosen) else names[chosen]
+    if (is.character(labels) && !is_part) {
+      columns <- c(list(labels[shown]), columns)
+      titles <- c("", titles)
+    }
+    paste(c(if (titled) paste(titles, collapse = "\t"), do.call(paste, c(unname(columns), sep = "\t"))), collapse = "\n")
+  }
+
+  # Function to open a variable, or what is in it. The numbers in `path` lead
+  # there: list(2, 1) is the first item of the second one. The page gets the part
+  # that has the row or item `start`, counted from 0, and the rows of a table in
+  # the order of the column `by` if it isn't 0. Before that come how it opens and
+  # the code for it. There is nothing if it is gone or doesn't open any more.
+  look_into <- function(name, path = list(), start = 0, envir = "", by = 0, down = FALSE) {
+    found <- find_part(name, path, envir)
+    value <- found$value
+    code <- found$code
+    kind <- opens_as(value)
+    part <- switch(kind,
+      table = part_of_table(value, start, table_rows, by, down, code),
+      items = part_of_list(unclass(value), type_of(value), start, code)
+    )
+    if (is.null(part)) character() else c(kind, code, part)
+  }
+
+  # Function to get up to 100 items of a list. First come its type and size, how
+  # many items it has, the first one and how many follow, then for each its name,
+  # what `summarize()` says and the code for it.
+  part_of_list <- function(items, type, start, code) {
+    size <- length(items)
+    start <- first_of(start, size, table_rows)
+    shown <- start + seq_len(min(table_rows, size - start))
+    parts <- lapply(shown, function(i) {
+      name <- names(items)[i]
+      if (is.null(name) || is.na(name) || !nzchar(name)) name <- paste0("[[", i, "]]")
+      about <- tryCatch(suppressWarnings(summarize(.subset2(items, i))), error = function(cnd) c("", "", ""))
+      c(name, about, code_of_item(code, items, i))
+    })
+    as.character(c(type, show_count(size), size, start, length(shown), unlist(parts)))
   }
 
   # Tables -------------------------------------------------------------------
@@ -4639,36 +5989,157 @@ attach(list(.qwebr = local({
     ifelse(nchar(text) > table_text, paste0(substr(text, 1, table_text - 3), "..."), text)
   }
 
-  # Function to get the part of a variable that has the row `start`, counted from 0.
-  # Nothing if the table is gone.
-  table_part <- function(name, start = 0, envir = "") {
-    env <- environment_for(envir)
-    value <- if (name %in% ls(env, all.names = TRUE) && !bindingIsActive(as.name(name), env)) get(name, env)
-    if (is_table(value)) part_of_table(value, start, table_rows) else character()
+  # Function to get a column of a table, which is all of a vector
+  column_of <- function(value, i) {
+    if (is.data.frame(value)) return(.subset2(value, i))
+    if (is.matrix(value)) return(value[, i])
+    if (inherits(value, "table")) as.vector(value) else value
   }
 
-  # Function to get the part of a table that has the row `start`, up to `most` rows.
+  # Function to put the rows of a column in order, up or `down`, gaps last
+  order_of <- function(column, down) {
+    if (is.list(column) && !inherits(column, "POSIXt")) column <- show_column(column)
+    if (!is.character(column)) return(order(column, decreasing = down))
+    order(tolower(column), column, decreasing = down)
+  }
+
+  # Function to put `rows` of a table with `columns` columns in the order of the
+  # column `by`, if there is such a column. One that is a table itself has no order.
+  rows_in_order <- function(value, rows, by, down, columns) {
+    if (!by %in% seq_len(columns)) return(rows)
+    sorted <- column_of(value, by)
+    if (length(dim(sorted)) < 2) order_of(sorted, down)[rows] else rows
+  }
+
+  # Function to find where the part starts that has the row `start`
+  first_of <- function(start, rows, most) min(max(start, 0), max(rows - 1, 0)) %/% most * most
+
+  # Function to get the part of a table, or of a vector as a table with one
+  # column, that has the row `start`, up to `most` rows.
   # First come its type, size, rows, columns, first row, and how many rows and
   # columns follow. Then the names and types of these columns, the names of the
-  # rows and the cells, column by column.
-  part_of_table <- function(value, start, most) {
-    size <- dim(value)
-    start <- min(max(start, 0), max(size[1] - 1, 0)) %/% most * most
-    rows <- start + seq_len(min(most, size[1] - start))
+  # rows and the cells, column by column. With the `code` for the table, the code
+  # for its order, values, rows and columns comes last.
+  part_of_table <- function(value, start, most, by = 0, down = FALSE, code = NULL) {
+    is_vector <- !is_table(value)
+    size <- if (is_vector) c(length(value), 1) else dim(value)
+    start <- first_of(start, size[1], most)
+    if (!by %in% seq_len(size[2])) by <- 0
+    rows <- rows_in_order(value, start + seq_len(min(most, size[1] - start)), by, down, size[2])
     # By column, as each kind of data frame has its own idea of `[`
     columns <- lapply(seq_len(min(table_columns, size[2])), function(i) {
-      column <- if (is.data.frame(value)) .subset2(value, i) else value[, i]
+      column <- column_of(value, i)
       if (length(dim(column)) > 1) rep(list(column), length(rows)) else column[rows]
     })
-    names <- colnames(value)[seq_along(columns)]
+    names <- if (is_vector) "value" else names_of_columns(value)[seq_along(columns)]
     if (is.null(names)) names <- as.character(seq_along(columns))
-    labels <- if (is.data.frame(value)) row.names(value) else rownames(value)
+    labels <- if (is_vector) names(value) else if (is.data.frame(value)) row.names(value) else rownames(value)
     labels <- if (is.null(labels)) as.character(rows) else labels[rows]
 
     as.character(c(
-      type_of(value), show_size(size), size, start, length(rows), length(columns),
-      names, vapply(columns, type_of, ""), labels, unlist(lapply(columns, show_column))
+      type_of(value), if (is_vector) paste(size[1], "values") else show_size(size), size, start, length(rows), length(columns),
+      names, vapply(columns, type_of, ""), labels, unlist(lapply(columns, show_column)),
+      if (!is.null(code)) {
+        c(
+          code_of_order(value, code, by, down), code_of_values(value, code, rows, length(columns)),
+          code_around_row(value, code), code_of_columns(value, code, by, down, length(columns)),
+          name_or_number(names_of_columns(value), seq_along(columns)), order_call(value, code, by, down)
+        )
+      }
     ))
+  }
+
+  # Function to get the names of the columns, if there are any. A vector has no
+  # columns, and neither has a table of counts by one variable.
+  names_of_columns <- function(value) if (is_table(value)) colnames(value)
+
+  # Function to get the code for a column of the table or vector that `code` stands for
+  code_of_column <- function(value, code, i) {
+    if (is.data.frame(value)) return(code_of_item(code, unclass(value), i))
+    if (is.matrix(value)) paste0(code, "[, ", name_or_number(colnames(value), i), "]") else code
+  }
+
+  # Function to get the names of rows or columns as code, or their numbers where
+  # names don't tell them apart
+  name_or_number <- function(names, i) {
+    if (is.null(names) || anyNA(names) || anyDuplicated(names) || !all(nzchar(names))) return(as.character(i))
+    encodeString(names[i], quote = '"')
+  }
+
+  # Function to get the call that gives the order of the column `by`, or nothing
+  order_call <- function(value, code, by, down) {
+    if (by < 1) return("")
+    column <- column_of(value, by)
+    if (is.list(column) || length(dim(column)) > 1) return("")
+    key <- code_of_column(value, code, by)
+    if (is.character(column)) {
+      # Upper and lower case mix in what the page shows. Leave that out if the order is the same.
+      shown <- order_of(column, down)
+      if (!identical(order(column, decreasing = down), shown)) {
+        mixed <- paste0("tolower(", key, ")")
+        key <- if (identical(order(tolower(column), decreasing = down), shown)) mixed else paste0(mixed, ", ", key)
+      }
+    }
+    paste0("order(", key, if (down) ", decreasing = TRUE", ")")
+  }
+
+  # Function to get the code that puts a table in the order of a column, or nothing
+  code_of_order <- function(value, code, by, down) {
+    if (!is_table(value)) return(if (by < 1) "" else code_of_columns(value, code, by, down, 1))
+    call <- order_call(value, code, by, down)
+    # A data frame with one column would turn into a vector.
+    if (nzchar(call)) paste0(code, "[", call, ", ", if (ncol(value) == 1) ", drop = FALSE", "]") else ""
+  }
+
+  # Function to get the code for each column, in the order of the column `by`
+  code_of_columns <- function(value, code, by, down, columns) {
+    call <- order_call(value, code, by, down)
+    vapply(seq_len(columns), function(i) {
+      key <- code_of_column(value, code, i)
+      if (by < 1) return(key)
+      if (!nzchar(call)) return(key)
+      column <- column_of(value, i)
+      if (i == by && !is.character(column) && !anyNA(column)) {
+        paste0("sort(", key, if (down) ", decreasing = TRUE", ")")
+      } else if (is.matrix(value) || length(dim(column)) > 1) {
+        paste0(code, "[", call, ", ", name_or_number(colnames(value), i), "]")
+      } else {
+        paste0(key, "[", call, "]")
+      }
+    }, "")
+  }
+
+  # Function to get what comes before and after a row in the code for it, or
+  # nothing for a vector
+  code_around_row <- function(value, code) {
+    if (!is_table(value)) return(c("", ""))
+    c(paste0(code, "["), if (ncol(value) == 1) ", , drop = FALSE]" else ", ]")
+  }
+
+  # Function to get what the code for a value is made of: the row in it for each of
+  # `rows`, then what comes before and after that for each column
+  code_of_values <- function(value, code, rows, columns) {
+    # There may be no rows.
+    is_name <- function(row) isTRUE(startsWith(row[1], '"'))
+    i <- seq_len(columns)
+    if (!is_table(value)) {
+      row <- name_or_number(names(value), rows)
+      around <- if (is_name(row)) c("[[", "]]") else c("[", "]")
+      return(c(row, paste0(code, around[1]), around[2]))
+    }
+    # Row names that only count the rows have a negative number here.
+    named <- if (is.data.frame(value)) .row_names_info(value) > 0 else !is.null(rownames(value))
+    row <- name_or_number(if (named) rownames(value), rows)
+    # Kinds of data frames differ in what `[row, column]` gives, so that is only for
+    # row names, and for a column that is a table itself.
+    by_name <- if (is.data.frame(value) && !is_name(row)) {
+      vapply(i, function(i) length(dim(column_of(value, i))) < 2, NA)
+    } else {
+      rep(FALSE, columns)
+    }
+    before <- ifelse(by_name, vapply(i, function(i) code_of_column(value, code, i), ""), code)
+    after <- ifelse(by_name, "]", paste0(", ", name_or_number(colnames(value), i), "]"))
+    c(row, paste0(before, "["), after)
   }
 
   environment()
@@ -4752,18 +6223,11 @@ function qwebrAfter(ms, value) {
   return new Promise((resolve) => setTimeout(resolve, ms, value));
 }
 
-// Another server with the same files, or undefined. It has webR's npm package, whose
-// webr.mjs is for Node. So that file always comes from the first server.
-let qwebrOtherServer = qwebrCustomizedWebROptions.baseUrl
-  .match(/^https:\/\/webr\.r-wasm\.org\/v([\d.]+)\/$/)?.[1]
-  .replace(/.+/, 'https://cdn.jsdelivr.net/npm/webr@$&/dist/');
-
-// Function to estimate how long the download of webR from a server takes at the moment
-async function qwebrDownloadTime(server) {
-  if (!server) return Infinity;
+// Function to estimate how long the download of webR takes at the moment
+async function qwebrDownloadTime() {
   const sample = new AbortController();
   const measure = async () => {
-    const response = await fetch(`${server}R.wasm`, { cache: 'no-store', signal: sample.signal });
+    const response = await fetch(`${qwebrCustomizedWebROptions.baseUrl}R.wasm`, { cache: 'no-store', signal: sample.signal });
     if (!response.ok) return Infinity;
     const reader = response.body.getReader();
     let { value, done } = await reader.read();
@@ -4832,7 +6296,7 @@ function qwebrCreateWebR(WebR) {
 
 // Function to start webR, and start it again if it got stuck on the way. The
 // page can't see webR's downloads. But if a connection that is fast enough
-// hasn't been, then nothing is coming anymore. The next start uses the faster server.
+// hasn't been, then nothing is coming anymore.
 async function qwebrInitialize(WebR) {
   for (let starts = 1; ; starts += 1) {
     // Populate WebR options with defaults or new values based on `webr` meta
@@ -4847,13 +6311,8 @@ async function qwebrInitialize(WebR) {
       if (await Promise.race([started, qwebrAfter(patience, false)])) return;
       qwebrUpdateStatusHeader(`Still loading R. ${last ? 'Reload the page to try again.' : 'The connection seems slow.'}`);
       if (last) continue;
-      const { baseUrl } = qwebrCustomizedWebROptions;
-      const [here, there] = await Promise.all([baseUrl, qwebrOtherServer].map(qwebrDownloadTime));
-      stuck = performance.now() - begun > 2 * Math.min(here, there);
-      if (stuck && there < here) {
-        qwebrCustomizedWebROptions.baseUrl = qwebrOtherServer;
-        qwebrOtherServer = baseUrl;
-      }
+      const needed = await qwebrDownloadTime();
+      stuck = performance.now() - begun > 2 * needed;
     }
     // It may have made it in the meantime.
     if (await Promise.race([started, false])) return;
@@ -5263,6 +6722,7 @@ function qwebrHTML(kind, code, area) {
             const body = node.contentDocument.body;
             const fit = () => { node.style.height = `${Math.ceil(Math.max(body.scrollHeight, body.getBoundingClientRect().height))}px`; };
             fit();
+            globalThis.qwebrFitCell?.(node.closest(".qwebr-interactive-area"));
             const { ResizeObserver } = node.contentWindow;
             if (ResizeObserver) new ResizeObserver(fit).observe(body);
         });
@@ -5377,6 +6837,9 @@ globalThis.qwebrComputeEngine = async function(
         const messages = await mainWebR.flush();
         const read = (type, parse) => Promise.all(messages.filter((msg) => msg.type === type).map(parse));
         const [pager, viewer] = await Promise.all([read("pager", qwebrParseTypePager), read("browse", qwebrParseTypeBrowse)]);
+        const help = await Promise.all(pager.map((text) => qwebrReadHelp(text)));
+        const isOnlyHelp = pager.length === 1 && !viewer.length && !result.images.length && !stopped
+            && shown.every(({ type, kind }) => type === "mark" && kind === "pager");
 
         // Read the data frames that show as tables, and results in HTML
         const tables = [];
@@ -5428,6 +6891,13 @@ globalThis.qwebrComputeEngine = async function(
             }
         };
         const addPager = (data, index) => {
+            if (help[index]) {
+                const slide = Boolean(elements.outputCodeDiv.closest(".reveal .slides"));
+                // Phones show a deck as one long page, where help would take too much of it.
+                const window = slide && (!isOnlyHelp || Boolean(document.querySelector(".reveal-scroll")));
+                addText(qwebrHelpPage(help[index], { slide, window, open: isOnlyHelp }));
+                return;
+            }
             const pre = document.createElement("pre");
             pre.id = `qwebr-output-code-pager-editor-${elements.id}-result-${index + 1}`;
             pre.className = "qwebr-output-code-pager";
@@ -5571,6 +7041,7 @@ globalThis.qwebrAsk = function (question, types, text) {
         document.getElementById(`qwebr-output-graph-area-${run.id}`).replaceChildren();
         area.replaceChildren(...soFar, line);
         qwebrCellWaiting(run.id, true);
+        globalThis.qwebrFitCell?.(cell);
 
         // Go to the box, unless the reader is busy elsewhere on the page.
         const active = document.activeElement;
@@ -5662,6 +7133,7 @@ globalThis.qwebrExecuteCode = async function (codeToRun, id, options = {}, { par
     // A disabled button loses the keyboard, which it gets back in the end.
     const pressed = [`qwebr-button-run-${id}`, `qwebr-button-check-${id}`].includes(document.activeElement?.id) ? document.activeElement : null;
     if (!["running", "waiting"].includes(cell?.dataset.phase)) qwebrShowCellPhase(id, "queued");
+    if (!startup) qwebrRunStarted();
     const done = qwebrEnqueue({ id, part, check, startup, pressed, start: (run) => qwebrRunCode(codeToRun, id, options, run) });
     qwebrPanel.update();
     return done;
@@ -5779,6 +7251,7 @@ async function qwebrRunCode(
         qwebrFinishRun(entry, { error, stopped, ms });
         qwebrCellFinished(id, error, ms, stopped, verdict);
         if (verdict) qwebrShowVerdict(id, verdict);
+        globalThis.qwebrFitCell?.(document.getElementById(`qwebr-interactive-area-${id}`));
         if (hadFocus && [document.body, stopButton].includes(document.activeElement)) {
             (run.pressed ?? elements.runButton).focus({ preventScroll: true });
         }
@@ -6207,313 +7680,6 @@ async function qwebrRunCode(
 <main class="content" id="quarto-document-content" tabindex="-1">
 
 <script>document.body.classList.remove("fullcontent")</script>
-<script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.47.0/min/vs/loader.js"></script>
-<script type="module" id="qwebr-monaco-editor-init">
-
-  // Configure the Monaco Editor's loader
-  require.config({
-    paths: {
-      'vs': 'https://cdn.jsdelivr.net/npm/monaco-editor@0.47.0/min/vs'
-    }
-  });
-</script>
-<script type="module">
-// Function to tell whether a color, as the browser reports it, is a dark one
-function qwebrIsDarkColor(color) {
-    const [red, green, blue, alpha = 1] = (color.match(/[\d.]+/g) || []).map(Number);
-    return blue !== undefined && alpha > 0 && 0.299 * red + 0.587 * green + 0.114 * blue < 128;
-}
-
-// Function to tell whether the page is dark. Quarto's label on the body only
-// counts when the page has a light/dark toggle: with a single theme it says
-// `quarto-light` regardless, so look at the page itself.
-function qwebrIsDark() {
-    if (document.body.classList.contains('quarto-dark')) return true;
-    if (document.querySelector('link.quarto-color-alternate')) return false;
-    return qwebrIsDarkColor(getComputedStyle(document.body).backgroundColor);
-}
-
-// Function to pick the Monaco Editor theme that matches the page
-globalThis.qwebrMonacoTheme = function() {
-    return qwebrIsDark() ? 'vs-dark' : 'vs';
-}
-
-// Function to tell our styles about a page whose only theme is dark, and to
-// update all Monaco Editors on the page when the body's classes change
-globalThis.qwebrWatchTheme = function() {
-    if (!document.body.classList.contains('quarto-dark') && qwebrIsDark()) {
-        document.body.classList.add('qwebr-dark');
-    }
-
-    const observer = new MutationObserver(() => {
-        const theme = qwebrMonacoTheme();
-        qwebrEditorInstances.forEach((editorInstance) => editorInstance.updateOptions({ theme }));
-    });
-    observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
-}
-
-qwebrWatchTheme();
-
-</script>
-<script type="module">
-// Global array to store Monaco Editor instances
-globalThis.qwebrEditorInstances = [];
-
-function isValidCodeLineNumbers(stringCodeLineNumbers) {
-  // Regular expression to match valid input strings
-  const regex = /^(\d+(-\d+)?)(,\d+(-\d+)?)*$/;
-  return regex.test(stringCodeLineNumbers);
-}
-
-// Function that builds and registers a Monaco Editor instance    
-globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
-
-  const initialCode = cellData.code;
-  const qwebrCounter = cellData.id;
-  const qwebrOptions = cellData.options;
-
-  // Retrieve the previously created document elements
-  let runButton = document.getElementById(`qwebr-button-run-${qwebrCounter}`);
-  let resetButton = document.getElementById(`qwebr-button-reset-${qwebrCounter}`);
-  let copyButton = document.getElementById(`qwebr-button-copy-${qwebrCounter}`);
-  let editorDiv = document.getElementById(`qwebr-editor-${qwebrCounter}`);
-
-  // Load the Monaco Editor and create an instance
-  let editor;
-  require(['vs/editor/editor.main'], function () {
-    editor = monaco.editor.create(editorDiv, {
-      value: qwebrCodeOf(cellData),
-      language: 'r',
-      theme: qwebrMonacoTheme(),
-      automaticLayout: true,           // Works wonderfully with RevealJS
-      scrollBeyondLastLine: false,
-      minimap: {
-        enabled: false
-      },
-      fontSize: qwebrScaledFontSize(editorDiv, qwebrOptions),         
-      renderLineHighlight: "none",      // Disable current line highlighting
-      hideCursorInOverviewRuler: true,  // Remove cursor indictor in right hand side scroll bar
-      overviewRulerLanes: 0,
-      overviewRulerBorder: false,
-      padding: { top: 8, bottom: 8 },
-      glyphMargin: false,               // Short cells need no room for markers and folding
-      folding: false,
-      lineNumbersMinChars: 3,
-      lineDecorationsWidth: 12,
-      scrollbar: { alwaysConsumeMouseWheel: false }, // Let the page scroll with the pointer over a cell
-      readOnly: qwebrOptions['read-only'] ?? false,
-      quickSuggestions: qwebrOptions['editor-quick-suggestions'] !== 'false',
-      acceptSuggestionOnEnter: 'smart', // Start a new line after a word that is complete
-      wordWrap: (qwebrOptions['editor-word-wrap'] == 'true' ? "on" : "off")
-    });
-
-    // Store the official counter ID to be used in keyboard shortcuts
-    editor.__qwebrCounter = qwebrCounter;
-
-    // Store the official div container ID
-    editor.__qwebrEditorId = `qwebr-editor-${qwebrCounter}`;
-
-    // Store the initial code value and options
-    editor.__qwebrinitialCode = initialCode;
-    editor.__qwebrOptions = qwebrOptions;
-
-    // Set at the model level the preferred end of line (EOL) character to LF.
-    // This prevent `\r\n` from being given to the webR engine if the user is on Windows.
-    // See details in: https://github.com/coatless/quarto-webr/issues/94
-    // Associated error text: 
-    // Error: <text>:1:7 unexpected input
-
-    // Retrieve the underlying model
-    const model = editor.getModel();
-    // Set EOL for the model
-    model.setEOL(monaco.editor.EndOfLineSequence.LF);
-    
-    // Dynamically modify the height of the editor window if new lines are added.
-    let ignoreEvent = false;
-    const updateHeight = () => {
-      // Increment editor height by 2 to prevent vertical scroll bar from appearing
-      const contentHeight = editor.getContentHeight() + 2;
-
-      // Retrieve editor-max-height option
-      const maxEditorHeight = qwebrOptions['editor-max-height'];
-
-      // If editor-max-height is missing, allow infinite growth. Otherwise, threshold.
-      const editorHeight = !maxEditorHeight ?  contentHeight : Math.min(contentHeight, maxEditorHeight);
-
-      // We're avoiding a width change
-      //editorDiv.style.width = `${width}px`;
-      editorDiv.style.height = `${editorHeight}px`;
-      try {
-        ignoreEvent = true;
-
-        // The key to resizing is this call
-        editor.layout();
-      } finally {
-        ignoreEvent = false;
-      }
-    };
-
-    // Function to generate decorations to highlight lines
-    // in the editor based on input string.
-    function decoratorHighlightLines(codeLineNumbers) {
-      // Store the lines to be lighlight
-      let linesToHighlight = [];
-      
-      // Parse the codeLineNumbers string to get the line numbers to highlight
-      // First, split the string by commas
-      codeLineNumbers.split(',').forEach(part => {
-        // Check if we have a range of lines
-        if (part.includes('-')) {
-            // Handle range of lines (e.g., "6-8")
-            const [start, end] = part.split('-').map(Number);
-            for (let i = start; i <= end; i++) {
-                linesToHighlight.push(i);
-            }
-        } else {
-            // Handle single line (e.g., "7")
-            linesToHighlight.push(Number(part));
-        }
-      });
-  
-      // Create monaco decorations for the lines to highlight
-      const decorations = linesToHighlight.map(lineNumber => ({
-          range: new monaco.Range(lineNumber, 1, lineNumber, 1),
-          options: {
-              isWholeLine: true,
-              className: 'qwebr-editor-highlight-line'
-          }
-      }));
-  
-      // Return decorations to be applied to the editor
-      return decorations;
-    }
-
-    // Ensure that the editor-code-line-numbers option is set and valid
-    // then apply styling
-    if (qwebrOptions['editor-code-line-numbers']) {
-      // Remove all whitespace from the string
-      const codeLineNumbers = qwebrOptions['editor-code-line-numbers'].replace(/\s/g,'');
-      // Check if the string is valid for line numbers, e.g., "1,3-5,7"
-      if (isValidCodeLineNumbers(codeLineNumbers)) {
-        // Apply the decorations to the editor
-        editor.createDecorationsCollection(decoratorHighlightLines(codeLineNumbers));
-      } else {
-        // Warn the user that the input is invalid
-        console.warn(`Invalid "editor-code-line-numbers" value in code cell ${qwebrOptions['label']}: ${codeLineNumbers}`);
-      }
-    }
-
-    // Helper function to check if selected text is empty
-    function isEmptyCodeText(selectedCodeText) {
-      return (selectedCodeText === null || selectedCodeText === undefined || selectedCodeText === "");
-    }
-
-    // Registry of keyboard shortcuts that should be re-added to each editor window
-    // when focus changes.
-    const addWebRKeyboardShortCutCommands = () => {
-      // Add a keydown event listener for Shift+Enter to run all code in cell
-      editor.addCommand(monaco.KeyMod.Shift | monaco.KeyCode.Enter, () => {
-
-        // The list of suggestions would cover the output
-        editor.trigger("keyboard", "hideSuggestWidget");
-
-        // Retrieve all text inside the editor
-        qwebrExecuteCode(editor.getValue(), editor.__qwebrCounter, editor.__qwebrOptions);
-      });
-
-      // Add a keydown event listener for CMD/Ctrl+Enter to run selected code
-      editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => {
-
-        // Get the selected text from the editor
-        const selectedText = editor.getModel().getValueInRange(editor.getSelection());
-        // Check if no code is selected
-        if (isEmptyCodeText(selectedText)) {
-          // Obtain the current cursor position
-          let currentPosition = editor.getPosition();
-          // Retrieve the current line content
-          let currentLine = editor.getModel().getLineContent(currentPosition.lineNumber);
-
-          // Propose a new position to move the cursor to
-          let newPosition = new monaco.Position(currentPosition.lineNumber + 1, 1);
-
-          // Check if the new position is beyond the last line of the editor
-          if (newPosition.lineNumber > editor.getModel().getLineCount()) {
-            // Add a new line at the end of the editor
-            editor.executeEdits("addNewLine", [{
-            range: new monaco.Range(newPosition.lineNumber, 1, newPosition.lineNumber, 1),
-            text: "\n", 
-            forceMoveMarkers: true,
-            }]);
-          }
-          
-          // Run the entire line of code.
-          qwebrExecuteCode(currentLine, editor.__qwebrCounter, editor.__qwebrOptions, { part: true });
-
-          // Move cursor to new position
-          editor.setPosition(newPosition);
-        } else {
-          // Code to run when Ctrl+Enter is pressed with selected code
-          qwebrExecuteCode(selectedText, editor.__qwebrCounter, editor.__qwebrOptions, { part: true });
-        }
-      });
-    }
-
-    // Register an on focus event handler for when a code cell is selected to update
-    // what keyboard shortcut commands should work.
-    // This is a workaround to fix a regression that happened with multiple
-    // editor windows since Monaco 0.32.0 
-    // https://github.com/microsoft/monaco-editor/issues/2947
-    editor.onDidFocusEditorText(addWebRKeyboardShortCutCommands);
-
-    // Register an on change event for when new code is added to the editor window
-    editor.onDidContentSizeChange(updateHeight);
-
-    // Manually re-update height to account for the content we inserted into the call
-    updateHeight();
-
-    // Line up the output with the code, wherever the line numbers push it
-    const updateGutter = () => {
-      editorDiv.closest('.qwebr-interactive-area')
-        ?.style.setProperty('--qwebr-gutter', `${editor.getLayoutInfo().contentLeft}px`);
-    };
-    editor.onDidLayoutChange(updateGutter);
-    updateGutter();
-
-    // Store the editor instance in the global dictionary
-    qwebrEditorInstances[editor.__qwebrCounter] = editor;
-
-    // Offer to reset the code once there is something to go back to, and keep edits
-    editor.onDidChangeModelContent(() => qwebrFollowEdits(cellData));
-
-  });
-
-  // Add a click event listener to the run button
-  runButton.onclick = function () {
-    // The editor may not have loaded yet.
-    qwebrExecuteCode(qwebrCodeOf(cellData), qwebrCounter, qwebrOptions);
-  };
-
-  // Add a click event listener to the copy button
-  let copyTimer;
-  copyButton.onclick = function () {
-    // Retrieve current code data
-    const data = qwebrCodeOf(cellData);
-    
-    // Write code data onto the clipboard, and show for a moment that it worked.
-    navigator.clipboard?.writeText(data || "").then(() => {
-      copyButton.replaceChildren(qwebrIcon('fa-solid fa-check'));
-      clearTimeout(copyTimer);
-      copyTimer = setTimeout(() => copyButton.replaceChildren(qwebrIcon('fa-regular fa-copy')), 2000);
-    }, () => {});
-  };
-  
-  // Add a click event listener to the reset button
-  resetButton.onclick = function () {
-    editor.setValue(editor.__qwebrinitialCode);
-  };
-  
-}
-</script>
 
 <header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./qwebr-test-editor-options.html">Tests</a></li><li class="breadcrumb-item"><a href="./qwebr-test-service-worker-version.html">Test: Service Worker with Version</a></li></ol></nav>
 <div class="quarto-title">
@@ -7086,6 +8252,313 @@ globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
     </div>
   </div>
 </footer>
+<script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.47.0/min/vs/loader.js"></script>
+<script type="module" id="qwebr-monaco-editor-init">
+
+  // Configure the Monaco Editor's loader
+  require.config({
+    paths: {
+      'vs': 'https://cdn.jsdelivr.net/npm/monaco-editor@0.47.0/min/vs'
+    }
+  });
+</script>
+<script type="module">
+// Function to tell whether a color, as the browser reports it, is a dark one
+function qwebrIsDarkColor(color) {
+    const [red, green, blue, alpha = 1] = (color.match(/[\d.]+/g) || []).map(Number);
+    return blue !== undefined && alpha > 0 && 0.299 * red + 0.587 * green + 0.114 * blue < 128;
+}
+
+// Function to tell whether the page is dark. Quarto's label on the body only
+// counts when the page has a light/dark toggle: with a single theme it says
+// `quarto-light` regardless, so look at the page itself.
+function qwebrIsDark() {
+    if (document.body.classList.contains('quarto-dark')) return true;
+    if (document.querySelector('link.quarto-color-alternate')) return false;
+    return qwebrIsDarkColor(getComputedStyle(document.body).backgroundColor);
+}
+
+// Function to pick the Monaco Editor theme that matches the page
+globalThis.qwebrMonacoTheme = function() {
+    return qwebrIsDark() ? 'vs-dark' : 'vs';
+}
+
+// Function to tell our styles about a page whose only theme is dark, and to
+// update all Monaco Editors on the page when the body's classes change
+globalThis.qwebrWatchTheme = function() {
+    if (!document.body.classList.contains('quarto-dark') && qwebrIsDark()) {
+        document.body.classList.add('qwebr-dark');
+    }
+
+    const observer = new MutationObserver(() => {
+        const theme = qwebrMonacoTheme();
+        qwebrEditorInstances.forEach((editorInstance) => editorInstance.updateOptions({ theme }));
+    });
+    observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+}
+
+qwebrWatchTheme();
+
+</script>
+<script type="module">
+// Global array to store Monaco Editor instances
+globalThis.qwebrEditorInstances = [];
+
+function isValidCodeLineNumbers(stringCodeLineNumbers) {
+  // Regular expression to match valid input strings
+  const regex = /^(\d+(-\d+)?)(,\d+(-\d+)?)*$/;
+  return regex.test(stringCodeLineNumbers);
+}
+
+// Function that builds and registers a Monaco Editor instance    
+globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
+
+  const initialCode = cellData.code;
+  const qwebrCounter = cellData.id;
+  const qwebrOptions = cellData.options;
+
+  // Retrieve the previously created document elements
+  let runButton = document.getElementById(`qwebr-button-run-${qwebrCounter}`);
+  let resetButton = document.getElementById(`qwebr-button-reset-${qwebrCounter}`);
+  let copyButton = document.getElementById(`qwebr-button-copy-${qwebrCounter}`);
+  let editorDiv = document.getElementById(`qwebr-editor-${qwebrCounter}`);
+
+  // Load the Monaco Editor and create an instance
+  let editor;
+  require(['vs/editor/editor.main'], function () {
+    editor = monaco.editor.create(editorDiv, {
+      value: qwebrCodeOf(cellData),
+      language: 'r',
+      theme: qwebrMonacoTheme(),
+      automaticLayout: true,           // Works wonderfully with RevealJS
+      scrollBeyondLastLine: false,
+      minimap: {
+        enabled: false
+      },
+      fontSize: qwebrScaledFontSize(editorDiv, qwebrOptions),         
+      renderLineHighlight: "none",      // Disable current line highlighting
+      hideCursorInOverviewRuler: true,  // Remove cursor indictor in right hand side scroll bar
+      overviewRulerLanes: 0,
+      overviewRulerBorder: false,
+      padding: { top: 8, bottom: 8 },
+      glyphMargin: false,               // Short cells need no room for markers and folding
+      folding: false,
+      lineNumbersMinChars: 3,
+      lineDecorationsWidth: 12,
+      scrollbar: { alwaysConsumeMouseWheel: false }, // Let the page scroll with the pointer over a cell
+      readOnly: qwebrOptions['read-only'] ?? false,
+      quickSuggestions: qwebrOptions['editor-quick-suggestions'] !== 'false',
+      acceptSuggestionOnEnter: 'smart', // Start a new line after a word that is complete
+      wordWrap: (qwebrOptions['editor-word-wrap'] == 'true' ? "on" : "off")
+    });
+
+    // Store the official counter ID to be used in keyboard shortcuts
+    editor.__qwebrCounter = qwebrCounter;
+
+    // Store the official div container ID
+    editor.__qwebrEditorId = `qwebr-editor-${qwebrCounter}`;
+
+    // Store the initial code value and options
+    editor.__qwebrinitialCode = initialCode;
+    editor.__qwebrOptions = qwebrOptions;
+
+    // Set at the model level the preferred end of line (EOL) character to LF.
+    // This prevent `\r\n` from being given to the webR engine if the user is on Windows.
+    // See details in: https://github.com/coatless/quarto-webr/issues/94
+    // Associated error text: 
+    // Error: <text>:1:7 unexpected input
+
+    // Retrieve the underlying model
+    const model = editor.getModel();
+    // Set EOL for the model
+    model.setEOL(monaco.editor.EndOfLineSequence.LF);
+    
+    // Dynamically modify the height of the editor window if new lines are added.
+    let ignoreEvent = false;
+    const updateHeight = () => {
+      // Increment editor height by 2 to prevent vertical scroll bar from appearing
+      const contentHeight = editor.getContentHeight() + 2;
+
+      // Retrieve editor-max-height option
+      const maxEditorHeight = qwebrOptions['editor-max-height'];
+
+      // If editor-max-height is missing, allow infinite growth. Otherwise, threshold.
+      const editorHeight = !maxEditorHeight ?  contentHeight : Math.min(contentHeight, maxEditorHeight);
+
+      // We're avoiding a width change
+      //editorDiv.style.width = `${width}px`;
+      editorDiv.style.height = `${editorHeight}px`;
+      try {
+        ignoreEvent = true;
+
+        // The key to resizing is this call
+        editor.layout();
+      } finally {
+        ignoreEvent = false;
+      }
+    };
+
+    // Function to generate decorations to highlight lines
+    // in the editor based on input string.
+    function decoratorHighlightLines(codeLineNumbers) {
+      // Store the lines to be lighlight
+      let linesToHighlight = [];
+      
+      // Parse the codeLineNumbers string to get the line numbers to highlight
+      // First, split the string by commas
+      codeLineNumbers.split(',').forEach(part => {
+        // Check if we have a range of lines
+        if (part.includes('-')) {
+            // Handle range of lines (e.g., "6-8")
+            const [start, end] = part.split('-').map(Number);
+            for (let i = start; i <= end; i++) {
+                linesToHighlight.push(i);
+            }
+        } else {
+            // Handle single line (e.g., "7")
+            linesToHighlight.push(Number(part));
+        }
+      });
+  
+      // Create monaco decorations for the lines to highlight
+      const decorations = linesToHighlight.map(lineNumber => ({
+          range: new monaco.Range(lineNumber, 1, lineNumber, 1),
+          options: {
+              isWholeLine: true,
+              className: 'qwebr-editor-highlight-line'
+          }
+      }));
+  
+      // Return decorations to be applied to the editor
+      return decorations;
+    }
+
+    // Ensure that the editor-code-line-numbers option is set and valid
+    // then apply styling
+    if (qwebrOptions['editor-code-line-numbers']) {
+      // Remove all whitespace from the string
+      const codeLineNumbers = qwebrOptions['editor-code-line-numbers'].replace(/\s/g,'');
+      // Check if the string is valid for line numbers, e.g., "1,3-5,7"
+      if (isValidCodeLineNumbers(codeLineNumbers)) {
+        // Apply the decorations to the editor
+        editor.createDecorationsCollection(decoratorHighlightLines(codeLineNumbers));
+      } else {
+        // Warn the user that the input is invalid
+        console.warn(`Invalid "editor-code-line-numbers" value in code cell ${qwebrOptions['label']}: ${codeLineNumbers}`);
+      }
+    }
+
+    // Helper function to check if selected text is empty
+    function isEmptyCodeText(selectedCodeText) {
+      return (selectedCodeText === null || selectedCodeText === undefined || selectedCodeText === "");
+    }
+
+    // Registry of keyboard shortcuts that should be re-added to each editor window
+    // when focus changes.
+    const addWebRKeyboardShortCutCommands = () => {
+      // Add a keydown event listener for Shift+Enter to run all code in cell
+      editor.addCommand(monaco.KeyMod.Shift | monaco.KeyCode.Enter, () => {
+
+        // The list of suggestions would cover the output
+        editor.trigger("keyboard", "hideSuggestWidget");
+
+        // Retrieve all text inside the editor
+        qwebrExecuteCode(editor.getValue(), editor.__qwebrCounter, editor.__qwebrOptions);
+      });
+
+      // Add a keydown event listener for CMD/Ctrl+Enter to run selected code
+      editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => {
+
+        // Get the selected text from the editor
+        const selectedText = editor.getModel().getValueInRange(editor.getSelection());
+        // Check if no code is selected
+        if (isEmptyCodeText(selectedText)) {
+          // Obtain the current cursor position
+          let currentPosition = editor.getPosition();
+          // Retrieve the current line content
+          let currentLine = editor.getModel().getLineContent(currentPosition.lineNumber);
+
+          // Propose a new position to move the cursor to
+          let newPosition = new monaco.Position(currentPosition.lineNumber + 1, 1);
+
+          // Check if the new position is beyond the last line of the editor
+          if (newPosition.lineNumber > editor.getModel().getLineCount()) {
+            // Add a new line at the end of the editor
+            editor.executeEdits("addNewLine", [{
+            range: new monaco.Range(newPosition.lineNumber, 1, newPosition.lineNumber, 1),
+            text: "\n", 
+            forceMoveMarkers: true,
+            }]);
+          }
+          
+          // Run the entire line of code.
+          qwebrExecuteCode(currentLine, editor.__qwebrCounter, editor.__qwebrOptions, { part: true });
+
+          // Move cursor to new position
+          editor.setPosition(newPosition);
+        } else {
+          // Code to run when Ctrl+Enter is pressed with selected code
+          qwebrExecuteCode(selectedText, editor.__qwebrCounter, editor.__qwebrOptions, { part: true });
+        }
+      });
+    }
+
+    // Register an on focus event handler for when a code cell is selected to update
+    // what keyboard shortcut commands should work.
+    // This is a workaround to fix a regression that happened with multiple
+    // editor windows since Monaco 0.32.0 
+    // https://github.com/microsoft/monaco-editor/issues/2947
+    editor.onDidFocusEditorText(addWebRKeyboardShortCutCommands);
+
+    // Register an on change event for when new code is added to the editor window
+    editor.onDidContentSizeChange(updateHeight);
+
+    // Manually re-update height to account for the content we inserted into the call
+    updateHeight();
+
+    // Line up the output with the code, wherever the line numbers push it
+    const updateGutter = () => {
+      editorDiv.closest('.qwebr-interactive-area')
+        ?.style.setProperty('--qwebr-gutter', `${editor.getLayoutInfo().contentLeft}px`);
+    };
+    editor.onDidLayoutChange(updateGutter);
+    updateGutter();
+
+    // Store the editor instance in the global dictionary
+    qwebrEditorInstances[editor.__qwebrCounter] = editor;
+
+    // Offer to reset the code once there is something to go back to, and keep edits
+    editor.onDidChangeModelContent(() => qwebrFollowEdits(cellData));
+
+  });
+
+  // Add a click event listener to the run button
+  runButton.onclick = function () {
+    // The editor may not have loaded yet.
+    qwebrExecuteCode(qwebrCodeOf(cellData), qwebrCounter, qwebrOptions);
+  };
+
+  // Add a click event listener to the copy button
+  let copyTimer;
+  copyButton.onclick = function () {
+    // Retrieve current code data
+    const data = qwebrCodeOf(cellData);
+    
+    // Write code data onto the clipboard, and show for a moment that it worked.
+    navigator.clipboard?.writeText(data || "").then(() => {
+      copyButton.replaceChildren(qwebrIcon('fa-solid fa-check'));
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => copyButton.replaceChildren(qwebrIcon('fa-regular fa-copy')), 2000);
+    }, () => {});
+  };
+  
+  // Add a click event listener to the reset button
+  resetButton.onclick = function () {
+    editor.setValue(editor.__qwebrinitialCode);
+  };
+  
+}
+</script>
 <script type="module">
 // Handle cell initialization initialization
 qwebrCellDetails.map(
@@ -7174,6 +8647,7 @@ qwebrInstance.then(
         // Disable visibility
         activeContainer.style.visibility = 'hidden';
         activeContainer.style.display = 'none';
+        globalThis.qwebrFitCell?.(activeContainer.closest('.qwebr-noninteractive-area'));
       }
     }
   }
