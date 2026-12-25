@@ -91,7 +91,7 @@
   stroke-width: 1.75;
 }
 
-:is(.qwebr-doc-row, .qwebr-doc-close, .qwebr-doc-panel):focus-visible,
+:is(.qwebr-doc-row, .qwebr-doc-panel):focus-visible,
 .qwebr-doc :is(summary, button):focus-visible {
   outline: 2px solid var(--qwebr-focus);
   outline-offset: 1px;
@@ -314,23 +314,6 @@
 .qwebr-doc-window .qwebr-doc-panel {
   flex: 1;
   min-height: 0;
-}
-
-.qwebr-doc-close {
-  align-self: center;
-  padding: 0.1em 0.35em;
-  color: var(--qwebr-muted);
-  font: inherit;
-  font-size: 1.4em;
-  line-height: 1;
-  background: none;
-  border: none;
-  border-radius: 0.25rem;
-  cursor: pointer;
-}
-
-.qwebr-doc-close:hover {
-  color: var(--qwebr-text);
 }
 
 /* A sheet that comes from below, whose tabs scroll sideways */

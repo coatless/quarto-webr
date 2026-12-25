@@ -145,11 +145,13 @@ describe('the history window', () => {
   })
 
   it('says so when nothing has run, and offers no download', () => {
+    const buttons = (dialog) => [...dialog.querySelector('header').querySelectorAll('button')].map((button) => button.textContent.trim() || button.getAttribute('aria-label'))
     load().qwebrLogRestart()
     page.qwebrOpenHistory()
     const dialog = page.document.getElementById('qwebr-history-dialog')
     expect(dialog.textContent).toContain('No code has been run yet.')
-    expect(dialog.querySelector('.btn-primary').disabled).toBe(true)
+    expect(buttons(dialog)).toEqual(['Close'])
+    expect(buttons(open()), 'next to the title').toEqual(['Download .R', 'Close'])
   })
 
   it('downloads the runs as an R script', () => {

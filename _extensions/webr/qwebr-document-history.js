@@ -242,7 +242,7 @@ let qwebrHistoryDialog = null;
 // Function to open the window with everything that has run so far
 globalThis.qwebrOpenHistory = function() {
     qwebrHistoryDialog ??= new QwebrDialog('qwebr-history-dialog', 'R history');
-    const { element, header, actions, closer, heading } = qwebrHistoryDialog;
+    const { element, header, heading, closer } = qwebrHistoryDialog;
     heading.textContent = 'R history';
 
     const list = qwebrElement('div', 'qwebr-history-list');
@@ -255,13 +255,13 @@ globalThis.qwebrOpenHistory = function() {
         list.append(qwebrElement('p', '', 'No code has been run yet.'));
     }
 
-    const download = qwebrElement('button', 'btn btn-primary', 'Download .R');
+    const download = qwebrElement('button', 'qwebr-button qwebr-dialog-action', qwebrIcon('fa-solid fa-download'), 'Download .R');
     download.type = 'button';
+    download.title = 'Download all of this code as an R script';
     download.addEventListener('click', downloadRHistory);
-    download.disabled = !qwebrRCommandHistory.length;
-    actions.replaceChildren(download, closer);
+    header.replaceChildren(heading, ...(qwebrRCommandHistory.length ? [download] : []), closer);
 
-    element.replaceChildren(header, list, actions);
+    element.replaceChildren(header, list);
     qwebrHistoryList = list;
     qwebrRCommandHistory.forEach(qwebrShowEntry);
     qwebrHistoryDialog.open();

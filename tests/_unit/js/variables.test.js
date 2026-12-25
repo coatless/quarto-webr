@@ -386,6 +386,18 @@ describe('the R variables window', () => {
       })
     })
 
+    it('opens with the focus on the cross, and leaves it there', async () => {
+      const { closer, header } = view.dialog
+      // Browsers take the focus away from what leaves the page, even for a moment.
+      const removed = []
+      new ctx.MutationObserver((moves) => removed.push(...moves.flatMap(({ removedNodes }) => [...removedNodes]))).observe(header, { childList: true })
+      open()
+      button('Back to all variables').click()
+      await new Promise((resolve) => setTimeout(resolve))
+      expect(removed.length).toBeGreaterThan(0)
+      expect(removed).not.toContain(closer)
+    })
+
     it('Escape goes back first', () => {
       open()
       const escape = () => ctx.document.activeElement.dispatchEvent(new ctx.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
@@ -573,6 +585,14 @@ describe('the variables inside a cell', () => {
     engine.emit('part', { view: view.id, envir: 'ex01', name: 'fruit', path: [], part })
     expect(view.root.querySelector('.qwebr-table')).not.toBe(null)
     expect(other.list.querySelector('.qwebr-table')).toBe(null)
+  })
+
+  it('close with a cross', () => {
+    const closer = view.root.querySelector('[aria-label="Close the variables"]')
+    closer.focus()
+    closer.click()
+    expect(view.root.hidden).toBe(true)
+    expect(ctx.document.activeElement).toBe(tag)
   })
 
   it('keep their keys from the slides, and close on Escape', () => {

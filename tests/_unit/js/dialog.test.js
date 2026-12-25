@@ -31,6 +31,14 @@ describe('a window in the middle of the page', () => {
     expect(inPage()).not.toBe(null)
   })
 
+  it('has the button that closes it at the top right, and starts there', () => {
+    dialog.open()
+    expect([...dialog.header.children].at(-1)).toBe(dialog.closer)
+    expect(dialog.closer.getAttribute('aria-label')).toBe('Close')
+    expect(dialog.closer.querySelector('svg')).not.toBe(null)
+    expect(dialog.closer.autofocus).toBe(true)
+  })
+
   it('keeps its keys from the slides behind it', () => {
     const slides = vi.fn()
     ctx.document.addEventListener('keydown', slides)

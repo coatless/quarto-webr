@@ -155,12 +155,8 @@
     dialog.heading.append(title, ' ', element('code', '', topic), ' ', element('small', '', source));
     dialog.element.classList.add('qwebr-doc-window');
 
-    // The help is long, so the button to close it is at the top, and leaves the focus to the tabs.
-    dialog.closer.className = 'qwebr-doc-close';
-    dialog.closer.textContent = '×';
-    dialog.closer.setAttribute('aria-label', 'Close');
+    // The tabs get the focus.
     dialog.closer.autofocus = false;
-    dialog.header.append(dialog.closer);
     dialog.actions.replaceWith(body);
 
     dialog.element.addEventListener('click', (event) => {
