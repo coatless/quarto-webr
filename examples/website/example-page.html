@@ -6555,9 +6555,6 @@ if (!qwebrWaits) qwebrImport();
 // in milliseconds, before the page looks into it.
 globalThis.qwebrPatience ??= 15000;
 
-// How often webR may start before it is left to finish
-const qwebrMaxStarts = 3;
-
 // The files of webR that take longest to download
 const qwebrLargeFiles = ['R.wasm', 'libRblas.so', 'libRlapack.so'];
 
@@ -6644,24 +6641,30 @@ function qwebrCreateWebR(WebR) {
 // can't see webR's downloads. But if the files came over another connection in the
 // meantime, then its own is stuck.
 async function qwebrInitialize(WebR) {
-  for (let starts = 1; ; starts += 1) {
+  const start = () => {
     // Populate WebR options with defaults or new values based on `webr` meta
     globalThis.mainWebR = qwebrCreateWebR(WebR);
-    const started = mainWebR.init().then(() => true);
-    const last = starts === qwebrMaxStarts;
-    let stuck = false;
-    // Slow computers need longer too, and slow connections shouldn't be asked too often.
-    for (let patience = qwebrPatience * starts; !stuck; patience *= 2) {
-      if (await Promise.race([started, qwebrAfter(patience, false)])) return;
-      qwebrUpdateStatusHeader(`Still loading R. ${last ? 'Reload the page to try again.' : 'The connection seems slow.'}`);
-      if (last) return void await started;
-      stuck = await Promise.race([started, qwebrDownloadAgain(patience / 3)]);
-    }
-    // It may have made it in the meantime.
-    if (await Promise.race([started, false])) return;
-    // This also ends its downloads, which hold up what else goes over the connection.
-    mainWebR.close();
+    return mainWebR.init().then(() => true);
+  };
+  const started = start();
+  let stuck = false;
+  // Slow connections shouldn't be asked too often.
+  for (let patience = qwebrPatience; !stuck; patience *= 2) {
+    if (await Promise.race([started, qwebrAfter(patience, false)])) return;
+    qwebrUpdateStatusHeader('Still loading R. The connection seems slow.');
+    stuck = await Promise.race([started, qwebrDownloadAgain(patience / 3)]);
   }
+  // It may have made it in the meantime.
+  if (await Promise.race([started, false])) return;
+  // This also ends its downloads, which hold up what else goes over the connection.
+  mainWebR.close();
+
+  // Once has to do. Private windows don't keep files this large, so there it starts
+  // over on the same connection, and would lose what has come so far each time.
+  const again = start();
+  if (await Promise.race([again, qwebrAfter(2 * qwebrPatience, false)])) return;
+  qwebrUpdateStatusHeader('Still loading R. Reopening the browser can help.');
+  await again;
 }
 
 // Function to start webR with the packages the document asks for
