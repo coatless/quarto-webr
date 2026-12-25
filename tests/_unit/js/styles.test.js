@@ -16,4 +16,9 @@ describe('the style sheets', () => {
   it('find slides without the class that Quarto 2 leaves out', () => {
     expect(read('.css').match(/.*\.slide(?![\w-]).*/g)).toBe(null)
   })
+
+  it('show code in the font that slides have for it', () => {
+    // Only pages have the first of these.
+    expect(read('.css').match(/var\(--bs-font-monospace(?!, var\(--r-code-font, monospace\)\)).*/g)).toBe(null)
+  })
 })
