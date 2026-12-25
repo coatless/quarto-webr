@@ -286,6 +286,26 @@ describe('the expanded view', () => {
     expect(closed(), 'the list is back for the cell').toBe('')
   })
 
+  it('goes back to where the page was, or to the cell that is open by now with the text above it', () => {
+    load()
+    Object.assign(ctx, { innerHeight: 800, scrollY: 120, scrollX: 0 })
+    const leave = () => {
+      key(ctx.document.activeElement, 'Escape')
+      return ctx.scrollTo.mock.lastCall[0].top
+    }
+    expand(1)
+    expect(leave()).toBe(120)
+    const leaveOther = (height) => {
+      area(2).getBoundingClientRect = () => ({ top: 2000, height })
+      expand(1)
+      press('Next cell: Fit a model')
+      expect(view()).toBe(area(2))
+      return leave()
+    }
+    expect(leaveOther(200), 'in the middle').toBe(120 + 2000 - 300)
+    expect(leaveOther(1500), 'from its top').toBe(120 + 2000 - 240)
+  })
+
   it('hears the keys when nothing has the focus', () => {
     load()
     const passed = vi.fn()
