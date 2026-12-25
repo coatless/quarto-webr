@@ -1,0 +1,537 @@
+// The expanded view. A cell fills the window, with its output next to its code and its
+// variables below that, and arrows lead to the other cells of the page. Phones have the
+// output below the code, and the variables come up from the bottom of the screen.
+(function () {
+  const PHONE = '(max-width: 43rem)';
+  // Narrower screens start without the variables, so the code has all the height.
+  const ROOMY = 1000;
+  // How many pixels the divider leaves to the code and to the output
+  const NARROWEST = 260;
+  // How far down a reader drags what came up from below to put it away
+  const FAR = 60;
+
+  // What R's cells and its panel have for the view
+  const idOf = (cell) => Number(cell.id.split('-').pop());
+  const dataOf = (cell) => qwebrCellDetails.find(({ id }) => id === idOf(cell));
+  const page = {
+    restartTitle: 'Restart R (clears variables)',
+    historyTitle: 'View R history',
+    idOf,
+    cells: () => [...document.querySelectorAll('.qwebr-interactive-area')],
+    outputOf: (cell) => cell.querySelector('.qwebr-output-code-area'),
+    editorOf: (cell) => qwebrEditorInstances[idOf(cell)],
+    textSize: (cell) => qwebrScaledFontSize(cell.querySelector('.qwebr-editor'), dataOf(cell).options),
+    listVariables: (cell, id, tag) => qwebrListVariables(dataOf(cell), { id, tag }),
+    fit: (cell) => globalThis.qwebrFitCell?.(cell),
+    get isReady() { return qwebrPanel.phase === 'ready'; },
+    get isBusy() { return qwebrPanel.busy && qwebrPanel.showBusy; },
+    restart: () => qwebrRestartR(),
+    stop: () => qwebrPanel.stopAll(),
+    openHistory: () => qwebrOpenHistory(),
+    /** A slide has to show for its cells to. */
+    showSlide(cell) {
+      const slide = cell.closest('.reveal .slides section');
+      if (!slide || slide === Reveal.getCurrentSlide()) return;
+      const { h, v } = Reveal.getIndices(slide);
+      Reveal.slide(h, v);
+    },
+  };
+
+  function element(tag, className = '', ...contents) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    node.append(...contents);
+    return node;
+  }
+
+  function button(className, title, onClick, ...contents) {
+    const node = element('button', `qwebr-button ${className}`, ...contents);
+    node.type = 'button';
+    node.title = title;
+    node.addEventListener('click', onClick);
+    return node;
+  }
+
+  /** A button whose icon says what it does. */
+  function iconButton(className, title, icon, onClick) {
+    const node = button(className, title, onClick, qwebrIcon(icon));
+    node.setAttribute('aria-label', title);
+    return node;
+  }
+
+  const onSlides = () => document.querySelector('.reveal .slides') !== null;
+
+  /** Whether the page shows the cell, rather than another tab or a closed callout. */
+  const canShow = (cell) => !cell.closest('[hidden]:not(section), .tab-pane:not(.active), .collapse:not(.show)');
+
+  /** The closest heading above the cell */
+  function nameOf(cell) {
+    for (let section = cell.closest('section'); section; section = section.parentElement.closest('section')) {
+      const heading = section.querySelector(':scope > :is(h1, h2, h3, h4, h5, h6)');
+      if (heading) return heading.textContent.trim();
+    }
+    return '';
+  }
+
+  /** The buttons, the code, and what the cell says about it, which all come before the output */
+  function partsAbove(output, cell) {
+    const around = [...output.parentElement.children];
+    const nodes = new Set([cell.querySelector('.qwebr-editor-toolbar'), ...around.slice(0, around.indexOf(output))]);
+    return [...nodes].filter((node) => !node.matches('.qwebr-cell-variables, .qwebr-menu'));
+  }
+
+  /** Keep the keyboard and screen readers in the cell. Returns what the page has to get back. */
+  function setAside(cell) {
+    const aside = [];
+    for (let at = cell; at !== document.body; at = at.parentElement) {
+      for (const other of at.parentElement.children) {
+        // The history opens on top, and the editor speaks through its own container.
+        if (other === at || other.inert || other.matches('script, style, dialog, .monaco-aria-container')) continue;
+        other.inert = true;
+        aside.push(other);
+      }
+    }
+    return aside;
+  }
+
+  class ExpandedView {
+    constructor() {
+      this.cell = null;
+      this.cells = [];
+      this.phone = matchMedia(PHONE);
+      this.phone.addEventListener('change', () => { if (this.cell) this.layout(); });
+      // What is open on a wide screen. It stays that way from cell to cell.
+      this.shown = { code: true, variables: innerWidth >= ROOMY && !onSlides(), output: true };
+      // What has come up from below on a phone
+      this.sheet = '';
+      // How wide the reader made the code
+      this.split = null;
+      this.lists = new Map();
+      this.moved = [];
+      this.aside = [];
+      this.isFullScreen = false;
+      this.build();
+
+      this.onKey = (event) => this.handleKey(event);
+      this.keepKey = (event) => event.stopPropagation();
+      // A button that gets disabled loses the focus, and keys go to the page then.
+      addEventListener('keydown', (event) => {
+        if (!this.cell || event.target !== document.body) return;
+        event.stopPropagation();
+        this.handleKey(event);
+      }, true);
+      document.addEventListener('fullscreenchange', () => {
+        if (!this.isFullScreen || document.fullscreenElement) return;
+        this.isFullScreen = false;
+        // Browsers leave the full screen at Esc, which a reader may have meant for the editor.
+        if (this.cell && !document.activeElement?.closest('.monaco-editor')) this.close();
+      });
+      // The deck may move on by itself or from another window.
+      document.addEventListener('slidechanged', () => {
+        if (this.cell && !this.cell.closest('section.present')) this.close();
+      });
+    }
+
+    build() {
+      this.back = iconButton('qwebr-view-arrow qwebr-view-back', 'Previous cell', 'chevron-left', () => this.go(-1));
+      this.forth = iconButton('qwebr-view-arrow qwebr-view-forth', 'Next cell', 'chevron-right', () => this.go(1));
+      this.place = element('span', 'qwebr-view-place');
+      this.steps = element('div', 'qwebr-view-steps', this.back, this.place, this.forth);
+      this.name = element('strong', 'qwebr-view-name');
+
+      this.restart = button('qwebr-view-restart', page.restartTitle, () => page.restart(), qwebrIcon('page-restart'), 'Restart');
+      this.stop = button('qwebr-view-stop', 'Stop the running cell, and those that wait', () => page.stop(), qwebrIcon('page-stop'), 'Stop');
+      const history = button('', page.historyTitle, () => page.openHistory(), qwebrIcon('page-history'), 'History');
+      this.session = element('div', 'qwebr-view-session', history, this.restart, this.stop);
+
+      this.see = iconButton('qwebr-view-see', 'Show the variables', 'table', () => this.openSheet('variables', this.see));
+      const leave = qwebrCloseButton('Back to the page', () => this.close());
+      leave.title = 'Back to the page (Esc)';
+      this.bar = element('div', 'qwebr-view-bar', this.steps, this.name, this.session, this.see, leave);
+
+      this.folds = {};
+      this.code = element('div', 'qwebr-view-body');
+      this.variables = element('div', 'qwebr-view-body');
+      this.variablesPart = this.part('variables', 'Variables', this.variables);
+      this.left = element('div', 'qwebr-view-left', this.part('code', 'Code', this.code), this.variablesPart);
+      this.outputHead = this.head('output', 'Output');
+      this.empty = element('p', 'qwebr-view-empty', 'Run the code to see its output here.');
+      this.divider = this.buildDivider();
+      this.shade = element('div', 'qwebr-view-shade');
+      this.shade.addEventListener('click', () => this.closeSheet());
+    }
+
+    /** The heading of a part, which opens and closes it. On phones, some have a cross instead. */
+    head(name, title) {
+      const fold = button('qwebr-view-fold', '', () => this.setShown(name, !this.shown[name]), element('span', '', title), qwebrIcon('chevron-down'));
+      this.folds[name] = fold;
+      const head = element('div', `qwebr-view-head qwebr-view-head-${name}`, fold);
+      head.setAttribute('role', 'heading');
+      head.setAttribute('aria-level', '2');
+      return head;
+    }
+
+    part(name, title, body) {
+      const head = this.head(name, title);
+      // Decks take every `section` for a slide.
+      const part = element('div', `qwebr-view-part qwebr-view-${name}`, head, body);
+      part.setAttribute('role', 'region');
+      part.setAttribute('aria-label', title);
+      if (name !== 'code') this.makeSheet(part, head, title);
+      return part;
+    }
+
+    /** Let a part go away with a cross or a swipe down, for phones. */
+    makeSheet(part, head, title) {
+      head.append(qwebrCloseButton(`Close the ${title.toLowerCase()}`, () => this.closeSheet()));
+      let from = null;
+      const moved = (event) => Math.max(0, event.clientY - from);
+      head.addEventListener('pointerdown', (event) => {
+        if (!this.phone.matches || event.target.closest('.qwebr-close')) return;
+        from = event.clientY;
+        head.setPointerCapture(event.pointerId);
+      });
+      head.addEventListener('pointermove', (event) => {
+        if (from !== null) part.style.translate = `0 ${moved(event)}px`;
+      });
+      for (const end of ['pointerup', 'pointercancel']) {
+        head.addEventListener(end, (event) => {
+          if (from === null) return;
+          const isFar = end === 'pointerup' && moved(event) > FAR;
+          from = null;
+          part.style.translate = '';
+          if (isFar) this.closeSheet();
+        });
+      }
+    }
+
+    buildDivider() {
+      const divider = element('div', 'qwebr-view-divider');
+      divider.tabIndex = 0;
+      divider.title = 'Drag to resize, double-click to reset';
+      divider.setAttribute('role', 'separator');
+      divider.setAttribute('aria-orientation', 'vertical');
+      divider.setAttribute('aria-label', 'Width of the code');
+      divider.addEventListener('pointerdown', (event) => {
+        divider.setPointerCapture(event.pointerId);
+        event.preventDefault();
+      });
+      divider.addEventListener('pointermove', (event) => {
+        if (divider.hasPointerCapture(event.pointerId)) this.resize(event.clientX);
+      });
+      divider.addEventListener('dblclick', () => this.resize(null));
+      divider.addEventListener('keydown', (event) => {
+        const step = { ArrowLeft: -40, ArrowRight: 40 }[event.key];
+        if (!step) return;
+        event.preventDefault();
+        this.resize(this.left.getBoundingClientRect().right + step);
+      });
+      return divider;
+    }
+
+    /** Put the divider at `x`, or back to where it starts. */
+    resize(x) {
+      const start = this.left.getBoundingClientRect().left;
+      this.split = x === null ? null : Math.max(NARROWEST, Math.min(innerWidth - NARROWEST, x) - start);
+      this.layout();
+    }
+
+    /** Let the cell fill the window. With `outputOnly`, that is for what it shows. */
+    async open(cell, { outputOnly = false } = {}) {
+      if (this.cell) this.leave();
+      else if (onSlides()) await this.fillScreen();
+      Object.assign(this.shown, { code: !outputOnly, output: true });
+      const { scrollX, scrollY } = globalThis;
+      this.from = { cell, scrollX, scrollY, focus: document.activeElement };
+      this.enter(cell);
+      cell.focus({ preventScroll: true });
+      if (outputOnly && this.phone.matches) this.outputHead.scrollIntoView();
+    }
+
+    /** Slides get the whole screen, if the browser and what the deck is part of allow it. */
+    async fillScreen() {
+      if (document.fullscreenElement || !document.documentElement.requestFullscreen) return;
+      try {
+        await document.documentElement.requestFullscreen();
+        this.isFullScreen = true;
+        // Chrome can leave Esc to the page.
+        await navigator.keyboard?.lock?.(['Escape']);
+      } catch {
+        // The window has to do.
+      }
+    }
+
+    close() {
+      const { cell, from } = this;
+      this.leave();
+      this.sheet = '';
+      if (this.isFullScreen) {
+        this.isFullScreen = false;
+        navigator.keyboard?.unlock?.();
+        // The slide gets its size back after that.
+        document.exitFullscreen().then(() => setTimeout(() => page.fit(cell), 150), () => {});
+      }
+      if (!onSlides()) {
+        if (cell === from.cell) scrollTo({ left: from.scrollX, top: from.scrollY, behavior: 'instant' });
+        else cell.scrollIntoView({ block: 'center', behavior: 'instant' });
+      }
+      // On phones, the button may be in the menu of an exercise.
+      const buttons = [from.focus, ...cell.querySelectorAll('.qwebr-button-expand, .qwebr-button-more')].filter((each) => cell.contains(each) && each !== cell);
+      const shown = buttons.find((each) => each.offsetWidth) ?? buttons[0];
+      shown.focus({ preventScroll: true });
+    }
+
+    /** Show another cell instead of the one that is open. */
+    move(cell) {
+      this.leave();
+      this.enter(cell);
+    }
+
+    go(step) {
+      const cell = this.cells[this.cells.indexOf(this.cell) + step];
+      if (!cell) return;
+      this.move(cell);
+      const arrow = step < 0 ? this.back : this.forth;
+      arrow.focus({ preventScroll: true });
+    }
+
+    /** Go to a cell that the history names, if the view is open. Tells whether the view shows it. */
+    follow(id) {
+      if (!this.cell) return false;
+      const cell = this.cells.find((each) => page.idOf(each) === id);
+      if (!cell) this.close();
+      else if (cell !== this.cell) this.move(cell);
+      return Boolean(cell);
+    }
+
+    enter(cell) {
+      this.cell = cell;
+      this.cells = page.cells().filter(canShow);
+      this.phase = cell.dataset.phase;
+      page.showSlide(cell);
+      const name = nameOf(cell);
+      const at = this.cells.indexOf(cell);
+      this.name.textContent = name;
+      this.name.title = name;
+      this.place.textContent = `${at + 1} of ${this.cells.length}`;
+      this.steps.hidden = this.cells.length < 2;
+      this.point(this.back, 'Previous cell', this.cells[at - 1]);
+      this.point(this.forth, 'Next cell', this.cells[at + 1]);
+
+      this.pageSize = page.textSize(cell);
+      this.editor = null;
+      // Everything above the output goes to the left. The output stays where it is, as
+      // widgets start again when they move.
+      const output = page.outputOf(cell);
+      this.moved = partsAbove(output, cell).map((node) => {
+        const mark = document.createComment('');
+        node.replaceWith(mark);
+        this.code.append(node);
+        return [mark, node];
+      });
+      cell.prepend(this.bar, this.left, this.divider);
+      // The menu of an exercise doesn't list those that are `hidden`.
+      this.own = [...cell.querySelectorAll('.qwebr-button-envir, .qwebr-button-expand')];
+      for (const each of this.own) each.hidden = true;
+      output.before(this.outputHead, this.empty);
+      cell.append(this.shade);
+      this.list = this.listOf(cell);
+      this.variables.replaceChildren(this.list.root);
+      this.folds.variables.setAttribute('aria-controls', this.list.root.id);
+
+      this.aside = setAside(cell);
+      cell.classList.add('qwebr-expanded');
+      cell.style.setProperty('--qwebr-view-text', `${this.textSize}px`);
+      cell.setAttribute('role', 'dialog');
+      cell.setAttribute('aria-modal', 'true');
+      cell.setAttribute('aria-label', name || `Cell ${this.place.textContent}`);
+      // Clicks next to the buttons keep the focus in here, and don't turn slides on phones.
+      cell.tabIndex = -1;
+      cell.dataset.preventSwipe = '';
+      cell.addEventListener('keydown', this.onKey, true);
+      cell.addEventListener('keydown', this.keepKey);
+      cell.popover = 'manual';
+      cell.showPopover();
+      this.layout();
+      this.update();
+      page.fit(cell);
+    }
+
+    leave() {
+      const { cell } = this;
+      this.cell = null;
+      this.list.setOpen(false);
+      cell.hidePopover();
+      cell.removeEventListener('keydown', this.onKey, true);
+      cell.removeEventListener('keydown', this.keepKey);
+      for (const name of ['popover', 'role', 'aria-modal', 'aria-label', 'tabindex', 'data-prevent-swipe', 'data-closed', 'data-sheet']) cell.removeAttribute(name);
+      for (const name of ['--qwebr-view-text', '--qwebr-view-split']) cell.style.removeProperty(name);
+      if (!cell.getAttribute('style')) cell.removeAttribute('style');
+      cell.classList.remove('qwebr-expanded');
+      for (const [mark, node] of this.moved) mark.replaceWith(node);
+      for (const node of [this.bar, this.left, this.divider, this.outputHead, this.empty, this.shade]) node.remove();
+      for (const node of this.aside) node.inert = false;
+      for (const each of this.own) each.hidden = false;
+      const editor = page.editorOf(cell);
+      editor?.updateOptions({ fontSize: this.pageSize });
+      editor?.layout();
+      page.fit(cell);
+    }
+
+    /** Say where an arrow leads. */
+    point(arrow, title, cell) {
+      const name = cell && nameOf(cell);
+      arrow.title = name ? `${title}: ${name}` : title;
+      arrow.setAttribute('aria-label', arrow.title);
+      arrow.toggleAttribute('data-end', !cell);
+      if (cell) arrow.removeAttribute('aria-disabled');
+      else arrow.setAttribute('aria-disabled', 'true');
+    }
+
+    /** The variables that the code of the cell can use */
+    listOf(cell) {
+      if (!this.lists.has(cell)) {
+        const list = page.listVariables(cell, `${cell.id}-variables`, element('button'));
+        // The heading opens it here.
+        list.home = this.folds.variables;
+        list.toggle = () => (this.phone.matches ? this.closeSheet() : this.setShown('variables', false));
+        const { adder } = list;
+        // On a phone, the list covers the code that gets a line.
+        if (adder) list.adder = () => {
+          const added = adder();
+          return added && { add: (code) => { this.closeSheet(); added.add(code); } };
+        };
+        this.lists.set(cell, list);
+      }
+      return this.lists.get(cell);
+    }
+
+    /** How large the code and the output are, in pixels. Slides are for a whole room. */
+    get textSize() {
+      if (onSlides()) return Math.max(15, Math.min(28, innerWidth * 0.0155));
+      const root = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      return Math.max(0.9 * root, Math.min(18, innerWidth * 0.0115));
+    }
+
+    setShown(name, isShown) {
+      this.shown[name] = isShown;
+      // Without both the code and the output, there would be nothing to see.
+      const other = { code: 'output', output: 'code' }[name];
+      if (other && !isShown) this.shown[other] = true;
+      this.layout();
+    }
+
+    openSheet(name, opener) {
+      this.sheet = name;
+      this.opener = opener;
+      this.layout();
+      this.left.querySelector(`.qwebr-view-${name} .qwebr-close`).focus({ preventScroll: true });
+    }
+
+    closeSheet() {
+      if (!this.sheet) return;
+      this.sheet = '';
+      this.layout();
+      this.opener.focus({ preventScroll: true });
+    }
+
+    layout() {
+      const { cell, shown, split } = this;
+      const isPhone = this.phone.matches;
+      this.list.setOpen(isPhone ? this.sheet === 'variables' : shown.code && shown.variables);
+      // Each part closes in the direction of its arrow.
+      const icons = { code: ['chevron-left', 'chevron-right'], variables: ['chevron-down', 'chevron-up'], output: ['chevron-right', 'chevron-left'] };
+      for (const [name, fold] of Object.entries(this.folds)) {
+        fold.disabled = isPhone;
+        fold.title = isPhone ? '' : `${shown[name] ? 'Close' : 'Open'} this part`;
+        fold.setAttribute('aria-expanded', String(isPhone || shown[name]));
+        fold.querySelector('i').dataset.icon = icons[name][shown[name] ? 0 : 1];
+      }
+      cell.dataset.closed = isPhone ? '' : Object.keys(shown).filter((name) => !shown[name]).join(' ');
+      cell.dataset.sheet = isPhone ? this.sheet : '';
+      if (split) cell.style.setProperty('--qwebr-view-split', `${split}px`);
+      else cell.style.removeProperty('--qwebr-view-split');
+      page.editorOf(cell)?.layout();
+    }
+
+    /** Hear that the cells or what runs them have news. */
+    update() {
+      const { cell, restart, stop } = this;
+      if (!cell) return;
+      const focused = document.activeElement;
+      const { isBusy } = page;
+      restart.disabled = !page.isReady;
+      // One takes the place of the other, and gets the focus along with it.
+      restart.hidden = isBusy;
+      stop.hidden = !isBusy;
+      if (focused === restart && isBusy) stop.focus({ preventScroll: true });
+      if (focused === stop && !isBusy) restart.focus({ preventScroll: true });
+
+      // The editor may only get ready after the view has opened.
+      const editor = page.editorOf(cell);
+      if (editor && editor !== this.editor) {
+        this.editor = editor;
+        editor.updateOptions({ fontSize: this.textSize });
+      }
+
+      const { phase } = cell.dataset;
+      const isNews = phase !== this.phase && ['running', 'error'].includes(phase);
+      this.phase = phase;
+      if (isNews && !this.shown.output) this.setShown('output', true);
+    }
+
+    handleKey(event) {
+      if (event.key !== 'Escape') return;
+      const { target } = event;
+      // The browser closes an open menu.
+      if ([...this.cell.querySelectorAll('.qwebr-menu')].some((menu) => menu.offsetWidth)) return;
+      if (target.closest('.monaco-editor')) {
+        // The editor closes its suggestions first. Then the keyboard can leave it.
+        if (this.cell.querySelector(':is(.suggest-widget, .find-widget, .parameter-hints-widget).visible')) return;
+        event.stopPropagation();
+        const next = this.cell.querySelector('.qwebr-button-run:enabled') ?? this.cell;
+        next.focus({ preventScroll: true });
+        return;
+      }
+      // The list goes back from an open variable by itself, and then closes.
+      if (target.closest('.qwebr-cell-variables')) return;
+      event.stopPropagation();
+      event.preventDefault();
+      if (this.sheet) this.closeSheet();
+      else this.close();
+    }
+  }
+
+  let view = null;
+
+  /** Open a cell. With `outputOnly`, that is to look at what it shows. */
+  const open = (cell, options) => (view ??= new ExpandedView()).open(cell, options);
+
+  /** The button for a cell that is about to be on the page. Browsers without popovers have none. */
+  globalThis.qwebrExpandButton = function (cell) {
+    if (!HTMLElement.prototype.showPopover) return [];
+    const expand = iconButton('qwebr-button-expand', 'Expand', 'page-expand', () => open(cell));
+    expand.title = 'Fill the window with this cell';
+    return [expand];
+  };
+
+  /** The button for a plot, to look at the output alone. */
+  globalThis.qwebrEnlargeButton = function () {
+    if (!HTMLElement.prototype.showPopover) return [];
+    const enlarge = iconButton('', 'Enlarge', 'page-expand', async () => {
+      await open(enlarge.closest('.qwebr-interactive-area'), { outputOnly: true });
+      // With the small plots below it
+      const plots = enlarge.closest('.qwebr-canvas-image') ?? enlarge.parentElement;
+      plots.scrollIntoView({ block: 'nearest' });
+    });
+    enlarge.className = 'qwebr-plot-enlarge';
+    enlarge.title = 'Fill the window with the output';
+    return [enlarge];
+  };
+
+  globalThis.qwebrExpandedView = {
+    open,
+    follow: (id) => view?.follow(id) ?? false,
+    update: () => view?.update(),
+  };
+})();

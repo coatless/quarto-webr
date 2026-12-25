@@ -106,19 +106,16 @@ globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
     
     // Dynamically modify the height of the editor window if new lines are added.
     let ignoreEvent = false;
+    // If editor-max-height is missing, allow infinite growth. The expanded view lifts this.
+    const maxEditorHeight = qwebrOptions['editor-max-height'];
+    editorDiv.style.maxHeight = maxEditorHeight ? `${maxEditorHeight}px` : '';
     const updateHeight = () => {
       // Increment editor height by 2 to prevent vertical scroll bar from appearing
       const contentHeight = editor.getContentHeight() + 2;
 
-      // Retrieve editor-max-height option
-      const maxEditorHeight = qwebrOptions['editor-max-height'];
-
-      // If editor-max-height is missing, allow infinite growth. Otherwise, threshold.
-      const editorHeight = !maxEditorHeight ?  contentHeight : Math.min(contentHeight, maxEditorHeight);
-
       // We're avoiding a width change
       //editorDiv.style.width = `${width}px`;
-      editorDiv.style.height = `${editorHeight}px`;
+      editorDiv.style.height = `${contentHeight}px`;
       try {
         ignoreEvent = true;
 

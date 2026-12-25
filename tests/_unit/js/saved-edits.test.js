@@ -142,4 +142,10 @@ describe('the code of a cell', () => {
     const { fontSize, maxHeight } = $('.qwebr-editor-placeholder').style
     expect([fontSize, maxHeight]).toEqual(['21px', '120px'])
   })
+
+  it('leaves the limit of its height to the browser, so that the expanded view can lift it', () => {
+    load({ options: { 'editor-max-height': '15' } })
+    const { height, maxHeight } = $('#qwebr-editor-1').style
+    expect([height, maxHeight]).toEqual(['22px', '15px'])
+  })
 })

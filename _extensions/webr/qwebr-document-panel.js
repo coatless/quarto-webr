@@ -427,6 +427,7 @@ class QwebrPanel {
     // News takes the place of "Ready", which the dot says too.
     this.headline.classList.toggle('qwebr-visually-hidden', phase === 'ready' && this.note.textContent !== '');
     this.markContents();
+    globalThis.qwebrExpandedView?.update();
   }
 
   noteFor(cell) {

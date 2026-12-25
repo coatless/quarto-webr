@@ -1,0 +1,309 @@
+import { describe, it, expect, vi } from 'vitest'
+import { loadBrowserScript } from '../../_harness/load-globals.js'
+
+const SCRIPTS = ['qwebr-document-status.js', 'qwebr-document-dialog.js', 'qwebr-help-pages.js', 'qwebr-document-variables.js', 'qwebr-document-history.js', 'qwebr-expanded-view.js', 'qwebr-cell-elements.js', 'qwebr-document-panel.js', 'qwebr-plots.js', 'qwebr-compute-engine.js']
+
+const PAGE = `
+  <header id="title-block-header"></header>
+  <main id="quarto-document-content">
+    <section id="data"><h2>Look at the data</h2><p id="text">Text</p><div id="qwebr-insertion-location-1"></div></section>
+    <section id="fit"><h2>Fit a model</h2><div id="qwebr-insertion-location-2"></div>
+      <div class="tab-content"><div class="tab-pane"><div id="qwebr-insertion-location-3"></div></div></div></section>
+    <section id="plot"><h2>Plot it</h2><div id="qwebr-insertion-location-4"></div></section>
+  </main>`
+
+const cell = (id, options = {}) => ({ id, code: `x${id} <- ${id}`, options: { context: 'interactive', label: `unnamed-chunk-${id}`, ...options } })
+const CELLS = [cell(1), cell(2, { envir: 'fit' }), cell(3), cell(4)]
+
+describe('the expanded view', () => {
+  let ctx
+  const $ = (selector) => ctx.document.querySelector(selector)
+  const $$ = (selector) => [...ctx.document.querySelectorAll(selector)]
+  const area = (id) => $(`#qwebr-interactive-area-${id}`)
+  const view = () => $('.qwebr-expanded')
+  const expand = (id) => area(id).querySelector('.qwebr-button-expand').click()
+  const press = (name) => $$('.qwebr-expanded button').find((button) => (button.getAttribute('aria-label') ?? button.textContent.trim()) === name).click()
+  const key = (target, name) => target.dispatchEvent(new ctx.KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }))
+  const closed = () => view().dataset.closed
+
+  /** The page on a screen that is `width` pixels wide */
+  const load = ({ width = 1200, body = PAGE, cells = CELLS, scripts = SCRIPTS } = {}) => {
+    ctx = loadBrowserScript(scripts, body, { OffscreenCanvas: class {}, TextDecoder, innerWidth: width, qwebrShowStartupMessage: null, qwebrShowHeaderMessage: false, qwebrCellDetails: cells, qwebrEditorInstances: [], crossOriginIsolated: false, scrollTo: vi.fn() })
+    ctx.matchMedia = (query) => ({ matches: width <= Number(query.match(/max-width: ([\d.]+)rem/)[1]) * 16, addEventListener() {} })
+    // jsdom has no popovers.
+    ctx.HTMLElement.prototype.showPopover = function () { this.dataset.onTop = '' }
+    ctx.HTMLElement.prototype.hidePopover = function () { delete this.dataset.onTop }
+    ctx.HTMLElement.prototype.scrollIntoView = vi.fn()
+    ctx.qwebrPanelDelay = 0
+    ctx.qwebrActivityDelay = 0
+    for (const each of cells) {
+      ctx.qwebrCreateHTMLElement(each)
+      const editor = { sizes: [], updateOptions: ({ fontSize }) => editor.sizes.push(fontSize), layout() {}, getValue: () => each.code }
+      ctx.qwebrEditorInstances[each.id] = editor
+    }
+    ctx.qwebrVariables.requestVariables = vi.fn()
+    ctx.qwebrMarkReady()
+    ctx.qwebrSetInteractiveButtonState('')
+  }
+
+  it('has a button in every cell, after the others', () => {
+    load()
+    for (const id of [1, 2, 3, 4]) expect(area(id).querySelector('.qwebr-editor-toolbar-right-buttons').lastChild.getAttribute('aria-label')).toBe('Expand')
+  })
+
+  it('has no button if the author turned it off, or the browser is too old', () => {
+    load({ scripts: SCRIPTS.filter((name) => name !== 'qwebr-expanded-view.js') })
+    expect($('.qwebr-button-expand')).toBe(null)
+    expect($$('.qwebr-button-copy')).toHaveLength(4)
+  })
+
+  it('puts the code on the left, and leaves the output where it is', () => {
+    load()
+    const output = $('#qwebr-output-code-area-1')
+    const home = output.parentElement
+    expand(1)
+    expect(view()).toBe(area(1))
+    expect(view().dataset.onTop).toBe('')
+    expect($('.qwebr-view-code').contains($('#qwebr-editor-1'))).toBe(true)
+    expect($('.qwebr-view-code').contains($('#qwebr-button-run-1'))).toBe(true)
+    // Widgets start again when they move.
+    expect(output.parentElement).toBe(home)
+    expect(output.previousElementSibling.className).toBe('qwebr-view-empty')
+    expect([view().getAttribute('role'), view().getAttribute('aria-modal'), view().getAttribute('aria-label')]).toEqual(['dialog', 'true', 'Look at the data'])
+  })
+
+  it('leaves the cell as it was', () => {
+    load()
+    for (const id of [1, 2]) {
+      const before = area(id).outerHTML
+      expand(id)
+      expect(area(id).outerHTML).not.toBe(before)
+      press('Back to the page')
+      expect(view()).toBe(null)
+      expect(area(id).outerHTML).toBe(before)
+      expect(ctx.document.activeElement).toBe(area(id).querySelector('.qwebr-button-expand'))
+    }
+  })
+
+  it('takes away the buttons for what it has itself, also from the menu of an exercise', () => {
+    load()
+    const hidden = () => ['envir', 'expand', 'copy'].map((kind) => area(2).querySelector(`.qwebr-button-${kind}`).hidden)
+    expect(hidden()).toEqual([false, false, false])
+    expand(2)
+    expect(hidden()).toEqual([true, true, false])
+    press('Back to the page')
+    expect(hidden()).toEqual([false, false, false])
+  })
+
+  it('has no sections, which decks take for slides', () => {
+    load()
+    expand(1)
+    expect(area(1).querySelectorAll('section')).toHaveLength(0)
+    expect($$('.qwebr-expanded [role=region]').map((part) => part.getAttribute('aria-label'))).toEqual(['Code', 'Variables'])
+  })
+
+  it('gives the code a size to read, and takes it back', () => {
+    load()
+    const editor = ctx.qwebrEditorInstances[1]
+    expand(1)
+    expect(editor.sizes).toHaveLength(1)
+    press('Back to the page')
+    expect(editor.sizes).toEqual([expect.any(Number), ctx.qwebrScaledFontSize($('#qwebr-editor-1'), {})])
+  })
+
+  it('keeps everything else out of reach', () => {
+    load()
+    const inert = () => $$('body *').filter((node) => node.inert).map((node) => node.id || node.className || node.tagName)
+    expand(1)
+    expect(inert()).toEqual(expect.arrayContaining(['title-block-header', 'text', 'fit', 'plot']))
+    expect(view().closest('[inert]')).toBe(null)
+    press('Next cell: Fit a model')
+    expect(inert()).toEqual(expect.arrayContaining(['data', 'plot']))
+    expect(inert()).not.toContain('fit')
+    press('Back to the page')
+    expect(inert()).toEqual([])
+  })
+
+  it('goes on to the cells that can show', () => {
+    load()
+    expand(1)
+    const place = () => [$('.qwebr-view-place').textContent, $('.qwebr-view-name').textContent]
+    // The third is in a tab that doesn't show.
+    expect(place()).toEqual(['1 of 3', 'Look at the data'])
+    expect($('.qwebr-view-back').getAttribute('aria-disabled')).toBe('true')
+    press('Next cell: Fit a model')
+    expect(view()).toBe(area(2))
+    expect(ctx.document.activeElement).toBe($('.qwebr-view-forth'))
+    press('Next cell: Plot it')
+    expect(view()).toBe(area(4))
+    expect(place()).toEqual(['3 of 3', 'Plot it'])
+    $('.qwebr-view-forth').click()
+    expect(view()).toBe(area(4))
+    press('Previous cell: Fit a model')
+    expect(view()).toBe(area(2))
+  })
+
+  it('has no arrows on a page with one cell', () => {
+    load({ cells: [cell(1)] })
+    expand(1)
+    expect($('.qwebr-view-steps').hidden).toBe(true)
+  })
+
+  it('opens and closes its parts, but always shows the code or the output', () => {
+    load()
+    expand(1)
+    expect(closed()).toBe('')
+    press('Variables')
+    expect(closed()).toBe('variables')
+    press('Code')
+    expect(closed()).toBe('code variables')
+    press('Output')
+    expect(closed()).toBe('variables output')
+    // What is open stays open for the next cell.
+    press('Next cell: Fit a model')
+    expect(closed()).toBe('variables output')
+    expect($$('.qwebr-view-fold').map((fold) => fold.getAttribute('aria-expanded'))).toEqual(['true', 'false', 'false'])
+    press('Variables')
+    expect(closed()).toBe('output')
+    expect($('.qwebr-view-variables .qwebr-cell-variables').hidden).toBe(false)
+    press('Variables')
+    expect(closed()).toBe('variables output')
+  })
+
+  it('closes the list of variables at Esc', () => {
+    load()
+    expand(1)
+    const list = $('.qwebr-view-variables .qwebr-variables-list')
+    list.focus()
+    key(list, 'Escape')
+    expect(closed()).toBe('variables')
+    expect(ctx.document.activeElement).toBe($('.qwebr-view-head-variables .qwebr-view-fold'))
+    expect(view()).toBe(area(1))
+  })
+
+  it('starts without the variables on narrower screens', () => {
+    load({ width: 800 })
+    expand(1)
+    expect(closed()).toBe('variables')
+  })
+
+  it('shows the output again once the code runs', () => {
+    load()
+    expand(1)
+    press('Output')
+    expect(closed()).toBe('output')
+    ctx.qwebrCellStarted(1)
+    expect(closed()).toBe('')
+  })
+
+  it('lists the variables that the cell uses', () => {
+    load()
+    expand(1)
+    const refresh = (id, variables) => ctx.qwebrVariables.emit('variables', variables)
+    const x = { envir: '', name: 'x', type: 'numeric', value: '1', opens: false }
+    const y = { ...x, envir: 'fit', name: 'y' }
+    refresh(1, [x, y])
+    const names = () => $$('.qwebr-view-variables tbody tr').map((row) => row.cells[0].textContent.trim())
+    expect(names()).toEqual(['x'])
+    expect($('.qwebr-view-variables .qwebr-variables-envir')).toBe(null)
+    press('Next cell: Fit a model')
+    refresh(2, [x, y])
+    expect(names()).toEqual(['y'])
+    expect($('.qwebr-view-variables').textContent).toContain('In fit')
+  })
+
+  it('has Stop in place of Restart while something runs', () => {
+    load()
+    expand(1)
+    ctx.qwebrRestartR = vi.fn()
+    ctx.qwebrStopAll = vi.fn()
+    const shown = () => $$('.qwebr-view-session button').filter((button) => !button.hidden).map((button) => button.textContent.trim())
+    expect(shown()).toEqual(['History', 'Restart'])
+    press('Restart')
+    expect(ctx.qwebrRestartR).toHaveBeenCalled()
+    $('.qwebr-view-restart').focus()
+    ctx.qwebrCellStarted(4)
+    expect(shown()).toEqual(['History', 'Stop'])
+    expect(ctx.document.activeElement).toBe($('.qwebr-view-stop'))
+    press('Stop')
+    expect(ctx.qwebrStopAll).toHaveBeenCalled()
+    ctx.qwebrCellFinished(4, false, 5)
+    expect(shown()).toEqual(['History', 'Restart'])
+  })
+
+  it('leaves the editor at Esc, and then the view', () => {
+    load()
+    $('#qwebr-editor-1').innerHTML = '<div class="monaco-editor"><textarea></textarea><div class="suggest-widget visible"></div></div>'
+    const passed = vi.fn()
+    ctx.document.addEventListener('keydown', passed)
+    expand(1)
+    const code = $('#qwebr-editor-1 textarea')
+    code.focus()
+    key(code, 'Escape')
+    expect(ctx.document.activeElement).toBe(code)
+    $('.suggest-widget').classList.remove('visible')
+    key(code, 'Escape')
+    expect(ctx.document.activeElement).toBe($('#qwebr-button-run-1'))
+    key(ctx.document.activeElement, 'Escape')
+    expect(view()).toBe(null)
+    // Slides would turn at some keys.
+    expect(passed).not.toHaveBeenCalled()
+  })
+
+  it('opens with only the output from a button on a plot, and goes back to it', async () => {
+    load()
+    const [enlarge] = ctx.qwebrEnlargeButton()
+    $('#qwebr-output-code-area-1').append(enlarge)
+    enlarge.focus()
+    enlarge.click()
+    expect([view(), closed().split(' ').includes('code')]).toEqual([area(1), true])
+    // There may be other plots and text above it.
+    await vi.waitFor(() => expect(ctx.HTMLElement.prototype.scrollIntoView.mock.contexts).toContain(enlarge.parentElement))
+    key(area(1), 'Escape')
+    expect(ctx.document.activeElement).toBe(enlarge)
+  })
+
+  it('hears the keys when nothing has the focus', () => {
+    load()
+    const passed = vi.fn()
+    ctx.document.addEventListener('keydown', passed)
+    expand(1)
+    // A button that gets disabled loses it.
+    ctx.document.activeElement.blur()
+    key(ctx.document.body, 'ArrowRight')
+    expect(passed).not.toHaveBeenCalled()
+    key(ctx.document.body, 'Escape')
+    expect(view()).toBe(null)
+    key(ctx.document.body, 'Escape')
+    expect(passed).toHaveBeenCalledTimes(1)
+  })
+
+  it('opens a cell from the history', () => {
+    load()
+    expect(ctx.qwebrExpandedView.follow(2)).toBe(false)
+    expand(1)
+    expect(ctx.qwebrExpandedView.follow(2)).toBe(true)
+    expect(view()).toBe(area(2))
+    // One that can't show is on the page.
+    expect(ctx.qwebrExpandedView.follow(3)).toBe(false)
+    expect(view()).toBe(null)
+  })
+
+  it('has the variables come up from below on phones', () => {
+    load({ width: 390 })
+    expand(1)
+    expect(closed()).toBe('')
+    expect(view().dataset.sheet).toBe('')
+    press('Show the variables')
+    expect(view().dataset.sheet).toBe('variables')
+    expect(ctx.document.activeElement).toBe($('.qwebr-view-variables .qwebr-close'))
+    key(ctx.document.activeElement, 'Escape')
+    expect(view().dataset.sheet).toBe('')
+    expect(ctx.document.activeElement.getAttribute('aria-label')).toBe('Show the variables')
+    press('Show the variables')
+    $('.qwebr-view-shade').click()
+    expect(view().dataset.sheet).toBe('')
+    key(ctx.document.activeElement, 'Escape')
+    expect(view()).toBe(null)
+  })
+})

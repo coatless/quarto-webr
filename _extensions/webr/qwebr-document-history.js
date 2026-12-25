@@ -193,6 +193,7 @@ function qwebrReuseRunButton({ id, code, hidden, part, number }) {
     button.setAttribute('aria-label', `Reuse the code of run ${number}`);
     button.addEventListener('click', () => {
         qwebrHistoryDialog.close();
+        globalThis.qwebrExpandedView?.follow(id);
         qwebrReplaceCode(id, code);
     });
     return [button];
@@ -209,7 +210,7 @@ function qwebrShowResult({ element, number, result }) {
 
 // Function to show one entry: what ran and how it went, above its code
 function qwebrEntryElement(entry) {
-    const { restart, label, code, hidden, date, number, context, target } = entry;
+    const { restart, id, label, code, hidden, date, number, context, target } = entry;
     if (restart) return qwebrElement('div', 'qwebr-history-restart', 'R restarted ', qwebrTimeElement(date));
 
     const kind = qwebrElement('span', 'qwebr-run-number');
@@ -224,7 +225,10 @@ function qwebrEntryElement(entry) {
         const link = qwebrElement('a', '', qwebrCellName(label));
         link.href = `#${target}`;
         link.title = 'Go to this cell';
-        link.addEventListener('click', () => qwebrHistoryDialog.close());
+        link.addEventListener('click', (event) => {
+            qwebrHistoryDialog.close();
+            if (globalThis.qwebrExpandedView?.follow(id)) event.preventDefault();
+        });
         name.append(link);
     } else {
         name.append(qwebrCellName(label));

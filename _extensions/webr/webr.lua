@@ -62,6 +62,9 @@ local showLanguageLogo = "auto"
 ---@type string
 local loadOnDemand = "auto"
 
+-- Whether readers can let a cell fill the window
+local hasExpandedView = true
+
 --- Define a default repository URL
 ---@type string
 local defaultRepoURL = "'https://repo.r-wasm.org/'"
@@ -265,6 +268,11 @@ local webrOptions = {
     loadOnDemand = autoOrSwitch("load-on-demand", value)
   end },
 
+  -- Let readers fill the window with a cell.
+  { key = "expanded-view", apply = function(value)
+    hasExpandedView = pandoc.utils.stringify(value) ~= "false"
+  end },
+
   -- Search these repositories for packages, ahead of the default one.
   { key = "repos",
     ---@param value table
@@ -439,6 +447,15 @@ local function provideIsolationWorker()
   copy:close()
 end
 
+--- Whether the page has a cell that readers can edit
+---@return boolean
+local function hasInteractiveCells()
+  for _, cell in ipairs(qwebrCapturedCodeBlocks) do
+    if cell.options["context"] == "interactive" then return true end
+  end
+  return false
+end
+
 --- Setup WebR's pre-requisites once per document.
 local function ensureWebRSetup()
   
@@ -484,6 +501,12 @@ local function ensureWebRSetup()
 
   -- Insert the extension element creation scripts
   includeFileInHTMLTag("in-header", "qwebr-cell-elements.js", "js")
+
+  -- Insert what lets a cell fill the window
+  if hasExpandedView and hasInteractiveCells() then
+    includeFileInHTMLTag("in-header", "qwebr-expanded-view.css", "css")
+    includeFileInHTMLTag("in-header", "qwebr-expanded-view.js", "js")
+  end
 
   -- Insert the routine that lets R be interrupted on any host
   includeFileInHTMLTag("in-header", "qwebr-isolation.js", "js")
