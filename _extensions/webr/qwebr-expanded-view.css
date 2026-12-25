@@ -557,6 +557,173 @@ div.qwebr-interactive-area.qwebr-expanded {
   text-align: center;
 }
 
+/* An exercise: what it asks, and below the code what Check says, with the buttons for help in it */
+
+.qwebr-view-question {
+  padding: 0.35rem 0.85rem 0.7rem;
+  font-size: var(--qwebr-view-words);
+}
+
+.qwebr-expanded .qwebr-view-question > * {
+  font-size: inherit;
+}
+
+.qwebr-view-question > :first-child {
+  margin-top: 0;
+}
+
+.qwebr-view-question > :last-child {
+  margin-bottom: 0;
+}
+
+/* The verdict and the help start where the code does. */
+.qwebr-view-code {
+  --qwebr-view-gutter: calc(1.45rem + 1em);
+}
+
+.qwebr-view-said {
+  --qwebr-view-shade: var(--qwebr-muted);
+  padding: 0.25rem 0.5rem 0.25rem 0.35rem;
+  font-size: var(--qwebr-view-words);
+}
+
+.qwebr-view-said:has(> .qwebr-verdict:not([hidden])) {
+  padding-left: var(--qwebr-view-gutter);
+}
+
+.qwebr-view-said:has(> .qwebr-verdict[data-verdict]:not([hidden], [data-held])) {
+  background-color: color-mix(in srgb, var(--qwebr-view-shade) 9%, transparent);
+}
+
+.qwebr-view-said:has(> .qwebr-verdict[data-verdict="correct"]:not([hidden], [data-held])) {
+  --qwebr-view-shade: var(--qwebr-ready);
+}
+
+.qwebr-view-said:has(> .qwebr-verdict[data-verdict="wrong"]:not([hidden], [data-held])) {
+  --qwebr-view-shade: var(--qwebr-caution);
+}
+
+.qwebr-expanded .qwebr-view-said > .qwebr-verdict {
+  position: relative;
+  display: block;
+  padding: 0.35rem 0 0.15rem;
+  font-size: inherit;
+  line-height: 1.5;
+  background: none;
+  border: none;
+}
+
+.qwebr-expanded .qwebr-view-said > .qwebr-verdict > p {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.qwebr-expanded .qwebr-view-said > .qwebr-verdict > .qwebr-icon {
+  position: absolute;
+  /* In the middle of the first line */
+  top: calc(0.35rem + 0.25em);
+  left: calc(-0.6rem - 1em);
+  translate: none;
+}
+
+.qwebr-verdict strong {
+  font-weight: 600;
+}
+
+.qwebr-view-helps {
+  display: flex;
+  gap: 0.25rem;
+}
+
+/* The words of the buttons are in line with the verdict. */
+.qwebr-verdict:not([hidden]) + .qwebr-view-helps {
+  margin-left: -0.5rem;
+}
+
+.qwebr-view-helps:not(:has(.qwebr-button-help)):not(.qwebr-verdict[data-verdict="correct"]:not([hidden]) + *) {
+  display: none;
+}
+
+.qwebr-expanded .qwebr-view-helps .qwebr-button {
+  gap: 0.45rem;
+  min-height: 2.1em;
+  padding: 0 0.5rem;
+  color: var(--qwebr-text);
+  font-size: inherit;
+}
+
+/* In the color of the verdict, and gray without one */
+.qwebr-expanded .qwebr-view-helps .qwebr-button:hover {
+  background-color: color-mix(in srgb, var(--qwebr-view-shade) 10%, transparent);
+  border-color: transparent;
+}
+
+.qwebr-expanded .qwebr-view-helps .qwebr-button[aria-expanded="true"] {
+  background-color: color-mix(in srgb, var(--qwebr-view-shade) 17%, transparent);
+  border-color: transparent;
+}
+
+.qwebr-expanded .qwebr-view-helps .qwebr-button-help .qwebr-icon {
+  color: var(--qwebr-view-shade);
+}
+
+/* On to the next cell once the answer is correct */
+.qwebr-expanded .qwebr-view-helps .qwebr-view-next {
+  gap: 0.35rem;
+  min-width: 0;
+  margin-left: auto;
+  font-weight: 600;
+}
+
+.qwebr-view-next > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.qwebr-view-next .qwebr-icon {
+  height: 0.8em;
+}
+
+.qwebr-view-helps:not(.qwebr-verdict[data-verdict="correct"]:not([hidden]) + *) .qwebr-view-next {
+  display: none;
+}
+
+.qwebr-verdict[data-held] + .qwebr-view-helps .qwebr-view-next {
+  visibility: hidden;
+}
+
+/* The hint and the solution */
+
+.qwebr-expanded .qwebr-view-code .qwebr-help-part {
+  padding: 0.5rem 0.5rem 0.7rem var(--qwebr-view-gutter);
+  font-size: var(--qwebr-view-words);
+  border: none;
+}
+
+.qwebr-expanded .qwebr-view-code .qwebr-help-part:not([hidden]) + .qwebr-help-part {
+  padding-top: 0;
+}
+
+.qwebr-expanded .qwebr-view-code .qwebr-help-title {
+  margin: 0 0 0.1rem;
+  font-size: inherit;
+}
+
+.qwebr-expanded .qwebr-view-code .qwebr-help-title .qwebr-button {
+  margin-block: 0;
+  font-size: inherit;
+}
+
+.qwebr-expanded .qwebr-view-code .qwebr-help-title .qwebr-button-close {
+  margin-right: 0;
+}
+
+.qwebr-expanded .qwebr-view-code .qwebr-help-body :is(p, pre) {
+  margin-top: 0;
+  font-size: inherit;
+}
+
 /* Its text and its plots are in different places there. */
 .qwebr-expanded > .qwebr-console-area {
   display: contents;
@@ -808,6 +975,14 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
     margin: 0;
     padding: 0.3rem 0.85rem 1.2rem;
     text-align: left;
+  }
+
+  .qwebr-expanded .qwebr-view-helps .qwebr-button {
+    min-height: 2.6rem;
+  }
+
+  .qwebr-view-next-name {
+    display: none;
   }
 
   .qwebr-expanded .qwebr-output-graph-area,

@@ -478,4 +478,89 @@ describe('the expanded view', () => {
       expect($('.qwebr-view-more').hidden).toBe(true)
     })
   })
+
+  describe('shows an exercise', () => {
+    const HELP = (kind, text) => `<details class="qwebr-help-source" data-exercise="ex01" data-kind="${kind}" data-number="1"><summary>x</summary><p>${text}</p></details>`
+    const EXERCISE = `
+      <header id="title-block-header"></header>
+      <main id="quarto-document-content">
+        <section id="data"><h2>Look at the data</h2><p>Text</p><div id="qwebr-insertion-location-1"></div></section>
+        <section id="turn"><h2>Your turn</h2><p id="first">How far do they go?</p><p>Use <code>mean()</code>.</p><div class="cell"><div id="qwebr-insertion-location-2"></div></div>
+          ${HELP('hint', 'Look it up.')}${HELP('solution', 'mean(x)')}</section>
+        <section id="plot"><h2>Plot it</h2><p>More text</p><div id="qwebr-insertion-location-4"></div></section>
+      </main>`
+    const exercises = { body: EXERCISE, cells: [cell(1), { ...cell(2, { label: 'ex01', exercise: 'true' }), solution: 'mean(x)' }, cell(4)], scripts: ['qwebr-exercises.js', ...SCRIPTS] }
+    const said = () => $('.qwebr-view-said')
+    const names = (root) => [...root.querySelectorAll('button')].filter((each) => !each.hidden).map((each) => each.textContent.trim())
+    const judge = (correct) => ctx.qwebrShowVerdict(2, { correct, message: '' })
+    /** The run that a button asked for begins. */
+    const begin = () => start(2)
+
+    it('with what it asks above the code', () => {
+      load(exercises)
+      expand(2)
+      expect($('.qwebr-view-question').textContent.replace(/\s+/g, ' ').trim()).toBe('How far do they go?Use mean().')
+      expect($$('#first'), 'one of each id').toHaveLength(1)
+      press('Next cell: Plot it')
+      expect($('.qwebr-view-question'), 'the text above other cells is on the page').toBe(null)
+      press('Back to the page')
+      expect($$('#turn p')).toHaveLength(2 + 2)
+    })
+
+    it('with the hint, the solution and the way on under the verdict', () => {
+      load(exercises)
+      expand(2)
+      expect(names(said())).toEqual(['Hint', 'Solution', 'Next: Plot it'])
+      expect(said().contains($('.qwebr-verdict'))).toBe(true)
+      expect(said().previousElementSibling.matches('.qwebr-editor')).toBe(true)
+      judge(true)
+      expect(said().textContent).toContain('Correct!')
+      press('Next: Plot it')
+      expect(view()).toBe(area(4))
+      expect(said()).toBe(null)
+    })
+
+    it('without a way on after the last cell', () => {
+      load({ ...exercises, cells: exercises.cells.slice(0, 2) })
+      expand(2)
+      expect(names(said())).toEqual(['Hint', 'Solution'])
+    })
+
+    it('and leaves the cell as it was', () => {
+      load(exercises)
+      judge(false)
+      const before = area(2).outerHTML
+      expand(2)
+      press('Hint')
+      press('Hint')
+      press('Back to the page')
+      expect(area(2).outerHTML).toBe(before)
+    })
+
+    it('and scrolls to a hint that opens', () => {
+      load(exercises)
+      const scrolls = []
+      ctx.HTMLElement.prototype.scrollIntoView = function scrollIntoView() { scrolls.push(this.className) }
+      expand(2)
+      scrolls.length = 0
+      press('Hint')
+      expect(scrolls).toEqual(['qwebr-help'])
+      press('Hint')
+      expect(scrolls, 'there is nothing to see').toHaveLength(1)
+    })
+
+    it('and keeps a closed output closed while it checks', () => {
+      load(exercises)
+      expand(2)
+      press('Output')
+      ctx.qwebrExecuteCode = vi.fn()
+      area(2).querySelector('.qwebr-button-check').click()
+      begin()
+      expect(closed().split(' ')).toContain('output')
+      finish(2)
+      area(2).querySelector('.qwebr-button-run').click()
+      begin()
+      expect(closed().split(' ')).not.toContain('output')
+    })
+  })
 })

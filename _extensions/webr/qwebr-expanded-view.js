@@ -100,6 +100,22 @@
     return [...nodes].filter((node) => !node.matches('.qwebr-cell-variables, .qwebr-menu'));
   }
 
+  /** What an exercise asks: copies of the text between it and the heading or the cell above */
+  function questionOf(cell) {
+    let at = cell;
+    while (!at.parentElement.matches('section, main, .slides, body')) at = at.parentElement;
+    const texts = [];
+    for (let node = at.previousElementSibling; node; node = node.previousElementSibling) {
+      if (node.matches('h1, h2, h3, h4, h5, h6, section, header') || node.matches('.qwebr-interactive-area') || node.querySelector('.qwebr-interactive-area')) break;
+      if (node.textContent.trim() || node.querySelector('img, svg')) texts.unshift(node.cloneNode(true));
+    }
+    // The page has these already.
+    for (const text of texts) {
+      for (const node of [text, ...text.querySelectorAll('[id]')]) node.removeAttribute('id');
+    }
+    return texts;
+  }
+
   /** Keep the keyboard and screen readers in the cell. Returns what the page has to get back. */
   function setAside(cell) {
     const aside = [];
@@ -135,6 +151,9 @@
       this.build();
 
       this.onKey = (event) => this.handleKey(event);
+      this.onPress = (event) => {
+        if (event.target.closest('.qwebr-button-check')) this.isCheck = true;
+      };
       this.keepKey = (event) => event.stopPropagation();
       // A button that gets disabled loses the focus, and keys go to the page then.
       addEventListener('keydown', (event) => {
@@ -181,6 +200,15 @@
       this.since = element('span', 'qwebr-view-since', 'Edited');
       this.since.title = 'The code changed since it ran';
       this.code = element('div', 'qwebr-view-body');
+      this.question = element('div', 'qwebr-view-question');
+      this.nextName = element('span', 'qwebr-view-next-name');
+      this.next = button('qwebr-view-next', '', () => this.choose(this.cells[this.cells.indexOf(this.cell) + 1]), element('span', '', 'Next', this.nextName), qwebrIcon('chevron-right'));
+      this.helps = element('div', 'qwebr-view-helps');
+      this.said = element('div', 'qwebr-view-said', this.helps);
+      this.helps.addEventListener('click', (event) => {
+        const isOpen = event.target.closest('.qwebr-button-help[aria-expanded="true"]');
+        if (isOpen) this.cell.querySelector('.qwebr-help').scrollIntoView({ block: 'nearest' });
+      });
       this.variables = element('div', 'qwebr-view-body');
       this.variablesPart = this.part('variables', 'Variables', this.variables);
       this.left = element('div', 'qwebr-view-left', this.part('code', 'Code', this.code), this.variablesPart);
@@ -505,13 +533,10 @@
       // Everything above the output goes to the left. The output stays where it is, as
       // widgets start again when they move.
       const output = page.outputOf(cell);
-      this.moved = partsAbove(output, cell).map((node) => {
-        const mark = document.createComment('');
-        node.replaceWith(mark);
-        this.code.append(node);
-        return [mark, node];
-      });
+      this.moved = [];
+      for (const node of partsAbove(output, cell)) this.take(node, this.code);
       cell.prepend(this.bar, this.cellsPart, this.left, this.divider);
+      this.arrangeExercise(cell, this.cells[at + 1]);
       cell.querySelector('.qwebr-cell-status').after(this.since);
       cell.querySelector('.qwebr-button-run').after(this.more);
       this.more.hidden = this.cells.length < 2;
@@ -536,6 +561,7 @@
       cell.dataset.preventSwipe = '';
       cell.addEventListener('keydown', this.onKey, true);
       cell.addEventListener('keydown', this.keepKey);
+      cell.addEventListener('click', this.onPress, true);
       cell.popover = 'manual';
       cell.showPopover();
       this.layout();
@@ -546,6 +572,36 @@
       page.fit(cell);
     }
 
+    /** Put a part of the cell somewhere else until the view goes away. */
+    take(node, to) {
+      const mark = document.createComment('');
+      node.replaceWith(mark);
+      to.append(node);
+      this.moved.push([mark, node]);
+    }
+
+    /**
+     * An exercise has what it asks above the code. The verdict, the buttons for the
+     * hint and the solution, and the way on are below it, and what these show below them.
+     */
+    arrangeExercise(cell, next) {
+      this.isCheck = false;
+      const verdict = cell.querySelector('.qwebr-verdict');
+      const helps = [...cell.querySelectorAll('.qwebr-button-help')];
+      if (!verdict && !helps.length) return;
+      this.question.replaceChildren(...questionOf(cell));
+      if (this.question.firstChild) this.code.prepend(this.question);
+      cell.querySelector('.qwebr-editor').after(this.said);
+      if (verdict) this.take(verdict, this.said);
+      this.said.append(this.helps);
+      for (const node of helps) this.take(node, this.helps);
+      if (!verdict || !next) return;
+      const name = nameOf(next);
+      this.nextName.textContent = name && `: ${name}`;
+      this.next.title = `Go to the next cell${name && `: ${name}`}`;
+      this.helps.append(this.next);
+    }
+
     leave() {
       const { cell } = this;
       this.cell = null;
@@ -553,12 +609,14 @@
       cell.hidePopover();
       cell.removeEventListener('keydown', this.onKey, true);
       cell.removeEventListener('keydown', this.keepKey);
+      cell.removeEventListener('click', this.onPress, true);
       for (const name of ['popover', 'role', 'aria-modal', 'aria-label', 'tabindex', 'data-prevent-swipe', 'data-closed', 'data-sheet']) cell.removeAttribute(name);
       for (const name of ['--qwebr-view-text', '--qwebr-view-split']) cell.style.removeProperty(name);
       if (!cell.getAttribute('style')) cell.removeAttribute('style');
       cell.classList.remove('qwebr-expanded');
-      for (const [mark, node] of this.moved) mark.replaceWith(node);
-      for (const node of [this.bar, this.cellsPart, this.left, this.divider, this.since, this.more, this.news, this.outputHead, this.empty, this.shade, this.menu]) node.remove();
+      // Some have moved twice.
+      for (const [mark, node] of this.moved.reverse()) mark.replaceWith(node);
+      for (const node of [this.bar, this.cellsPart, this.left, this.divider, this.question, this.said, this.next, this.since, this.more, this.news, this.outputHead, this.empty, this.shade, this.menu]) node.remove();
       for (const node of this.aside) node.inert = false;
       for (const each of this.own) each.hidden = false;
       const editor = page.editorOf(cell);
@@ -673,8 +731,10 @@
       this.updateRuns();
       this.updateNews();
       const { phase } = cell.dataset;
-      const isNews = phase !== this.phase && ['running', 'error'].includes(phase);
+      // The verdict on an exercise shows without the output.
+      const isNews = phase !== this.phase && (phase === 'error' || (phase === 'running' && !this.isCheck));
       this.phase = phase;
+      if (['done', 'error', 'stopped'].includes(phase)) this.isCheck = false;
       if (isNews && !this.shown.output) this.setShown('output', true);
     }
 
