@@ -4,6 +4,30 @@ import { loadBrowserScript } from '../../_harness/load-globals.js'
 
 const OPTIONS = { context: 'interactive', label: 'fit', results: 'markup', output: 'true', warning: 'true', message: 'true', comment: '', 'fig-width': 7, 'fig-height': 5, dpi: 72, 'out-width': '700px' }
 
+/** An editor with as much of Monaco as adding a line takes */
+const editorOf = (code) => {
+  const editor = {
+    value: code, steps: [], focused: false,
+    getValue: () => editor.value,
+    getModel: () => ({
+      getLineCount: () => editor.value.split('\n').length,
+      getLineContent: (line) => editor.value.split('\n')[line - 1],
+      getLineMaxColumn: (line) => editor.value.split('\n')[line - 1].length + 1,
+      getFullModelRange() { return { endLineNumber: this.getLineCount(), endColumn: this.getLineMaxColumn(this.getLineCount()) } },
+    }),
+    pushUndoStop: () => editor.steps.push('undo'),
+    executeEdits: (_, [{ range, text }]) => {
+      expect(range.startColumn, 'at the end').toBe(range.endColumn)
+      editor.value += text
+      editor.steps.push('edit')
+    },
+    setPosition: (position) => { editor.position = position },
+    revealLine() {},
+    focus: () => { editor.focused = true },
+  }
+  return editor
+}
+
 describe('R cells', () => {
   let ctx
   const $ = (selector) => ctx.document.querySelector(selector)
@@ -117,6 +141,56 @@ describe('R cells', () => {
     expect(list.hidden).toBe(true)
     tag.click()
     expect(list.hidden).toBe(false)
+  })
+
+  it('takes the code for a variable at its end', () => {
+    load({ envir: 'ex01' })
+    const { adder } = ctx.qwebrEnvironmentTag(1, { envir: 'ex01' }).variables
+    expect(adder(), 'nowhere to put it yet').toBe(undefined)
+    const editor = editorOf('x <- 1')
+    ctx.qwebrEditorInstances[1] = editor
+    adder().add('cars$dist')
+    expect(editor.value).toBe('x <- 1\ncars$dist')
+    expect(editor.steps, 'one step to undo').toEqual(['undo', 'edit', 'undo'])
+    expect([editor.position, editor.focused]).toEqual([{ lineNumber: 2, column: 10 }, true])
+    editor.value += '\n'
+    adder().add('cars')
+    expect(editor.value, 'without an empty line').toBe('x <- 1\ncars$dist\ncars')
+    load({ envir: 'ex01', 'read-only': 'true' })
+    expect(ctx.qwebrEnvironmentTag(1, { envir: 'ex01' }).variables.adder).toBe(undefined)
+  })
+
+  it('finds the cell for code from the window', () => {
+    load()
+    const cells = [['a', { 'read-only': 'true' }], ['b'], ['c'], ['ex01', { envir: 'ex01' }], ['clean', { envir: 'clean', inherit: 'false' }], ['hidden', { context: 'setup' }]]
+      .map(([label, options], i) => ({ id: i + 2, code: '', options: { ...OPTIONS, label, ...options } }))
+    ctx.qwebrCellDetails.splice(0, 1, ...cells)
+    ctx.innerHeight = 600
+    const areas = cells.map((cell, i) => {
+      ctx.document.body.insertAdjacentHTML('beforeend', `<div id="qwebr-interactive-area-${cell.id}" class="qwebr-interactive-area"></div>`)
+      const area = ctx.document.body.lastElementChild
+      if (cell.options.context === 'interactive') ctx.qwebrEditorInstances[cell.id] = {}
+      Object.defineProperty(area, 'offsetWidth', { value: 500, configurable: true })
+      area.getBoundingClientRect = () => ({ top: 200 * i, bottom: 200 * i + 100 })
+      return area
+    })
+    const found = (envir) => cells.find(({ id }) => id === ctx.qwebrCellFor(envir)?.id)?.options.label
+    expect(found(), 'the closest one to the middle').toBe('b')
+    expect([found('ex01'), found('clean'), found('gone')]).toEqual(['ex01', 'clean', undefined])
+    areas[3].dispatchEvent(new ctx.Event('pointerdown', { bubbles: true }))
+    expect(found(), 'one that sees the shared variables').toBe('ex01')
+    expect(found('clean')).toBe('clean')
+    ctx.document.body.insertAdjacentHTML('beforeend', '<div id="tab" class="tab-pane"></div>')
+    ctx.document.getElementById('tab').append(areas[3])
+    expect(found(), 'not one in a closed tab').toBe('b')
+    ctx.document.getElementById('tab').classList.add('active')
+    expect(found()).toBe('ex01')
+    // As far slides are
+    Object.defineProperty(areas[1], 'offsetWidth', { value: 0 })
+    areas[3].hidden = true
+    expect(found()).toBe('c')
+    delete ctx.qwebrEditorInstances[cells[2].id]
+    expect(found(), 'one that has its editor').toBe('b')
   })
 
   it('tells R how to show data frames if that is not as text', async () => {

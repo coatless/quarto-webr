@@ -4,10 +4,10 @@ look_at <- function(value, path = list(), ...) {
   withr::defer(rm("shown", envir = globalenv()))
   found <- .qwebr$look_into("shown", path, ...)
   if (!length(found) || found[1] != "items") return(found)
-  items <- matrix(found[-(1:7)], nrow = 4)
+  items <- matrix(found[-(1:7)], nrow = 5)
   list(
     code = found[2], type = found[3], size = found[4], numbers = as.integer(found[5:7]),
-    names = items[1, ], types = items[2, ], values = items[3, ], opens = items[4, ]
+    names = items[1, ], types = items[2, ], values = items[3, ], opens = items[4, ], codes = items[5, ]
   )
 }
 
@@ -20,6 +20,7 @@ test_that("a list comes with its items", {
   expect_equal(items$types, c("integer", "numeric", "list", "data.frame", "function", "NULL"))
   expect_equal(items$values, c("1, 2, 3", "2", "TRUE", "6 rows \u00d7 11 columns", "(x)", ""))
   expect_equal(items$opens, c("", "", "items", "table", "", ""))
+  expect_equal(items$codes, c("shown$a", "shown[[2]]", "shown$`b c`", "shown$d", "shown$f", "shown$none"))
 })
 
 test_that("the items of a list open too, and say how to get them", {

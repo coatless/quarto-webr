@@ -487,41 +487,82 @@ attach(list(.qwebr = local({
     }
   }
 
+  # Function to get what the numbers in `path` lead to in a variable, and the code
+  # for it. The value is NULL if it is gone.
+  find_part <- function(name, path, envir) {
+    env <- environment_for(envir)
+    value <- if (name %in% ls(env, all.names = TRUE) && !bindingIsActive(as.name(name), env)) get(name, env)
+    code <- deparse(as.name(name), backtick = TRUE)
+    for (i in path) {
+      if (opens_as(value) != "items") return(NULL)
+      items <- unclass(value)
+      if (i > length(items)) return(NULL)
+      code <- code_of_item(code, items, i)
+      value <- .subset2(items, i)
+    }
+    list(value = value, code = code)
+  }
+
+  # Function to get an open table as text that spreadsheets take, with a tab between
+  # cells, in the order of the column `by` if it isn't 0. Gaps stay empty. With the
+  # numbers of some `rows`, in that order, or of some `columns`, only those are in it.
+  copy_table <- function(name, path = list(), envir = "", by = 0, down = FALSE, rows = list(), columns = list()) {
+    value <- find_part(name, path, envir)$value
+    if (opens_as(value) != "table") return(character())
+    is_vector <- !is_table(value)
+    size <- if (is_vector) c(length(value), 1) else dim(value)
+    is_part <- length(rows) + length(columns) > 0
+    titled <- !is_vector && !length(rows)
+    shown <- if (length(rows)) unlist(rows) else seq_len(size[1])
+    shown <- rows_in_order(value, shown, by, down, size[2])
+    chosen <- if (length(columns)) unlist(columns) else seq_len(size[2])
+    columns <- lapply(chosen, function(i) {
+      column <- column_of(value, i)
+      if (length(dim(column)) > 1) return(rep(show_nested(column), length(shown)))
+      column <- column[shown]
+      text <- if (is.list(column) && !inherits(column, "POSIXt")) vapply(column, show_nested, "") else as.character(column)
+      ifelse(is.na(text), "", gsub("[\t\r\n]+", " ", text))
+    })
+    # Row names that only count the rows are left out.
+    labels <- if (is_vector) names(value) else if (is.data.frame(value)) attr(value, "row.names") else rownames(value)
+    names <- names_of_columns(value)
+    titles <- if (is.null(names)) as.character(chosen) else names[chosen]
+    if (is.character(labels) && !is_part) {
+      columns <- c(list(labels[shown]), columns)
+      titles <- c("", titles)
+    }
+    paste(c(if (titled) paste(titles, collapse = "\t"), do.call(paste, c(unname(columns), sep = "\t"))), collapse = "\n")
+  }
+
   # Function to open a variable, or what is in it. The numbers in `path` lead
   # there: list(2, 1) is the first item of the second one. The page gets the part
   # that has the row or item `start`, counted from 0, and the rows of a table in
   # the order of the column `by` if it isn't 0. Before that come how it opens and
   # the code for it. There is nothing if it is gone or doesn't open any more.
   look_into <- function(name, path = list(), start = 0, envir = "", by = 0, down = FALSE) {
-    env <- environment_for(envir)
-    value <- if (name %in% ls(env, all.names = TRUE) && !bindingIsActive(as.name(name), env)) get(name, env)
-    code <- deparse(as.name(name), backtick = TRUE)
-    for (i in path) {
-      if (opens_as(value) != "items") return(character())
-      items <- unclass(value)
-      if (i > length(items)) return(character())
-      code <- code_of_item(code, items, i)
-      value <- .subset2(items, i)
-    }
+    found <- find_part(name, path, envir)
+    value <- found$value
+    code <- found$code
     kind <- opens_as(value)
     part <- switch(kind,
-      table = part_of_table(value, start, table_rows, by, down),
-      items = part_of_list(unclass(value), type_of(value), start)
+      table = part_of_table(value, start, table_rows, by, down, code),
+      items = part_of_list(unclass(value), type_of(value), start, code)
     )
     if (is.null(part)) character() else c(kind, code, part)
   }
 
   # Function to get up to 100 items of a list. First come its type and size, how
-  # many items it has, the first one and how many follow, then for each its name
-  # and what `summarize()` says.
-  part_of_list <- function(items, type, start) {
+  # many items it has, the first one and how many follow, then for each its name,
+  # what `summarize()` says and the code for it.
+  part_of_list <- function(items, type, start, code) {
     size <- length(items)
     start <- first_of(start, size, table_rows)
     shown <- start + seq_len(min(table_rows, size - start))
     parts <- lapply(shown, function(i) {
       name <- names(items)[i]
       if (is.null(name) || is.na(name) || !nzchar(name)) name <- paste0("[[", i, "]]")
-      tryCatch(suppressWarnings(c(name, summarize(.subset2(items, i)))), error = function(cnd) c(name, "", "", ""))
+      about <- tryCatch(suppressWarnings(summarize(.subset2(items, i))), error = function(cnd) c("", "", ""))
+      c(name, about, code_of_item(code, items, i))
     })
     as.character(c(type, show_count(size), size, start, length(shown), unlist(parts)))
   }
@@ -563,6 +604,14 @@ attach(list(.qwebr = local({
     order(tolower(column), column, decreasing = down)
   }
 
+  # Function to put `rows` of a table with `columns` columns in the order of the
+  # column `by`, if there is such a column. One that is a table itself has no order.
+  rows_in_order <- function(value, rows, by, down, columns) {
+    if (!by %in% seq_len(columns)) return(rows)
+    sorted <- column_of(value, by)
+    if (length(dim(sorted)) < 2) order_of(sorted, down)[rows] else rows
+  }
+
   # Function to find where the part starts that has the row `start`
   first_of <- function(start, rows, most) min(max(start, 0), max(rows - 1, 0)) %/% most * most
 
@@ -570,31 +619,128 @@ attach(list(.qwebr = local({
   # column, that has the row `start`, up to `most` rows.
   # First come its type, size, rows, columns, first row, and how many rows and
   # columns follow. Then the names and types of these columns, the names of the
-  # rows and the cells, column by column.
-  part_of_table <- function(value, start, most, by = 0, down = FALSE) {
+  # rows and the cells, column by column. With the `code` for the table, the code
+  # for its order, values, rows and columns comes last.
+  part_of_table <- function(value, start, most, by = 0, down = FALSE, code = NULL) {
     is_vector <- !is_table(value)
     size <- if (is_vector) c(length(value), 1) else dim(value)
     start <- first_of(start, size[1], most)
-    rows <- start + seq_len(min(most, size[1] - start))
-    if (by %in% seq_len(size[2])) {
-      sorted <- column_of(value, by)
-      # One that is a table itself has no order.
-      if (length(dim(sorted)) < 2) rows <- order_of(sorted, down)[rows]
-    }
+    if (!by %in% seq_len(size[2])) by <- 0
+    rows <- rows_in_order(value, start + seq_len(min(most, size[1] - start)), by, down, size[2])
     # By column, as each kind of data frame has its own idea of `[`
     columns <- lapply(seq_len(min(table_columns, size[2])), function(i) {
       column <- column_of(value, i)
       if (length(dim(column)) > 1) rep(list(column), length(rows)) else column[rows]
     })
-    names <- if (is_vector) "value" else colnames(value)[seq_along(columns)]
+    names <- if (is_vector) "value" else names_of_columns(value)[seq_along(columns)]
     if (is.null(names)) names <- as.character(seq_along(columns))
     labels <- if (is_vector) names(value) else if (is.data.frame(value)) row.names(value) else rownames(value)
     labels <- if (is.null(labels)) as.character(rows) else labels[rows]
 
     as.character(c(
       type_of(value), if (is_vector) paste(size[1], "values") else show_size(size), size, start, length(rows), length(columns),
-      names, vapply(columns, type_of, ""), labels, unlist(lapply(columns, show_column))
+      names, vapply(columns, type_of, ""), labels, unlist(lapply(columns, show_column)),
+      if (!is.null(code)) {
+        c(
+          code_of_order(value, code, by, down), code_of_values(value, code, rows, length(columns)),
+          code_around_row(value, code), code_of_columns(value, code, by, down, length(columns)),
+          name_or_number(names_of_columns(value), seq_along(columns)), order_call(value, code, by, down)
+        )
+      }
     ))
+  }
+
+  # Function to get the names of the columns, if there are any. A vector has no
+  # columns, and neither has a table of counts by one variable.
+  names_of_columns <- function(value) if (is_table(value)) colnames(value)
+
+  # Function to get the code for a column of the table or vector that `code` stands for
+  code_of_column <- function(value, code, i) {
+    if (is.data.frame(value)) return(code_of_item(code, unclass(value), i))
+    if (is.matrix(value)) paste0(code, "[, ", name_or_number(colnames(value), i), "]") else code
+  }
+
+  # Function to get the names of rows or columns as code, or their numbers where
+  # names don't tell them apart
+  name_or_number <- function(names, i) {
+    if (is.null(names) || anyNA(names) || anyDuplicated(names) || !all(nzchar(names))) return(as.character(i))
+    encodeString(names[i], quote = '"')
+  }
+
+  # Function to get the call that gives the order of the column `by`, or nothing
+  order_call <- function(value, code, by, down) {
+    if (by < 1) return("")
+    column <- column_of(value, by)
+    if (is.list(column) || length(dim(column)) > 1) return("")
+    key <- code_of_column(value, code, by)
+    if (is.character(column)) {
+      # Upper and lower case mix in what the page shows. Leave that out if the order is the same.
+      shown <- order_of(column, down)
+      if (!identical(order(column, decreasing = down), shown)) {
+        mixed <- paste0("tolower(", key, ")")
+        key <- if (identical(order(tolower(column), decreasing = down), shown)) mixed else paste0(mixed, ", ", key)
+      }
+    }
+    paste0("order(", key, if (down) ", decreasing = TRUE", ")")
+  }
+
+  # Function to get the code that puts a table in the order of a column, or nothing
+  code_of_order <- function(value, code, by, down) {
+    if (!is_table(value)) return(if (by < 1) "" else code_of_columns(value, code, by, down, 1))
+    call <- order_call(value, code, by, down)
+    # A data frame with one column would turn into a vector.
+    if (nzchar(call)) paste0(code, "[", call, ", ", if (ncol(value) == 1) ", drop = FALSE", "]") else ""
+  }
+
+  # Function to get the code for each column, in the order of the column `by`
+  code_of_columns <- function(value, code, by, down, columns) {
+    call <- order_call(value, code, by, down)
+    vapply(seq_len(columns), function(i) {
+      key <- code_of_column(value, code, i)
+      if (by < 1) return(key)
+      if (!nzchar(call)) return(key)
+      column <- column_of(value, i)
+      if (i == by && !is.character(column) && !anyNA(column)) {
+        paste0("sort(", key, if (down) ", decreasing = TRUE", ")")
+      } else if (is.matrix(value) || length(dim(column)) > 1) {
+        paste0(code, "[", call, ", ", name_or_number(colnames(value), i), "]")
+      } else {
+        paste0(key, "[", call, "]")
+      }
+    }, "")
+  }
+
+  # Function to get what comes before and after a row in the code for it, or
+  # nothing for a vector
+  code_around_row <- function(value, code) {
+    if (!is_table(value)) return(c("", ""))
+    c(paste0(code, "["), if (ncol(value) == 1) ", , drop = FALSE]" else ", ]")
+  }
+
+  # Function to get what the code for a value is made of: the row in it for each of
+  # `rows`, then what comes before and after that for each column
+  code_of_values <- function(value, code, rows, columns) {
+    # There may be no rows.
+    is_name <- function(row) isTRUE(startsWith(row[1], '"'))
+    i <- seq_len(columns)
+    if (!is_table(value)) {
+      row <- name_or_number(names(value), rows)
+      around <- if (is_name(row)) c("[[", "]]") else c("[", "]")
+      return(c(row, paste0(code, around[1]), around[2]))
+    }
+    # Row names that only count the rows have a negative number here.
+    named <- if (is.data.frame(value)) .row_names_info(value) > 0 else !is.null(rownames(value))
+    row <- name_or_number(if (named) rownames(value), rows)
+    # Kinds of data frames differ in what `[row, column]` gives, so that is only for
+    # row names, and for a column that is a table itself.
+    by_name <- if (is.data.frame(value) && !is_name(row)) {
+      vapply(i, function(i) length(dim(column_of(value, i))) < 2, NA)
+    } else {
+      rep(FALSE, columns)
+    }
+    before <- ifelse(by_name, vapply(i, function(i) code_of_column(value, code, i), ""), code)
+    after <- ifelse(by_name, "]", paste0(", ", name_or_number(colnames(value), i), "]"))
+    c(row, paste0(before, "["), after)
   }
 
   environment()

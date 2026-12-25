@@ -23,6 +23,7 @@ describe('the R variables window', () => {
 
   beforeEach(() => {
     ctx = loadBrowserScript(['qwebr-document-dialog.js', 'qwebr-document-variables.js'])
+    ctx.qwebrCellFor = () => undefined
     engine = makeEngine()
     view = new ctx.QwebrVariablesWindow(engine)
   })
@@ -125,6 +126,7 @@ describe('the R variables window', () => {
     const part = (start, count, more = {}) => ({
       code: 'df', type: 'data.frame', size: '250 rows × 2 columns', rows: 250, columns: 2, width: 2, start, count,
       names: ['n', 't'], types: ['numeric', 'character'], labels: [`${start + 1}`, `${start + 2}`], cells: ['1', '2', 'a', '<b>'],
+      order: '', at: { row: [`${start + 1}`, `${start + 2}`], before: ['', ''], after: ['', ''], around: ['df[', ', ]'], columns: ['df$n', 'df$t'], names: ['"n"', '"t"'], order: '' },
       ...more,
     })
     const answer = (table, { envir = 'ex01', name = 'df', path = engine.parts.at(-1).path } = {}) => engine.emit('part', { view: engine.parts.at(-1).view, envir, name, path, part: table })
@@ -446,11 +448,13 @@ describe('asking R for its variables', () => {
     source.emit('ready')
     source.requestPart({ view: 7, name: 'a "b"', path: [], start: 100 })
     expect(calls[0].code).toBe('.qwebr$look_into("a \\"b\\"", list(), 100, "")')
-    calls[0].resolve(['table', '`a "b"`', 'data.frame', '102 rows × 2 columns', '102', '2', '100', '2', '2', 'n', 't', 'numeric', 'character', '101', '102', '1', '2', 'x', 'y'])
+    calls[0].resolve(['table', '`a "b"`', 'data.frame', '102 rows × 2 columns', '102', '2', '100', '2', '2', 'n', 't', 'numeric', 'character', '101', '102', '1', '2', 'x', 'y', 'sorted',
+      '101', '102', 'a$n[', 'a$t[', ']', ']', 'a[', ', ]', 'a$n', 'a$t', '"n"', '"t"', 'order(a$n)'])
     await settle()
     expect(heard).toEqual([{ view: 7, name: 'a "b"', path: [], part: {
       code: '`a "b"`', type: 'data.frame', size: '102 rows × 2 columns', rows: 102, columns: 2, start: 100, count: 2, width: 2,
-      names: ['n', 't'], types: ['numeric', 'character'], labels: ['101', '102'], cells: ['1', '2', 'x', 'y'],
+      names: ['n', 't'], types: ['numeric', 'character'], labels: ['101', '102'], cells: ['1', '2', 'x', 'y'], order: 'sorted',
+      at: { row: ['101', '102'], before: ['a$n[', 'a$t['], after: [']', ']'], around: ['a[', ', ]'], columns: ['a$n', 'a$t'], names: ['"n"', '"t"'], order: 'order(a$n)' },
     } }])
     source.requestPart({ view: 7, name: 'gone', path: [2, 1], start: 0, sort: { column: 1, down: true } })
     expect(calls[1].code).toBe('.qwebr$look_into("gone", list(2, 1), 0, "", 2, TRUE)')
@@ -464,12 +468,25 @@ describe('asking R for its variables', () => {
   it('gets the items of a list, one by one', async () => {
     source.emit('ready')
     source.requestPart({ view: 7, name: 'fit', path: [], start: 0 })
-    calls[0].resolve(['items', 'fit', 'lm', '2 items', '2', '0', '2', 'rank', 'integer', '2', '', 'model', 'data.frame', '32 rows × 2 columns', 'table'])
+    calls[0].resolve(['items', 'fit', 'lm', '2 items', '2', '0', '2', 'rank', 'integer', '2', '', 'fit$rank', 'model', 'data.frame', '32 rows × 2 columns', 'table', 'fit$model'])
     await settle()
     expect(heard[0].part).toEqual({
       code: 'fit', type: 'lm', size: '2 items', rows: 2, start: 0, count: 2,
-      items: [{ name: 'rank', type: 'integer', value: '2' }, { name: 'model', type: 'data.frame', value: '32 rows × 2 columns', opens: 'table' }],
+      items: [{ name: 'rank', type: 'integer', value: '2', code: 'fit$rank' }, { name: 'model', type: 'data.frame', value: '32 rows × 2 columns', opens: 'table', code: 'fit$model' }],
     })
+  })
+
+  it('copies all of a table, or some rows and columns of it', async () => {
+    source.emit('ready')
+    const all = source.copyTable({ name: 'cars', path: [], copied: [] })
+    expect(calls[0].code).toBe('.qwebr$copy_table("cars", list(), "", 0, FALSE)')
+    calls[0].resolve(['a\tb'])
+    expect(await all).toBe('a\tb')
+    const some = source.copyTable({ envir: 'ex01', name: 'fit', path: [2], sort: { column: 1, down: true }, copied: [[3, 4], [1]] })
+    await settle()
+    expect(calls[1].code).toBe('.qwebr$copy_table("fit", list(2), "ex01", 2, TRUE, list(3, 4), list(1))')
+    calls[1].resolve([])
+    expect(await some, 'one that is gone').toBe('')
   })
 
   it('does not wait for a webR that was replaced', async () => {
@@ -489,6 +506,7 @@ describe('the variables inside a cell', () => {
   const table = (name, envir) => ({ name, type: 'data.frame', value: '3 rows × 2 columns', opens: 'table', ...(envir ? { envir } : {}) })
   const part = {
     code: 'fruit', type: 'data.frame', size: '3 rows × 2 columns', rows: 1, columns: 1, width: 1, start: 0, count: 1, names: ['n'], types: ['numeric'], labels: ['1'], cells: ['1'],
+    order: '', at: { row: ['1'], before: [''], after: [''], around: ['fruit[', ', ]'], columns: ['fruit$n'], names: ['"n"'], order: '' },
   }
   let ctx
   let engine
@@ -604,5 +622,177 @@ describe('the variables inside a cell', () => {
     expect(keys).toEqual([])
     expect(view.root.hidden).toBe(true)
     expect(ctx.document.activeElement).toBe(tag)
+  })
+})
+
+describe('selecting in a table', () => {
+  const AT = { row: ['1', '2', '3'], before: ['cars$n[', 'cars$t['], after: [']', ']'], around: ['cars[', ', ]'], columns: ['cars$n', 'cars$t'], names: ['"n"', '"t"'], order: '' }
+  const PART = {
+    code: 'cars', type: 'data.frame', size: '3 rows × 2 columns', rows: 3, columns: 2, width: 2, start: 0, count: 3,
+    names: ['n', 't'], types: ['numeric', 'character'], labels: ['1', '2', '3'], cells: ['1', '2', '3', 'a', 'b', 'c'], order: '', at: AT,
+  }
+  let ctx
+  let engine
+  let view
+  let copied
+
+  beforeEach(() => {
+    copied = []
+    ctx = loadBrowserScript(['qwebr-document-dialog.js', 'qwebr-document-variables.js'], '<button id="tag">ex01</button>')
+    Object.defineProperty(ctx.navigator, 'clipboard', { value: { writeText: async (text) => { copied.push(text) } }, configurable: true })
+    engine = { ...makeEngine(), copies: [], copyTable: async (opened) => { engine.copies.push(opened); return 'the values' } }
+    const tag = ctx.document.getElementById('tag')
+    view = new ctx.QwebrCellVariables(engine, { id: 'v1', envir: 'ex01', tag })
+    tag.after(view.root)
+    tag.click()
+    engine.emit('variables', [{ name: 'cars', type: 'table', value: '', opens: 'table', envir: 'ex01' }])
+    button('View cars').click()
+    answer()
+  })
+
+  const $$ = (selector) => [...view.root.querySelectorAll(selector)]
+  const button = (label) => view.root.querySelector(`button[aria-label="${label}"]`)
+  const answer = (more = {}) => engine.emit('part', { view: view.id, envir: 'ex01', name: 'cars', path: [], part: { ...PART, ...more } })
+  const line = () => view.root.querySelector('.qwebr-variables-code')
+  const code = () => button('Copy code')?.title.split('\n')[1]
+  const about = () => line().firstChild.textContent
+  const name = (column) => $$('.qwebr-table-name')[column]
+  const cell = (row, column) => $$('tbody tr')[row].querySelectorAll('td')[column]
+  const label = (row) => $$('tbody tr')[row].querySelector('th')
+  const marked = () => $$('tbody td.qwebr-selected').map((each) => each.textContent).join('')
+  const click = (node, options = {}) => node.dispatchEvent(new ctx.MouseEvent('click', { bubbles: true, ...options }))
+  const point = (type, node, pointerType = 'mouse') => node.dispatchEvent(Object.assign(new ctx.MouseEvent(type, { bubbles: true, buttons: 1 }), { pointerType }))
+  const settle = () => new Promise((resolve) => setTimeout(resolve))
+
+  it('starts with a hint, and no code', () => {
+    expect(line().hidden).toBe(false)
+    expect(line().textContent).toBe('Select something to get its code')
+    expect(marked()).toBe('')
+  })
+
+  it('a click on a name adds a column, and a second one takes it back', () => {
+    click(name(1))
+    expect(code()).toBe('cars$t')
+    expect(marked()).toBe('abc')
+    expect(name(1).getAttribute('aria-pressed')).toBe('true')
+    click(name(0))
+    expect(code()).toBe('cars[, c("n", "t")]')
+    click(name(1))
+    expect(code()).toBe('cars$n')
+    click(name(0))
+    expect(code()).toBe(undefined)
+    expect(marked()).toBe('')
+  })
+
+  it('rows work the same, and go together with columns', () => {
+    click(label(0))
+    click(label(2))
+    expect(code()).toBe('cars[c(1, 3), ]')
+    expect(marked()).toBe('1a3c')
+    click(name(1))
+    expect(code()).toBe('cars$t[c(1, 3)]')
+    expect(marked()).toBe('ac')
+    click(label(0))
+    click(label(2))
+    click(label(0))
+    click(label(2), { shiftKey: true })
+    expect(marked(), 'the Shift key adds all in between').toBe('abc')
+  })
+
+  it('a click on a value takes only that, and a second one takes it back', () => {
+    click(name(0))
+    click(cell(1, 1))
+    expect(code()).toBe('cars$t[2]')
+    expect(marked()).toBe('b')
+    expect(name(0).getAttribute('aria-pressed')).toBe('false')
+    click(cell(1, 1))
+    expect(code()).toBe(undefined)
+  })
+
+  it('says how much is selected, and leaves the code to the buttons', () => {
+    click(name(1))
+    expect(about()).toBe('1 column')
+    click(label(0))
+    click(label(2))
+    expect(about()).toBe('2 rows, 1 column')
+    click(cell(1, 1))
+    expect(about()).toBe('1 value')
+    click(cell(0, 0), { shiftKey: true })
+    expect(about()).toBe('4 values')
+    expect(line().textContent).toBe('4 valuesCopy code')
+  })
+
+  it('selects several values with the Shift key, or by dragging', () => {
+    click(cell(1, 1))
+    click(cell(0, 0), { shiftKey: true })
+    expect(code()).toBe('cars[1:2, c("n", "t")]')
+    expect(marked()).toBe('1a2b')
+    point('pointerdown', cell(1, 0))
+    point('pointerover', cell(2, 0))
+    point('pointerover', cell(2, 1))
+    click(cell(2, 1))
+    expect(marked(), 'the click that ends it does nothing').toBe('2b3c')
+    point('pointerdown', cell(0, 0), 'touch')
+    point('pointerover', cell(1, 0), 'touch')
+    expect(marked(), 'a finger scrolls').toBe('2b3c')
+  })
+
+  it('stays selected as cells run, unless the column has changed', () => {
+    click(name(1))
+    answer()
+    expect(marked()).toBe('abc')
+    answer({ names: ['n', 'other'] })
+    expect(marked()).toBe('')
+  })
+
+  it('copies the values, or only the selected ones', async () => {
+    button('Copy values').click()
+    await settle()
+    expect(copied).toEqual(['the values'])
+    expect(engine.copies.at(-1)).toMatchObject({ name: 'cars', path: [], copied: [] })
+    click(label(2))
+    click(name(1))
+    button('Copy values').click()
+    expect(engine.copies.at(-1)).toMatchObject({ copied: [[3], [2]] })
+  })
+
+  it('offers the code to copy, and to add to the cell', async () => {
+    const buttons = () => [...line().querySelectorAll('button')].map((each) => each.textContent)
+    click(name(1))
+    expect(buttons(), 'with no cell to add it to').toEqual(['Copy code'])
+    const added = []
+    view.adder = () => ({ add: (text) => added.push(text) })
+    click(label(0))
+    expect(buttons()).toEqual(['Code', 'Copy code'])
+    line().querySelectorAll('button')[0].click()
+    expect(added).toEqual([code()])
+    button('Copy code').click()
+    await settle()
+    expect(copied).toEqual([code()])
+  })
+
+  it('offers the code for the order it is in', () => {
+    click(button('Sort by t'))
+    expect(engine.parts.at(-1).sort).toEqual({ column: 1, name: 't', down: false })
+    answer({ order: 'cars[order(cars$t), ]', at: { ...AT, order: 'order(cars$t)', columns: ['cars$n[order(cars$t)]', 'sort(cars$t)'] } })
+    expect(code()).toBe('cars[order(cars$t), ]')
+    expect(about()).toBe('Sorted by t')
+    click(name(0))
+    expect(code()).toBe('cars$n[order(cars$t)]')
+  })
+
+  it('offers the code for an item that does not open', () => {
+    button('Back to the variables').click()
+    engine.emit('variables', [{ name: 'fit', type: 'list', value: '', opens: 'items', envir: 'ex01' }])
+    button('View fit').click()
+    engine.emit('part', { view: view.id, envir: 'ex01', name: 'fit', path: [], part: { code: 'fit', type: 'list', size: '2 items', rows: 2, start: 0, count: 2, items: [{ ...int('a', 1), code: 'the first' }, { ...int('b', 2), code: 'the second' }] } })
+    expect(line().hidden).toBe(true)
+    click($$('tbody tr')[1])
+    expect(code()).toBe('the second')
+    expect(about()).toBe('b')
+    click($$('tbody tr')[0])
+    expect(code()).toBe('the first')
+    click($$('tbody tr')[0])
+    expect(line().hidden).toBe(true)
   })
 })
