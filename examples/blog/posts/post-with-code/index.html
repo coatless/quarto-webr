@@ -201,8 +201,9 @@ body:is(.quarto-dark, .qwebr-dark),
 }
 
 /* Until R has loaded, a line moves below the buttons, and Run is grey. It can be
-   pressed all the same. Then the cell says itself what it waits for. */
-.qwebr-interactive-area[data-starting] .qwebr-editor-toolbar {
+   pressed all the same. Then the cell says itself what it waits for.
+   The buttons of the expanded view are sticky, which holds the line as well. */
+.qwebr-interactive-area[data-starting]:not(.qwebr-expanded) .qwebr-editor-toolbar {
   position: relative;
 }
 
