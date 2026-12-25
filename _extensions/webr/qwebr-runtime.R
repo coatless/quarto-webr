@@ -46,6 +46,17 @@ attach(list(.qwebr = local({
     force(work)
   }
 
+  # Function to get a help page as HTML, as the pager only gets its text. It is empty
+  # if there is none, and has formulas that need no script.
+  help_page <- function(topic, package) {
+    tryCatch({
+      file <- utils::help((topic), package = (package), help_type = "text")
+      if (!length(file)) return("")
+      page <- utils:::.getHelpFile(file)
+      paste(utils::capture.output(tools::Rd2HTML(page, texmath = "")), collapse = "\n")
+    }, error = function(e) "")
+  }
+
   # Environments -------------------------------------------------------------
 
   # The environments that cells asked for with the `envir` option, by name

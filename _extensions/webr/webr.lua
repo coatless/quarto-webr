@@ -492,6 +492,10 @@ local function ensureWebRSetup()
   -- Insert the R links for the margin
   includeFileInHTMLTag("in-header", "qwebr-document-panel.js", "js")
 
+  -- Insert the layout of help pages
+  includeFileInHTMLTag("in-header", "qwebr-help-pages.css", "css")
+  includeFileInHTMLTag("in-header", "qwebr-help-pages.js", "js")
+
   -- Insert the extension element creation scripts
   includeFileInHTMLTag("in-header", "qwebr-cell-elements.js", "js")
 

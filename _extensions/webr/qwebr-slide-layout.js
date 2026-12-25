@@ -114,7 +114,10 @@
       waiting.add(cell);
       return;
     }
-    if (['auto', 'scroll'].includes(getComputedStyle(slide).overflowY)) return;
+    if (['auto', 'scroll'].includes(getComputedStyle(slide).overflowY)) {
+      qwebrFitHelp(cell);
+      return;
+    }
 
     fit(cell, slide, heightOf(slide));
     // The slide is centered around what was on it before.
@@ -138,6 +141,7 @@
 
     shape();
     resize(plots);
+    qwebrFitHelp(cell, () => -missing());
     if (missing() <= 0) return;
 
     let beside = false;

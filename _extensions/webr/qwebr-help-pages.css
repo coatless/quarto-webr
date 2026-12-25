@@ -1,0 +1,359 @@
+/* Help pages, which qwebr-help-pages.js lays out */
+
+.qwebr-doc-item {
+  padding: 0.35rem 0.75rem 0.35rem calc(var(--qwebr-output-left, 0.75rem) - 0.6rem);
+  color: var(--qwebr-text);
+  text-align: left;
+  white-space: normal;
+}
+
+/* The line with the title. All of it is the button that opens the help. */
+.qwebr-doc-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  width: 100%;
+  margin: 0;
+  padding: 0.35em 0.6rem;
+  color: inherit;
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: 0.25rem;
+  cursor: pointer;
+}
+
+.qwebr-doc-row svg {
+  flex: none;
+  align-self: center;
+  width: 1.05em;
+  height: 1.05em;
+  color: var(--qwebr-muted);
+}
+
+.qwebr-doc-row strong {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+.qwebr-doc-row code {
+  padding: 0;
+  color: inherit;
+  font-size: 0.95em;
+  background: none;
+}
+
+.qwebr-doc-source {
+  color: var(--qwebr-muted);
+}
+
+/* The part that looks like a button */
+.qwebr-doc-toggle {
+  margin-left: 0.4em;
+  padding: 0.1em 0.6em;
+  font-size: 0.95em;
+  white-space: nowrap;
+  background-color: var(--qwebr-button-bg);
+  border: 1px solid var(--qwebr-button-border);
+  border-radius: 0.25rem;
+}
+
+.qwebr-doc-row:hover .qwebr-doc-toggle {
+  border-color: var(--qwebr-muted);
+}
+
+/* While the help shows, there is only the way to close it. */
+.qwebr-doc-row[aria-expanded="true"] .qwebr-doc-toggle {
+  display: flex;
+  margin: -0.1em -0.4rem -0.1em auto;
+  padding: 0.35em;
+  color: var(--qwebr-muted);
+  background: none;
+  border-color: transparent;
+}
+
+.qwebr-doc-row[aria-expanded="true"]:hover .qwebr-doc-toggle {
+  color: var(--qwebr-text);
+  background-color: var(--qwebr-button-hover);
+}
+
+.qwebr-doc-toggle svg {
+  width: 1rem;
+  height: 1rem;
+  color: inherit;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.75;
+}
+
+:is(.qwebr-doc-row, .qwebr-doc-close, .qwebr-doc-panel):focus-visible,
+.qwebr-doc :is(summary, button):focus-visible {
+  outline: 2px solid var(--qwebr-focus);
+  outline-offset: 1px;
+}
+
+/* The help itself */
+.qwebr-doc {
+  container-type: inline-size;
+  padding: 0 0.6rem 0.5rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.qwebr-doc[hidden] {
+  display: none;
+}
+
+.qwebr-doc h5 {
+  margin: 0.8em 0 0.15em;
+  color: inherit;
+  font-size: 1em;
+  font-weight: 600;
+}
+
+.qwebr-doc h5:first-child {
+  margin-top: 0.3em;
+}
+
+.qwebr-doc p,
+.reveal .qwebr-doc p {
+  margin: 0.25em 0;
+  font-size: 1em;
+}
+
+.qwebr-doc pre,
+.qwebr-interactive-area .qwebr-output-code-area .qwebr-doc pre,
+.reveal .qwebr-output-code-area .qwebr-doc pre {
+  width: auto;
+  max-height: none;
+  margin: 0.3em 0;
+  padding: 0.5em 0.8em;
+  overflow-x: auto;
+  font-size: 0.9em;
+  line-height: 1.5;
+  background-color: var(--qwebr-header-bg);
+  border-radius: 0.25rem;
+  box-shadow: none;
+}
+
+.qwebr-doc pre code,
+.reveal .qwebr-output-code-area .qwebr-doc pre code {
+  display: block;
+  max-height: none;
+  padding: 0;
+  overflow: visible;
+  color: inherit;
+  font-size: 1em;
+  white-space: pre;
+  background: none;
+}
+
+.qwebr-doc :not(pre) > code {
+  padding: 0;
+  color: inherit;
+  font-size: 0.92em;
+  background: none;
+}
+
+.qwebr-doc dl {
+  margin: 0.2em 0;
+}
+
+.qwebr-doc dl > div {
+  display: grid;
+  grid-template-columns: minmax(4.5em, max-content) 1fr;
+  gap: 0 1em;
+  padding: 0.3em 0;
+}
+
+.qwebr-doc dl > div + div {
+  border-top: 1px solid var(--qwebr-border);
+}
+
+.qwebr-doc dt {
+  max-width: 9em;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.qwebr-doc dd {
+  min-width: 0;
+  margin: 0;
+}
+
+.qwebr-doc dd > p:first-child {
+  margin-top: 0;
+}
+
+@container (max-width: 26rem) {
+  .qwebr-doc dl > div {
+    display: block;
+  }
+
+  .qwebr-doc dt {
+    max-width: none;
+  }
+}
+
+.qwebr-doc details {
+  margin: 0;
+  border-top: 1px solid var(--qwebr-border);
+}
+
+.qwebr-doc details:first-of-type {
+  margin-top: 0.8em;
+}
+
+.qwebr-doc details[open] {
+  padding-bottom: 0.6em;
+}
+
+.qwebr-doc summary {
+  padding: 0.55em 0;
+  color: inherit;
+  font-size: 1em;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.qwebr-doc-tabs {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 0.2em 1.1em;
+  border-bottom: 1px solid var(--qwebr-border);
+}
+
+.qwebr-doc-tabs button {
+  padding: 0.25em 0;
+  color: var(--qwebr-muted);
+  font: inherit;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+
+.qwebr-doc-tabs button[aria-selected="true"] {
+  color: var(--qwebr-text);
+  border-color: var(--qwebr-focus);
+}
+
+.qwebr-doc-panel {
+  box-sizing: border-box;
+  padding: 0.4em 0.6em 0.2em 0;
+  overflow: auto;
+}
+
+/* Slides are drawn larger than pages. */
+.reveal .qwebr-doc,
+.reveal .qwebr-doc-row {
+  font-size: 0.5em;
+}
+
+/* Next to a plot there is room for the title only. */
+.qwebr-beside .qwebr-doc-row :is(code, .qwebr-doc-source) {
+  display: none;
+}
+
+.qwebr-beside .qwebr-doc-row strong {
+  white-space: nowrap;
+}
+
+/* The window. It has one height for all tabs. */
+.qwebr-doc-window {
+  width: min(50em, 94vw);
+}
+
+.qwebr-doc-window[open] {
+  height: min(32em, 84vh);
+}
+
+.qwebr-doc-window > header {
+  align-items: baseline;
+  gap: 0.6em;
+}
+
+.qwebr-doc-window h2 {
+  flex: 1;
+  font-size: 1.2em;
+  font-weight: 600;
+}
+
+.qwebr-doc-window h2 code {
+  padding: 0;
+  color: inherit;
+  font-size: 0.85em;
+  font-weight: 400;
+  background: none;
+}
+
+.qwebr-doc-window h2 small {
+  margin: 0;
+  font-size: 0.8em;
+}
+
+.reveal-viewport .qwebr-doc-window code {
+  font-family: var(--r-code-font, monospace);
+}
+
+.qwebr-doc-window .qwebr-doc {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0.5em 1.25em 1em;
+  font-size: 1em;
+}
+
+.qwebr-doc-window .qwebr-doc-panel {
+  flex: 1;
+  min-height: 0;
+}
+
+.qwebr-doc-close {
+  align-self: center;
+  padding: 0.1em 0.35em;
+  color: var(--qwebr-muted);
+  font: inherit;
+  font-size: 1.4em;
+  line-height: 1;
+  background: none;
+  border: none;
+  border-radius: 0.25rem;
+  cursor: pointer;
+}
+
+.qwebr-doc-close:hover {
+  color: var(--qwebr-text);
+}
+
+/* A sheet that comes from below, whose tabs scroll sideways */
+@media (max-width: 480px) {
+  .qwebr-doc-row :is(code, .qwebr-doc-source) {
+    display: none;
+  }
+
+  .qwebr-doc-window {
+    width: 100vw;
+    max-width: 100vw;
+    margin: auto 0 0;
+    border-radius: 0.75rem 0.75rem 0 0;
+  }
+
+  .qwebr-doc-window[open] {
+    height: 88dvh;
+    max-height: none;
+  }
+
+  .qwebr-doc-window .qwebr-doc-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+}
