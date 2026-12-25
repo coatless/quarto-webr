@@ -78,3 +78,17 @@ test('a cell fills the window, with its output next to the code', async ({ page 
   await page.getByRole('button', { name: 'Back to the page' }).click()
   await expect(cell(2).locator('.qwebr-editor')).toBeVisible()
 })
+
+test('on a phone, the code stays in view while R loads', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 780 })
+  await page.route(/\.wasm/, () => {}) // R never arrives
+  await page.goto(url)
+  const cell = page.locator('#qwebr-interactive-area-1')
+  await expect(cell).toHaveAttribute('data-starting')
+  await cell.getByRole('button', { name: 'Expand' }).click()
+  const bar = await cell.locator('.qwebr-view-bar').boundingBox()
+  const buttons = await cell.locator('.qwebr-editor-toolbar').boundingBox()
+  const code = await cell.locator('.qwebr-editor').boundingBox()
+  expect(buttons.y).toBeCloseTo(bar.y + bar.height, 0)
+  expect(code.y).toBeGreaterThanOrEqual(buttons.y + buttons.height)
+})
