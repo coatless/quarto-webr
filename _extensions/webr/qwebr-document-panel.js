@@ -355,9 +355,9 @@ class QwebrPanel {
   }
 
   /** Run what is in each editor, in order, ending at the first that fails or is stopped. */
-  async runAll() {
+  async runAll(cells = this.cells) {
     if (this.phase === 'failed' || this.busy) return;
-    this.queue = [...this.cells];
+    this.queue = [...cells];
     for (const cell of this.queue) qwebrShowCellPhase(cell.id, 'queued');
     while (this.queue.length) {
       const cell = this.queue.shift();
