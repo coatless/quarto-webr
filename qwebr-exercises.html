@@ -84,9 +84,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-294c318918178e6644cc5b7826cf49fd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-67de81e92973872f83744183e72ec281.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-294c318918178e6644cc5b7826cf49fd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-eda6d349c1577040fd99b649042f7ccb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-9e64b39255f63df88307ea218a11abe6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-eda6d349c1577040fd99b649042f7ccb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script src="site_libs/quarto-contrib/kbd/kbd.js"></script>
 <link href="site_libs/quarto-contrib/kbd/kbd.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
@@ -7391,8 +7391,13 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
         document.exitFullscreen().then(() => setTimeout(() => page.fit(cell), 150), () => {});
       }
       if (!onSlides()) {
-        if (cell === from.cell) scrollTo({ left: from.scrollX, top: from.scrollY, behavior: 'instant' });
-        else cell.scrollIntoView({ block: 'center', behavior: 'instant' });
+        let { scrollX: left, scrollY: top } = from;
+        if (cell !== from.cell) {
+          // Also a cell that is taller than the window shows from its top, below some of the text before it.
+          const box = cell.getBoundingClientRect();
+          top = scrollY + box.top - Math.max((innerHeight - box.height) / 2, innerHeight * 0.3);
+        }
+        scrollTo({ left, top, behavior: 'instant' });
       }
       // On phones, the button may be in the menu of an exercise.
       const buttons = [from.focus, ...cell.querySelectorAll('.qwebr-button-expand, .qwebr-button-more')].filter((each) => cell.contains(each) && each !== cell);

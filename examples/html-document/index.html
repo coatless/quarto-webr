@@ -40,7 +40,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="index_files/libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="index_files/libs/bootstrap/bootstrap.min.js"></script>
 <link href="index_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="index_files/libs/bootstrap/bootstrap-168820f8940bf4618093c28f82b16ee1.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="index_files/libs/bootstrap/bootstrap-6e197c7fde22c42c850424992d4ffec7.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <meta name="quarto-isolation" content="auto">
 <style type="text/css">
 /* Quarto toggles `quarto-dark` on the body, and our script adds `qwebr-dark` to
@@ -7307,8 +7307,13 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
         document.exitFullscreen().then(() => setTimeout(() => page.fit(cell), 150), () => {});
       }
       if (!onSlides()) {
-        if (cell === from.cell) scrollTo({ left: from.scrollX, top: from.scrollY, behavior: 'instant' });
-        else cell.scrollIntoView({ block: 'center', behavior: 'instant' });
+        let { scrollX: left, scrollY: top } = from;
+        if (cell !== from.cell) {
+          // Also a cell that is taller than the window shows from its top, below some of the text before it.
+          const box = cell.getBoundingClientRect();
+          top = scrollY + box.top - Math.max((innerHeight - box.height) / 2, innerHeight * 0.3);
+        }
+        scrollTo({ left, top, behavior: 'instant' });
       }
       // On phones, the button may be in the menu of an exercise.
       const buttons = [from.focus, ...cell.querySelectorAll('.qwebr-button-expand, .qwebr-button-more')].filter((each) => cell.contains(each) && each !== cell);

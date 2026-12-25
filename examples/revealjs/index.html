@@ -7458,8 +7458,13 @@
           document.exitFullscreen().then(() => setTimeout(() => page.fit(cell), 150), () => {});
         }
         if (!onSlides()) {
-          if (cell === from.cell) scrollTo({ left: from.scrollX, top: from.scrollY, behavior: 'instant' });
-          else cell.scrollIntoView({ block: 'center', behavior: 'instant' });
+          let { scrollX: left, scrollY: top } = from;
+          if (cell !== from.cell) {
+            // Also a cell that is taller than the window shows from its top, below some of the text before it.
+            const box = cell.getBoundingClientRect();
+            top = scrollY + box.top - Math.max((innerHeight - box.height) / 2, innerHeight * 0.3);
+          }
+          scrollTo({ left, top, behavior: 'instant' });
         }
         // On phones, the button may be in the menu of an exercise.
         const buttons = [from.focus, ...cell.querySelectorAll('.qwebr-button-expand, .qwebr-button-more')].filter((each) => cell.contains(each) && each !== cell);
