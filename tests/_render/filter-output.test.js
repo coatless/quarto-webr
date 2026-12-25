@@ -76,6 +76,23 @@ describe('environments', () => {
   })
 })
 
+describe('sliders', () => {
+  it('go with their cell, and the author hears about those that can\'t work', () => {
+    const { html, log } = renderFixtureWithLog('sliders')
+    const [dots, slow, , odd] = JSON.parse(html.match(/qwebrCellDetails\s*=\s*(\[.*\]);?\n/)[1])
+    expect(dots.sliders).toEqual([{ name: 'n', min: 1, max: 20 }, { name: 'gap', min: 0, max: 1, step: 0.25 }])
+    expect(dots.options).not.toHaveProperty('n')
+    expect(dots.code).toBe('n <- 3\ngap = 0.5\ncat(strrep(".", n), gap)')
+    expect(slow.sliders).toHaveLength(1)
+    expect(odd.sliders).toEqual([{ name: 'cex', min: 1, max: 9 }])
+    expect(log).toContain('The slider `breaks` of the cell `odd` needs its lowest and highest number, such as `breaks: [5, 50]`.')
+    expect(log).toContain('The slider `cex` of the cell `odd` needs `cex = ` or `cex <- ` and a number in the code.')
+    expect(log).not.toContain('`dots`')
+    expect(html).toContain('qwebrCreateSliders = ')
+    expect(renderFixture('basic-cell')).not.toContain('qwebrCreateSliders = ')
+  })
+})
+
 describe('exercises', () => {
   let $
   let cells

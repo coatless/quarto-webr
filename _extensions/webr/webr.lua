@@ -119,6 +119,9 @@ local exercises = {}
 ---@type boolean
 local hasTables = false
 
+-- Whether a cell on the page has sliders
+local hasSliders = false
+
 --- What answers are checked with, by the label of the exercise: the code of its
 --- solution, the author's own code, and common wrong answers
 ---@type table<string, string>
@@ -521,6 +524,12 @@ local function ensureWebRSetup()
     includeFileInHTMLTag("in-header", "qwebr-exercises.js", "js")
   end
 
+  -- Insert what only cells with sliders need
+  if hasSliders then
+    includeFileInHTMLTag("in-header", "qwebr-sliders.css", "css")
+    includeFileInHTMLTag("in-header", "qwebr-sliders.js", "js")
+  end
+
   -- Insert what only data frames that show as tables need
   if hasTables then
     includeFileInHTMLTag("in-header", "qwebr-output-tables.js", "js")
@@ -688,6 +697,30 @@ local function dfPrintOfDocument()
   return documentDfPrint
 end
 
+--- The sliders of a cell. Tells the author about those that can't work.
+---@param sliders { name: string, range: string }[]
+---@param code string
+---@param options QwebrCellOptions
+---@return { name: string, min: number, max: number, step: number? }[]?
+local function slidersFor(sliders, code, options)
+  if options["context"] ~= "interactive" then return nil end
+  local found = {}
+  for _, slider in ipairs(sliders) do
+    local name, cell = slider.name, " of the cell `" .. options["label"] .. "`"
+    local parsed = utils.parseSlider(name, slider.range)
+    if not parsed then
+      quarto.log.warning("The slider `" .. name .. "`" .. cell .. " needs its lowest and highest number, such as `" .. name .. ": [5, 50]`.")
+    else
+      if not utils.setsNumber(code, name) then
+        quarto.log.warning("The slider `" .. name .. "`" .. cell .. " needs `" .. name .. " = ` or `" .. name .. " <- ` and a number in the code.")
+      end
+      found[#found + 1] = parsed
+    end
+  end
+  hasSliders = hasSliders or #found > 0
+  return #found > 0 and found or nil
+end
+
 --- Replace the code cell with a webR-powered cell
 ---@param el pandoc.CodeBlock
 ---@return pandoc.Block|pandoc.Block[]
@@ -697,7 +730,7 @@ local function enableWebRCodeCell(el)
   end
 
   -- Convert webr-specific option commands into attributes
-  local cellCode, cellOptions = utils.extractCodeBlockOptions(el, qwebRDefaultCellOptions)
+  local cellCode, cellOptions, sliders = utils.extractCodeBlockOptions(el, qwebRDefaultCellOptions)
   local help = utils.helpFor(cellOptions["label"], exercises)
   if help then
     local text = utils.joinCode(cellCode)
@@ -738,10 +771,12 @@ local function enableWebRCodeCell(el)
 
   -- Store the cell in the global table, with the codeblock text excluding
   -- the special comments.
+  local code = table.concat(cellCode, '\n')
   table.insert(qwebrCapturedCodeBlocks, {
     id = qwebrCounter,
-    code = table.concat(cellCode, '\n'),
-    options = cellOptions
+    code = code,
+    options = cellOptions,
+    sliders = slidersFor(sliders, code, cellOptions)
   })
 
   -- Return an insertion point inside the document. Plain is what pandoc

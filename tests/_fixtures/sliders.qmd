@@ -1,0 +1,43 @@
+---
+title: Sliders
+format: html
+engine: markdown
+filters:
+  - webr
+---
+
+```{webr-r}
+#| label: dots
+#| sliders:
+#|   n: [1, 20]
+#|   gap: [0, 1, 0.25]
+n <- 3
+gap = 0.5
+cat(strrep(".", n), gap)
+```
+
+```{webr-r}
+#| label: slow
+#| sliders:
+#|   n: [1, 9]
+n <- 1L
+Sys.sleep(1)
+cat("slept with", n)
+```
+
+```{webr-r}
+#| label: locked
+#| read-only: true
+#| sliders:
+#|   n: [1, 9]
+n <- 1
+n * 11
+```
+
+```{webr-r}
+#| label: odd
+#| sliders:
+#|   breaks: 50
+#|   cex: [1, 9]
+nbreaks <- 20
+```
