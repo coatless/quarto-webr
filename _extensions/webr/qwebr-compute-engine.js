@@ -174,7 +174,7 @@ function qwebrTextBlocks(lines, id, options, fontSize) {
 const qwebrDownloadIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5"/><path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708z"/></svg>`;
 
 // Function to show one plot with a button that downloads it
-function qwebrPlot(img, index, options, defaultWidth) {
+function qwebrPlot(img, index, options, defaultWidth, canEnlarge) {
     const label = options["label"] || "plot";
     const plot = document.createElement("div");
     plot.className = "qwebr-canvas-image-plot";
@@ -204,8 +204,7 @@ function qwebrPlot(img, index, options, defaultWidth) {
     });
 
     // Authors can leave the expanded view out of the page.
-    const isInteractive = options["context"] === "interactive";
-    const enlargeButton = isInteractive ? globalThis.qwebrEnlargeButton?.() ?? [] : [];
+    const enlargeButton = canEnlarge ? globalThis.qwebrEnlargeButton?.() ?? [] : [];
     plot.append(canvas, ...enlargeButton, downloadButton);
     return plot;
 }
@@ -422,6 +421,8 @@ globalThis.qwebrComputeEngine = async function(
             qwebrTextBlocks(text, elements.id, options, fontSize).forEach(addText);
             text = [];
         };
+        // Cells that the page runs by itself come with the options of plain output.
+        const canEnlarge = Boolean(elements.outputGraphDiv.closest(".qwebr-interactive-area"));
         let figure = null;
         let plots = 0;
         const addPlots = (count) => {
@@ -435,7 +436,7 @@ globalThis.qwebrComputeEngine = async function(
             }
             for (const img of result.images.slice(plots, count)) {
                 plots += 1;
-                figure.append(qwebrPlot(img, plots, options, `${fig_width}px`));
+                figure.append(qwebrPlot(img, plots, options, `${fig_width}px`, canEnlarge));
             }
         };
         const addPager = (data, index) => {

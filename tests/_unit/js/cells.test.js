@@ -570,6 +570,18 @@ describe('R cells', () => {
     expect([...ctx.document.querySelectorAll('.qwebr-canvas-image-plot')].map((plot) => plot.querySelectorAll('button').length)).toEqual([2, 2])
   })
 
+  it('has that button also if the page ran the cell, but not without an editor to go with it', async () => {
+    const cell = load()
+    ctx.qwebrEnlargeButton = () => [ctx.document.createElement('button')]
+    const startup = { ...cell, options: { ...cell.options, context: 'output' } }
+    const buttons = () => ctx.document.querySelectorAll('.qwebr-canvas-image-plot button').length
+    await run(startup, { images: [{ width: 1, height: 1 }] })
+    expect(buttons()).toBe(2)
+    $('#qwebr-interactive-area-1').className = 'qwebr-noninteractive-area'
+    await run(startup, { images: [{ width: 1, height: 1 }] })
+    expect(buttons()).toBe(1)
+  })
+
   describe('with several plots in a row', () => {
     const images = (count) => Array.from({ length: count }, (_, i) => ({ width: 480 + i, height: 240 }))
     const plots = () => [...ctx.document.querySelectorAll('.qwebr-canvas-image-plot')]
