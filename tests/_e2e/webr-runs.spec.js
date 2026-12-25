@@ -476,6 +476,24 @@ test('an exercise has hints and a solution, and starts over with every run', asy
   }
 })
 
+test('the history puts earlier code back into its cell', async ({ page }) => {
+  await page.goto(`${baseURL}/basic-cell.html`)
+  const cell = page.locator('.qwebr-interactive-area').first()
+  const code = cell.locator('.view-lines')
+  await expect(code).toHaveText(/1.\+.1/)
+  await cell.getByRole('button', { name: 'Run', exact: true }).click()
+  await expect(cell).toHaveAttribute('data-phase', 'done', { timeout: 90_000 })
+  await code.click()
+  await page.keyboard.press('ControlOrMeta+A')
+  await page.keyboard.type('2 * 3')
+  await page.getByRole('button', { name: 'View history' }).click()
+  await page.getByRole('button', { name: 'Reuse the code of run 1' }).click()
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(code).toHaveText(/1.\+.1/)
+  await page.keyboard.press('ControlOrMeta+Z')
+  await expect(code).toHaveText(/2.\*.3/)
+})
+
 test('edits survive a reload until Reset', async ({ page }) => {
   const cell = page.locator('#qwebr-interactive-area-1')
   const visit = async () => {

@@ -1,8 +1,9 @@
 // Define a global storage and retrieval solution ----
 
-// Everything that has run in R, as { label, code, hidden, date, number, context,
-// target, result }, with { restart, date } where R was restarted. `target` is the id
-// of the cell on the page, and `result` stays empty until the run is over.
+// Everything that has run in R, as { label, code, hidden, part, date, number, context,
+// id, target, result }, with { restart, date } where R was restarted. `part` says that
+// it was only some of the cell's code, `target` is where the cell is on the page, and
+// `result` stays empty until the run is over.
 globalThis.qwebrRCommandHistory = [];
 
 // Setup and output cells run by themselves, which the numbers leave out.
@@ -24,11 +25,12 @@ function qwebrAddToHistory(entry) {
 }
 
 // Function to note a run that has just started. Returns its entry.
-globalThis.qwebrLogRun = function(options, code, { id = null, number = null, date = new Date() } = {}) {
+globalThis.qwebrLogRun = function(options, code, { id = null, number = null, part = false, date = new Date() } = {}) {
     const hidden = String(options.history) === 'false';
     return qwebrAddToHistory({
-        label: options.label, code: hidden ? '' : code, hidden, date, number,
+        label: options.label, code: hidden ? '' : code, hidden, part, date, number,
         context: options.context,
+        id,
         target: id === null ? null : `qwebr-insertion-location-${id}`,
         result: null,
     });
@@ -180,6 +182,22 @@ function qwebrCopyRunButton({ number, code }) {
     return button;
 }
 
+// Function to create a button that puts the code of a run back into its cell. Runs of
+// only a part of the code have none, as the rest would be gone.
+function qwebrReuseRunButton({ id, code, hidden, part, number }) {
+    const cell = id !== null && !hidden && !part && qwebrCellDetails.find((each) => each.id === id);
+    if (!cell || !qwebrTakesCode(cell)) return [];
+    const button = qwebrElement('button', 'qwebr-button qwebr-button-reuse', qwebrIcon('reply'), qwebrElement('span', '', 'Reuse'));
+    button.type = 'button';
+    button.title = `Put this code back into “${qwebrCellName(cell.options.label, id)}”`;
+    button.setAttribute('aria-label', `Reuse the code of run ${number}`);
+    button.addEventListener('click', () => {
+        qwebrHistoryDialog.close();
+        qwebrReplaceCode(id, code);
+    });
+    return [button];
+}
+
 // Function to say in the window how a run went. Hidden cells leave it out.
 function qwebrShowResult({ element, number, result }) {
     const status = element.querySelector('.qwebr-cell-status');
@@ -218,7 +236,7 @@ function qwebrEntryElement(entry) {
         qwebrMarkHiddenSides(pre);
     }
     entry.element = qwebrElement('section', 'qwebr-history-run',
-        qwebrElement('header', '', kind, name, qwebrElement('span', 'qwebr-cell-status'), qwebrTimeElement(date), ...(hidden ? [] : [qwebrCopyRunButton(entry)])),
+        qwebrElement('header', '', kind, name, qwebrElement('span', 'qwebr-cell-status'), qwebrTimeElement(date), ...qwebrReuseRunButton(entry), ...(hidden ? [] : [qwebrCopyRunButton(entry)])),
         pre
     );
     qwebrShowResult(entry);

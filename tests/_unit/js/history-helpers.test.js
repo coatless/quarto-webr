@@ -47,7 +47,7 @@ describe('the history window', () => {
   const OK = { error: false, stopped: false, ms: 12 }
   const load = (globals) => {
     page = loadBrowserScript(['qwebr-cell-elements.js', 'qwebr-document-dialog.js', 'qwebr-document-history.js'], '<div id="qwebr-insertion-location-1"></div>', {
-      require: (_, done) => done(), monaco, ...globals,
+      require: (_, done) => done(), monaco, qwebrCellDetails: [], ...globals,
     })
     return page
   }
@@ -109,6 +109,30 @@ describe('the history window', () => {
     await settle()
     expect(copied).toEqual(['y <- 2'])
     expect(dialog.querySelectorAll('[data-icon=check]').length, 'and says so').toBeGreaterThan(0)
+  })
+
+  it('puts the code of a run back into its cell', () => {
+    const cell = (id, options = {}) => ({ id, options: { context: 'interactive', label: `cell-${id}`, ...options } })
+    load({ qwebrCellDetails: [cell(1), cell(2, { 'read-only': 'true' }), cell(3)] })
+    page.document.body.innerHTML = [1, 2, 3].map((id) => `<div id="qwebr-insertion-location-${id}"><div id="qwebr-interactive-area-${id}"></div></div>`).join('')
+    page.qwebrEditorInstances = [undefined, {}, {}]
+    const replaced = []
+    page.qwebrReplaceCode = (...args) => replaced.push(args)
+    const run = (id, code, more) => page.qwebrLogRun({ ...cell(id).options, ...more }, code, { id, number: 1 })
+    run(1, 'x <- 1')
+    // One line of a cell isn't all of it.
+    page.qwebrLogRun(cell(1).options, 'x', { id: 1, number: 2, part: true })
+    run(1, 'secret', { history: 'false' })
+    run(2, 'read only')
+    run(3, 'its editor has not loaded')
+    page.qwebrLogRun({ label: 'data', context: 'setup' }, 'z <- 0')
+    page.qwebrOpenHistory()
+    const dialog = page.document.getElementById('qwebr-history-dialog')
+    const buttons = [...dialog.querySelectorAll('.qwebr-button-reuse')]
+    expect(buttons.map((button) => [button.textContent, button.title, button.closest('section').querySelector('pre').textContent]))
+      .toEqual([['Reuse', 'Put this code back into “cell-1”', 'x <- 1']])
+    buttons[0].click()
+    expect([dialog.hasAttribute('open'), replaced]).toEqual([false, [[1, 'x <- 1']]])
   })
 
   it('shows each run with its cell and time, coloured like the editors', async () => {
