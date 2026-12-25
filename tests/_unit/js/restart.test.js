@@ -244,7 +244,7 @@ describe('restarting R', () => {
 
     it('asks no other server', async () => {
       const baseUrl = 'https://webr.r-wasm.org/v0.6.1/'
-      await slowly((nth) => (nth < 3 ? forever : Promise.resolve()), 0, { baseUrl })
+      await slowly((nth) => (nth < 2 ? forever : Promise.resolve()), 0, { baseUrl })
       expect(ctx.asked.every(([url]) => url.startsWith(baseUrl))).toBe(true)
       expect(ctx.qwebrCustomizedWebROptions.baseUrl).toBe(baseUrl)
     })
@@ -273,10 +273,12 @@ describe('restarting R', () => {
       expect(instances.map((webR) => webR.closed)).toEqual([false])
     })
 
-    it('says what the reader can do once starting again did not help', async () => {
-      await slowly((nth) => (nth < 3 ? forever : after(200)))
-      expect(instances.map((webR) => webR.closed)).toEqual([true, true, false])
-      expect(messages.at(-1)).toEqual(['Still loading R. Reload the page to try again.', 'starting'])
+    it('starts again only once, and then says what the reader can do', async () => {
+      // Private windows don't keep the files, so starting again would only lose what has come so far.
+      await slowly((nth) => (nth === 1 ? forever : after(400)))
+      expect(instances.map((webR) => webR.closed)).toEqual([true, false])
+      expect(ctx.kept).toHaveLength(3)
+      expect(messages.at(-1)).toEqual(['Still loading R. Reopening the browser can help.', 'starting'])
     })
 
     it('reports a webR that cannot start at all', async () => {
