@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import vm from 'node:vm'
 import { loadBrowserScript } from '../../_harness/load-globals.js'
@@ -206,48 +206,70 @@ describe('restarting R', () => {
   describe('with a download that takes long', () => {
     const forever = new Promise(() => {})
     const after = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
-    /** Start webR on a connection that needs `ms` for each of the 20 parts tried. */
-    const slowly = async (startWebR, ms = 0, { ok = true, ...page } = {}) => {
+    /** Start webR while another connection needs `ms` for a file, or is offline if that is null. */
+    const slowly = async (startWebR, ms = 0, page) => {
       load(page)
       ctx.qwebrPatience = 40
       ctx.startWebR = startWebR
       ctx.asked = []
+      ctx.kept = []
       ctx.fetch = async (url, options) => {
-        ctx.asked.push([url, options.cache])
+        ctx.asked.push([url, options])
         if (ms === null) throw new TypeError('offline')
-        return { ok, body: { getReader: () => ({ read: async () => { if (ms) await after(ms); return { done: false, value: { length: 12500 } } } }) } }
+        return { url, signal: options.signal }
+      }
+      ctx.caches = {
+        open: async () => ({
+          put: async (url, { signal }) => {
+            await Promise.race([after(ms), new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason)))])
+            ctx.kept.push(url)
+          },
+        }),
+        delete: vi.fn(async () => true),
       }
       begin()
       await ctx.qwebrInstance
     }
 
-    it('starts again if the connection is fast, as then it is stuck', async () => {
+    it('starts again once its files came over another connection, as then it is stuck', async () => {
       await slowly((nth) => (nth === 1 ? forever : Promise.resolve()))
       expect(instances.map((webR) => webR.closed)).toEqual([true, false])
       expect(ctx.mainWebR).toBe(instances[1])
-      expect(ctx.asked[0]).toEqual(['https://webr.test/R.wasm', 'no-store'])
+      expect(ctx.kept).toEqual(['R.wasm', 'libRblas.so', 'libRlapack.so'].map((name) => `https://webr.test/${name}`))
+      // Browsers don't use the same connection for requests with and without credentials.
+      expect(ctx.asked[0][1]).toMatchObject({ mode: 'no-cors', credentials: 'include', cache: 'reload' })
+      expect(ctx.caches.delete, "the browser's own cache has them").toHaveBeenCalled()
       expect(messages[0]).toEqual(['Still loading R. The connection seems slow.', 'starting'])
     })
 
     it('asks no other server', async () => {
       const baseUrl = 'https://webr.r-wasm.org/v0.6.1/'
       await slowly((nth) => (nth < 3 ? forever : Promise.resolve()), 0, { baseUrl })
-      expect(new Set(ctx.asked.map(([url]) => url))).toEqual(new Set([`${baseUrl}R.wasm`]))
+      expect(ctx.asked.every(([url]) => url.startsWith(baseUrl))).toBe(true)
       expect(ctx.qwebrCustomizedWebROptions.baseUrl).toBe(baseUrl)
     })
 
-    it("doesn't take an error page for the file", async () => {
-      await slowly(() => after(150), 0, { ok: false })
+    it('leaves the connection to webR if another is no faster, and tries again later', async () => {
+      await slowly(() => after(400), 10000)
       expect(instances.map((webR) => webR.closed)).toEqual([false])
-    })
-
-    it('leaves a slow connection the time it needs', async () => {
-      await slowly(() => after(150), 2)
-      expect(instances.map((webR) => webR.closed)).toEqual([false])
+      expect(ctx.kept).toEqual([])
+      const signals = ctx.asked.map(([, { signal }]) => signal.aborted)
+      expect(signals.length).toBeGreaterThan(3)
+      expect(signals.slice(0, 3)).toEqual([true, true, true])
     })
 
     it('waits for a connection that is gone to come back', async () => {
       await slowly(() => after(150), null)
+      expect(instances.map((webR) => webR.closed)).toEqual([false])
+    })
+
+    it('waits in browsers that have nowhere to keep the files', async () => {
+      load()
+      ctx.qwebrPatience = 40
+      ctx.startWebR = () => after(150)
+      ctx.fetch = async () => ({})
+      begin()
+      await ctx.qwebrInstance
       expect(instances.map((webR) => webR.closed)).toEqual([false])
     })
 

@@ -121,6 +121,6 @@ While the warning is not critical, it may be addressed in future updates for aes
 
 **Problem**: A cell keeps saying `Loading R… Runs when ready.` after you press Run.
 
-**Solution**: R comes from `https://webr.r-wasm.org`, so check that you are online and that your network lets this address through. Now and then a download gets stuck. The page notices after 20 seconds, and goes on by itself once the connection is back, which can take a few minutes. Quitting the browser and opening the page again is faster. The browser keeps what it has downloaded, so later visits don't depend on this.
+**Solution**: R comes from `https://webr.r-wasm.org`, so check that you are online and that your network lets this address through. Now and then a download gets stuck. The page notices after 15 seconds and tries another connection, which usually takes another 10 seconds. Firefox can't do that. There, quit the browser and open the page again. The browser keeps what it has downloaded, so later visits don't depend on this.
 
 Older guides tell you to put `webr-worker.js` and `webr-serviceworker.js` next to your document. Current versions of webR don't use these files.
