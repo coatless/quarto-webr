@@ -73,6 +73,15 @@ test_that("gt tables show on the page, and widgets in a page of their own", {
   expect_match(page[2], "HTMLWidgets.widget", fixed = TRUE)
 })
 
+test_that("a widget is as wide as its cell unless it has a width of its own", {
+  skip_if_not_installed("htmlwidgets")
+  forget_later()
+  run("htmlwidgets::createWidget('chart', list(), package = 'htmlwidgets')")
+  expect_match(shown()[2], "width:100%;height:500px", fixed = TRUE)
+  run("htmlwidgets::createWidget('chart', list(), width = 300, package = 'htmlwidgets')")
+  expect_match(shown()[2], "width:300px", fixed = TRUE)
+})
+
 test_that("what goes elsewhere, or can't become HTML, prints", {
   forget_later()
   file <- withr::local_tempfile()
