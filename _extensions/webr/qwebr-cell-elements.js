@@ -247,6 +247,15 @@ function qwebrSavedEdit(cellData) {
   }
 }
 
+// Function to forget the edits that the reader's browser has kept
+globalThis.qwebrForgetEdit = function(cellData) {
+  try {
+    localStorage.removeItem(qwebrSavedEditKey(cellData));
+  } catch {
+    // Then it has none.
+  }
+}
+
 // Function to get the code that a cell shows
 globalThis.qwebrCodeOf = function(cellData) {
   const editor = globalThis.qwebrEditorInstances?.[cellData.id];

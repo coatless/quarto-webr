@@ -81,7 +81,7 @@
   function textWidth(cell, editor) {
     const font = editor?.getOption(monaco.editor.EditorOption.fontInfo);
     const texts = [...cell.querySelectorAll('.qwebr-console-area .qwebr-output-code-area pre')].map((pre) => pre.textContent);
-    const lines = [editor?.getValue() ?? '', ...texts].flatMap((text) => text.split('\n'));
+    const lines = [editor?.getValue() ?? cell.querySelector('.qwebr-editor')?.textContent ?? '', ...texts].flatMap((text) => text.split('\n'));
     const longest = Math.max(...lines.map((line) => line.length)) * (font?.typicalHalfwidthCharacterWidth ?? gap);
     // With room for the line numbers, and a scroll bar on the other side
     return longest + (editor?.getLayoutInfo().contentLeft ?? 40) + 28;

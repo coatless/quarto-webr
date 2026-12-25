@@ -27,6 +27,11 @@ describe('basic cell', () => {
     expect(html).toContain('<script>document.body.classList.remove("fullcontent")</script>')
   })
 
+  it('shows its text without waiting for another server', () => {
+    const waits = $('head').find('link[rel="stylesheet"], script[src]').toArray().map(({ attribs }) => attribs.href ?? attribs.src)
+    expect(waits.filter((address) => /^(https?:)?\/\//.test(address))).toEqual([])
+  })
+
   it('brings the editor after the text, as Quarto 2 leaves out what comes before slides', () => {
     for (const page of [html, renderFixture('slides', 'revealjs')]) {
       const places = ['id="qwebr-insertion-location-1"', '/min/vs/loader.js', 'globalThis.qwebrCreateMonacoEditorInstance = ', 'qwebrCreateHTMLElement(entry)'].map((text) => page.lastIndexOf(text))

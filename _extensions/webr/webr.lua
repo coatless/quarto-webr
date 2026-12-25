@@ -456,12 +456,6 @@ local function ensureWebRSetup()
     provideIsolationWorker()
   end
 
-  -- This stays a link in documents with `embed-resources: true` as well. R needs a
-  -- connection anyway.
-  quarto.doc.include_text("in-header", [[
-  <link data-external="1" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/monaco-editor@0.47.0/min/vs/editor/editor.main.css" />
-  ]])
-
   -- Insert the extension styling for defined elements
   includeFileInHTMLTag("in-header", "qwebr-styling.css", "css")
   includeFileInHTMLTag("in-header", "qwebr-icons.css", "css")
