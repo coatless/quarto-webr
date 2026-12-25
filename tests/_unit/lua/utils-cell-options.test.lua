@@ -108,6 +108,28 @@ tap.eq(blanks[1], "1 + 1", "extract: leading blank lines are stripped")
 tap.eq(select(2, utils.extractCodeBlockOptions({ text = "1 + 1" }, defaults))["context"],
        "interactive", "extract: defaults apply when no options given")
 
+-- sliders
+do
+  local text = "#| label: wait\n#| sliders:\n#|   n.breaks: [5, 50]\n#|   cex: [0.5, 4, 0.1]\n#| autorun: true\nhist(breaks = 20, cex = 1)"
+  local lines, options, sliders = utils.extractCodeBlockOptions({ text = text }, defaults)
+  tap.eq(lines, { "hist(breaks = 20, cex = 1)" }, "sliders: their lines aren't code")
+  tap.eq(sliders, { { name = "n.breaks", range = "[5, 50]" }, { name = "cex", range = "[0.5, 4, 0.1]" } }, "sliders: in the author's order")
+  tap.eq({ options.label, options.autorun, options.cex, options.sliders }, { "wait", "true", nil, nil }, "sliders: apart from the options around them")
+  tap.eq(select(3, utils.extractCodeBlockOptions({ text = "#| label: x\nx <- 1" }, defaults)), {}, "sliders: none")
+end
+tap.eq(utils.parseSlider("n.breaks", "[5, 50]"), { name = "n.breaks", min = 5, max = 50 }, "slider: lowest and highest")
+tap.eq(utils.parseSlider("cex", "[ -0.5,4 , 0.1 ]  # size"), { name = "cex", min = -0.5, max = 4, step = 0.1 }, "slider: with a step")
+for _, range in ipairs({ "", "50", "[5]", "[50, 5]", "[5, 5]", "[5, 50, 0]", "[5, 50, -1]", "[a, b]", "[1, 2, 3, 4]" }) do
+  tap.eq(utils.parseSlider("breaks", range), nil, "slider: not " .. range)
+end
+tap.eq(utils.parseSlider("a b", "[1, 2]"), nil, "slider: not a name")
+for _, sets in ipairs({ "hist(x, breaks = 20)", "breaks <- 20", "breaks<<-20L", "breaks = -.5" }) do
+  tap.eq(utils.setsNumber(sets, "breaks"), true, "slider: " .. sets)
+end
+tap.eq(utils.setsNumber("n.max <- 1", "n.max"), true, "slider: a name with a dot")
+tap.eq(utils.setsNumber("nxmax <- 1", "n.max"), false, "slider: only that name")
+tap.eq(utils.setsNumber("hist(x, nbreaks = 20, breaks = n, breaks == 3, breaks < -3)", "breaks"), false, "slider: the code has no number for it")
+
 -- isWebRFormat: stand-ins for quarto.doc.is_format, using what Quarto 1.10
 -- reports for each output format
 local function formatAnswers(answers)

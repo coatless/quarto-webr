@@ -93,6 +93,15 @@ describe('the expanded view', () => {
     expect([view().getAttribute('role'), view().getAttribute('aria-modal'), view().getAttribute('aria-label')]).toEqual(['dialog', 'true', 'Look at the data'])
   })
 
+  it('keeps sliders between the buttons and the code', () => {
+    const cell = { ...CELLS[0], code: 'hist(x, breaks = 20)', sliders: [{ name: 'breaks', min: 5, max: 50 }] }
+    load({ cells: [cell, ...CELLS.slice(1)], scripts: ['qwebr-sliders.js', ...SCRIPTS] })
+    expand(1)
+    expect($('.qwebr-view-code .qwebr-editor-toolbar + .qwebr-sliders + .qwebr-editor')).not.toBe(null)
+    press('Back to the page')
+    expect(area(1).querySelector(':scope > .qwebr-editor-toolbar + .qwebr-sliders + .qwebr-console-area')).not.toBe(null)
+  })
+
   it('leaves the cell as it was', () => {
     load()
     for (const id of [1, 2]) {

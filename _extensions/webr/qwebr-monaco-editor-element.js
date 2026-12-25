@@ -289,6 +289,7 @@ globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
       editor.setValue(editor.__qwebrinitialCode);
       return;
     }
+    delete cellData.draft;
     qwebrForgetEdit(cellData);
     placeholder.textContent = initialCode;
     qwebrFollowEdits(cellData);

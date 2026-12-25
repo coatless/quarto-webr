@@ -1,0 +1,74 @@
+/* Sliders, between the buttons of a cell and its code */
+
+.qwebr-sliders {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.9rem;
+  padding: 0.35rem 0.9rem;
+  border-bottom: 1px solid var(--qwebr-border);
+}
+
+.qwebr-slider {
+  display: contents;
+}
+
+.qwebr-slider :is(label, output) {
+  margin: 0;
+  color: var(--qwebr-text);
+  font-family: var(--bs-font-monospace, var(--r-code-font, monospace));
+  font-size: 0.875em;
+}
+
+.qwebr-slider output {
+  padding: 0;
+  color: var(--qwebr-code-number);
+  text-align: right;
+}
+
+.qwebr-slider input {
+  width: 100%;
+  /* Easy to hit with a finger */
+  height: 1.9rem;
+  margin: 0;
+  accent-color: var(--qwebr-muted);
+  cursor: pointer;
+}
+
+.qwebr-slider input:focus-visible {
+  border-radius: 0.25rem;
+  outline: 2px solid var(--qwebr-focus);
+  outline-offset: 2px;
+}
+
+.qwebr-slider input:disabled {
+  cursor: default;
+}
+
+.qwebr-slider:has(input:disabled) > * {
+  opacity: 0.5;
+}
+
+.qwebr-slider-note {
+  grid-column: 1 / -1;
+  margin: 0 0 0.35rem;
+  color: var(--qwebr-muted);
+  font-size: 0.875em;
+}
+
+.qwebr-slider-note[hidden] {
+  display: none;
+}
+
+/* As large as the code */
+.reveal .qwebr-slider :is(label, output) {
+  font-size: 0.5em;
+}
+
+.reveal .qwebr-slider-note {
+  font-size: 0.45em;
+}
+
+.reveal .qwebr-slider-note code {
+  font-size: 1em;
+}

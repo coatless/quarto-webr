@@ -186,6 +186,40 @@ plot(model)
 ```
 
 
+## Sliders
+
+Let readers drag a number instead of typing it. Below `sliders`, name the number as your code does and give its lowest and highest value:
+
+````md
+```{webr-r}
+#| label: old-faithful
+#| sliders:
+#|   bw: [1, 15]
+waits <- density(faithful$waiting, bw = 4)
+plot(
+  waits, col = "steelblue", lwd = 3,
+  main = "", xlab = "Minutes until the next eruption"
+)
+```
+````
+
+```{webr-r}
+#| label: old-faithful
+#| sliders:
+#|   bw: [1, 15]
+waits <- density(faithful$waiting, bw = 4)
+plot(
+  waits, col = "steelblue", lwd = 3,
+  main = "", xlab = "Minutes until the next eruption"
+)
+```
+
+Moving a slider changes the code and runs the cell. Everything stays editable: type another number and the slider follows, or change the rest of the code and keep sliding.
+
+Add a third number to set the step, such as `cex: [0.5, 4, 0.1]`. Without it, sliders between whole numbers go up by 1.
+
+A slider changes the first `name = number` or `name <- number` in the cell. To let readers change nothing but the numbers, add `read-only: true`.
+
 ## Fill in the Blanks
 
 Another approach is to purposely leave out part of a command during an exercise to afford students structure in solving it. For example, we could have the question of:

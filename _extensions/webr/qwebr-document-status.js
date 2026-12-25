@@ -19,7 +19,7 @@ globalThis.qwebrCellsCanRun = false;
 // Function to let a cell run, unless it does already or waits for its turn. Until R
 // has loaded, the cell looks like that will take a while.
 globalThis.qwebrUpdateRunButtons = function(cell) {
-  const busy = ["queued", "running", "waiting"].includes(cell.dataset.phase);
+  const busy = ["queued", "running", "waiting"].includes(cell.dataset.phase) && !cell.hasAttribute("data-quiet");
   const starting = globalThis.qwebrPanel?.phase === "starting";
   cell.toggleAttribute("data-starting", starting);
   cell.querySelectorAll(".qwebr-button-run, .qwebr-button-check").forEach((btn) => {

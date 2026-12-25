@@ -80,6 +80,10 @@ globalThis.qwebrShowCellPhase = function(id, phase, ms = 0) {
   const cell = document.getElementById(`qwebr-interactive-area-${id}`);
   if (!cell) return;
   cell.dataset.phase = phase;
+  const busy = phase in qwebrActivityMessages;
+  // Quick runs would make the buttons blink while a slider moves.
+  if (!busy || phase === 'waiting') cell.removeAttribute('data-quiet');
+  const quiet = cell.hasAttribute('data-quiet');
   qwebrUpdateRunButtons(cell);
 
   const activity = cell.querySelector('.qwebr-activity');
@@ -87,13 +91,19 @@ globalThis.qwebrShowCellPhase = function(id, phase, ms = 0) {
   const status = cell.querySelector('.qwebr-cell-status');
   const timers = qwebrActivityTimers.get(id) ?? {};
   clearInterval(timers.tick);
-  status.replaceChildren();
+  if (!quiet) status.replaceChildren();
   time.textContent = '';
 
-  if (phase in qwebrActivityMessages) {
+  if (busy) {
     qwebrDescribeActivity(cell);
     cell.querySelector('.qwebr-button-stop').title = qwebrStopTitle(phase);
-    timers.show ??= setTimeout(() => { activity.hidden = false; }, phase === 'waiting' ? 0 : qwebrActivityDelay);
+    timers.show ??= setTimeout(() => {
+      activity.hidden = false;
+      if (!cell.hasAttribute('data-quiet')) return;
+      cell.removeAttribute('data-quiet');
+      status.replaceChildren();
+      qwebrUpdateRunButtons(cell);
+    }, phase === 'waiting' ? 0 : qwebrActivityDelay);
     if (phase === 'waiting') {
       activity.hidden = false;
       timers.before = Date.now() - timers.start;
@@ -259,7 +269,7 @@ globalThis.qwebrForgetEdit = function(cellData) {
 // Function to get the code that a cell shows
 globalThis.qwebrCodeOf = function(cellData) {
   const editor = globalThis.qwebrEditorInstances?.[cellData.id];
-  return editor ? editor.getValue() : qwebrSavedEdit(cellData) ?? cellData.code;
+  return editor ? editor.getValue() : cellData.draft ?? qwebrSavedEdit(cellData) ?? cellData.code;
 }
 
 // Function to keep track of what the reader makes of a cell's code: whether there is
@@ -270,6 +280,8 @@ globalThis.qwebrFollowEdits = function(cellData) {
   const code = qwebrCodeOf(cellData);
   const original = qwebrIsSameCode(code, cellData.code);
   cell.querySelector('.qwebr-button-reset').hidden = original;
+  // Only pages with sliders have this function.
+  globalThis.qwebrShowSliders?.(cellData, code);
   globalThis.qwebrExpandedView?.update();
   if (original && status.textContent === qwebrRestoredNote) status.textContent = '';
   if (!qwebrSavesEdits(cellData)) return;
@@ -402,6 +414,7 @@ globalThis.qwebrCreateHTMLElement = function (
         qwebrAddHelp(qwebrElement, qwebrCounter, cellData.options.label);
         qwebrAddCheck(qwebrElement, cellData);
       }
+      if (cellData.sliders?.length) qwebrElement.querySelector('.qwebr-console-area').before(qwebrCreateSliders(cellData));
       qwebrUpdateRunButtons(qwebrElement);
       break;
     case EvalTypes.Output: 

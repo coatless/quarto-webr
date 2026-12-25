@@ -93,10 +93,10 @@
     return '';
   }
 
-  /** The buttons, the code, and what the cell says about it, which all come before the output */
+  /** The buttons, sliders, the code, and what the cell says about it, which all come before the output */
   function partsAbove(output, cell) {
     const around = [...output.parentElement.children];
-    const nodes = new Set([cell.querySelector('.qwebr-editor-toolbar'), ...around.slice(0, around.indexOf(output))]);
+    const nodes = new Set([...cell.querySelectorAll('.qwebr-editor-toolbar, .qwebr-sliders'), ...around.slice(0, around.indexOf(output))]);
     return [...nodes].filter((node) => !node.matches('.qwebr-cell-variables, .qwebr-menu'));
   }
 

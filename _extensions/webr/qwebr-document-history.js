@@ -3,7 +3,7 @@
 // Everything that has run in R, as { label, code, hidden, part, date, number, context,
 // id, target, result }, with { restart, date } where R was restarted. `part` says that
 // it was only some of the cell's code, `target` is where the cell is on the page, and
-// `result` stays empty until the run is over.
+// `result` stays empty until the run is over. `slider` says that one started it.
 globalThis.qwebrRCommandHistory = [];
 
 // Setup and output cells run by themselves, which the numbers leave out.
@@ -25,15 +25,26 @@ function qwebrAddToHistory(entry) {
 }
 
 // Function to note a run that has just started. Returns its entry.
-globalThis.qwebrLogRun = function(options, code, { id = null, number = null, part = false, date = new Date() } = {}) {
+globalThis.qwebrLogRun = function(options, code, { id = null, number = null, part = false, slider = false, date = new Date() } = {}) {
     const hidden = String(options.history) === 'false';
     return qwebrAddToHistory({
-        label: options.label, code: hidden ? '' : code, hidden, part, date, number,
+        label: options.label, code: hidden ? '' : code, hidden, part, slider, date, number,
         context: options.context,
         id,
         target: id === null ? null : `qwebr-insertion-location-${id}`,
         result: null,
     });
+}
+
+// Function to let a run take the place of the last one, if that also came from a slider
+// of this cell. Returns its entry, or null.
+globalThis.qwebrLogAgain = function(id, code) {
+    const entry = qwebrRCommandHistory.at(-1);
+    if (!entry?.slider || entry.id !== id) return null;
+    Object.assign(entry, { code: entry.hidden ? '' : code, date: new Date(), result: null });
+    const { element } = entry;
+    if (element) element.replaceWith(qwebrEntryElement(entry));
+    return entry;
 }
 
 // Function to note how a run went once it is over

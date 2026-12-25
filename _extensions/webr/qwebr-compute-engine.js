@@ -677,16 +677,20 @@ globalThis.qwebrRunHidden = (task, { startup = false } = {}) => qwebrEnqueue({ i
 
 // Function to execute the code (accepts code as an argument) once it is its
 // turn. Tells whether it ended with an R error, and whether it was stopped. Say so
-// if it is only a `part` of the cell's code, if it is an answer to `check`, or if
-// the page runs it by itself at its `startup`.
-globalThis.qwebrExecuteCode = async function (codeToRun, id, options = {}, { part = false, check = false, startup = false } = {}) {
+// if it is only a `part` of the cell's code, if it is an answer to `check`, if the page
+// runs it by itself at its `startup`, or if a `slider` moved. Sliders pass a function
+// that gets the code once it is its turn.
+globalThis.qwebrExecuteCode = async function (codeToRun, id, options = {}, { part = false, check = false, startup = false, slider = false } = {}) {
     const cell = document.getElementById(`qwebr-interactive-area-${id}`);
     // A disabled button loses the keyboard, which it gets back in the end.
     const pressed = [`qwebr-button-run-${id}`, `qwebr-button-check-${id}`].includes(document.activeElement?.id) ? document.activeElement : null;
-    if (!["running", "waiting"].includes(cell?.dataset.phase)) qwebrShowCellPhase(id, "queued");
+    if (!["running", "waiting"].includes(cell?.dataset.phase)) {
+        if (slider) cell.dataset.quiet = "";
+        qwebrShowCellPhase(id, "queued");
+    }
     if (!startup) qwebrRunStarted();
     qwebrPanel.noteCode(id);
-    const done = qwebrEnqueue({ id, part, check, startup, pressed, start: (run) => qwebrRunCode(codeToRun, id, options, run) });
+    const done = qwebrEnqueue({ id, part, check, startup, pressed, slider, start: (run) => qwebrRunCode(codeToRun, id, options, run) });
     qwebrPanel.update();
     return done;
 }
@@ -764,6 +768,11 @@ async function qwebrRunCode(
 
     run.options = options;
 
+    if (run.slider) {
+        codeToRun = codeToRun();
+        qwebrPanel.noteCode(id);
+    }
+
     // Next, we access the compute areas values
     const elements = {
         runButton: document.getElementById(`qwebr-button-run-${id}`),
@@ -777,7 +786,9 @@ async function qwebrRunCode(
     let hadFocus = run.pressed !== null;
 
     // Evaluate the code and parse the output into the document
-    const entry = qwebrLogRun(options, codeToRun, { id, number: qwebrNumberRun(id), part: run.part });
+    // Moves of a slider in a row count as one run.
+    const entry = (run.slider && qwebrLogAgain(id, codeToRun))
+        || qwebrLogRun(options, codeToRun, { id, number: qwebrNumberRun(id), part: run.part, slider: run.slider });
     qwebrCellStarted(id);
     globalThis.qwebrShowVerdict?.(id, null, { hold: run.check });
     // A webR that gets replaced never answers, so the restart ends the run.
