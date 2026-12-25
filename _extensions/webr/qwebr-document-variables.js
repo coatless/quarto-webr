@@ -1,5 +1,6 @@
-// The variables: lists of what the reader's code has defined, which can show the
-// rows of one table instead. They follow along as cells run.
+// The variables: lists of what the reader's code has defined, which can show what
+// is in one of them instead: the rows of a table or the items of a list. They
+// follow along as cells run.
 (function () {
   const COLUMNS = ['Name', 'Type', 'Value'];
 
@@ -61,24 +62,32 @@
     return table;
   }
 
-  /** What `variables()` in R returns, as objects. */
-  function readVariables(fields) {
-    const variables = [];
-    for (let i = 0; i < fields.length; i += 5) {
-      const [name, type, value, table, envir] = fields.slice(i, i + 5);
-      variables.push({ name, type, value, ...(table && { table: true }), ...(envir && { envir }) });
+  /** The variables or items that R describes with `many` fields each, as objects. */
+  function readList(fields, many) {
+    const list = [];
+    for (let i = 0; i < fields.length; i += many) {
+      const [name, type, value, opens, envir] = fields.slice(i, i + many);
+      list.push({ name, type, value, ...(opens && { opens }), ...(envir && { envir }) });
     }
-    return variables;
+    return list;
   }
 
-  /** What `part_of_table()` in R returns, as an object, or null if the table is gone. */
+  /** What `part_of_table()` in R returns, as an object. */
   function readTable(fields) {
-    if (!fields.length) return null;
     const [type, size] = fields;
     const [rows, columns, start, count, width] = fields.slice(2, 7).map(Number);
     let next = 7;
     const take = (many) => fields.slice(next, (next += many));
     return { type, size, rows, columns, start, count, width, names: take(width), types: take(width), labels: take(count), cells: take(count * width) };
+  }
+
+  /** What `look_into()` in R returns, as an object, or null if there is nothing to show. */
+  function readPart([opens, code, ...fields]) {
+    if (!opens) return null;
+    if (opens === 'table') return { code, ...readTable(fields) };
+    const [type, size] = fields;
+    const [rows, start, count] = fields.slice(2, 5).map(Number);
+    return { code, type, size, rows, start, count, items: readList(fields.slice(5), 4) };
   }
 
   /** Stands between the lists and R: asks once R has time, and passes on what happens on the page. */
@@ -130,23 +139,23 @@
       this.asking = true;
       try {
         const fields = await this.ask(qwebrCallR('variables'));
-        if (fields) this.emit('variables', readVariables(fields));
+        if (fields) this.emit('variables', readList(fields, 5));
       } finally {
         this.asking = false;
       }
     }
 
-    async requestTable({ view, envir, name, start, sort }) {
+    async requestPart({ view, envir, name, path, start, sort }) {
       if (this.state !== 'ready') return;
-      let table;
+      let part;
       try {
-        const fields = await this.ask(qwebrCallR('table_part', name, start, envir ?? '', ...(sort ? [sort.column + 1, sort.down] : [])));
+        const fields = await this.ask(qwebrCallR('look_into', name, path, start, envir ?? '', ...(sort ? [sort.column + 1, sort.down] : [])));
         if (!fields) return;
-        table = readTable(fields);
+        part = readPart(fields);
       } catch (error) {
-        table = { error: error.message };
+        part = { error: error.message };
       }
-      this.emit('table', { view, envir, name, table });
+      this.emit('part', { view, envir, name, path, part });
     }
   }
 
@@ -163,22 +172,28 @@
   class VariablesView {
     constructor(engine, backLabel) {
       this.engine = engine;
-      // Answers with tables come back with this.
+      // Answers about what is open come back with this.
       this.id = ++lastId;
       this.following = false;
       // What the list shows, by name. Null until R has answered.
       this.shown = null;
       // The variables as R last listed them.
       this.latest = [];
-      // The table that is open instead of the list: {envir, name, start, sort}.
-      // `sort` has the number and name of a column, and whether it goes `down`.
-      this.table = null;
+      // What is open instead of the list: {envir, name, path, start, sort}. The
+      // numbers in `path` lead to an item of the variable, counted from 1. `sort`
+      // has the number and name of a column, and whether it goes `down`.
+      this.opened = null;
+      // The lists that it is in, from the variable on.
+      this.outer = [];
+      // Which one the page shows, as the answer may take a while.
+      this.place = null;
 
-      this.back = iconButton('fa-chevron-left', backLabel, () => this.backToList());
+      this.backLabel = backLabel;
+      this.back = iconButton('fa-chevron-left', backLabel, () => this.goBack());
       this.list = element('div', 'qwebr-variables-list');
       // Lets keyboard users scroll it.
       this.list.tabIndex = 0;
-      // Which rows of a table these are, and buttons for the others.
+      // Which rows or items these are, and buttons for the others.
       this.pages = element('div', 'qwebr-table-pages');
     }
 
@@ -190,16 +205,19 @@
 
     forget() {
       this.shown = null;
-      this.table = null;
+      this.opened = null;
+      this.outer = [];
     }
 
-    /** What the button that opens a table is called. */
+    /** What the button that opens a variable is called. */
     viewLabel({ name }) {
       return `View ${name}`;
     }
 
-    /** Name the open table, or go back to the title of the list. */
+    /** Name what is open, or go back to the title of the list. */
     showTitle(name, detail) {
+      this.back.title = this.outer.length ? `Back to ${this.outer.at(-1).code}` : this.backLabel;
+      this.back.setAttribute('aria-label', this.back.title);
       this.title(name, name ? [name, ...(detail ? [' ', element('small', '', detail)] : [])] : []);
       this.pages.replaceChildren();
     }
@@ -227,7 +245,7 @@
       const lost = (reason) =>
         whenOpen(() => {
           this.latest = [];
-          if (this.table) this.backToList();
+          if (this.opened) this.backToList();
           this.explain(reason);
         });
       this.engine.on('restarting', lost(STARTING));
@@ -238,14 +256,15 @@
           // Another list on the page may have asked. That is no news here.
           const same = this.shown && JSON.stringify(variables) === JSON.stringify(this.latest);
           this.latest = variables;
-          if (!this.table && !same) this.keepFocus(() => this.show(variables));
+          if (!this.opened && !same) this.keepFocus(() => this.show(variables));
         }),
       );
       this.engine.on(
-        'table',
-        whenOpen(({ view, envir, name, table }) => {
-          if (view !== this.id || name !== this.table?.name || envir !== this.table.envir) return;
-          if (table) this.showTable(table);
+        'part',
+        whenOpen(({ view, envir, name, path, part }) => {
+          if (view !== this.id || name !== this.opened?.name || envir !== this.opened.envir) return;
+          if (String(path) !== String(this.opened.path)) return;
+          if (part) this.showPart(part);
           else this.backToList();
         }),
       );
@@ -253,16 +272,16 @@
 
     refresh() {
       // Once R is ready, the list takes the place of this at once.
-      if (this.shown === null && !this.table) {
+      if (this.shown === null && !this.opened) {
         this.explain({ ready: this.engine.active ? WAITING : '', failed: FAILED, idle: UNUSED }[this.engine.state] ?? STARTING);
       }
       this.engine.requestVariables();
-      if (this.table) this.requestTable(this.table.start);
+      if (this.opened) this.requestPart(this.opened.start);
     }
 
-    requestTable(start) {
-      const { envir, name, sort } = this.table;
-      this.engine.requestTable({ view: this.id, envir, name, start, sort });
+    requestPart(start) {
+      const { envir, name, path, sort } = this.opened;
+      this.engine.requestPart({ view: this.id, envir, name, path, start, sort });
     }
 
     /** Let the titles of a table sort it by their column: up, down, then as it was. */
@@ -275,88 +294,129 @@
         button.setAttribute('aria-label', button.title);
         button.append(...title.childNodes);
         button.addEventListener('click', () => {
-          const { sort } = this.table;
-          if (sort?.column !== column) this.table.sort = { column, name, down: false };
-          else this.table.sort = sort.down ? undefined : { ...sort, down: true };
-          this.requestTable(0);
+          const { sort } = this.opened;
+          if (sort?.column !== column) this.opened.sort = { column, name, down: false };
+          else this.opened.sort = sort.down ? undefined : { ...sort, down: true };
+          this.requestPart(0);
         });
         title.replaceChildren(button);
-        const { sort } = this.table;
+        const { sort } = this.opened;
         if (sort?.column === column) title.setAttribute('aria-sort', sort.down ? 'descending' : 'ascending');
       });
     }
 
-    openTable({ envir, name }) {
-      this.table = { envir, name, start: 0 };
+    /** Open a variable. */
+    openVariable({ envir, name }) {
       this.scrolled = this.list.scrollTop;
-      // The list stays until the table is there, which takes a moment only
-      // unless a cell is running.
+      this.lookAt({ envir, name, path: [], start: 0 });
+    }
+
+    /** Open an item of the list that is open, by its number. */
+    openItem(item, number) {
+      const { envir, name, path } = this.opened;
+      this.outer.push({ ...this.opened, scrolled: this.list.scrollTop, left: this.viewLabel(item) });
+      this.lookAt({ envir, name, path: [...path, number], start: 0 });
+    }
+
+    /** One step back: to the list that has the open item, or to the variables. */
+    goBack() {
+      if (this.outer.length) this.lookAt(this.outer.pop());
+      else this.backToList();
+    }
+
+    /** Ask for what is to open. */
+    lookAt(opened) {
+      this.opened = opened;
+      // What the page shows stays until the answer is there, which takes a
+      // moment only unless a cell is running.
       if (this.engine.active) {
         this.keepFocus(() => {
-          this.showTitle(name);
+          this.showTitle(opened.name);
           this.explain(WAITING);
         }, this.back);
       }
-      this.requestTable(0);
+      this.requestPart(opened.start);
     }
 
+    /** Back to the variables. */
     backToList() {
-      const label = this.viewLabel(this.table);
-      this.table = null;
+      const label = this.viewLabel(this.opened);
+      this.opened = null;
+      this.outer = [];
       this.keepFocus(
         () => {
           this.showTitle();
           this.show(this.latest);
           this.list.scrollTop = this.scrolled;
         },
-        () => [...this.list.querySelectorAll('button')].find((button) => button.getAttribute('aria-label') === label) ?? this.home,
+        () => this.buttonFor(label) ?? this.home,
       );
     }
 
-    showTable(table) {
-      const { name, sort } = this.table;
-      if (sort && !table.error && table.names[sort.column] !== sort.name) {
-        // The code has made another table, which has something else there.
-        this.table.sort = undefined;
-        this.requestTable(0);
-        return;
-      }
-      this.keepFocus(() => {
-        if (table.error) {
-          this.showTitle(name);
-          this.explain(`R couldn't show this one. ${table.error}`);
-          return;
-        }
-        const { size, rows, start, count: many, columns, width } = table;
-        const turned = start !== this.table.start;
-        this.table.start = start;
-        this.showTitle(name, `${this.kindOf(table)}, ${size}`);
-        const { scrollTop, scrollLeft } = this.list;
-        const again = this.list.querySelector('.qwebr-table');
-        const holder = element('div', 'qwebr-table');
-        holder.append(tableElement(table));
-        if (rows > 1) this.addSorting([...holder.querySelectorAll('thead th')].slice(-width || Infinity), table.names);
-        this.list.replaceChildren(holder);
-        this.list.scrollTop = again && !turned ? scrollTop : 0;
-        this.list.scrollLeft = again ? scrollLeft : 0;
-
-        const parts = [];
-        if (many < rows) parts.push(`rows ${count(start + 1)} to ${count(start + many)} of ${count(rows)}`);
-        if (width < columns) parts.push(`first ${count(width)} of ${count(columns)} columns`);
-        if (!parts.length) return;
-        const text = parts.join(', ');
-        this.pages.append(element('span', 'qwebr-table-position', text[0].toUpperCase() + text.slice(1)));
-        if (many === rows) return;
-        const turn = (icon, label, to) => {
-          const button = iconButton(icon, label, () => this.requestTable(to));
-          button.disabled = to < 0 || to >= rows;
-          return button;
-        };
-        this.pages.append(turn('fa-chevron-left', 'Previous rows', start - 1), turn('fa-chevron-right', 'Next rows', start + many));
-      }, this.back);
+    /** The button in the list that is called `label`. */
+    buttonFor(label) {
+      return [...this.list.querySelectorAll('button')].find((button) => button.getAttribute('aria-label') === label);
     }
 
-    /** What the title of an open table says it is. */
+    showPart(part) {
+      const { name, path, sort, scrolled, left } = this.opened;
+      if (sort && !part.error && part.names?.[sort.column] !== sort.name) {
+        // The code has made another table, which has something else there.
+        this.opened.sort = undefined;
+        this.requestPart(0);
+        return;
+      }
+      this.keepFocus(
+        () => {
+          if (part.error) {
+            this.showTitle(name);
+            this.explain(`R couldn't show this one. ${part.error}`);
+            return;
+          }
+          const { code, size, rows, start, count: many, columns, width, items } = part;
+          const again = this.place === String(path);
+          const turned = start !== this.opened.start;
+          this.place = String(path);
+          Object.assign(this.opened, { code, start, scrolled: undefined, left: undefined });
+          this.showTitle(code, `${this.kindOf(part)}, ${size}`);
+          const { scrollTop, scrollLeft } = this.list;
+          this.list.replaceChildren(items ? this.itemsOf(part) : this.rowsOf(part));
+          this.list.scrollTop = scrolled ?? (again && !turned ? scrollTop : 0);
+          this.list.scrollLeft = again ? scrollLeft : 0;
+
+          const parts = [];
+          const things = items ? 'items' : 'rows';
+          if (many < rows) parts.push(`${things} ${count(start + 1)} to ${count(start + many)} of ${count(rows)}`);
+          if (width < columns) parts.push(`first ${count(width)} of ${count(columns)} columns`);
+          if (!parts.length) return;
+          const text = parts.join(', ');
+          this.pages.append(element('span', 'qwebr-table-position', text[0].toUpperCase() + text.slice(1)));
+          if (many === rows) return;
+          const turn = (icon, label, to) => {
+            const button = iconButton(icon, `${label} ${things}`, () => this.requestPart(to));
+            button.disabled = to < 0 || to >= rows;
+            return button;
+          };
+          this.pages.append(turn('fa-chevron-left', 'Previous', start - 1), turn('fa-chevron-right', 'Next', start + many));
+        },
+        () => (left && this.buttonFor(left)) ?? this.back,
+      );
+    }
+
+    /** The rows of a table. */
+    rowsOf(part) {
+      const holder = element('div', 'qwebr-table');
+      holder.append(tableElement(part));
+      if (part.rows > 1) this.addSorting([...holder.querySelectorAll('thead th')].slice(-part.width || Infinity), part.names);
+      return holder;
+    }
+
+    /** The items of a list, which look like the variables. */
+    itemsOf({ items, start }) {
+      return this.tableOf(items.map((item, i) => this.row(item, false, () => this.openItem(item, start + i + 1))));
+    }
+
+    /** What the title of an open variable says it is. */
     kindOf({ type }) {
       return type;
     }
@@ -364,6 +424,7 @@
     /** Say why nothing is listed. */
     explain(text) {
       this.shown = null;
+      this.place = null;
       this.list.replaceChildren(element('p', '', text));
     }
 
@@ -371,6 +432,7 @@
       const before = this.shown;
       this.shown = new Map(variables.map((variable) => [keyOf(variable), `${variable.type} ${variable.value}`]));
       const changed = (variable) => before !== null && before.get(keyOf(variable)) !== this.shown.get(keyOf(variable));
+      this.place = null;
       this.list.replaceChildren(...this.contents(variables, changed));
     }
 
@@ -393,9 +455,10 @@
       return table;
     }
 
-    row(variable, changed) {
+    /** One line of the list, and what a click on it does if it opens. */
+    row(variable, changed, open = () => this.openVariable(variable)) {
       const { name, type, value } = variable;
-      const row = element('tr', changed(variable) ? 'qwebr-changed' : '');
+      const row = element('tr', changed ? 'qwebr-changed' : '');
       const title = element('th', '', name);
       title.scope = 'row';
       const text = element('td', '', value);
@@ -405,16 +468,16 @@
         [text, value],
       ])
         cell.title = full;
-      if (variable.table) {
-        title.replaceChildren(this.tableLink(variable));
+      if (variable.opens) {
+        title.replaceChildren(this.link(variable));
         row.classList.add('qwebr-variables-link');
-        row.addEventListener('click', () => this.openTable(variable));
+        row.addEventListener('click', open);
       }
       row.append(title, element('td', '', type), text);
       return row;
     }
 
-    tableLink(variable) {
+    link(variable) {
       const link = element('button', '', variable.name);
       link.type = 'button';
       link.setAttribute('aria-label', this.viewLabel(variable));
@@ -431,8 +494,8 @@
       this.dialog = new QwebrDialog('qwebr-variables', TITLE);
       this.dialog.onClose = () => this.forget();
       this.dialog.onEscape = () => {
-        if (!this.table) return false;
-        this.backToList();
+        if (!this.opened) return false;
+        this.goBack();
         return true;
       };
       this.dialog.header.after(this.list);
@@ -455,18 +518,18 @@
       this.dialog.close();
     }
 
-    title(table, nodes) {
+    title(opened, nodes) {
       const { heading, header } = this.dialog;
-      heading.replaceChildren(...(table ? nodes : [TITLE]));
-      header.replaceChildren(...(table ? [this.back] : []), heading);
+      heading.replaceChildren(...(opened ? nodes : [TITLE]));
+      header.replaceChildren(...(opened ? [this.back] : []), heading);
     }
 
     viewLabel(variable) {
       return super.viewLabel(variable) + inEnvir(variable);
     }
 
-    kindOf(table) {
-      return super.kindOf(table) + inEnvir(this.table);
+    kindOf(part) {
+      return super.kindOf(part) + inEnvir(this.opened);
     }
 
     /** By environment, the shared one first and the others in the order of the page. */
@@ -484,7 +547,7 @@
       return [
         this.tableOf(
           used.flatMap(([envir, members]) => {
-            const rows = members.map((variable) => this.row(variable, changed));
+            const rows = members.map((variable) => this.row(variable, changed(variable)));
             if (!named) return rows;
             const heading = element('th', '', envir);
             heading.scope = 'rowgroup';
@@ -518,7 +581,7 @@
         // The arrow keys scroll in here, and must not turn a slide as well.
         event.stopPropagation();
         if (event.key !== 'Escape') return;
-        if (this.table) this.backToList();
+        if (this.opened) this.goBack();
         else this.toggle();
       });
       tag.setAttribute('aria-controls', id);
@@ -542,15 +605,22 @@
       if (hadFocus) this.home.focus({ preventScroll: true });
     }
 
-    /** Only an open table has a title. The list names its environment itself. */
-    title(table, nodes) {
+    /** Only an open variable has a title. The list names its environment itself. */
+    title(opened, nodes) {
       this.header?.remove();
-      if (!table) return;
+      if (!opened) return;
       this.header = element('div', 'qwebr-cell-variables-header');
       const title = element('div', 'qwebr-cell-variables-title');
       title.append(...nodes);
       this.header.append(this.back, title);
       this.root.prepend(this.header);
+    }
+
+    /** What the columns are goes without saying in here. */
+    tableOf(rows) {
+      const table = super.tableOf(rows);
+      table.tHead.className = 'qwebr-visually-hidden';
+      return table;
     }
 
     /** What the environment has, then the shared variables that the cell can use too. */
@@ -559,11 +629,9 @@
       const names = new Set(own.map(({ name }) => name));
       const shared = this.inherit ? variables.filter(({ envir, name }) => !envir && !names.has(name)) : [];
       const nodes = [
-        own.length ? this.tableOf(own.map((variable) => this.row(variable, changed))) : element('p', '', this.prepared ? EMPTY_PREPARED : EMPTY_CELL),
+        own.length ? this.tableOf(own.map((variable) => this.row(variable, changed(variable)))) : element('p', '', this.prepared ? EMPTY_PREPARED : EMPTY_CELL),
       ];
       if (own.length) {
-        // What the columns are goes without saying next to so few.
-        nodes[0].tHead.className = 'qwebr-visually-hidden';
         const line = element('p', 'qwebr-variables-envir', 'In ');
         line.append(element('span', '', this.envir));
         nodes.unshift(line);
@@ -572,9 +640,9 @@
         const line = element('p', 'qwebr-variables-shared', 'Also available: ');
         shared.forEach((variable, index) => {
           if (index) line.append(', ');
-          const name = variable.table ? this.tableLink(variable) : element('span', '', variable.name);
+          const name = variable.opens ? this.link(variable) : element('span', '', variable.name);
           name.title = `${variable.type} ${variable.value}`;
-          if (variable.table) name.addEventListener('click', () => this.openTable(variable));
+          if (variable.opens) name.addEventListener('click', () => this.openVariable(variable));
           line.append(name);
         });
         nodes.push(line);

@@ -2,7 +2,9 @@
 part_of <- function(value, start = 0, ...) {
   assign("shown", value, globalenv())
   withr::defer(rm("shown", envir = globalenv()))
-  part <- .qwebr$table_part("shown", start, "", ...)
+  found <- .qwebr$look_into("shown", list(), start, "", ...)
+  expect_equal(found[1:2], c("table", "shown"))
+  part <- found[-(1:2)]
   numbers <- as.integer(part[3:7])
   rows <- numbers[4]
   columns <- numbers[5]
@@ -96,9 +98,9 @@ test_that("empty tables and tables in tables do no harm", {
 })
 
 test_that("there is nothing for what is gone or no table", {
-  expect_equal(.qwebr$table_part("shown"), character())
+  expect_equal(.qwebr$look_into("shown"), character())
   assign("shown", 1, globalenv())
   withr::defer(rm("shown", envir = globalenv()))
-  expect_equal(.qwebr$table_part("shown"), character())
-  expect_equal(.qwebr$table_part("mtcars"), character())
+  expect_equal(.qwebr$look_into("shown"), character())
+  expect_equal(.qwebr$look_into("mtcars"), character())
 })

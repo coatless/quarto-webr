@@ -420,6 +420,9 @@ attach(list(.qwebr = local({
     paste(size, paste0(c("row", "column"), ifelse(size == 1, "", "s")), collapse = " \u00d7 ")
   }
 
+  # Function to show how much is in a list
+  show_count <- function(count) paste(count, if (count == 1) "item" else "items")
+
   # Function to show with which arguments to call a function
   show_arguments <- function(f) {
     lines <- deparse(args(f))
@@ -432,9 +435,10 @@ attach(list(.qwebr = local({
     if (is.language(value)) return(deparse(value))
     if (length(dim(value)) > 1) return(show_size(dim(value)))
     if (is_plain(value)) return(show_values(value))
+    if (!is.list(value)) return("")
     # Most models keep the call that made them.
-    call <- if (is.list(value)) unclass(value)[["call"]]
-    if (is.call(call)) deparse(call) else ""
+    items <- unclass(value)
+    if (is.call(items[["call"]])) deparse(items[["call"]]) else show_count(length(items))
   }
 
   # Function to describe a value by its type and a short version of it
@@ -443,23 +447,83 @@ attach(list(.qwebr = local({
     c(type = type_of(value), value = shorten(text, most_width))
   }
 
+  # Function to tell how the page can open a value: as a "table", which long
+  # vectors are too, as the "items" of a list, or not at all
+  opens_as <- function(value) {
+    if (is_table(value)) return("table")
+    if (is.list(value) && !inherits(value, "POSIXt")) return(if (length(unclass(value))) "items" else "")
+    is_vector <- (is.atomic(value) || inherits(value, "POSIXt")) && length(dim(value)) < 2
+    if (is_vector && length(value) > most_values) "table" else ""
+  }
+
+  # Function to get what a list of values says about one: its type, a short
+  # version of it and how it opens
+  summarize <- function(value) c(describe(value), opens_as(value))
+
   # Function to list what the cells have defined. For each variable there are
-  # its name, type and value, "table" if the page can open it, and the name of
-  # its environment if it isn't a shared one.
+  # its name, type and value, how the page can open it, and the name of its
+  # environment if it isn't a shared one.
   variables <- function() {
     list_in <- function(env, envir) {
       names <- ls(env)
       lapply(names[order(tolower(names), names)], function(name) {
         # Looking at one of these would run code.
         if (bindingIsActive(as.name(name), env)) return(c(name, "active binding", "", "", envir))
-        tryCatch(suppressWarnings({
-          value <- get(name, env)
-          c(name, describe(value), if (is_table(value)) "table" else "", envir)
-        }), error = function(cnd) c(name, "", "", "", envir))
+        tryCatch(suppressWarnings(c(name, summarize(get(name, env)), envir)), error = function(cnd) c(name, "", "", "", envir))
       })
     }
     own <- lapply(ls(environments, all.names = TRUE), function(envir) list_in(environments[[envir]], envir))
     as.character(unlist(c(list_in(globalenv(), ""), own)))
+  }
+
+  # Function to get the code for item `i` of a list that `code` stands for
+  code_of_item <- function(code, items, i) {
+    name <- names(items)[i]
+    if (length(name) && name %in% names(items)[-i]) name <- ""
+    if (length(name) && !is.na(name) && nzchar(name)) {
+      paste0(code, "$", deparse(as.name(name), backtick = TRUE))
+    } else {
+      paste0(code, "[[", i, "]]")
+    }
+  }
+
+  # Function to open a variable, or what is in it. The numbers in `path` lead
+  # there: list(2, 1) is the first item of the second one. The page gets the part
+  # that has the row or item `start`, counted from 0, and the rows of a table in
+  # the order of the column `by` if it isn't 0. Before that come how it opens and
+  # the code for it. There is nothing if it is gone or doesn't open any more.
+  look_into <- function(name, path = list(), start = 0, envir = "", by = 0, down = FALSE) {
+    env <- environment_for(envir)
+    value <- if (name %in% ls(env, all.names = TRUE) && !bindingIsActive(as.name(name), env)) get(name, env)
+    code <- deparse(as.name(name), backtick = TRUE)
+    for (i in path) {
+      if (opens_as(value) != "items") return(character())
+      items <- unclass(value)
+      if (i > length(items)) return(character())
+      code <- code_of_item(code, items, i)
+      value <- .subset2(items, i)
+    }
+    kind <- opens_as(value)
+    part <- switch(kind,
+      table = part_of_table(value, start, table_rows, by, down),
+      items = part_of_list(unclass(value), type_of(value), start)
+    )
+    if (is.null(part)) character() else c(kind, code, part)
+  }
+
+  # Function to get up to 100 items of a list. First come its type and size, how
+  # many items it has, the first one and how many follow, then for each its name
+  # and what `summarize()` says.
+  part_of_list <- function(items, type, start) {
+    size <- length(items)
+    start <- first_of(start, size, table_rows)
+    shown <- start + seq_len(min(table_rows, size - start))
+    parts <- lapply(shown, function(i) {
+      name <- names(items)[i]
+      if (is.null(name) || is.na(name) || !nzchar(name)) name <- paste0("[[", i, "]]")
+      tryCatch(suppressWarnings(c(name, summarize(.subset2(items, i)))), error = function(cnd) c(name, "", "", ""))
+    })
+    as.character(c(type, show_count(size), size, start, length(shown), unlist(parts)))
   }
 
   # Tables -------------------------------------------------------------------
@@ -485,8 +549,12 @@ attach(list(.qwebr = local({
     ifelse(nchar(text) > table_text, paste0(substr(text, 1, table_text - 3), "..."), text)
   }
 
-  # Function to get a column of a table
-  column_of <- function(value, i) if (is.data.frame(value)) .subset2(value, i) else value[, i]
+  # Function to get a column of a table, which is all of a vector
+  column_of <- function(value, i) {
+    if (is.data.frame(value)) return(.subset2(value, i))
+    if (is.matrix(value)) return(value[, i])
+    if (inherits(value, "table")) as.vector(value) else value
+  }
 
   # Function to put the rows of a column in order, up or `down`, gaps last
   order_of <- function(column, down) {
@@ -495,22 +563,18 @@ attach(list(.qwebr = local({
     order(tolower(column), column, decreasing = down)
   }
 
-  # Function to get the part of a variable that has the row `start`, counted from 0,
-  # with all rows in the order of the column `by` if it isn't 0. Nothing if the
-  # table is gone.
-  table_part <- function(name, start = 0, envir = "", by = 0, down = FALSE) {
-    env <- environment_for(envir)
-    value <- if (name %in% ls(env, all.names = TRUE) && !bindingIsActive(as.name(name), env)) get(name, env)
-    if (is_table(value)) part_of_table(value, start, table_rows, by, down) else character()
-  }
+  # Function to find where the part starts that has the row `start`
+  first_of <- function(start, rows, most) min(max(start, 0), max(rows - 1, 0)) %/% most * most
 
-  # Function to get the part of a table that has the row `start`, up to `most` rows.
+  # Function to get the part of a table, or of a vector as a table with one
+  # column, that has the row `start`, up to `most` rows.
   # First come its type, size, rows, columns, first row, and how many rows and
   # columns follow. Then the names and types of these columns, the names of the
   # rows and the cells, column by column.
   part_of_table <- function(value, start, most, by = 0, down = FALSE) {
-    size <- dim(value)
-    start <- min(max(start, 0), max(size[1] - 1, 0)) %/% most * most
+    is_vector <- !is_table(value)
+    size <- if (is_vector) c(length(value), 1) else dim(value)
+    start <- first_of(start, size[1], most)
     rows <- start + seq_len(min(most, size[1] - start))
     if (by %in% seq_len(size[2])) {
       sorted <- column_of(value, by)
@@ -522,13 +586,13 @@ attach(list(.qwebr = local({
       column <- column_of(value, i)
       if (length(dim(column)) > 1) rep(list(column), length(rows)) else column[rows]
     })
-    names <- colnames(value)[seq_along(columns)]
+    names <- if (is_vector) "value" else colnames(value)[seq_along(columns)]
     if (is.null(names)) names <- as.character(seq_along(columns))
-    labels <- if (is.data.frame(value)) row.names(value) else rownames(value)
+    labels <- if (is_vector) names(value) else if (is.data.frame(value)) row.names(value) else rownames(value)
     labels <- if (is.null(labels)) as.character(rows) else labels[rows]
 
     as.character(c(
-      type_of(value), show_size(size), size, start, length(rows), length(columns),
+      type_of(value), if (is_vector) paste(size[1], "values") else show_size(size), size, start, length(rows), length(columns),
       names, vapply(columns, type_of, ""), labels, unlist(lapply(columns, show_column))
     ))
   }

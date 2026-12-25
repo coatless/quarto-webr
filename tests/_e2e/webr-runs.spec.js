@@ -341,6 +341,20 @@ test('the variables follow the cells, and data frames open', async ({ page }) =>
   await table.getByRole('button', { name: 'Next rows' }).click()
   await expect(table.locator('.qwebr-table-position')).toHaveText('Rows 101 to 200 of 256')
 
+  // A model is a list, and what is in it opens too.
+  await page.keyboard.press('Escape')
+  await dialog.getByRole('button', { name: 'View fit' }).click()
+  await expect(page.locator('.qwebr-dialog h2')).toHaveText('fit lm, 12 items')
+  await expect(page.locator('.qwebr-dialog tbody tr').first()).toHaveText(/^coefficientsnumeric\(Intercept\) = 37\.\d+, cyl = -2\.\d+$/)
+  await page.getByRole('button', { name: 'View model' }).click()
+  await expect(page.locator('.qwebr-dialog h2')).toHaveText('fit$model data.frame, 256 rows × 2 columns')
+  await page.getByRole('button', { name: 'Back to fit' }).click()
+  await page.getByRole('button', { name: 'View residuals' }).click()
+  await expect(page.locator('.qwebr-dialog h2')).toHaveText('fit$residuals numeric, 256 values')
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Escape')
+  await dialog.getByRole('button', { name: 'View cars' }).click()
+
   // The page behind the window still works, here through its own code.
   await page.evaluate(() => document.querySelector('#qwebr-button-run-2').click())
   await expect(page.locator('.qwebr-dialog h2')).toHaveText('cars data.frame, 2 rows × 3 columns')

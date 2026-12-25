@@ -48,6 +48,6 @@ test_that("the list says which environment a variable is in", {
   expect_equal(found[1, ], c("x", "cars", "x"))
   expect_equal(found[3, ], c("1", "2 rows \u00d7 2 columns", "5"))
   expect_equal(found[5, ], c("", "one", "one"))
-  expect_equal(.qwebr$table_part("cars", 0, "one")[1:2], c("data.frame", "2 rows \u00d7 2 columns"))
-  expect_equal(.qwebr$table_part("cars", 0), character())
+  expect_equal(.qwebr$look_into("cars", list(), 0, "one")[3:4], c("data.frame", "2 rows \u00d7 2 columns"))
+  expect_equal(.qwebr$look_into("cars"), character())
 })
