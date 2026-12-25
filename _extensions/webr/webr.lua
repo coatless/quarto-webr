@@ -456,16 +456,15 @@ local function ensureWebRSetup()
     provideIsolationWorker()
   end
 
-  -- These stay links in documents with `embed-resources: true` as well. R needs a
-  -- connection anyway, and Quarto would write the icons' fonts in a way that browsers
-  -- can't read.
+  -- This stays a link in documents with `embed-resources: true` as well. R needs a
+  -- connection anyway.
   quarto.doc.include_text("in-header", [[
   <link data-external="1" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/monaco-editor@0.47.0/min/vs/editor/editor.main.css" />
-  <link data-external="1" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   ]])
 
   -- Insert the extension styling for defined elements
   includeFileInHTMLTag("in-header", "qwebr-styling.css", "css")
+  includeFileInHTMLTag("in-header", "qwebr-icons.css", "css")
 
   -- Insert the customized startup procedure
   includeTextInHTMLTag("in-header", initializationWebRDocumentSettings(), "js")

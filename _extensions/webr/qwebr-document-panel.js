@@ -22,19 +22,21 @@ function qwebrWhyUnfinished(marks) {
   return marks.every((mark) => mark === 'unchecked' || mark === 'done') ? 'Not checked yet' : 'Not finished';
 }
 
-// Bootstrap's icons match the other links in the margin, but slides lack them.
-const qwebrMarginIcons = { run: 'bi bi-play', stop: 'bi bi-stop-fill', variables: 'bi bi-table', history: 'bi bi-clock-history', restart: 'bi bi-arrow-clockwise' };
-const qwebrSlideIcons = { run: 'fa-solid fa-play', stop: 'fa-solid fa-stop', variables: 'fa-solid fa-table', history: 'fa-solid fa-clock-rotate-left', restart: 'fa-solid fa-rotate-right' };
+// In the margin, the icons are like those of the other links there. In the menu of
+// slides, they are as heavy as the letters of the other tools.
+const qwebrMarginIcons = { run: 'page-run', stop: 'page-stop', variables: 'page-variables', history: 'page-history', restart: 'page-restart' };
+const qwebrSlideIcons = { run: 'play', stop: 'stop', variables: 'table', history: 'clock-rotate-left', restart: 'rotate-right' };
 
 // An action that looks like the links Quarto puts in the margin.
-function qwebrActionLink(id, iconClass, label, title, onClick) {
+function qwebrActionLink(id, iconName, label, title, onClick) {
   const link = qwebrElement('a');
   link.href = '#';
   link.id = id;
   link.title = title;
   link.setAttribute('role', 'button');
-  const icon = qwebrElement('i', iconClass);
-  icon.setAttribute('aria-hidden', 'true');
+  const icon = qwebrIcon(iconName);
+  // Quarto's class for the icons of its links, which keeps them apart from the text
+  icon.classList.add('bi');
   link.append(icon, label);
   link.addEventListener('click', (event) => {
     event.preventDefault();
@@ -338,7 +340,7 @@ class QwebrPanel {
       gone.hidden = true;
       if (hadFocus) shown.focus({ preventScroll: true });
     } else {
-      this.runLink.querySelector('i').className = stops ? this.icons.stop : this.icons.run;
+      this.runLink.querySelector('i').dataset.icon = stops ? this.icons.stop : this.icons.run;
       this.runLink.lastChild.data = stops ? 'Stop all cells' : 'Run all cells';
     }
 

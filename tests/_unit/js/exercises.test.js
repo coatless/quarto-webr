@@ -11,7 +11,7 @@ describe('exercises', () => {
 
   const load = (bodyHtml) => {
     closed = []
-    ctx = loadBrowserScript(['qwebr-exercises.js'], bodyHtml)
+    ctx = loadBrowserScript(['qwebr-document-dialog.js', 'qwebr-exercises.js'], bodyHtml)
     // jsdom has no popovers.
     ctx.HTMLElement.prototype.togglePopover = () => {}
     ctx.HTMLElement.prototype.hidePopover = function hidePopover() { closed.push(this.className) }
@@ -183,7 +183,7 @@ describe('exercises', () => {
     const verdict = () => $('.qwebr-verdict')
 
     const loadCheck = (data, more = '') => {
-      ctx = loadBrowserScript(['qwebr-cell-elements.js', 'qwebr-exercises.js'], `<div id="cell"><button class="qwebr-button-run"></button><span></span><div class="qwebr-console-area"><div class="qwebr-editor"></div><div class="qwebr-help"></div></div><div class="qwebr-output-graph-area"></div>${more}</div>`)
+      ctx = loadBrowserScript(['qwebr-document-dialog.js', 'qwebr-cell-elements.js', 'qwebr-exercises.js'], `<div id="cell"><button class="qwebr-button-run"></button><span></span><div class="qwebr-console-area"><div class="qwebr-editor"></div><div class="qwebr-help"></div></div><div class="qwebr-output-graph-area"></div>${more}</div>`)
       runs = []
       ctx.qwebrExecuteCode = (...args) => runs.push(args)
       ctx.qwebrEditorInstances = []

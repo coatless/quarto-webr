@@ -310,8 +310,8 @@ body:is(.quarto-dark, .qwebr-dark),
 }
 
 .qwebr-cell-status:has(i) i {
+  height: 1lh;
   margin-right: 0;
-  line-height: inherit;
 }
 
 .qwebr-editor-toolbar {
@@ -1498,11 +1498,11 @@ button.qwebr-button.qwebr-variables-copy {
 }
 
 /* Drawn smaller than the other icons. */
-.qwebr-panel .bi-play::before {
+.qwebr-panel [data-icon="page-run"] {
   transform: scale(1.35);
 }
 
-.qwebr-panel .bi-stop-fill {
+.qwebr-panel [data-icon="page-stop"] {
   color: var(--qwebr-stop);
 }
 

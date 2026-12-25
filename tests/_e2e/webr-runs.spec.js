@@ -158,6 +158,7 @@ test('slides have the links and a mark for each cell in the menu, and a history 
   const slideFont = await page.locator('.reveal').evaluate((node) => getComputedStyle(node).fontFamily)
   await expect(dialog.locator('h2')).toHaveCSS('font-family', slideFont, { timeout: 5000 })
   await expect(dialog.locator('pre')).toHaveCSS('font-family', /mono/i, { timeout: 5000 })
+  expect(await page.locator('.qwebr-icon').evaluateAll((icons) => icons.filter((icon) => !getComputedStyle(icon).maskImage.startsWith('url')).map((icon) => icon.dataset.icon)), 'every icon has a shape').toEqual([])
 })
 
 test('every slide says what R is doing until it is ready', async ({ page }) => {

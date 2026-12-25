@@ -295,9 +295,7 @@ describe('the R panel', () => {
   it('on slides, adds its links to the tools menu', () => {
     load(SLIDES)
     expect([...ctx.document.querySelectorAll('.slide-tool-item a')].map((link) => link.textContent.trim())).toEqual(['Tool', 'Run all cells', 'View variables', 'View history', 'Restart'])
-    // Bootstrap's icons, which the margin uses, are not on slides.
-    expect([...ctx.document.querySelectorAll('.slide-menu-items kbd > i')].map((icon) => icon.className))
-      .toEqual(['fa-solid fa-play', 'fa-solid fa-table', 'fa-solid fa-clock-rotate-left', 'fa-solid fa-rotate-right'])
+    expect([...ctx.document.querySelectorAll('.slide-menu-items kbd > i')].map((icon) => icon.dataset.icon)).toEqual(['play', 'table', 'clock-rotate-left', 'rotate-right'])
     expect([...ctx.document.querySelectorAll('.slide-menu-items li')].map((item) => item.dataset.item)).toEqual(['0', undefined, '1', '2', '3', '4'])
     expect($('.qwebr-panel')).toBe(null)
     expect(() => ctx.qwebrMarkReady()).not.toThrow()
@@ -327,7 +325,7 @@ describe('the R panel', () => {
     $('#qwebr-run-all').click()
     await settle()
     expect(text('#qwebr-run-all')).toBe('Stop all cells')
-    expect($('#qwebr-run-all i').className).toBe('fa-solid fa-stop')
+    expect($('#qwebr-run-all i').dataset.icon).toBe('stop')
     $('#qwebr-run-all').click()
     await settle()
     expect(runs).toHaveLength(1)

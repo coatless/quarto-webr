@@ -107,7 +107,7 @@ describe('R cells', () => {
     ctx.qwebrCreateHTMLElement({ id: 2, code: '1', options: { context: 'interactive', label: 'b' } })
     const logo = $('#qwebr-interactive-area-2 .qwebr-language')
     expect([logo.title, logo.getAttribute('role'), logo.getAttribute('aria-label')]).toEqual(['R', 'img', 'R'])
-    expect(logo.querySelector('i').className).toBe('fa-brands fa-r-project')
+    expect(logo.querySelector('i').dataset.icon).toBe('r-project')
     expect($('#qwebr-interactive-area-2 .qwebr-language + .qwebr-button-run')).not.toBe(null)
   })
 

@@ -108,7 +108,7 @@ describe('the history window', () => {
     dialog.querySelector('[aria-label="Copy the code of run 2"]').click()
     await settle()
     expect(copied).toEqual(['y <- 2'])
-    expect(dialog.querySelectorAll('.fa-check').length, 'and says so').toBeGreaterThan(0)
+    expect(dialog.querySelectorAll('[data-icon=check]').length, 'and says so').toBeGreaterThan(0)
   })
 
   it('shows each run with its cell and time, coloured like the editors', async () => {
