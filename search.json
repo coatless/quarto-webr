@@ -70,7 +70,7 @@
     "href": "qwebr-troubleshooting.html",
     "title": "Troubleshooting",
     "section": "",
-    "text": "As this is an exciting new frontier, we’re learning as we go. Or as my friend Lawrence says, “I like to build airplanes in the air-”. In the spirit of learning, let’s address some common issues you may come across…\n\nUnable to Render the Quarto File\nProblem: When I add the webr value to the filter section, my Quarto document fails to render and displays a lengthy error message.\nSolution: Quarto extensions are project-specific, which means you must install the extension for each new project you create. To resolve this issue, ensure that your project directory structure includes an _extensions directory with the appropriate extension files, as shown below:\n.\n├── _extensions\n│   └── coatless\n│       └── webr\n│           ├── _extension.yml\n│           ├── ...\n│           └── webr.lua\n└── test-document.qmd\nIf your directory is missing the _extensions/ folder, please install the webr extension by following the instructions in Install the quarto-webr extension video.\nStarting from Quarto v1.4, you will receive an improved error message that emphasizes the extension’s absence from your current working directory.\n\n\nMissing extension error for Quarto v1.4 and later\nFATAL (/Applications/quarto/share/filters/main.lua:129) An error occurred:\nCould not run /Users/jjb/github/demo-webr/webr as a JSON filter.\nPlease make sure the file exists and is executable.\n\nDid you intend 'webr' as a Lua filter in an extension?\nIf so, make sure you've spelled the name of the extension correctly.\n\nThe original Pandoc error follows below.\nError running filter /Users/jjb/github/demo-webr/webr:\nCould not find executable /Users/jjb/github/demo-webr/webr\n\n\nIn versions prior to Quarto v1.4, including v1.3 and earlier, the error message may differ, but it typically signals that the extension is either missing or not executable.\n\n\nMissing extension error for Quarto v1.3 and earlier\nError running filter /Applications/quarto/share/filters/main.lua:\nError running filter /Users/jjb/github/demo-webr/webr:\nCould not find executable /Users/jjb/github/demo-webr/webr\nstack traceback:\n        /Applications/quarto/share/filters/main.lua:4030: in function &lt;/Applications/quarto/share/filters/main.lua:4009&gt;\n        [C]: in ?\n        [C]: in method 'walk'\n        /Applications/quarto/share/filters/main.lua:171: in function 'run_emulated_filter'\n        /Applications/quarto/share/filters/main.lua:449: in local 'callback'\n        /Applications/quarto/share/filters/main.lua:454: in upvalue 'run_emulated_filter_chain'\n        /Applications/quarto/share/filters/main.lua:495: in function &lt;/Applications/quarto/share/filters/main.lua:476&gt;\nstack traceback:\n        /Applications/quarto/share/filters/main.lua:171: in function 'run_emulated_filter'\n        /Applications/quarto/share/filters/main.lua:449: in local 'callback'\n        /Applications/quarto/share/filters/main.lua:454: in upvalue 'run_emulated_filter_chain'\n        /Applications/quarto/share/filters/main.lua:495: in function &lt;/Applications/quarto/share/filters/main.lua:476&gt;\n\n\n\n\nOpening the rendered page from disk\nYou can open the rendered HTML file with a double click, and R runs. This also works for a file that someone got by email, as long as they are online. Set embed-resources: true to have everything in that one file.\nA few things need a web server, such as the one quarto preview starts, since browsers restrict what a page opened from disk may do:\n\nFiles next to the document can’t be read, so load data from the web instead.\nStop restarts R and clears your variables.\nUnless the document sets embed-resources: true, some of Quarto’s own features don’t work, such as tabsets.\n\nWith quarto-webr 0.4.4-dev.2 and earlier, R doesn’t start in Firefox and can’t load packages in Safari on such a page.\n\n\nSpeed Up webR\nProblem: WebR documents are not performing as efficiently as expected.\nSolution: To optimize the performance of webR documents, it’s essential to set appropriate HTTP headers for COOP and COEP. These headers help speed up the process and ensure a smoother user experience.\nHere are the recommended COOP and COEP headers to use:\nCross-Origin-Opener-Policy: same-origin\nCross-Origin-Embedder-Policy: require-corp\nBy configuring these headers, you enforce a same-origin policy for cross-origin windows and ensure that cross-origin iframes are required to have a COEP policy that allows cross-origin embedding. For more detailed instructions on setting up these headers, please refer to the \"shared-array-buffer\" channel type documentation.\n\n\nEngine Registration\nProblem: When using the knitr engine instead of the jupyter engine and the original tag {webr} instead of {webr-r}, a warning message may appear in the render processing output:\nWarning message:\nIn get_engine(options$engine) :\n  Unknown language engine 'webr' (must be registered via knit_engines$set()).\nSolution: The warning message about the unknown language engine ‘webr’ is purely cosmetic and does not affect the functionality of the webr filter. It is merely an aesthetic issue and does not impact the execution of code cells.\nThis warning occurs because the knitr engine is not initially aware of the webr engine. However, this lack of awareness does not cause any functional problems. The webr filter will operate as expected despite this warning.\nWhile the warning is not critical, it may be addressed in future updates for aesthetic reasons. Nevertheless, you can safely disregard this warning message as it does not interfere with the functionality of your webR documents.\n\n\nStuck at Loading R…\nProblem: A cell keeps saying Loading R… Runs when ready. after you press Run.\nSolution: R comes from https://webr.r-wasm.org, so check that you are online and that your network lets this address through. Now and then a download gets stuck. The page notices after 15 seconds and tries another connection, which usually takes another 10 seconds. That doesn’t work in Firefox and in private windows. There, quit the browser and open the page again. The browser keeps what it has downloaded, so later visits don’t depend on this.\nOlder guides tell you to put webr-worker.js and webr-serviceworker.js next to your document. Current versions of webR don’t use these files.\n\n\n\n\n\n\n\n\n\n\nImportant\n\n\n\nThis Quarto extension is open source software and is not affiliated with Posit, Quarto, or webR. The extension is at best a community effort to simplify the integration of webR inside of Quarto generated documents.",
+    "text": "As this is an exciting new frontier, we’re learning as we go. Or as my friend Lawrence says, “I like to build airplanes in the air-”. In the spirit of learning, let’s address some common issues you may come across…\n\nUnable to Render the Quarto File\nProblem: When I add the webr value to the filter section, my Quarto document fails to render and displays a lengthy error message.\nSolution: Quarto extensions are project-specific, which means you must install the extension for each new project you create. To resolve this issue, ensure that your project directory structure includes an _extensions directory with the appropriate extension files, as shown below:\n.\n├── _extensions\n│   └── coatless\n│       └── webr\n│           ├── _extension.yml\n│           ├── ...\n│           └── webr.lua\n└── test-document.qmd\nIf your directory is missing the _extensions/ folder, please install the webr extension by following the instructions in Install the quarto-webr extension video.\nStarting from Quarto v1.4, you will receive an improved error message that emphasizes the extension’s absence from your current working directory.\n\n\nMissing extension error for Quarto v1.4 and later\nFATAL (/Applications/quarto/share/filters/main.lua:129) An error occurred:\nCould not run /Users/jjb/github/demo-webr/webr as a JSON filter.\nPlease make sure the file exists and is executable.\n\nDid you intend 'webr' as a Lua filter in an extension?\nIf so, make sure you've spelled the name of the extension correctly.\n\nThe original Pandoc error follows below.\nError running filter /Users/jjb/github/demo-webr/webr:\nCould not find executable /Users/jjb/github/demo-webr/webr\n\n\nIn versions prior to Quarto v1.4, including v1.3 and earlier, the error message may differ, but it typically signals that the extension is either missing or not executable.\n\n\nMissing extension error for Quarto v1.3 and earlier\nError running filter /Applications/quarto/share/filters/main.lua:\nError running filter /Users/jjb/github/demo-webr/webr:\nCould not find executable /Users/jjb/github/demo-webr/webr\nstack traceback:\n        /Applications/quarto/share/filters/main.lua:4030: in function &lt;/Applications/quarto/share/filters/main.lua:4009&gt;\n        [C]: in ?\n        [C]: in method 'walk'\n        /Applications/quarto/share/filters/main.lua:171: in function 'run_emulated_filter'\n        /Applications/quarto/share/filters/main.lua:449: in local 'callback'\n        /Applications/quarto/share/filters/main.lua:454: in upvalue 'run_emulated_filter_chain'\n        /Applications/quarto/share/filters/main.lua:495: in function &lt;/Applications/quarto/share/filters/main.lua:476&gt;\nstack traceback:\n        /Applications/quarto/share/filters/main.lua:171: in function 'run_emulated_filter'\n        /Applications/quarto/share/filters/main.lua:449: in local 'callback'\n        /Applications/quarto/share/filters/main.lua:454: in upvalue 'run_emulated_filter_chain'\n        /Applications/quarto/share/filters/main.lua:495: in function &lt;/Applications/quarto/share/filters/main.lua:476&gt;\n\n\n\n\nOpening the rendered page from disk\nYou can open the rendered HTML file with a double click, and R runs. This also works for a file that someone got by email, as long as they are online. Set embed-resources: true to have everything in that one file.\nA few things need a web server, such as the one quarto preview starts, since browsers restrict what a page opened from disk may do:\n\nFiles next to the document can’t be read, so load data from the web instead.\nStop restarts R and clears your variables.\nUnless the document sets embed-resources: true, some of Quarto’s own features don’t work, such as tabsets.\n\nWith quarto-webr 0.4.3 and earlier, R doesn’t start in Firefox and can’t load packages in Safari on such a page.\n\n\nSpeed Up webR\nProblem: WebR documents are not performing as efficiently as expected.\nSolution: To optimize the performance of webR documents, it’s essential to set appropriate HTTP headers for COOP and COEP. These headers help speed up the process and ensure a smoother user experience.\nHere are the recommended COOP and COEP headers to use:\nCross-Origin-Opener-Policy: same-origin\nCross-Origin-Embedder-Policy: require-corp\nBy configuring these headers, you enforce a same-origin policy for cross-origin windows and ensure that cross-origin iframes are required to have a COEP policy that allows cross-origin embedding. For more detailed instructions on setting up these headers, please refer to the \"shared-array-buffer\" channel type documentation.\n\n\nEngine Registration\nProblem: When using the knitr engine instead of the jupyter engine and the original tag {webr} instead of {webr-r}, a warning message may appear in the render processing output:\nWarning message:\nIn get_engine(options$engine) :\n  Unknown language engine 'webr' (must be registered via knit_engines$set()).\nSolution: The warning message about the unknown language engine ‘webr’ is purely cosmetic and does not affect the functionality of the webr filter. It is merely an aesthetic issue and does not impact the execution of code cells.\nThis warning occurs because the knitr engine is not initially aware of the webr engine. However, this lack of awareness does not cause any functional problems. The webr filter will operate as expected despite this warning.\nWhile the warning is not critical, it may be addressed in future updates for aesthetic reasons. Nevertheless, you can safely disregard this warning message as it does not interfere with the functionality of your webR documents.\n\n\nStuck at Loading R…\nProblem: A cell keeps saying Loading R… Runs when ready. after you press Run.\nSolution: R comes from https://webr.r-wasm.org, so check that you are online and that your network lets this address through. Now and then a download gets stuck. The page notices after 15 seconds and tries another connection, which usually takes another 10 seconds. That doesn’t work in Firefox and in private windows. There, quit the browser and open the page again. The browser keeps what it has downloaded, so later visits don’t depend on this.\nOlder guides tell you to put webr-worker.js and webr-serviceworker.js next to your document. Current versions of webR don’t use these files.\n\n\n\n\n\n\n\n\n\n\nImportant\n\n\n\nThis Quarto extension is open source software and is not affiliated with Posit, Quarto, or webR. The extension is at best a community effort to simplify the integration of webR inside of Quarto generated documents.",
     "crumbs": [
       "Support",
       "Troubleshooting"
@@ -1201,7 +1201,62 @@
     "href": "qwebr-release-notes.html",
     "title": "Release Notes",
     "section": "",
-    "text": "Note\n\n\n\nFeatures listed under the -dev version have not yet been solidified and may change at any point.",
+    "text": "Cells now open across the whole window, show the data behind your results and check a reader’s answer on the spot. You also choose when R loads and which cells share their variables.\nquarto update extension coatless/quarto-webr\n\n\nA new button lets a cell fill the window. The output gets most of the space, the code and its variables stay in view and every other cell is a click away. It works on slides, tablets and phones too.\n\n\n\nGive a cell a label, then write a solution that shares its name. Hints work the same way. That makes it an exercise:\n```{webr-r}\n#| label: ex01\nmean(faithful$eruptions)\n```\n\n```{webr-r}\n#| label: ex01-solution\n#| message: \"That's the average wait in minutes.\"\nmean(faithful$waiting)\n```\nReaders press Check to compare their answer with yours. You can reply to common mistakes or write the check yourself. The solution is in the page’s source, so use exercises to practice and not to grade.\n\n\n\nView variables lists everything your cells have made. Open a data frame to sort it, then copy the values you select or the R code that gets them. View history keeps every run and can put any of them back into its cell.\n\n\n\nGraphs from plotly, leaflet and other HTML widgets respond to the mouse. Tables from gt, flextable, tinytable and kableExtra look the way they do in a rendered document. Set df-print: paged to show data frames as tables too.\n\n\n\nStop ends a long run and keeps the variables wherever the browser allows it. readline() and menu() wait for the reader’s answer. With load-on-demand: true, R waits until somebody uses a cell, so people who only read skip the download.\n\n\n\n\nquarto-webr now needs Quarto 1.11 or later.\nchannel-type no longer takes service-worker and the service-worker-url option is gone, because webR dropped this channel. Documents that ask for it use automatic.\nPages no longer load Font Awesome. Load it yourself if your own text uses its icons.\nThe filter no longer shares its table.clone() function with other Lua filters. Filters that relied on it need a copy of their own.\n\n\n\n\n\nenvir gives a cell variables of its own. Add inherit: false to keep the shared ones out.\nsave-edits keeps what readers change until their next visit. Set it to false to turn this off.\nfig-alt describes a plot to people who use a screen reader.\nhistory: false leaves a cell out of the history.\neditor-quick-suggestions is on by default, so suggestions show while a reader types.\nbase-url applies to all of webR.\nRun all cells and Restart are in the right margin and in Revealjs’ “Tools” menu. The table of contents shows which sections are done.\nReaders can press Run before R is ready. The cell waits for its turn, then shows how long it took.\nText, plots and help appear in the order of the code. Three or more plots share one place and every plot has a download button.\nHelp pages such as ?lm keep their sections and load faster.\nErrors have a box of their own and show even with warning: false.\nPlots fit on slides, phones and dashboards.\nPages show their code right away and stay responsive while the editors load.\nR runs on pages opened from disk in Firefox and Safari and in documents with server: shiny. (#4)\nresults: asis output is part of the page. (#166)\nDocuments with embed-resources: true keep their icons and are about a quarter of the size.\nPages with a dark theme get dark cells and readable output.\nPages that also use quarto-pyodide show the logo of each cell’s language.\nPages, dashboards and slides also work with the pre-release of Quarto 2.\nThe embedded webR is now 0.6.1, which comes with R 4.6.0.",
+    "crumbs": [
+      "Extra Information",
+      "Release Notes"
+    ]
+  },
+  {
+    "objectID": "qwebr-release-notes.html#more-room-to-work",
+    "href": "qwebr-release-notes.html#more-room-to-work",
+    "title": "Release Notes",
+    "section": "",
+    "text": "A new button lets a cell fill the window. The output gets most of the space, the code and its variables stay in view and every other cell is a click away. It works on slides, tablets and phones too.",
+    "crumbs": [
+      "Extra Information",
+      "Release Notes"
+    ]
+  },
+  {
+    "objectID": "qwebr-release-notes.html#exercises-that-check-answers",
+    "href": "qwebr-release-notes.html#exercises-that-check-answers",
+    "title": "Release Notes",
+    "section": "",
+    "text": "Give a cell a label, then write a solution that shares its name. Hints work the same way. That makes it an exercise:\n```{webr-r}\n#| label: ex01\nmean(faithful$eruptions)\n```\n\n```{webr-r}\n#| label: ex01-solution\n#| message: \"That's the average wait in minutes.\"\nmean(faithful$waiting)\n```\nReaders press Check to compare their answer with yours. You can reply to common mistakes or write the check yourself. The solution is in the page’s source, so use exercises to practice and not to grade.",
+    "crumbs": [
+      "Extra Information",
+      "Release Notes"
+    ]
+  },
+  {
+    "objectID": "qwebr-release-notes.html#data-you-can-look-through",
+    "href": "qwebr-release-notes.html#data-you-can-look-through",
+    "title": "Release Notes",
+    "section": "",
+    "text": "View variables lists everything your cells have made. Open a data frame to sort it, then copy the values you select or the R code that gets them. View history keeps every run and can put any of them back into its cell.",
+    "crumbs": [
+      "Extra Information",
+      "Release Notes"
+    ]
+  },
+  {
+    "objectID": "qwebr-release-notes.html#tables-and-interactive-graphs",
+    "href": "qwebr-release-notes.html#tables-and-interactive-graphs",
+    "title": "Release Notes",
+    "section": "",
+    "text": "Graphs from plotly, leaflet and other HTML widgets respond to the mouse. Tables from gt, flextable, tinytable and kableExtra look the way they do in a rendered document. Set df-print: paged to show data frames as tables too.",
+    "crumbs": [
+      "Extra Information",
+      "Release Notes"
+    ]
+  },
+  {
+    "objectID": "qwebr-release-notes.html#r-on-your-terms",
+    "href": "qwebr-release-notes.html#r-on-your-terms",
+    "title": "Release Notes",
+    "section": "",
+    "text": "Stop ends a long run and keeps the variables wherever the browser allows it. readline() and menu() wait for the reader’s answer. With load-on-demand: true, R waits until somebody uses a cell, so people who only read skip the download.",
     "crumbs": [
       "Extra Information",
       "Release Notes"
@@ -1211,8 +1266,19 @@
     "objectID": "qwebr-release-notes.html#breaking-changes",
     "href": "qwebr-release-notes.html#breaking-changes",
     "title": "Release Notes",
-    "section": "Breaking Changes",
-    "text": "Breaking Changes\n\nRemoved the service-worker value of channel-type and the service-worker-url option, as webR no longer has this channel. Documents that ask for it use automatic.",
+    "section": "",
+    "text": "quarto-webr now needs Quarto 1.11 or later.\nchannel-type no longer takes service-worker and the service-worker-url option is gone, because webR dropped this channel. Documents that ask for it use automatic.\nPages no longer load Font Awesome. Load it yourself if your own text uses its icons.\nThe filter no longer shares its table.clone() function with other Lua filters. Filters that relied on it need a copy of their own.",
+    "crumbs": [
+      "Extra Information",
+      "Release Notes"
+    ]
+  },
+  {
+    "objectID": "qwebr-release-notes.html#minor-improvements-and-bug-fixes",
+    "href": "qwebr-release-notes.html#minor-improvements-and-bug-fixes",
+    "title": "Release Notes",
+    "section": "",
+    "text": "envir gives a cell variables of its own. Add inherit: false to keep the shared ones out.\nsave-edits keeps what readers change until their next visit. Set it to false to turn this off.\nfig-alt describes a plot to people who use a screen reader.\nhistory: false leaves a cell out of the history.\neditor-quick-suggestions is on by default, so suggestions show while a reader types.\nbase-url applies to all of webR.\nRun all cells and Restart are in the right margin and in Revealjs’ “Tools” menu. The table of contents shows which sections are done.\nReaders can press Run before R is ready. The cell waits for its turn, then shows how long it took.\nText, plots and help appear in the order of the code. Three or more plots share one place and every plot has a download button.\nHelp pages such as ?lm keep their sections and load faster.\nErrors have a box of their own and show even with warning: false.\nPlots fit on slides, phones and dashboards.\nPages show their code right away and stay responsive while the editors load.\nR runs on pages opened from disk in Firefox and Safari and in documents with server: shiny. (#4)\nresults: asis output is part of the page. (#166)\nDocuments with embed-resources: true keep their icons and are about a quarter of the size.\nPages with a dark theme get dark cells and readable output.\nPages that also use quarto-pyodide show the logo of each cell’s language.\nPages, dashboards and slides also work with the pre-release of Quarto 2.\nThe embedded webR is now 0.6.1, which comes with R 4.6.0.",
     "crumbs": [
       "Extra Information",
       "Release Notes"
@@ -1223,7 +1289,7 @@
     "href": "qwebr-release-notes.html#features",
     "title": "Release Notes",
     "section": "Features",
-    "text": "Features\n\nAdded “Run all cells” to the right margin and to Revealjs’ “Tools” menu. It runs every interactive cell in order and stops at the first error. The table of contents marks the sections with cells and shows which are yet to run, running, done or ended with an error. On slides, the list of slides in the menu does.\nAdded a Stop button to running cells, and “Stop all cells” and “Restart” to the right margin and Revealjs’ “Tools” menu. Stop interrupts R, keeps your variables and shows what the cell printed and plotted so far. Where the browser doesn’t allow that, it restarts R and runs the setup cells again.\nR can be interrupted on hosts such as GitHub Pages too, without any setup. The first page with R cells that a reader opens reloads once for this. The new cross-origin-isolation document option turns it off, or on for pages with embedded videos or comments.\nreadline() and menu() work in interactive cells. The question and a text box appear in the cell’s output, and R waits for the answer. This needs a page on which R can be interrupted.\nWhat readers change in a cell is kept in their browser and is there again on their next visit. Reset brings back the original. Set the new save-edits cell option to false to turn this off.\nData frames show as tables if the document or the cell sets Quarto’s df-print option to paged or kable. The tables have a header band and striped rows, and CSS variables set their colors. The new column-types and row-numbers options say what else they show.\nTables from gt, flextable, tinytable, kableExtra and knitr::kable() show as they look in a rendered document, and HTML widgets such as those of DT, reactable and leaflet show at all.\n“View variables” opens a window that lists what the cells have defined, with types and short values. Click a data frame or matrix in it to look through its rows and sort them. Select rows, columns or values to copy them, or to get the R code for them and add it to a cell. Lists, models and long vectors open too. The list follows along as cells run.\nNew envir cell option to give cells an environment of their own, so that examples on one page don’t overwrite each other’s variables. Click the table button above the code to list its variables inside the cell. With inherit: false, a cell starts clean and can’t read the shared variables either.\nNew exercises: give a cell the label ex01, and cells or divs named ex01-hint-1, ex01-hint-2 and ex01-solution become its help. Readers open the hints one at a time from the cell’s toolbar. On phones, a menu holds the buttons that have no room. Every run starts over, in an environment of its own. Lines that aren’t the point of an exercise go into a cell such as ex01-setup, which runs out of sight first. With builds-on: ex01, an exercise starts where the solution of another one ends. A “Check” button compares the reader’s answer with the solution, or runs your own code in a cell such as ex01-check, unless the new check option is false. Cells such as ex01-mistake hold common wrong answers and what to tell readers who give them, and a message on the solution shows after a correct one. With reveal-solution: false, readers can check their answer but not open the solution.\nThe R history opens in a new window that highlights the code and shows the number of each run, how it went and when. Every run has a button to copy its code and one to put it back into its cell, and a line marks where R was restarted. Set the new history cell option to false to leave out a cell’s code.\nReaders can press “Run” as soon as they see the page, or while another cell runs. The cell then waits for its turn, says what R is still doing, and runs by itself. Until R has loaded, Run is grey and a line moves above the code.\nR can wait to load until a reader runs a cell or clicks into its code. Pages do so by default if every cell is hidden at first. The new load-on-demand document option makes any page wait, or none.\nCells say when they are running or queued. Afterwards they show next to “Run” how long they took or that they ended with an error, and a number such as [3] for the third run since R started.\nOn pages that also use quarto-pyodide, each cell shows the logo of its language. The new show-language-logo document option shows it on every page or on none.\nLet a cell fill the window with the new button at its top right. The output gets most of the room, next to the code and its variables. A list and arrows lead to the other cells, and the list shows which ones ran and which were edited since. Buttons above the list and a menu next to Run run the cells above, all cells, or those below. Exercises show their question above the code, and the hint and the solution below the verdict. The new expanded-view document option leaves the button out.\nEvery plot has its own download button, which also works on phones and with the keyboard. The file is named after the cell’s label.\nSlides say in the bottom right corner what webR is doing while it starts, whichever slide is showing. The message leads to the variables, the history and the restart in the “Tools” menu. Decks that also use quarto-pyodide show both messages, one above the other.\nAdded the fig-alt cell option, which describes a plot to people who use a screen reader.\nUpgraded the embedded version of webR from v0.6.0 to v0.6.1. (release notes)",
+    "text": "Features\n\nUpgraded the embedded version of webR to v0.5.2 (R 4.5.1). (#232)\nAdded support for the browse event (#223, credit to @dipterix)",
     "crumbs": [
       "Extra Information",
       "Release Notes"
@@ -1234,18 +1300,7 @@
     "href": "qwebr-release-notes.html#changes",
     "title": "Release Notes",
     "section": "Changes",
-    "text": "Changes\n\nThe links in the right margin are now headed “R”, with a dot that shows whether webR is loading, ready or busy. It replaces the “WebR Status” line under the title, which stays on narrow screens and in documents that set show-startup-message: true. Revealjs’ “Tools” menu shows the same above its links.\nInteractive cells have a new look: one frame around the code and its output, which starts where the code does. “Run Code” is now “Run”, and “Start over” is now “Reset” and only shows once the code has changed.\nText, plots, HTML widgets and help pages appear in the order of the code. Before, all of the text came first.\nSuggestions show while a reader types. The editor-quick-suggestions cell option is now true by default, and false turns them off, which it didn’t before.\nThree or more plots in a row share one place. One of them shows, and small ones below it choose which. Before, they went on for several screens.\nPlots fit on slides. They go below the code, or next to it if that makes them larger, and two plots share a row. Output that is still too long scrolls inside its cell. Slides with the class .scrollable keep plots at their full size.\nHelp such as ?lm shows sooner. R only downloads the help of the package that has the page, 2 MB instead of 7.\nHelp pages such as ?mean show with their sections instead of as plain text. Pages fold all but the first ones, and slides have a tab for each. Next to other results, help is one line that opens it: in place on pages, in a window on slides.\nErrors have a box of their own and show even if a cell sets warning: false or message: false. Messages and warnings are no longer red.\nPages, dashboards and slides also work with the pre-release of Quarto 2.\nSlides without a menu, such as those with menu: false, have a button with R’s logo at the bottom left. It opens the links to the variables, the history and the restart.",
-    "crumbs": [
-      "Extra Information",
-      "Release Notes"
-    ]
-  },
-  {
-    "objectID": "qwebr-release-notes.html#bugfixes",
-    "href": "qwebr-release-notes.html#bugfixes",
-    "title": "Release Notes",
-    "section": "Bugfixes",
-    "text": "Bugfixes\n\nHTML printed with results: asis is part of the page, in its font and across several lines, as in {r} cells. (#166)\nOutput is readable on pages whose only theme is a dark one, and the code cells turn dark along with the page.\nThe links in the right margin show up on pages with page-layout: full, and have enough room on pages without a table of contents.\nR runs on pages opened from disk in Firefox and Safari too, where it didn’t start or couldn’t load packages.\nButtons have their icons in documents with embed-resources: true, and such a file is down from about 6 MB to 1.5 MB.\nThe code no longer has a blue line on its left in Firefox.\nThe list of suggestions shows in full. Before, the edges of the code cut it off.\nThe buttons of a cell stay inside it on phones and in narrow columns. Reset is only its icon there, and the time of a run shows if there is room for it.\nLong code in the history fades out on the side where it goes on, and the editor’s keyboard button on phones and tablets no longer hides the code.\nCells show their code right away instead of once the editor has loaded, and run even if the editor can’t load. Long pages no longer freeze while their editors come.\nWhen the download of webR gets stuck, the page notices, gets the files over another connection, and starts webR again. Before, it said “Loading webR…” until the reader reloaded it.\nIcons are part of the page. Before, every page downloaded 200 kB for them from another server. Documents that use Font Awesome in their own text now have to load it themselves.\nbase-url now applies to all of webR. Before, most of it still came from webr.r-wasm.org.\nR runs in documents with server: shiny, next to Shiny’s inputs and outputs. (#4)\nPlots fit on narrow screens, and no longer cover the next cell on a dashboard.\nThe page keeps scrolling when the pointer passes over a cell.\nCells in tabs and callouts have the same room on all sides.",
+    "text": "Changes\n\nUpgraded the embedded version of webR to v0.4.0. (#219)",
     "crumbs": [
       "Extra Information",
       "Release Notes"
@@ -1256,7 +1311,7 @@
     "href": "qwebr-release-notes.html#breaking-changes-1",
     "title": "Release Notes",
     "section": "Breaking Changes",
-    "text": "Breaking Changes\n\nquarto-webr now requires Quarto 1.11 or later.",
+    "text": "Breaking Changes\n\nWe’ve update the minimum Quarto requirement to 1.4.554.\n\nThis version of Quarto is apart of the latest RStudio IDE (Version: 2024.04.0, Date: 2024-04-29).",
     "crumbs": [
       "Extra Information",
       "Release Notes"
@@ -1267,7 +1322,7 @@
     "href": "qwebr-release-notes.html#features-1",
     "title": "Release Notes",
     "section": "Features",
-    "text": "Features\n\nUpgraded the embedded version of webR from v0.5.7 to v0.6.0. (release notes)\nAdded an automated test suite covering the Lua filter, the rendered HTML it emits, the browser helpers, and webR execution in a real browser.",
+    "text": "Features\n\nUpgraded to webR v0.3.3 (#196)\nAdded ability to download the R history of commands executed through a new global menu in the right column and underneath Revealjs’ “Tools” menu. (#148)\nAdded the ability to have the monaco editor switch between Quarto’s light and dark theme modes. (#176)\nAdded two new document-level options:\n\ncell-options specifies global defaults for {webr-r} options (#173, thanks ute!)\nversion specifies what version of webR should be used. Default embedded version. (#211)\n\nAdded the editor-* class of cell-level options to control the interactive code cell editor:\n\neditor-code-line-numbers allows highlighting code lines in the editor window. (#204)\neditor-word-wrap allows long lines to be wrapped inside of the code cell. Default \"true\". (#38)\neditor-quick-suggestions enables autocomplete menu suggestions. Default \"false\".(#182, thanks egenn!)\neditor-max-height limits growth of the editor window. (#177, thanks ute!)\neditor-font-scale scales the code cell size relative to the page font size. Default is 1 for HTML Documents, Books, and Websites and 0.5 for Revealjs Slides. (#172 & #209, thanks ute!)\n\nEnabled non-graphical computation within a webr-r cell when OffScreenCanvas is not available. (#155, thanks for raising it @mccarthy-m-g)\n\nIf OffScreenCanvas is not available, we now display a Quarto warning callout at the start of the document that emphasizes only non-graphical computation is available and a gentle nudge to upgrade the web browser being used.\nThe majority of modern browsers now have support for OffScreenCanvas. This previously effected users still on iOS 16 (Safari 16 and earlier).",
     "crumbs": [
       "Extra Information",
       "Release Notes"
@@ -1276,83 +1331,6 @@
   {
     "objectID": "qwebr-release-notes.html#changes-1",
     "href": "qwebr-release-notes.html#changes-1",
-    "title": "Release Notes",
-    "section": "Changes",
-    "text": "Changes\n\nMoved the filter’s pure helper functions into a new qwebr-utils.lua file, installed alongside webr.lua.\nRemoved the global table.clone() function the filter used to define. Pandoc shares one Lua state across every filter in a render, so this was visible to any other filter running in the same document; it is now a local helper in qwebr-utils.lua. Filters that relied on quarto-webr providing table.clone() will need to define their own.",
-    "crumbs": [
-      "Extra Information",
-      "Release Notes"
-    ]
-  },
-  {
-    "objectID": "qwebr-release-notes.html#bugfixes-1",
-    "href": "qwebr-release-notes.html#bugfixes-1",
-    "title": "Release Notes",
-    "section": "Bugfixes",
-    "text": "Bugfixes\n\nPinned engine: knitr in the deployment templates and the documentation examples. Quarto 1.9.19 widened the scan it uses to work out which languages a document contains (quarto-cli#13838); from that release on, a document holding a {webr-r} cell but naming no engine resolved to jupyter and would not render without a Python installation. Nothing about the extension changed - if you hit this in your own document, adding engine: knitr to the header is the fix, as Your first webR-powered Quarto document has always described.\nCells whose code contains HTML such as &lt;/script&gt; load normally, and EPUB output keeps each cell’s code.\nchannel-type accepts its documented numeric values, and cell options keep apostrophes and quotes as written.",
-    "crumbs": [
-      "Extra Information",
-      "Release Notes"
-    ]
-  },
-  {
-    "objectID": "qwebr-release-notes.html#features-2",
-    "href": "qwebr-release-notes.html#features-2",
-    "title": "Release Notes",
-    "section": "Features",
-    "text": "Features\n\nUpgraded the embedded version of webR to v0.5.7. (#236)",
-    "crumbs": [
-      "Extra Information",
-      "Release Notes"
-    ]
-  },
-  {
-    "objectID": "qwebr-release-notes.html#features-3",
-    "href": "qwebr-release-notes.html#features-3",
-    "title": "Release Notes",
-    "section": "Features",
-    "text": "Features\n\nUpgraded the embedded version of webR to v0.5.2 (R 4.5.1). (#232)\nAdded support for the browse event (#223, credit to @dipterix)",
-    "crumbs": [
-      "Extra Information",
-      "Release Notes"
-    ]
-  },
-  {
-    "objectID": "qwebr-release-notes.html#changes-2",
-    "href": "qwebr-release-notes.html#changes-2",
-    "title": "Release Notes",
-    "section": "Changes",
-    "text": "Changes\n\nUpgraded the embedded version of webR to v0.4.0. (#219)",
-    "crumbs": [
-      "Extra Information",
-      "Release Notes"
-    ]
-  },
-  {
-    "objectID": "qwebr-release-notes.html#breaking-changes-2",
-    "href": "qwebr-release-notes.html#breaking-changes-2",
-    "title": "Release Notes",
-    "section": "Breaking Changes",
-    "text": "Breaking Changes\n\nWe’ve update the minimum Quarto requirement to 1.4.554.\n\nThis version of Quarto is apart of the latest RStudio IDE (Version: 2024.04.0, Date: 2024-04-29).",
-    "crumbs": [
-      "Extra Information",
-      "Release Notes"
-    ]
-  },
-  {
-    "objectID": "qwebr-release-notes.html#features-4",
-    "href": "qwebr-release-notes.html#features-4",
-    "title": "Release Notes",
-    "section": "Features",
-    "text": "Features\n\nUpgraded to webR v0.3.3 (#196)\nAdded ability to download the R history of commands executed through a new global menu in the right column and underneath Revealjs’ “Tools” menu. (#148)\nAdded the ability to have the monaco editor switch between Quarto’s light and dark theme modes. (#176)\nAdded two new document-level options:\n\ncell-options specifies global defaults for {webr-r} options (#173, thanks ute!)\nversion specifies what version of webR should be used. Default embedded version. (#211)\n\nAdded the editor-* class of cell-level options to control the interactive code cell editor:\n\neditor-code-line-numbers allows highlighting code lines in the editor window. (#204)\neditor-word-wrap allows long lines to be wrapped inside of the code cell. Default \"true\". (#38)\neditor-quick-suggestions enables autocomplete menu suggestions. Default \"false\".(#182, thanks egenn!)\neditor-max-height limits growth of the editor window. (#177, thanks ute!)\neditor-font-scale scales the code cell size relative to the page font size. Default is 1 for HTML Documents, Books, and Websites and 0.5 for Revealjs Slides. (#172 & #209, thanks ute!)\n\nEnabled non-graphical computation within a webr-r cell when OffScreenCanvas is not available. (#155, thanks for raising it @mccarthy-m-g)\n\nIf OffScreenCanvas is not available, we now display a Quarto warning callout at the start of the document that emphasizes only non-graphical computation is available and a gentle nudge to upgrade the web browser being used.\nThe majority of modern browsers now have support for OffScreenCanvas. This previously effected users still on iOS 16 (Safari 16 and earlier).",
-    "crumbs": [
-      "Extra Information",
-      "Release Notes"
-    ]
-  },
-  {
-    "objectID": "qwebr-release-notes.html#changes-3",
-    "href": "qwebr-release-notes.html#changes-3",
     "title": "Release Notes",
     "section": "Changes",
     "text": "Changes\n\nAdded a mouse over button to allow for downloading an image when generated. (#147)\nIncrease the minimum Quarto version requirement to 1.4.554. (#198).\nUpgraded to webR v0.3.2 (#187)\nAdded Lua type annotations and function documentation into the Quarto extensions’ Lua filter. (#190)\nAvoided distributing webr-serviceworker.js and webr-worker.js when channel-type is not service-worker. (#210)\nDynamically write webr-serviceworker.js and webr-worker.js files based on the version chosen (#212)\nUpdated the version of the FontAwesome from 6.5.1 to 6.5.2. (#191)",
@@ -1384,8 +1362,8 @@
     ]
   },
   {
-    "objectID": "qwebr-release-notes.html#features-5",
-    "href": "qwebr-release-notes.html#features-5",
+    "objectID": "qwebr-release-notes.html#features-2",
+    "href": "qwebr-release-notes.html#features-2",
     "title": "Release Notes",
     "section": "Features",
     "text": "Features\n\nUpgraded the embedded version of webR to v0.3.1. (#165)\nread-only is a new code cell option that prevents changes to code inside of an interactive context.",
@@ -1406,8 +1384,8 @@
     ]
   },
   {
-    "objectID": "qwebr-release-notes.html#changes-4",
-    "href": "qwebr-release-notes.html#changes-4",
+    "objectID": "qwebr-release-notes.html#changes-2",
+    "href": "qwebr-release-notes.html#changes-2",
     "title": "Release Notes",
     "section": "Changes",
     "text": "Changes\n\nUpgrade monaco-editor from 0.45.0 to 0.47.0 (#170)",
@@ -1428,8 +1406,8 @@
     ]
   },
   {
-    "objectID": "qwebr-release-notes.html#breaking-changes-3",
-    "href": "qwebr-release-notes.html#breaking-changes-3",
+    "objectID": "qwebr-release-notes.html#breaking-changes-2",
+    "href": "qwebr-release-notes.html#breaking-changes-2",
     "title": "Release Notes",
     "section": "Breaking changes",
     "text": "Breaking changes\n\nInternal JavaScript functions used by the extension have been significantly changed.\nJavaScript initialization procedure has been further refined.",
@@ -1439,8 +1417,8 @@
     ]
   },
   {
-    "objectID": "qwebr-release-notes.html#features-6",
-    "href": "qwebr-release-notes.html#features-6",
+    "objectID": "qwebr-release-notes.html#features-3",
+    "href": "qwebr-release-notes.html#features-3",
     "title": "Release Notes",
     "section": "Features",
     "text": "Features\n\nOptimized the underlying code handling insertion and execution of R code. (#118)\nImplemented a custom JSON format for code cell data and option sharing between Quarto and webR. (#120)\nRedesigned non-interactive cells to provide improved reliability and visual cues. (#120)\nInteractive cells now have a toolbar above them that provides three actions: Run Code, Start Over, and Copy. (#91)\nInitial code cell option support (#104, #117, #125, #151):\n\nquarto-webR: context and autorun.\nAttributes: label and classes.\nFigures: fig-cap, dpi, fig-width, fig-height, out-width, & out-height.\nCell output: warning/message, results, and output\n\nAdded repos document meta option key to specify custom package repositories containing compiled R WASM Packages not found in the main webR repository (#124, #132).",
@@ -1450,8 +1428,8 @@
     ]
   },
   {
-    "objectID": "qwebr-release-notes.html#changes-5",
-    "href": "qwebr-release-notes.html#changes-5",
+    "objectID": "qwebr-release-notes.html#changes-3",
+    "href": "qwebr-release-notes.html#changes-3",
     "title": "Release Notes",
     "section": "Changes",
     "text": "Changes\n\nAdded new CSS IDs governing the webR initialization state. (#110)\nAdded shim that overrides install.packages() with webr::install() through webr::shim_install() this requires webR v0.2.2 to be in use. (#122)\nAdded the keyboard shortcut for Run Code – Shift + Enter – to mouseover text for the Run Code button. (#91)\nAllow {webr-r} code cell to propagate into Quarto markdown formats for hugo-md. (#150, h/t @ClaudiuPapasteri)\nUpdated the version of the MonacoEditor from 0.43.0 to 0.45.0. (#130)\nUpdated the version of the FontAwesome from 6.4.2 to 6.5.1. (#131)",
@@ -1461,8 +1439,8 @@
     ]
   },
   {
-    "objectID": "qwebr-release-notes.html#bugfixes-2",
-    "href": "qwebr-release-notes.html#bugfixes-2",
+    "objectID": "qwebr-release-notes.html#bugfixes",
+    "href": "qwebr-release-notes.html#bugfixes",
     "title": "Release Notes",
     "section": "Bugfixes",
     "text": "Bugfixes\n\nPrevented HTML output being shown as HTML by replacing HTML characters like &lt;, &gt;, &, etc., with their corresponding HTML entities. (#115, h/t @gvelasq)\nFixed display of text found after a code cell in RevealJS appearing off the page. (#102, #106)\nFixed setup and output contexts not syncing with values found in packages. (#114, #105, #88)\nFixed unexpected input error appearing spuriously on Windows machines by enforcing the end-of-line (EOL) character to be LF (\\n) and, thus preventing CRLF (\\r\\n) from entering the picture. (#94 huge thank you and h/t to @ute. Thanks also to @alexCardazzi for initial reporting).",
@@ -1494,8 +1472,8 @@
     ]
   },
   {
-    "objectID": "qwebr-release-notes.html#breaking-changes-4",
-    "href": "qwebr-release-notes.html#breaking-changes-4",
+    "objectID": "qwebr-release-notes.html#breaking-changes-3",
+    "href": "qwebr-release-notes.html#breaking-changes-3",
     "title": "Release Notes",
     "section": "Breaking changes",
     "text": "Breaking changes\n\nWith the update to webR v0.2.2, the webr-worker.js and webr-serviceworker.js files are no longer required to be present with the document under default options.",
@@ -1505,8 +1483,8 @@
     ]
   },
   {
-    "objectID": "qwebr-release-notes.html#features-7",
-    "href": "qwebr-release-notes.html#features-7",
+    "objectID": "qwebr-release-notes.html#features-4",
+    "href": "qwebr-release-notes.html#features-4",
     "title": "Release Notes",
     "section": "Features",
     "text": "Features\n\nUpgraded the embedded version of webR to v0.2.2. (#96)",
@@ -1516,8 +1494,8 @@
     ]
   },
   {
-    "objectID": "qwebr-release-notes.html#bugfixes-3",
-    "href": "qwebr-release-notes.html#bugfixes-3",
+    "objectID": "qwebr-release-notes.html#bugfixes-1",
+    "href": "qwebr-release-notes.html#bugfixes-1",
     "title": "Release Notes",
     "section": "Bugfixes",
     "text": "Bugfixes\n\nFix line breaks inside of code output area inside of RevealJS.\nFix height and presentation of the webR cell within RevealJS. (#98)\nFix code output class styling in RevealJS. (#100)",
@@ -1538,8 +1516,8 @@
     ]
   },
   {
-    "objectID": "qwebr-release-notes.html#features-8",
-    "href": "qwebr-release-notes.html#features-8",
+    "objectID": "qwebr-release-notes.html#features-5",
+    "href": "qwebr-release-notes.html#features-5",
     "title": "Release Notes",
     "section": "Features",
     "text": "Features\n\nAdded autoload-packages document meta option key that will automatically load packages specified in the packages key. The default value is true. (#75)\n\nThis feature simplifies the use of packages, eliminating the need to call library() in interactive code cells or setup code cells, as the specified packages will be loaded automatically.\n\nAdded new output classes to differentiate between STDOUT and STDERR text. (#60, #89)\n\nError and warning messages will now appear red and regular output will appear black.",
@@ -1549,8 +1527,8 @@
     ]
   },
   {
-    "objectID": "qwebr-release-notes.html#bugfixes-4",
-    "href": "qwebr-release-notes.html#bugfixes-4",
+    "objectID": "qwebr-release-notes.html#bugfixes-2",
+    "href": "qwebr-release-notes.html#bugfixes-2",
     "title": "Release Notes",
     "section": "Bugfixes",
     "text": "Bugfixes\n\nFix placement of the “WebR Status” indicator when in the revealjs presentation format. (#84)",
@@ -1582,8 +1560,8 @@
     ]
   },
   {
-    "objectID": "qwebr-release-notes.html#features-9",
-    "href": "qwebr-release-notes.html#features-9",
+    "objectID": "qwebr-release-notes.html#features-6",
+    "href": "qwebr-release-notes.html#features-6",
     "title": "Release Notes",
     "section": "Features",
     "text": "Features\n\nAdded a Global Interpreter Lock (GIL) to ensures that only one code cell runs at a time, preventing simultaneous execution conflicts.\n\nWith this enhancement, you can now enjoy smoother and more predictable execution of your code, without interference from concurrently running code cells.\n\nAdded a visual spinning indicator to emphasize what code cell is currently running. (#64, #17)\nImproved status updates about installing R packages specified in the document’s package key. (#68)\nFully supported pager event types. (#58)\n\nWith this update, looking at R help documentation for a function is now possible.",
@@ -1593,8 +1571,8 @@
     ]
   },
   {
-    "objectID": "qwebr-release-notes.html#bugfixes-5",
-    "href": "qwebr-release-notes.html#bugfixes-5",
+    "objectID": "qwebr-release-notes.html#bugfixes-3",
+    "href": "qwebr-release-notes.html#bugfixes-3",
     "title": "Release Notes",
     "section": "Bugfixes",
     "text": "Bugfixes\n\nFixed base-url to allow for a localized version of webR away. (#54)\nFixed document-level packages meta option not installing packages if the status bar was not present (#69)\nFixed service workers not being placed if user explicitly set channel-type: 'automatic' (#74)",
@@ -1637,8 +1615,8 @@
     ]
   },
   {
-    "objectID": "qwebr-release-notes.html#bugfixes-6",
-    "href": "qwebr-release-notes.html#bugfixes-6",
+    "objectID": "qwebr-release-notes.html#bugfixes-4",
+    "href": "qwebr-release-notes.html#bugfixes-4",
     "title": "Release Notes",
     "section": "Bugfixes",
     "text": "Bugfixes\n\nFixed space not being preserved (h/t @nguyenllpsych, #39)\nFixed webR not initializing if a document lacked a title (h/t @jimhester, #40)",
@@ -1670,8 +1648,8 @@
     ]
   },
   {
-    "objectID": "qwebr-release-notes.html#features-10",
-    "href": "qwebr-release-notes.html#features-10",
+    "objectID": "qwebr-release-notes.html#features-7",
+    "href": "qwebr-release-notes.html#features-7",
     "title": "Release Notes",
     "section": "Features",
     "text": "Features\n\nNew documentation website is available at: https://quarto-webr.thecoatlessprofessor.com\nDocument option channel-type sets the communication channel webR uses.\n\nchannel-type: automatic (default): Communicates using either shared-array-buffer or service-worker.\nchannel-type: shared-buffer-array: Fastest communication option, but requires setting up HTTP headers.\nchannel-type: service-worker: Slower communication option and requires worker scripts to be next to the rendered document.\nchannel-type: post-message: Easiest setup option at the expense of being unable to interrupt the R process or accept user-input.\n\nCode cell option context controls whether the code and output are shown or suppressed.\n\ncontext: interactive(default) shows both code and output.\ncontext: setup suppresses both code and output.\ncontext: output suppresses code but shows its output.\nTo use the new hidden code cell feature, the code cell needs #| context: &lt;value&gt; like so:\n\n\n```{webr-r}\n#| context: setup\n\nmy_hidden_variable = 11\n```",
@@ -1681,8 +1659,8 @@
     ]
   },
   {
-    "objectID": "qwebr-release-notes.html#bugfixes-7",
-    "href": "qwebr-release-notes.html#bugfixes-7",
+    "objectID": "qwebr-release-notes.html#bugfixes-5",
+    "href": "qwebr-release-notes.html#bugfixes-5",
     "title": "Release Notes",
     "section": "Bugfixes",
     "text": "Bugfixes\n\nFixed webR status indicator appearing outside of the header. (#33)\nFixed button styling difference between standalone documents and website-based documents.",
@@ -1725,8 +1703,8 @@
     ]
   },
   {
-    "objectID": "qwebr-release-notes.html#bugfixes-8",
-    "href": "qwebr-release-notes.html#bugfixes-8",
+    "objectID": "qwebr-release-notes.html#bugfixes-6",
+    "href": "qwebr-release-notes.html#bugfixes-6",
     "title": "Release Notes",
     "section": "Bugfixes",
     "text": "Bugfixes\n\nFixed quarto-webr documents requiring a reload in Safari to see/interact with code cells (#21)\nFixed keyboard shortcuts not re-initializing correctly on multiple Monaco Editors by re-registering shortcuts on code cell focus (#28)",
@@ -1780,8 +1758,8 @@
     ]
   },
   {
-    "objectID": "qwebr-release-notes.html#breaking-changes-5",
-    "href": "qwebr-release-notes.html#breaking-changes-5",
+    "objectID": "qwebr-release-notes.html#breaking-changes-4",
+    "href": "qwebr-release-notes.html#breaking-changes-4",
     "title": "Release Notes",
     "section": "Breaking Changes",
     "text": "Breaking Changes\n\nWe’ve transitioned the code editor used in the quarto-webr extension to Monaco Editor from CodeMirror for improved accessibility.\n\nSpecial thanks go out to JooYoung Seo (Website) for identifying the accessibility issue and submitting a pull request to incorporate the editor.",
@@ -1791,8 +1769,8 @@
     ]
   },
   {
-    "objectID": "qwebr-release-notes.html#features-11",
-    "href": "qwebr-release-notes.html#features-11",
+    "objectID": "qwebr-release-notes.html#features-8",
+    "href": "qwebr-release-notes.html#features-8",
     "title": "Release Notes",
     "section": "Features",
     "text": "Features\n\nCode editing areas on the Quarto document now use the Monaco Editor for improved accessibility.\nExecute code using keyboard shortcuts:\n\nRun selected code using: [Cmd + Enter] on macOS or [Ctrl+Enter] on Windows\nRun the entire code area using: [Shift+Enter]\n\nDynamically growing code editor as new lines are added.\nAnnouncing the status changes of webR initialization states through arias.",
@@ -1802,8 +1780,8 @@
     ]
   },
   {
-    "objectID": "qwebr-release-notes.html#features-12",
-    "href": "qwebr-release-notes.html#features-12",
+    "objectID": "qwebr-release-notes.html#features-9",
+    "href": "qwebr-release-notes.html#features-9",
     "title": "Release Notes",
     "section": "Features",
     "text": "Features\n\nUpgraded the version of webR to use v0.1.1.\nSet options directly inside the document’s YAML header to control webR:\n\nSupport is available for setting the following WebR.WebROptions options:\n\nhome-dir: The WebAssembly user’s home directory and initial working directory (Documentation). Default: '/home/web_user'.\nbase-url: The base URL used for downloading R WebAssembly binaries. (Documentation). Default: 'https://webr.r-wasm.org/[version]/'.\nservice-worker-url: The base URL from where to load JavaScript worker scripts when loading webR with the ServiceWorker communication channel mode (Documentation). Default: ''.\n\n\nwebR initialization status stages are now described and shown as stoplights (inspired by Bob Rudis)\n\nshow-startup-message: Display in the document header the state of WebR initialization. Default: true\nshow-header-message: Display in the document header whether COOP and COEP headers are in use for faster page loads. Default: false\n\n\n\n\n\nNew status lighting",
@@ -1813,8 +1791,8 @@
     ]
   },
   {
-    "objectID": "qwebr-release-notes.html#breaking-changes-6",
-    "href": "qwebr-release-notes.html#breaking-changes-6",
+    "objectID": "qwebr-release-notes.html#breaking-changes-5",
+    "href": "qwebr-release-notes.html#breaking-changes-5",
     "title": "Release Notes",
     "section": "Breaking Changes",
     "text": "Breaking Changes\n\nWe’ve transitioned to using the {webr-r} code cell designation from our original {webr} designation.\n\nThe {webr-r} tag allows for code cell evaluation prior to rendering the document\nMoreover, the {webr-r} component does not need to be registered under the knitr compute engine.",
@@ -1857,8 +1835,8 @@
     ]
   },
   {
-    "objectID": "qwebr-release-notes.html#features-13",
-    "href": "qwebr-release-notes.html#features-13",
+    "objectID": "qwebr-release-notes.html#features-10",
+    "href": "qwebr-release-notes.html#features-10",
     "title": "Release Notes",
     "section": "Features",
     "text": "Features\n\nEnable webR code cells inside of a Quarto document.\n\n\n\n\nquarto-webr Filter in Action",
