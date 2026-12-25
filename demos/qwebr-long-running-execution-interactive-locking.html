@@ -6654,10 +6654,12 @@ function qwebrCreateWebR(WebR) {
 // can't see webR's downloads. But if the files came over another connection in the
 // meantime, then its own is stuck.
 async function qwebrInitialize(WebR) {
-  const start = () => {
+  let ready = false;
+  const start = async () => {
     // Populate WebR options with defaults or new values based on `webr` meta
     globalThis.mainWebR = qwebrCreateWebR(WebR);
-    return mainWebR.init().then(() => true);
+    await mainWebR.init();
+    return ready = true;
   };
   const started = start();
   let stuck = false;
@@ -6668,7 +6670,7 @@ async function qwebrInitialize(WebR) {
     stuck = await Promise.race([started, qwebrDownloadAgain(patience / 3)]);
   }
   // It may have made it in the meantime.
-  if (await Promise.race([started, false])) return;
+  if (ready) return;
   // This also ends its downloads, which hold up what else goes over the connection.
   mainWebR.close();
 
