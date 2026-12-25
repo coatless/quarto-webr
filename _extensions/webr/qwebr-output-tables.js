@@ -10,21 +10,6 @@
     logical: 'lgl', complex: 'cpl', Date: 'date', POSIXct: 'dttm', difftime: 'drtn',
   };
 
-  /** Say which sides hide part of a wide table, so that they can look like it. */
-  function markHiddenSides(holder) {
-    const mark = () => {
-      const { scrollLeft, scrollWidth, clientWidth } = holder;
-      const hidden = scrollWidth - clientWidth;
-      holder.classList.toggle('qwebr-more-left', scrollLeft > 1);
-      holder.classList.toggle('qwebr-more-right', hidden - scrollLeft > 1);
-      // Lets keyboard users scroll it.
-      if (hidden > 1) holder.tabIndex = 0;
-      else holder.removeAttribute('tabindex');
-    };
-    holder.addEventListener('scroll', mark, { passive: true });
-    if (globalThis.ResizeObserver) new ResizeObserver(mark).observe(holder);
-  }
-
   /** The rows of `table` from `start` on. */
   function slice(table, start) {
     const cells = table.names.flatMap((_, column) => {
@@ -95,7 +80,7 @@
 
     root.append(holder);
     if (pages.childNodes.length) root.append(pages);
-    markHiddenSides(holder);
+    qwebrMarkHiddenSides(holder);
     return root;
   };
 })();

@@ -213,7 +213,10 @@ function qwebrEntryElement(entry) {
     }
 
     const pre = hidden ? qwebrElement('p', 'qwebr-history-hidden', qwebrHiddenCode) : qwebrElement('pre', '', code);
-    if (!hidden) qwebrColourCode(pre, code);
+    if (!hidden) {
+        qwebrColourCode(pre, code);
+        qwebrMarkHiddenSides(pre);
+    }
     entry.element = qwebrElement('section', 'qwebr-history-run',
         qwebrElement('header', '', kind, name, qwebrElement('span', 'qwebr-cell-status'), qwebrTimeElement(date), ...(hidden ? [] : [qwebrCopyRunButton(entry)])),
         pre
