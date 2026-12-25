@@ -359,6 +359,46 @@ test('the variables follow the cells, and data frames open', async ({ page }) =>
   await expect(page.locator('.qwebr-dialog')).toHaveCount(0)
 })
 
+test('buttons stay inside narrow cells', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 800 })
+  await page.goto(`${baseURL}/environments.html`)
+  await ready(page)
+  const cells = page.locator('.qwebr-interactive-area')
+  const tagged = cells.nth(1)
+  for (const cell of [cells.first(), tagged]) {
+    await cell.locator('.qwebr-button-run').click()
+    await expect(cell.locator('.qwebr-cell-status')).toHaveText(/Done/)
+  }
+  await tagged.locator('.view-line').last().click()
+  await page.keyboard.type(' # changed')
+  const reset = tagged.locator('.qwebr-button-reset')
+  await expect(reset.locator('span')).toBeVisible()
+  // As long as they get.
+  await tagged.evaluate((cell) => {
+    cell.querySelector('.qwebr-run-number').lastChild.data = '[128]'
+    cell.querySelector('.qwebr-cell-status').lastChild.data = '1 min 12 s'
+  })
+  const header = () => tagged.locator('.qwebr-editor-toolbar').evaluate((toolbar) => {
+    const edge = toolbar.getBoundingClientRect().right
+    const status = toolbar.querySelector('.qwebr-cell-status')
+    const time = document.createRange()
+    time.selectNodeContents(status.lastChild)
+    const [text, room] = [time.getBoundingClientRect(), status.getBoundingClientRect()]
+    return {
+      beyondTheEdge: [...toolbar.querySelectorAll('button')].filter((button) => button.getBoundingClientRect().right > edge).map((button) => button.id),
+      time: text.top >= room.bottom ? 'left out' : text.right <= room.right + 1 ? 'shown' : 'cut off',
+      rows: new Set([...toolbar.querySelectorAll('button')].filter((button) => button.offsetWidth).map((button) => Math.round(button.getBoundingClientRect().bottom / 8))).size,
+    }
+  })
+  expect(await header()).toEqual({ beyondTheEdge: [], time: 'shown', rows: 1 })
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 800 })
+    expect(await header(), `${width} pixels`).toEqual({ beyondTheEdge: [], time: 'left out', rows: 1 })
+    await expect(reset.locator('span')).toBeHidden()
+    await expect(tagged.getByRole('button', { name: 'Reset code' })).toBeVisible()
+  }
+})
+
 test('cells keep their variables to those that name the same environment', async ({ page }) => {
   await page.goto(`${baseURL}/environments.html`)
   const run = async (id) => {
