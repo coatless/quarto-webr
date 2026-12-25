@@ -27,6 +27,14 @@ describe('basic cell', () => {
     expect(html).toContain('<script>document.body.classList.remove("fullcontent")</script>')
   })
 
+  it('brings the editor after the text, as Quarto 2 leaves out what comes before slides', () => {
+    for (const page of [html, renderFixture('slides', 'revealjs')]) {
+      const places = ['id="qwebr-insertion-location-1"', '/min/vs/loader.js', 'globalThis.qwebrCreateMonacoEditorInstance = ', 'qwebrCreateHTMLElement(entry)'].map((text) => page.lastIndexOf(text))
+      expect(places).toEqual([...places].sort((one, other) => one - other))
+      expect(places[0]).toBeGreaterThan(0)
+    }
+  })
+
   it('points at the versioned webR base URL', () => {
     expect(normalizeVersion(html)).toContain('https://webr.r-wasm.org/vX.Y.Z/')
   })
