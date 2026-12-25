@@ -426,6 +426,7 @@ describe('the expanded view', () => {
 
     it('has none above the first, and none below the last', async () => {
       load()
+      play()
       expand(1)
       expect([off(runs()), off(offers())]).toEqual([[true, false, false], [true, false, false]])
       runs()[0].click()
