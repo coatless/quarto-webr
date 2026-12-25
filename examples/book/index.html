@@ -49,7 +49,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-eab3c115cb955a37a7a6a68dbc0838e2.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-953cbbf9eb6b304aa6f5ef369840a512.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -1879,6 +1879,63 @@ button.qwebr-button.qwebr-variables-copy {
 @media (hover: none) {
   .qwebr-canvas-image-download-btn {
     opacity: 1;
+  }
+}
+
+/* One plot at a time, and small ones to choose from. Paper shows all of them. */
+.qwebr-plot-strip {
+  display: flex;
+  flex-basis: 100%;
+  gap: 0.5rem;
+  /* As wide as the plot, and not the other way around */
+  contain: inline-size;
+  margin: -3px;
+  padding: 3px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.qwebr-plot-strip button {
+  flex: none;
+  width: 5.25rem;
+  padding: 3px;
+  background: none;
+  border: 1px solid var(--qwebr-border);
+  border-radius: 0.25rem;
+  opacity: 0.65;
+  cursor: pointer;
+}
+
+.qwebr-plot-strip button:is(:hover, [aria-pressed="true"]) {
+  opacity: 1;
+}
+
+.qwebr-plot-strip button[aria-pressed="true"] {
+  border-color: var(--qwebr-focus);
+  box-shadow: 0 0 0 1px var(--qwebr-focus);
+}
+
+.qwebr-plot-strip button:focus-visible {
+  outline: 2px solid var(--qwebr-focus);
+  outline-offset: 1px;
+}
+
+.qwebr-plot-strip button > * {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+}
+
+@media not print {
+  .qwebr-plot-other {
+    display: none;
+  }
+}
+
+@media print {
+  .qwebr-plot-strip {
+    display: none;
   }
 }
 
@@ -6876,6 +6933,56 @@ const initializeWebRTimerEnd = performance.now();
 
 </script>
 <script type="module">
+// Three or more plots in a row would fill several screens. So one of them shows, with
+// small copies below it to choose from.
+const qwebrPlotsAtOnce = 2;
+
+// Function to make a small copy of a plot, which doesn't change when the plot is resized
+function qwebrSmallPlot(canvas) {
+  const copy = document.createElement('canvas');
+  // Sharp on every screen at the width that they have in the style sheet
+  copy.width = 240;
+  copy.height = Math.round(copy.width * canvas.height / canvas.width);
+  const context = copy.getContext('2d');
+  context.imageSmoothingQuality = 'high';
+  context.drawImage(canvas, 0, 0, copy.width, copy.height);
+  return copy;
+}
+
+// Function to show one plot of a figure at a time, if it has many
+globalThis.qwebrGroupPlots = function (figure) {
+  const cell = figure.closest('.qwebr-interactive-area');
+  const plots = [...figure.children];
+  // Without an editor, output should look like the rest of the page.
+  if (!cell || plots.length <= qwebrPlotsAtOnce) return;
+
+  const strip = document.createElement('div');
+  strip.className = 'qwebr-plot-strip';
+  strip.setAttribute('role', 'group');
+  strip.setAttribute('aria-label', 'Plots');
+  const choose = (chosen) => plots.forEach((plot, i) => {
+    plot.classList.toggle('qwebr-plot-other', i !== chosen);
+    strip.children[i].setAttribute('aria-pressed', i === chosen);
+  });
+  plots.forEach((plot, i) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.title = `Show plot ${i + 1} of ${plots.length}`;
+    button.setAttribute('aria-label', button.title);
+    button.append(qwebrSmallPlot(plot.querySelector('canvas')));
+    button.addEventListener('click', () => {
+      choose(i);
+      // It may need more or less room on a slide.
+      globalThis.qwebrFitCell?.(cell);
+    });
+    strip.append(button);
+  });
+  figure.append(strip);
+  choose(0);
+};
+
+</script>
+<script type="module">
 // Function to verify a given JavaScript Object is empty
 globalThis.qwebrIsObjectEmpty = function (arr) {
     return Object.keys(arr).length === 0;
@@ -7379,7 +7486,9 @@ globalThis.qwebrComputeEngine = async function(
             addText(qwebrNotice("Execution interrupted."));
         }
 
-        const lastFigure = [...elements.outputGraphDiv.querySelectorAll(":scope > figure")].at(-1);
+        const figures = [...elements.outputGraphDiv.querySelectorAll(":scope > figure")];
+        for (const each of figures) qwebrGroupPlots(each);
+        const lastFigure = figures.at(-1);
         if (lastFigure && options["fig-cap"]) {
             const caption = document.createElement("figcaption");
             caption.textContent = options["fig-cap"];

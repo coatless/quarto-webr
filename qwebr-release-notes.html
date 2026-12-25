@@ -84,9 +84,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-eda6d349c1577040fd99b649042f7ccb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-9e64b39255f63df88307ea218a11abe6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-eda6d349c1577040fd99b649042f7ccb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-294c318918178e6644cc5b7826cf49fd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-67de81e92973872f83744183e72ec281.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-294c318918178e6644cc5b7826cf49fd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -756,7 +756,8 @@ Note
 <li>Interactive cells have a new look: one frame around the code and its output, which starts where the code does. “Run Code” is now “Run”, and “Start over” is now “Reset” and only shows once the code has changed.</li>
 <li>Text, plots, HTML widgets and help pages appear in the order of the code. Before, all of the text came first.</li>
 <li>Suggestions show while a reader types. The <code>editor-quick-suggestions</code> cell option is now <code>true</code> by default, and <code>false</code> turns them off, which it didn’t before.</li>
-<li>Plots fit on slides. They go below the code, or next to it if that makes them larger, and several plots share a row. Output that is still too long scrolls inside its cell. Slides with the class <code>.scrollable</code> keep plots at their full size.</li>
+<li>Three or more plots in a row share one place. One of them shows, and small ones below it choose which. Before, they went on for several screens.</li>
+<li>Plots fit on slides. They go below the code, or next to it if that makes them larger, and two plots share a row. Output that is still too long scrolls inside its cell. Slides with the class <code>.scrollable</code> keep plots at their full size.</li>
 <li>Help such as <code>?lm</code> shows sooner. R only downloads the help of the package that has the page, 2 MB instead of 7.</li>
 <li>Help pages such as <code>?mean</code> show with their sections instead of as plain text. Pages fold all but the first ones, and slides have a tab for each. Next to other results, help is one line that opens it: in place on pages, in a window on slides.</li>
 <li>Errors have a box of their own and show even if a cell sets <code>warning: false</code> or <code>message: false</code>. Messages and warnings are no longer red.</li>
