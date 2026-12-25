@@ -25,18 +25,9 @@ local baseUrl = "https://webr.r-wasm.org/"
 ---@type string|nil
 local customBaseUrl = nil
 
---- Define where webR service workers are located
----@type string
-local serviceWorkerUrl = ""
-
 --- Define the webR communication protocol
 ---@type string
 local channelType = "ChannelType.Automatic"
-
---- Define a variable to suppress exporting service workers if not required.
---- (e.g. skipped for PostMessage or SharedArrayBuffer)
----@type boolean
-local hasServiceWorkerFiles = false
 
 --- Define user directory
 ---@type string
@@ -153,29 +144,6 @@ local qwebRDefaultCellOptions = utils.buildDefaultCellOptions(quarto.doc.is_form
 -----
 ---- Process initialization
 
---- Write a file next to this filter
----@param contents string
----@param file_name string
-local function writeFile(contents, file_name)
-  -- Force resolve file name
-  file_name = quarto.utils.resolve_path(file_name) 
-
-  -- Open the file in write mode
-  local file = io.open(file_name, "w")
-  
-  -- Check if the file was opened successfully
-  if not file then
-    quarto.log.error("Unable to open file for writing at '" .. file_name .. "'")
-    return
-  end
-
-  -- Write contents to the file
-  file:write(contents .. "\n")
-    
-  -- Close the file
-  file:close()
-end
-
 --- Read every entry of a `webr:` list option as a string
 ---@param value table
 ---@return string[]
@@ -207,7 +175,7 @@ end
 --- ----
 --- webr:
 ---   base-url: https://webr.r-wasm.org/[version]
----   service-worker-url: path/to/workers/{webr-serviceworker.js, webr-worker.js}
+---   channel-type: post-message
 --- ----
 --- ```
 ---
@@ -250,18 +218,16 @@ local webrOptions = {
   -- Documentation:
   -- https://docs.r-wasm.org/webr/latest/api/js/interfaces/WebR.WebROptions.html#channeltype
   { key = "channel-type", apply = function(value)
-    channelType = utils.convertMetaChannelTypeToWebROption(pandoc.utils.stringify(value))
-    
-    -- Starting from webR v0.2.2, service workers are only deployed when explicitly requested.
-    hasServiceWorkerFiles = (channelType == "ChannelType.ServiceWorker")
+    local channel = pandoc.utils.stringify(value)
+    channelType = utils.convertMetaChannelTypeToWebROption(channel)
+    if channel == "service-worker" or channel == "2" then
+      quarto.log.warning("webR no longer has the `service-worker` channel. Using `automatic`.")
+    end
   end },
 
-  -- The base URL from where to load JavaScript worker scripts when loading webR
-  -- with the ServiceWorker communication channel mode.
-  -- Documentation:
-  -- https://docs.r-wasm.org/webr/latest/api/js/interfaces/WebR.WebROptions.html#serviceworkerurl
-  { key = "service-worker-url", apply = function(value)
-    serviceWorkerUrl = pandoc.utils.stringify(value)
+  -- Where webR used to find the files of its service worker
+  { key = "service-worker-url", apply = function()
+    quarto.log.warning("webR no longer uses `service-worker-url`. Leave it out.")
   end },
 
   -- The WebAssembly user's home directory and initial working directory. Default: '/home/web_user'
@@ -404,7 +370,6 @@ local function initializationWebRDocumentSettings()
     ["LOADONDEMAND"] = loadOnDemand,
     ["BASEURL"] = baseUrl, 
     ["CHANNELTYPE"] = channelType,
-    ["SERVICEWORKERURL"] = serviceWorkerUrl, 
     ["HOMEDIR"] = homeDir,
     ["ISOLATIONWORKER"] = usesIsolationWorker()
       and quarto.json.encode((quarto.project.offset or ".") .. "/" .. isolationWorkerFile)
@@ -573,24 +538,6 @@ local function ensureWebRSetup()
 
   -- Create the cells
   includeFileInHTMLTag("after-body", "qwebr-cell-initialization.js", "js")
-
-  -- If the ChannelType requires service workers, register and copy them into the 
-  -- output directory.
-  if hasServiceWorkerFiles then 
-    -- Dynamically create the webr worker and serviceworker, then register them
-    -- so Quarto copies them next to the document.
-    -- https://quarto.org/docs/extensions/lua-api.html#dependencies
-    for _, worker in ipairs({ "webr-worker", "webr-serviceworker" }) do
-      local workerFile = worker .. ".js"
-      writeFile("importScripts('" .. baseUrl .. workerFile .. "');", workerFile)
-
-      quarto.doc.add_html_dependency({
-        name = worker,
-        version = baseVersionWebR,
-        serviceworkers = { workerFile }
-      })
-    end
-  end
 
 end
 

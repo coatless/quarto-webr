@@ -200,8 +200,8 @@ function M.isWebRFormat(isFormat)
 end
 
 --- Convert the communication channel meta option into a WebROptions.channelType
---- The filter stringifies metadata, so the integer forms arrive as "0" to "3".
----@param input string|integer A channel name such as `post-message`, or 0 to 3
+--- The filter stringifies metadata, so the integer forms arrive as "0", "1" and "3".
+---@param input string|integer A channel name such as `post-message`, or 0, 1 or 3
 ---@return string
 function M.convertMetaChannelTypeToWebROption(input)
   local conditions = {
@@ -209,8 +209,6 @@ function M.convertMetaChannelTypeToWebROption(input)
     [0] = "ChannelType.Automatic",
     ["shared-array-buffer"] = "ChannelType.SharedArrayBuffer",
     [1] = "ChannelType.SharedArrayBuffer",
-    ["service-worker"] = "ChannelType.ServiceWorker",
-    [2] = "ChannelType.ServiceWorker",
     ["post-message"] = "ChannelType.PostMessage",
     [3] = "ChannelType.PostMessage",
   }

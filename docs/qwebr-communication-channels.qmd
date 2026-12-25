@@ -41,11 +41,7 @@ There are a few different types of communication channels available:
    - **Requirements:** This option requires something called "cross-origin isolation," which you can read more about [here](https://developer.mozilla.org/en-US/docs/Web/API/crossOriginIsolated).
    - **Limitations:** There aren't any significant limitations to worry about.
 
-3. **"service-worker" or `2`:**
-   - **Requirements:** You need to have JavaScript service workers set up, like `webr-serviceworker.js` and `webr-worker.js`.
-   - **Limitations:** The script for the service worker must be on the same website as the one using WebR.
-
-4. **"post-message" or `3`:**
+3. **"post-message" or `3`:**
    - **Requirements:** No special requirements are needed for this option.
    - **Limitations:** R code can't be interrupted, so the Stop button restarts R and clears the variables. Some advanced R features, like nested R REPLs, might not work as expected.
 
@@ -81,12 +77,11 @@ By default, the `quarto-webr` extension guides webR to use the `"automatic"` opt
    - If that doesn't work, it will then try to use `"post-message"`.
 2. **Fallback Behavior:** If both of these attempts are unsuccessful, webR code cells in your document will be shown in a deactivated state. This means they won't run or execute any R code.
 
-:::callout-note
-It's important to note that the `"automatic"` option doesn't try to use the `"service-worker"` option for communication.
-:::
-
-
 In summary, when you leave the `channel-type` unspecified, webR will follow the `"automatic"` option, attempting to use `"shared-array-buffer"` and then `"post-message"`. If both attempts fail, your webR code cells will be inactive.
+
+::: callout-note
+webR used to have a `"service-worker"` option too. Documents that still ask for it use `"automatic"`, and rendering them says so.
+:::
 
 ## Using "shared-array-buffer" for Communication {#sec-shared-array-buffer}
 
@@ -135,58 +130,11 @@ server {
 
 By following these instructions, you'll ensure that your web server is set up to display web pages with a cross-origin isolated status, allowing you to use the `"shared-array-buffer"` option effectively.
 
-## Using "service-worker" for Communication {#sec-service-worker}
-
-Here, we'll dive into the `"service-worker"` option for communication.
-
-:::callout-warning
-The `"service-worker"` option doesn't work with [Quarto Pub](https://quartopub.com/). If you're hosting documents with Quarto Pub, please use the `channel-type: "post-message"` option instead. There's an ongoing effort to address the service worker upload issue with the Quarto team, which you can track [here](https://github.com/quarto-dev/quarto-cli/issues/6828).
-:::
-
-When you set `channel-type` to `"service-worker"`, webR changes its communication channel to use the [Service Worker API](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API). This means you need two worker scripts, `webr-worker.js` and `webr-serviceworker.js`, hosted on the same website as the page using webR.
-
-Here's what you need to ensure:
-
-**1. Worker Scripts:** The `quarto-webr` extension will automatically create and register these workers when your Quarto document is rendered.
-
-**2. Directory Structure:** Your initial directory structure should include these files:
-
-```sh
-.
-├── _extensions/coatless/webr
-└── demo-quarto-webr.qmd
-```
-
-After rendering the Quarto document with the `"service-worker"` option, your directory will look like this:
-
-```sh
-.
-├── _extensions/coatless/webr
-├── demo-quarto-webr.qmd
-├── demo-quarto-webr.html  # Rendered document
-├── webr-serviceworker.js  # Service workers
-└── webr-worker.js
-```
-
-**3. Hosting:** When hosting your rendered document, you need to make sure the rendered HTML document and the service worker files (`webr-serviceworker.js` and `webr-worker.js`) are present on the server. This is important for everything to work correctly:
-
-```sh
-.
-├── demo-quarto-webr.html  # Rendered document
-├── webr-serviceworker.js  # Service workers
-└── webr-worker.js
-```
-
-If you want to change where the service workers are located, you can set the `service-worker-url` option in the document YAML. By default, the rendered document will search for the service workers in its current directory.
-
-In a nutshell, the "service-worker" option is a powerful choice for communication with webR, but you need to ensure the correct setup and hosting to make it work smoothly.
-
-
 ## Using "post-message" for Communication {#sec-post-message}
 
-Now, let's delve into the `"post-message"` option. This sets up a communication channel using something called [Post Message](https://developer.mozilla.org/en-US/docs/Web/API/Worker/postMessage). It's a good choice when you can't use cross-isolation or service workers. This option is simpler to set up and works in more places, like RStudio's preview pane or the built-in browser in VSCode.
+Now, let's delve into the `"post-message"` option. This sets up a communication channel using something called [Post Message](https://developer.mozilla.org/en-US/docs/Web/API/Worker/postMessage). It's a good choice when the page can't be cross-origin isolated. This option is simpler to set up and works in more places, like RStudio's preview pane or the built-in browser in VSCode.
 
-However, there are some trade-offs. While it's easier to get started, R can't pause and wait for input. `readline()` returns an empty text there, and `menu()` ends with an error. Also, you won't have the option to stop or interrupt long-running R code. In those cases, you'll need to refresh the page to regain control.
+However, there are some trade-offs. While it's easier to get started, R can't pause and wait for input. `readline()` returns an empty text there, and `menu()` ends with an error. R can't be interrupted either, so Stop restarts it, which clears the variables.
 
 Feel free to experiment with the `"post-message"` interface in this webR code cell:
 

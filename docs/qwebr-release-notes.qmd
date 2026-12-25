@@ -14,6 +14,10 @@ Features listed under the `-dev` version have not yet been solidified and may ch
 
 # 0.4.4-dev.3: ??? ??? (11-10-2026)
 
+## Breaking Changes
+
+- Removed the `service-worker` value of `channel-type` and the `service-worker-url` option, as webR no longer has this channel. Documents that ask for it use `automatic`.
+
 ## Features
 
 - Added "Run all cells" to the right margin and to Revealjs' "Tools" menu. It runs every interactive cell in order and stops at the first error. The table of contents marks the sections with cells and shows which are yet to run, running, done or ended with an error. On slides, the list of slides in the menu does.

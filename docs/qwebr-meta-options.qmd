@@ -96,19 +96,13 @@ By specifying various `WebROptions` options in the document YAML, you can create
 
 - **Description**: Specify the communication channel type to interact with webR.
 - **Default Value**: `"automatic"` (0)
-- **Possible Values**: `"automatic"` (0), `"shared-array-buffer"` (1), `"service-worker"` (2), `"post-message"` (3).
+- **Possible Values**: `"automatic"` (0), `"shared-array-buffer"` (1), `"post-message"` (3).
 - **Documentation**: [channelType](https://docs.r-wasm.org/webr/latest/api/js/interfaces/WebR.WebROptions.html#channeltype)
 
 :::callout-note
 The default suits every host, including [GitHub Pages](https://pages.github.com/) and [Quarto Pub](https://quartopub.com/). The `"post-message"` channel prevents the interruption of running R code and [questions to the reader](qwebr-code-cell-demos.qmd#asking-the-reader), and turns off [`cross-origin-isolation`](#cross-origin-isolation).
 For more details, please see [Communication Channels](qwebr-communication-channels.qmd#sec-post-message)
 :::
-
-### `service-worker-url`
-
-- **Description**: Set the base URL for loading JavaScript worker scripts when using the ServiceWorker communication channel mode.
-- **Default Value**: `''`
-- **Documentation**: [serviceWorkerUrl](https://docs.r-wasm.org/webr/latest/api/js/interfaces/WebR.WebROptions.html#serviceworkerurl)
 
 
 ## Native Extension Options

@@ -47,7 +47,7 @@ The known limitations at this time are:
 
 2. **Graphics Device**: The `webr::canvas()` graphics device relies on OffscreenCanvas support in the web browser or JavaScript engine running `webR`. This means that a modern and up-to-date browser is required for plotting with this device. Older browsers without OffscreenCanvas support can still create plots using the Cairo-based graphics devices, such as `png()`.
 
-3. **Communication Channels**: `webR` relies on communication channels for interaction. Without cross-origin isolation, it falls back to the ServiceWorker communication channel, which may result in reduced performance or require additional setup. 
+3. **Communication Channels**: `webR` relies on communication channels for interaction. Without cross-origin isolation, it falls back to the PostMessage channel, where R is slower to answer and can't be interrupted.
 
 4. **Interruption of Running Code**: R can't be interrupted when using the PostMessage communication channel, so [Stop](#stopping-code) restarts it. [Questions to the reader](qwebr-code-cell-demos.qmd#asking-the-reader) with `readline()` and `menu()` don't work there either. `browser()` and `scan()` can't ask for input on any page.
 
