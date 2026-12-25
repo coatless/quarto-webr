@@ -551,7 +551,6 @@ gtag('config', 'G-S8CXP9TZG0', { 'anonymize_ip': true});
   <li><a href="#version" id="toc-version" class="nav-link" data-scroll-target="#version"><code>version</code></a></li>
   <li><a href="#base-url" id="toc-base-url" class="nav-link" data-scroll-target="#base-url"><code>base-url</code></a></li>
   <li><a href="#channel-type" id="toc-channel-type" class="nav-link" data-scroll-target="#channel-type"><code>channel-type</code></a></li>
-  <li><a href="#service-worker-url" id="toc-service-worker-url" class="nav-link" data-scroll-target="#service-worker-url"><code>service-worker-url</code></a></li>
   </ul></li>
   <li><a href="#native-extension-options" id="toc-native-extension-options" class="nav-link" data-scroll-target="#native-extension-options">Native Extension Options</a>
   <ul class="collapse">
@@ -782,7 +781,7 @@ Note
 <ul>
 <li><strong>Description</strong>: Specify the communication channel type to interact with webR.</li>
 <li><strong>Default Value</strong>: <code>"automatic"</code> (0)</li>
-<li><strong>Possible Values</strong>: <code>"automatic"</code> (0), <code>"shared-array-buffer"</code> (1), <code>"service-worker"</code> (2), <code>"post-message"</code> (3).</li>
+<li><strong>Possible Values</strong>: <code>"automatic"</code> (0), <code>"shared-array-buffer"</code> (1), <code>"post-message"</code> (3).</li>
 <li><strong>Documentation</strong>: <a href="https://docs.r-wasm.org/webr/latest/api/js/interfaces/WebR.WebROptions.html#channeltype">channelType</a></li>
 </ul>
 <div class="callout callout-style-default callout-note callout-titled">
@@ -798,14 +797,6 @@ Note
 <p>The default suits every host, including <a href="https://pages.github.com/">GitHub Pages</a> and <a href="https://quartopub.com/">Quarto Pub</a>. The <code>"post-message"</code> channel prevents the interruption of running R code and <a href="./qwebr-code-cell-demos.html#asking-the-reader">questions to the reader</a>, and turns off <a href="#cross-origin-isolation"><code>cross-origin-isolation</code></a>. For more details, please see <a href="./qwebr-communication-channels.html#sec-post-message">Communication Channels</a></p>
 </div>
 </div>
-</section>
-<section id="service-worker-url" class="level3">
-<h3 class="anchored" data-anchor-id="service-worker-url"><code>service-worker-url</code></h3>
-<ul>
-<li><strong>Description</strong>: Set the base URL for loading JavaScript worker scripts when using the ServiceWorker communication channel mode.</li>
-<li><strong>Default Value</strong>: <code>''</code></li>
-<li><strong>Documentation</strong>: <a href="https://docs.r-wasm.org/webr/latest/api/js/interfaces/WebR.WebROptions.html#serviceworkerurl">serviceWorkerUrl</a></li>
-</ul>
 </section>
 </section>
 <section id="native-extension-options" class="level2">

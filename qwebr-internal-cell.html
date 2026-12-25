@@ -126,7 +126,6 @@ gtag('config', 'G-S8CXP9TZG0', { 'anonymize_ip': true});
 </script>
 <meta name="quarto-isolation" content="auto">
   <link data-external="1" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/monaco-editor@0.47.0/min/vs/editor/editor.main.css">
-  <link data-external="1" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   
 <style type="text/css">
 /* Quarto toggles `quarto-dark` on the body, and our script adds `qwebr-dark` to
@@ -441,8 +440,8 @@ body:is(.quarto-dark, .qwebr-dark),
 }
 
 .qwebr-cell-status:has(i) i {
+  height: 1lh;
   margin-right: 0;
-  line-height: inherit;
 }
 
 .qwebr-editor-toolbar {
@@ -1629,11 +1628,11 @@ button.qwebr-button.qwebr-variables-copy {
 }
 
 /* Drawn smaller than the other icons. */
-.qwebr-panel .bi-play::before {
+.qwebr-panel [data-icon="page-run"] {
   transform: scale(1.35);
 }
 
-.qwebr-panel .bi-stop-fill {
+.qwebr-panel [data-icon="page-stop"] {
   color: var(--qwebr-stop);
 }
 
@@ -1831,6 +1830,7 @@ button.qwebr-button.qwebr-variables-copy {
 
 @media print {
   .qwebr-toast,
+  .qwebr-slide-button,
   .qwebr-panel {
     display: none;
   }
@@ -1946,6 +1946,97 @@ button.qwebr-button.qwebr-variables-copy {
 /* Next to the one of quarto-pyodide, as long as that shows. */
 .reveal .slide-menu-button:has(> .qpyodide-mark):not([data-phase="ready"]) > .qwebr-menu-mark {
   right: -1.35rem;
+}
+
+/* On slides without a menu, a button where the button of the menu would be.
+   quarto-pyodide has the same rules for the corner, as either can come first. */
+.quarto-slide-buttons {
+  position: fixed;
+  bottom: 8px;
+  left: 8px;
+  z-index: 30;
+  display: flex;
+  gap: 0.6rem;
+}
+
+/* Quarto's two buttons for the chalkboard are there too. */
+.reveal:has(.slide-chalkboard-buttons) .quarto-slide-buttons {
+  left: 100px;
+}
+
+.qwebr-slide-button {
+  position: relative;
+  color: var(--qwebr-text);
+  font-size: 1rem;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.qwebr-slide-button summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  color: var(--r-link-color, var(--qwebr-muted));
+  font-size: 1.6rem;
+  list-style: none;
+  border-radius: 0.4rem;
+  cursor: pointer;
+}
+
+.qwebr-slide-button summary::-webkit-details-marker {
+  display: none;
+}
+
+.qwebr-slide-button summary:focus-visible {
+  outline: 2px solid var(--qwebr-focus);
+  outline-offset: 2px;
+}
+
+.qwebr-slide-button .qwebr-panel {
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: 0;
+  box-sizing: border-box;
+  width: min(14rem, calc(100vw - 2rem));
+  margin: 0;
+  padding: 0.35rem;
+  background-color: var(--r-background-color, #ffffff);
+  border: 1px solid var(--qwebr-border);
+  border-radius: 0.6rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 8px 24px rgba(0, 0, 0, 0.14);
+}
+
+.qwebr-slide-button .qwebr-panel-status {
+  display: block;
+  margin: 0 0 0.25rem;
+  padding: 0.4rem 0.6rem 0.5rem;
+  border-bottom: 1px solid var(--qwebr-border);
+}
+
+.qwebr-slide-button .qwebr-panel ul {
+  display: block;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Room for a thumb. */
+.qwebr-slide-button .qwebr-panel a[role="button"]:not([hidden]) {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.5rem 0.6rem;
+  color: inherit;
+  font-size: 0.95rem;
+  text-decoration: none;
+  border-radius: 0.3rem;
+}
+
+.qwebr-slide-button .qwebr-panel a[role="button"]:hover {
+  background-color: color-mix(in srgb, currentColor 8%, transparent);
 }
 
 /* The corner for what R is doing while it starts, on every slide. It keeps
@@ -2140,6 +2231,145 @@ iframe.qwebr-output-code-browse {
 }
 
 </style>
+<style type="text/css">
+/* Icons, which take the color of the text next to them. They are part of the page,
+   so none has to be downloaded.
+
+   Font Awesome Free 6.5.2 by @fontawesome, https://fontawesome.com
+   License: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+   Those that start with "page-": Bootstrap Icons, https://icons.getbootstrap.com
+   License: MIT, Copyright (c) 2019-2023 The Bootstrap Authors */
+
+.qwebr-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  background-color: currentColor;
+  -webkit-mask: var(--qwebr-icon) center / contain no-repeat;
+  mask: var(--qwebr-icon) center / contain no-repeat;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* High contrast modes replace background colors. */
+@media (forced-colors: active) {
+  .qwebr-icon {
+    background-color: CanvasText;
+  }
+}
+
+.qwebr-icon[data-icon="play"] {
+  width: 0.75em;
+  --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 384 512'%3E%3Cpath d='M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z'/%3E%3C/svg%3E");
+}
+
+.qwebr-icon[data-icon="stop"] {
+  width: 0.75em;
+  --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 384 512'%3E%3Cpath d='M0 128C0 92.7 28.7 64 64 64H320c35.3 0 64 28.7 64 64V384c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V128z'/%3E%3C/svg%3E");
+}
+
+.qwebr-icon[data-icon="check"] {
+  width: 0.875em;
+  --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath d='M438.6 105.4c12.5 12.5 12.5 32.8 0 45.3l-256 256c-12.5 12.5-32.8 12.5-45.3 0l-128-128c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0L160 338.7 393.4 105.4c12.5-12.5 32.8-12.5 45.3 0z'/%3E%3C/svg%3E");
+}
+
+.qwebr-icon[data-icon="xmark"] {
+  width: 0.75em;
+  --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 384 512'%3E%3Cpath d='M342.6 150.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L192 210.7 86.6 105.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L146.7 256 41.4 361.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L192 301.3 297.4 406.6c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L237.3 256 342.6 150.6z'/%3E%3C/svg%3E");
+}
+
+.qwebr-icon[data-icon="copy"] {
+  width: 0.875em;
+  --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath d='M384 336H192c-8.8 0-16-7.2-16-16V64c0-8.8 7.2-16 16-16l140.1 0L400 115.9V320c0 8.8-7.2 16-16 16zM192 384H384c35.3 0 64-28.7 64-64V115.9c0-12.7-5.1-24.9-14.1-33.9L366.1 14.1c-9-9-21.2-14.1-33.9-14.1H192c-35.3 0-64 28.7-64 64V320c0 35.3 28.7 64 64 64zM64 128c-35.3 0-64 28.7-64 64V448c0 35.3 28.7 64 64 64H256c35.3 0 64-28.7 64-64V416H272v32c0 8.8-7.2 16-16 16H64c-8.8 0-16-7.2-16-16V192c0-8.8 7.2-16 16-16H96V128H64z'/%3E%3C/svg%3E");
+}
+
+.qwebr-icon[data-icon="rotate-left"] {
+  --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M48.5 224H40c-13.3 0-24-10.7-24-24V72c0-9.7 5.8-18.5 14.8-22.2s19.3-1.7 26.2 5.2L98.6 96.6c87.6-86.5 228.7-86.2 315.8 1c87.5 87.5 87.5 229.3 0 316.8s-229.3 87.5-316.8 0c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0c62.5 62.5 163.8 62.5 226.3 0s62.5-163.8 0-226.3c-62.2-62.2-162.7-62.5-225.3-1L185 183c6.9 6.9 8.9 17.2 5.2 26.2s-12.5 14.8-22.2 14.8H48.5z'/%3E%3C/svg%3E");
+}
+
+.qwebr-icon[data-icon="table"] {
+  --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M64 256V160H224v96H64zm0 64H224v96H64V320zm224 96V320H448v96H288zM448 256H288V160H448v96zM64 32C28.7 32 0 60.7 0 96V416c0 35.3 28.7 64 64 64H448c35.3 0 64-28.7 64-64V96c0-35.3-28.7-64-64-64H64z'/%3E%3C/svg%3E");
+}
+
+.qwebr-icon[data-icon="plus"] {
+  width: 0.875em;
+  --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath d='M256 80c0-17.7-14.3-32-32-32s-32 14.3-32 32V224H48c-17.7 0-32 14.3-32 32s14.3 32 32 32H192V432c0 17.7 14.3 32 32 32s32-14.3 32-32V288H400c17.7 0 32-14.3 32-32s-14.3-32-32-32H256V80z'/%3E%3C/svg%3E");
+}
+
+.qwebr-icon[data-icon="key"] {
+  --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M336 352c97.2 0 176-78.8 176-176S433.2 0 336 0S160 78.8 160 176c0 18.7 2.9 36.8 8.3 53.7L7 391c-4.5 4.5-7 10.6-7 17v80c0 13.3 10.7 24 24 24h80c13.3 0 24-10.7 24-24V448h40c13.3 0 24-10.7 24-24V384h40c6.4 0 12.5-2.5 17-7l33.3-33.3c16.9 5.4 35 8.3 53.7 8.3zM376 96a40 40 0 1 1 0 80 40 40 0 1 1 0-80z'/%3E%3C/svg%3E");
+}
+
+.qwebr-icon[data-icon="lightbulb"] {
+  width: 0.75em;
+  --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 384 512'%3E%3Cpath d='M297.2 248.9C311.6 228.3 320 203.2 320 176c0-70.7-57.3-128-128-128S64 105.3 64 176c0 27.2 8.4 52.3 22.8 72.9c3.7 5.3 8.1 11.3 12.8 17.7l0 0c12.9 17.7 28.3 38.9 39.8 59.8c10.4 19 15.7 38.8 18.3 57.5H109c-2.2-12-5.9-23.7-11.8-34.5c-9.9-18-22.2-34.9-34.5-51.8l0 0 0 0c-5.2-7.1-10.4-14.2-15.4-21.4C27.6 247.9 16 213.3 16 176C16 78.8 94.8 0 192 0s176 78.8 176 176c0 37.3-11.6 71.9-31.4 100.3c-5 7.2-10.2 14.3-15.4 21.4l0 0 0 0c-12.3 16.8-24.6 33.7-34.5 51.8c-5.9 10.8-9.6 22.5-11.8 34.5H226.4c2.6-18.7 7.9-38.6 18.3-57.5c11.5-20.9 26.9-42.1 39.8-59.8l0 0 0 0 0 0c4.7-6.4 9-12.4 12.7-17.7zM192 128c-26.5 0-48 21.5-48 48c0 8.8-7.2 16-16 16s-16-7.2-16-16c0-44.2 35.8-80 80-80c8.8 0 16 7.2 16 16s-7.2 16-16 16zm0 384c-44.2 0-80-35.8-80-80V416H272v16c0 44.2-35.8 80-80 80z'/%3E%3C/svg%3E");
+}
+
+.qwebr-icon[data-icon="download"] {
+  --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M288 32c0-17.7-14.3-32-32-32s-32 14.3-32 32V274.7l-73.4-73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0l128-128c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L288 274.7V32zM64 352c-35.3 0-64 28.7-64 64v32c0 35.3 28.7 64 64 64H448c35.3 0 64-28.7 64-64V416c0-35.3-28.7-64-64-64H346.5l-45.3 45.3c-25 25-65.5 25-90.5 0L165.5 352H64zm368 56a24 24 0 1 1 0 48 24 24 0 1 1 0-48z'/%3E%3C/svg%3E");
+}
+
+.qwebr-icon[data-icon="clock-rotate-left"] {
+  --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z'/%3E%3C/svg%3E");
+}
+
+.qwebr-icon[data-icon="rotate-right"] {
+  --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M463.5 224H472c13.3 0 24-10.7 24-24V72c0-9.7-5.8-18.5-14.8-22.2s-19.3-1.7-26.2 5.2L413.4 96.6c-87.6-86.5-228.7-86.2-315.8 1c-87.5 87.5-87.5 229.3 0 316.8s229.3 87.5 316.8 0c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0c-62.5 62.5-163.8 62.5-226.3 0s-62.5-163.8 0-226.3c62.2-62.2 162.7-62.5 225.3-1L327 183c-6.9 6.9-8.9 17.2-5.2 26.2s12.5 14.8 22.2 14.8H463.5z'/%3E%3C/svg%3E");
+}
+
+.qwebr-icon[data-icon="chevron-left"] {
+  width: 0.625em;
+  --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 512'%3E%3Cpath d='M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l192 192c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L77.3 256 246.6 86.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-192 192z'/%3E%3C/svg%3E");
+}
+
+.qwebr-icon[data-icon="chevron-right"] {
+  width: 0.625em;
+  --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 512'%3E%3Cpath d='M310.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L242.7 256 73.4 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z'/%3E%3C/svg%3E");
+}
+
+.qwebr-icon[data-icon="circle-check"] {
+  --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z'/%3E%3C/svg%3E");
+}
+
+.qwebr-icon[data-icon="circle-check-outline"] {
+  --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M256 48a208 208 0 1 1 0 416 208 208 0 1 1 0-416zm0 464A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209c9.4-9.4 9.4-24.6 0-33.9s-24.6-9.4-33.9 0l-111 111-47-47c-9.4-9.4-24.6-9.4-33.9 0s-9.4 24.6 0 33.9l64 64c9.4 9.4 24.6 9.4 33.9 0L369 209z'/%3E%3C/svg%3E");
+}
+
+.qwebr-icon[data-icon="circle-xmark"] {
+  --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM175 175c9.4-9.4 24.6-9.4 33.9 0l47 47 47-47c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9l-47 47 47 47c9.4 9.4 9.4 24.6 0 33.9s-24.6 9.4-33.9 0l-47-47-47 47c-9.4 9.4-24.6 9.4-33.9 0s-9.4-24.6 0-33.9l47-47-47-47c-9.4-9.4-9.4-24.6 0-33.9z'/%3E%3C/svg%3E");
+}
+
+.qwebr-icon[data-icon="circle-info"] {
+  --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM216 336h24V272H216c-13.3 0-24-10.7-24-24s10.7-24 24-24h48c13.3 0 24 10.7 24 24v88h8c13.3 0 24 10.7 24 24s-10.7 24-24 24H216c-13.3 0-24-10.7-24-24s10.7-24 24-24zm40-208a32 32 0 1 1 0 64 32 32 0 1 1 0-64z'/%3E%3C/svg%3E");
+}
+
+.qwebr-icon[data-icon="r-project"] {
+  width: 1.134766em;
+  --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 581 512'%3E%3Cpath d='M581 226.6C581 119.1 450.9 32 290.5 32S0 119.1 0 226.6C0 322.4 103.3 402 239.4 418.1V480h99.1v-61.5c24.3-2.7 47.6-7.4 69.4-13.9L448 480h112l-67.4-113.7c54.5-35.4 88.4-84.9 88.4-139.7zm-466.8 14.5c0-73.5 98.9-133 220.8-133s211.9 40.7 211.9 133c0 50.1-26.5 85-70.3 106.4-2.4-1.6-4.7-2.9-6.4-3.7-10.2-5.2-27.8-10.5-27.8-10.5s86.6-6.4 86.6-92.7-90.6-87.9-90.6-87.9h-199V361c-74.1-21.5-125.2-67.1-125.2-119.9zm225.1 38.3v-55.6c57.8 0 87.8-6.8 87.8 27.3 0 36.5-38.2 28.3-87.8 28.3zm-.9 72.5H365c10.8 0 18.9 11.7 24 19.2-16.1 1.9-33 2.8-50.6 2.9v-22.1z'/%3E%3C/svg%3E");
+}
+
+.qwebr-icon[data-icon="page-run"] {
+  --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M10.804 8 5 4.633v6.734L10.804 8zm.792-.696a.802.802 0 0 1 0 1.392l-6.363 3.692C4.713 12.69 4 12.345 4 11.692V4.308c0-.653.713-.998 1.233-.696l6.363 3.692z'/%3E%3C/svg%3E");
+}
+
+.qwebr-icon[data-icon="page-stop"] {
+  --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5 3.5h6A1.5 1.5 0 0 1 12.5 5v6a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 11V5A1.5 1.5 0 0 1 5 3.5z'/%3E%3C/svg%3E");
+}
+
+.qwebr-icon[data-icon="page-variables"] {
+  --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M0 2a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V2zm15 2h-4v3h4V4zm0 4h-4v3h4V8zm0 4h-4v3h3a1 1 0 0 0 1-1v-2zm-5 3v-3H6v3h4zm-5 0v-3H1v2a1 1 0 0 0 1 1h3zm-4-4h4V8H1v3zm0-4h4V4H1v3zm5-3v3h4V4H6zm4 4H6v3h4V8z'/%3E%3C/svg%3E");
+}
+
+.qwebr-icon[data-icon="page-history"] {
+  --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8.515 1.019A7 7 0 0 0 8 1V0a8 8 0 0 1 .589.022l-.074.997zm2.004.45a7.003 7.003 0 0 0-.985-.299l.219-.976c.383.086.76.2 1.126.342l-.36.933zm1.37.71a7.01 7.01 0 0 0-.439-.27l.493-.87a8.025 8.025 0 0 1 .979.654l-.615.789a6.996 6.996 0 0 0-.418-.302zm1.834 1.79a6.99 6.99 0 0 0-.653-.796l.724-.69c.27.285.52.59.747.91l-.818.576zm.744 1.352a7.08 7.08 0 0 0-.214-.468l.893-.45a7.976 7.976 0 0 1 .45 1.088l-.95.313a7.023 7.023 0 0 0-.179-.483zm.53 2.507a6.991 6.991 0 0 0-.1-1.025l.985-.17c.067.386.106.778.116 1.17l-1 .025zm-.131 1.538c.033-.17.06-.339.081-.51l.993.123a7.957 7.957 0 0 1-.23 1.155l-.964-.267c.046-.165.086-.332.12-.501zm-.952 2.379c.184-.29.346-.594.486-.908l.914.405c-.16.36-.345.706-.555 1.038l-.845-.535zm-.964 1.205c.122-.122.239-.248.35-.378l.758.653a8.073 8.073 0 0 1-.401.432l-.707-.707z'/%3E%3Cpath d='M8 1a7 7 0 1 0 4.95 11.95l.707.707A8.001 8.001 0 1 1 8 0v1z'/%3E%3Cpath d='M7.5 3a.5.5 0 0 1 .5.5v5.21l3.248 1.856a.5.5 0 0 1-.496.868l-3.5-2A.5.5 0 0 1 7 9V3.5a.5.5 0 0 1 .5-.5z'/%3E%3C/svg%3E");
+}
+
+.qwebr-icon[data-icon="page-restart"] {
+  --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z'/%3E%3Cpath d='M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z'/%3E%3C/svg%3E");
+}
+
+</style>
 <script type="module">
 // Document level settings ----
 
@@ -2169,13 +2399,12 @@ globalThis.qwebrIsolationWorker = "./qwebr-isolation-worker.js";
 // Describe the webR settings that should be used
 globalThis.qwebrCustomizedWebROptions = {
   "baseUrl": "https://webr.r-wasm.org/v0.6.1/",
-  "serviceWorkerUrl": "",
   "homedir": "/home/web_user", 
   "channelType": "ChannelType.Automatic"
 };
 
 // Store cell data
-globalThis.qwebrCellDetails = [{"code":"meaning_of_life = 42","id":1,"options":{"autorun":"true","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"setup","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"true","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-1","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"meaning_of_life","id":2,"options":{"autorun":"true","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"true","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-2","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"mat2x2 \u003c- matrix(c(1, 2, 3, 4), nrow = 2)\nmat2x2","id":3,"options":{"autorun":"true","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"output","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"true","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-3","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"plot(\n  mpg ~ wt,\n  data = mtcars,\n  col = \"blue\", \n  xlab = \"Miles/(US) gallon\",\n  ylab = \"Weight (1000 lbs)\",\n  main = \"Miles per Gallon and Weight of Cars\",\n  sub = \"Source: 1974 Motor Trend US magazine.\"\n)","id":4,"options":{"autorun":"true","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"output","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"true","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-4","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"# Download a dataset\ndownload.file(\n  'https://raw.githubusercontent.com/coatless/raw-data/main/penguins.csv',\n  'penguins.csv'\n)\n\ndf_penguins = read.csv(\"penguins.csv\")","id":5,"options":{"autorun":"true","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"setup","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"true","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-5","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"# Display the head of the data\nhead(df_penguins)","id":6,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"true","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-6","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"# Display the head of the data\nhead(df_penguins)","id":7,"options":{"autorun":"true","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"true","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-7","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"mtcars2 \u003c- within(mtcars, {\n   vs \u003c- factor(vs, labels = c(\"V\", \"S\"))\n   am \u003c- factor(am, labels = c(\"automatic\", \"manual\"))\n   cyl  \u003c- ordered(cyl)\n   gear \u003c- ordered(gear)\n   carb \u003c- ordered(carb)\n})\n\nsummary(mtcars2)","id":8,"options":{"autorun":"true","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"output","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"true","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-8","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"answer_frame \u003c- data.frame(\n  problem = c(\"1a\", \"1b\", \"2\"),\n  answer = c(10, 2, 3/16),\n  tol = c(0.001, 0, 1/32)\n)\n\ncheck \u003c- function(problem, answer) {\n  aframe \u003c- answer_frame\n  if(!problem %in% aframe$problem) {\n    error_msg \u003c- paste0(\"Please enter a valid problem. (\", paste0(aframe$problem, collapse = \",\"), \")\")\n    stop(error_msg)\n  }\n\n  solution \u003c- aframe[which(aframe$problem == problem), \"answer\"]\n\n  ifelse(\n    all.equal(answer, solution, tolerance = 0.001) == TRUE,\n    \"Correct! Well done.\",\n    \"Incorrect! Good attempt. Let's try again?\"\n  )\n}","id":9,"options":{"autorun":"true","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"setup","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"true","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-9","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"student_solution = 11\n\ncheck(problem = \"1a\", answer = student_solution)","id":10,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"true","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-10","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","row-numbers":"","save-edits":"true","warning":"true"}}];
+globalThis.qwebrCellDetails = [{"code":"meaning_of_life = 42","id":1,"options":{"autorun":"true","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"setup","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"true","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-1","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","reveal-solution":"true","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"meaning_of_life","id":2,"options":{"autorun":"true","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"true","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-2","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","reveal-solution":"true","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"mat2x2 \u003c- matrix(c(1, 2, 3, 4), nrow = 2)\nmat2x2","id":3,"options":{"autorun":"true","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"output","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"true","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-3","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","reveal-solution":"true","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"plot(\n  mpg ~ wt,\n  data = mtcars,\n  col = \"blue\", \n  xlab = \"Miles/(US) gallon\",\n  ylab = \"Weight (1000 lbs)\",\n  main = \"Miles per Gallon and Weight of Cars\",\n  sub = \"Source: 1974 Motor Trend US magazine.\"\n)","id":4,"options":{"autorun":"true","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"output","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"true","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-4","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","reveal-solution":"true","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"# Download a dataset\ndownload.file(\n  'https://raw.githubusercontent.com/coatless/raw-data/main/penguins.csv',\n  'penguins.csv'\n)\n\ndf_penguins = read.csv(\"penguins.csv\")","id":5,"options":{"autorun":"true","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"setup","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"true","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-5","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","reveal-solution":"true","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"# Display the head of the data\nhead(df_penguins)","id":6,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"true","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-6","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","reveal-solution":"true","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"# Display the head of the data\nhead(df_penguins)","id":7,"options":{"autorun":"true","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"true","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-7","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","reveal-solution":"true","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"mtcars2 \u003c- within(mtcars, {\n   vs \u003c- factor(vs, labels = c(\"V\", \"S\"))\n   am \u003c- factor(am, labels = c(\"automatic\", \"manual\"))\n   cyl  \u003c- ordered(cyl)\n   gear \u003c- ordered(gear)\n   carb \u003c- ordered(carb)\n})\n\nsummary(mtcars2)","id":8,"options":{"autorun":"true","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"output","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"true","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-8","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","reveal-solution":"true","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"answer_frame \u003c- data.frame(\n  problem = c(\"1a\", \"1b\", \"2\"),\n  answer = c(10, 2, 3/16),\n  tol = c(0.001, 0, 1/32)\n)\n\ncheck \u003c- function(problem, answer) {\n  aframe \u003c- answer_frame\n  if(!problem %in% aframe$problem) {\n    error_msg \u003c- paste0(\"Please enter a valid problem. (\", paste0(aframe$problem, collapse = \",\"), \")\")\n    stop(error_msg)\n  }\n\n  solution \u003c- aframe[which(aframe$problem == problem), \"answer\"]\n\n  ifelse(\n    all.equal(answer, solution, tolerance = 0.001) == TRUE,\n    \"Correct! Well done.\",\n    \"Incorrect! Good attempt. Let's try again?\"\n  )\n}","id":9,"options":{"autorun":"true","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"setup","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"true","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-9","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","reveal-solution":"true","row-numbers":"","save-edits":"true","warning":"true"}},{"code":"student_solution = 11\n\ncheck(problem = \"1a\", answer = student_solution)","id":10,"options":{"autorun":"false","builds-on":"","check":"true","classes":"","column-types":"","comment":"","context":"interactive","df-print":"default","dpi":72,"editor-font-scale":"1","editor-max-height":"","editor-quick-suggestions":"true","editor-word-wrap":"true","envir":"","exercise":"false","fig-alt":"","fig-cap":"","fig-height":5,"fig-width":7,"history":"true","inherit":"true","label":"unnamed-chunk-10","message":"true","out-height":"","out-width":"700px","output":"true","read-only":"false","results":"markup","reveal-solution":"true","row-numbers":"","save-edits":"true","warning":"true"}}];
 
 </script>
 <script type="module">
@@ -2313,14 +2542,16 @@ class QwebrToast {
     corner.append(this.root);
   }
 
-  addHint(openTools) {
+  addHint(openTools, before, place) {
     this.hint = document.createElement("p");
     this.hint.className = "qwebr-toast-hint";
-    const link = qwebrToastButton("menu under Tools", () => {
+    const link = qwebrToastButton(place, (event) => {
+      // Tools that close on a click elsewhere would close again.
+      event.stopPropagation();
       this.hide();
       openTools();
     });
-    this.hint.append("Find variables, history and restart in the ", link, ".");
+    this.hint.append("Find variables, history and restart ", before, link, ".");
     this.body.append(this.hint);
   }
 
@@ -2369,9 +2600,9 @@ class QwebrToast {
   }
 }
 
-// Function for the panel to say that the deck's menu has tools for R
-globalThis.qwebrOfferTools = function(openTools) {
-  qwebrToast?.addHint(openTools);
+// Function for the panel to say where the deck has tools for R
+globalThis.qwebrOfferTools = function(openTools, before = "in the ", place = "menu under Tools") {
+  qwebrToast?.addHint(openTools, before, place);
 }
 
 // Function for cells to say that the reader runs one
@@ -2526,6 +2757,15 @@ qwebrOffScreenCanvasSupportWarningMessage();
 // Windows in the middle of the page, such as the history, with a title above
 // what they show, a button to close them next to it, and other buttons below.
 (function () {
+  /** An icon, which screen readers skip. Its shape is in `qwebr-icons.css`. */
+  globalThis.qwebrIcon = function(name) {
+    const icon = document.createElement('i');
+    icon.className = 'qwebr-icon';
+    icon.dataset.icon = name;
+    icon.setAttribute('aria-hidden', 'true');
+    return icon;
+  };
+
   /** A button with a cross that closes something. */
   function closeButton(label, onClick) {
     const button = document.createElement('button');
@@ -2631,9 +2871,7 @@ qwebrOffScreenCanvasSupportWarningMessage();
     button.type = 'button';
     button.title = label;
     button.setAttribute('aria-label', label);
-    const picture = element('i', `fa-solid ${icon}`);
-    picture.setAttribute('aria-hidden', 'true');
-    button.append(picture);
+    button.append(qwebrIcon(icon));
     button.addEventListener('click', onClick);
     return button;
   }
@@ -2796,8 +3034,8 @@ qwebrOffScreenCanvasSupportWarningMessage();
       const blob = Promise.resolve(text).then((words) => new Blob([words], { type: 'text/plain' }));
       await navigator.clipboard.write([new ClipboardItem({ 'text/plain': blob })]);
     } else await navigator.clipboard.writeText(await text);
-    icon.className = 'fa-solid fa-check';
-    setTimeout(() => { icon.className = 'fa-regular fa-copy'; }, 2000);
+    icon.dataset.icon = 'check';
+    setTimeout(() => { icon.dataset.icon = 'copy'; }, 2000);
   }
 
   // What a table in the output of a cell is made of, too
@@ -2830,7 +3068,7 @@ qwebrOffScreenCanvasSupportWarningMessage();
       this.place = null;
 
       this.backLabel = backLabel;
-      this.back = iconButton('fa-chevron-left', backLabel, () => this.goBack());
+      this.back = iconButton('chevron-left', backLabel, () => this.goBack());
       this.list = element('div', 'qwebr-variables-list');
       // Lets keyboard users scroll it.
       this.list.tabIndex = 0;
@@ -2969,8 +3207,7 @@ qwebrOffScreenCanvasSupportWarningMessage();
 
     /** A button that copies the text that `getText` returns, or will return. */
     copyButton(label, getText) {
-      const button = iconButton('fa-copy', label, () => copyFrom(button, getText()));
-      button.firstChild.className = 'fa-regular fa-copy';
+      const button = iconButton('copy', label, () => copyFrom(button, getText()));
       button.append(element('span', '', label));
       return button;
     }
@@ -2984,7 +3221,7 @@ qwebrOffScreenCanvasSupportWarningMessage();
       const { add, name } = this.adder?.() ?? {};
       const copy = this.copyButton('Copy code', () => code);
       if (add) {
-        const button = iconButton('fa-plus', name ? `Add this code to “${name}”` : 'Add this code to the cell', () => add(code));
+        const button = iconButton('plus', name ? `Add this code to “${name}”` : 'Add this code to the cell', () => add(code));
         button.append(element('span', '', 'Code'));
         this.code.append(button);
       }
@@ -3196,7 +3433,7 @@ qwebrOffScreenCanvasSupportWarningMessage();
             button.disabled = to < 0 || to >= rows;
             return button;
           };
-          this.pages.append(turn('fa-chevron-left', 'Previous', start - 1), turn('fa-chevron-right', 'Next', start + many));
+          this.pages.append(turn('chevron-left', 'Previous', start - 1), turn('chevron-right', 'Next', start + many));
         },
         () => (left && this.buttonFor(left)) ?? this.back,
       );
@@ -3654,16 +3891,16 @@ function qwebrTimeElement(date) {
 
 // Function to create a button that copies the code of a run
 function qwebrCopyRunButton({ number, code }) {
-    const button = qwebrElement('button', 'qwebr-button qwebr-button-copy', qwebrIcon('fa-regular fa-copy'));
+    const button = qwebrElement('button', 'qwebr-button qwebr-button-copy', qwebrIcon('copy'));
     button.type = 'button';
     button.title = 'Copy code';
     button.setAttribute('aria-label', number ? `Copy the code of run ${number}` : 'Copy code');
     let timer = null;
     button.addEventListener('click', () => {
         navigator.clipboard?.writeText(code).then(() => {
-            button.replaceChildren(qwebrIcon('fa-solid fa-check'));
+            button.replaceChildren(qwebrIcon('check'));
             clearTimeout(timer);
-            timer = setTimeout(() => button.replaceChildren(qwebrIcon('fa-regular fa-copy')), 2000);
+            timer = setTimeout(() => button.replaceChildren(qwebrIcon('copy')), 2000);
         }, () => {});
     });
     return button;
@@ -3744,7 +3981,7 @@ globalThis.qwebrOpenHistory = function() {
         list.append(qwebrElement('p', '', 'No code has been run yet.'));
     }
 
-    const download = qwebrElement('button', 'qwebr-button qwebr-dialog-action', qwebrIcon('fa-solid fa-download'), 'Download .R');
+    const download = qwebrElement('button', 'qwebr-button qwebr-dialog-action', qwebrIcon('download'), 'Download .R');
     download.type = 'button';
     download.title = 'Download all of this code as an R script';
     download.addEventListener('click', downloadRHistory);
@@ -3763,7 +4000,8 @@ globalThis.qwebrOpenHistory = function() {
 // The R links in the right margin: what R is doing across the whole page, and
 // the controls that act on all of it. Each section's cells are marked in the
 // table of contents. On slides all of this is in the menu: the controls among
-// its tools, and the marks in its list of slides.
+// its tools, and the marks in its list of slides. Slides without a menu have a
+// button in its place that opens the controls.
 
 // Don't show the page as busy for cells that finish at once.
 globalThis.qwebrPanelDelay = 400;
@@ -3784,19 +4022,21 @@ function qwebrWhyUnfinished(marks) {
   return marks.every((mark) => mark === 'unchecked' || mark === 'done') ? 'Not checked yet' : 'Not finished';
 }
 
-// Bootstrap's icons match the other links in the margin, but slides lack them.
-const qwebrMarginIcons = { run: 'bi bi-play', stop: 'bi bi-stop-fill', variables: 'bi bi-table', history: 'bi bi-clock-history', restart: 'bi bi-arrow-clockwise' };
-const qwebrSlideIcons = { run: 'fa-solid fa-play', stop: 'fa-solid fa-stop', variables: 'fa-solid fa-table', history: 'fa-solid fa-clock-rotate-left', restart: 'fa-solid fa-rotate-right' };
+// In the margin, the icons are like those of the other links there. In the menu of
+// slides, they are as heavy as the letters of the other tools.
+const qwebrMarginIcons = { run: 'page-run', stop: 'page-stop', variables: 'page-variables', history: 'page-history', restart: 'page-restart' };
+const qwebrSlideIcons = { run: 'play', stop: 'stop', variables: 'table', history: 'clock-rotate-left', restart: 'rotate-right' };
 
 // An action that looks like the links Quarto puts in the margin.
-function qwebrActionLink(id, iconClass, label, title, onClick) {
+function qwebrActionLink(id, iconName, label, title, onClick) {
   const link = qwebrElement('a');
   link.href = '#';
   link.id = id;
   link.title = title;
   link.setAttribute('role', 'button');
-  const icon = qwebrElement('i', iconClass);
-  icon.setAttribute('aria-hidden', 'true');
+  const icon = qwebrIcon(iconName);
+  // Quarto's class for the icons of its links, which keeps them apart from the text
+  icon.classList.add('bi');
   link.append(icon, label);
   link.addEventListener('click', (event) => {
     event.preventDefault();
@@ -3843,9 +4083,21 @@ function qwebrMarginSidebar() {
   return sidebar;
 }
 
+function qwebrLinkList(groups) {
+  const list = qwebrElement('ul');
+  for (const links of groups) {
+    const item = qwebrElement('li');
+    item.append(...links);
+    list.append(item);
+  }
+  return list;
+}
+
+// Function to add the controls to the menu of slides. Tells whether there is one.
 function qwebrAddToRevealMenu(status, links) {
   const list = document.querySelector('div[data-panel="Custom0"] > ul.slide-menu-items');
-  if (!list) return;
+  // With `menu: false`, Quarto has a menu that only opens at a key.
+  if (!list || !document.querySelector('.slide-menu-button')) return false;
   const last = list.querySelector('li.slide-tool-item:last-child');
   let next = last ? parseInt(last.dataset.item, 10) + 1 : 0;
   const menu = () => globalThis.Reveal?.getPlugin?.('menu');
@@ -3870,6 +4122,51 @@ function qwebrAddToRevealMenu(status, links) {
     menu()?.openPanel?.(null, panel.dataset.panel);
     panel.scrollTop += heading.getBoundingClientRect().top - panel.getBoundingClientRect().top;
   });
+  return true;
+}
+
+// Function to add a button to slides that opens `panel`. It is where the button of
+// the menu would be. Returns the button's name, which says what R is doing.
+function qwebrAddSlideButton(panel, mark) {
+  const deck = document.querySelector('.reveal');
+  // The corner is shared with quarto-pyodide, which adds its own button.
+  let corner = deck.querySelector(':scope > .quarto-slide-buttons');
+  if (!corner) {
+    corner = qwebrElement('div', 'quarto-slide-buttons');
+    deck.append(corner);
+  }
+  const root = qwebrElement('details', 'qwebr-slide-button');
+  const button = qwebrElement('summary');
+  const name = qwebrElement('span', 'qwebr-visually-hidden');
+  button.append(qwebrIcon('r-project'), name, mark);
+  root.append(button, panel);
+  corner.append(root);
+
+  // After a click, the keys are for the slides again.
+  const close = (clicked) => {
+    root.open = false;
+    if (clicked) document.activeElement?.blur();
+    else button.focus({ preventScroll: true });
+  };
+  button.addEventListener('click', (event) => {
+    if (root.open && event.detail) button.blur();
+  });
+  // Close after a choice, so the slide behind it is visible again.
+  panel.addEventListener('click', (event) => {
+    if (event.target.closest('a[href]')) close(event.detail > 0);
+  });
+  root.addEventListener('keydown', (event) => {
+    if (event.key === ' ' || event.key === 'Enter') event.stopPropagation();
+    if (event.key !== 'Escape' || !root.open) return;
+    event.stopPropagation();
+    close(false);
+  });
+  document.addEventListener('click', (event) => {
+    if (!root.contains(event.target)) root.open = false;
+  });
+
+  qwebrOfferTools(() => { root.open = true; }, 'at the ', 'bottom left');
+  return name;
 }
 
 class QwebrPanel {
@@ -3894,6 +4191,8 @@ class QwebrPanel {
     this.marks = new Map();
     // The menu's list of slides, on slides.
     this.slides = null;
+    // The name of the button that slides without a menu have.
+    this.buttonName = null;
   }
 
   /** The cells that wait for their turn. */
@@ -3940,9 +4239,20 @@ class QwebrPanel {
       this.menuMark = qwebrElement('span', 'qwebr-menu-mark');
       this.menuMark.append(qwebrElement('span', 'qwebr-mark'));
       const addToMenu = () => {
-        qwebrAddToRevealMenu([this.heading, ' ', this.status], links);
-        document.querySelector('.slide-menu-button')?.append(this.menuMark);
-        this.slides = document.querySelector('div[data-panel="Slides"]');
+        if (qwebrAddToRevealMenu([this.heading, ' ', this.status], links)) {
+          document.querySelector('.slide-menu-button').append(this.menuMark);
+          this.slides = document.querySelector('div[data-panel="Slides"]');
+        } else {
+          this.icons = qwebrMarginIcons;
+          for (const link of links) {
+            const icon = link.querySelector('i');
+            const [use] = Object.entries(qwebrSlideIcons).find(([, name]) => name === icon.dataset.icon);
+            icon.dataset.icon = this.icons[use];
+          }
+          const panel = qwebrElement('div', 'quarto-code-links qwebr-panel');
+          panel.append(this.status, qwebrLinkList(links.map((link) => [link])));
+          this.buttonName = qwebrAddSlideButton(panel, this.menuMark);
+        }
         this.update();
       };
       const Reveal = globalThis.Reveal;
@@ -3958,12 +4268,7 @@ class QwebrPanel {
 
     this.stopLink = qwebrActionLink('qwebr-stop-all', this.icons.stop, 'Stop all cells', 'Stop the running cell and empty the queue', () => this.stopAll());
     this.stopLink.hidden = true;
-    const list = qwebrElement('ul');
-    for (const links of [...(this.cells.length ? [[this.runLink, this.stopLink]] : []), [variables], [history], [this.restartLink]]) {
-      const item = qwebrElement('li');
-      item.append(...links);
-      list.append(item);
-    }
+    const list = qwebrLinkList([...(this.cells.length ? [[this.runLink, this.stopLink]] : []), [variables], [history], [this.restartLink]]);
     root.append(this.heading, this.status, list);
     qwebrMarginSidebar().append(root);
 
@@ -4100,7 +4405,7 @@ class QwebrPanel {
       gone.hidden = true;
       if (hadFocus) shown.focus({ preventScroll: true });
     } else {
-      this.runLink.querySelector('i').className = stops ? this.icons.stop : this.icons.run;
+      this.runLink.querySelector('i').dataset.icon = stops ? this.icons.stop : this.icons.run;
       this.runLink.lastChild.data = stops ? 'Stop all cells' : 'Run all cells';
     }
 
@@ -4112,6 +4417,7 @@ class QwebrPanel {
     if (this.menuMark) this.menuMark.dataset.phase = phase;
     const name = cell && qwebrCellName(cell.options.label, cell.id);
     this.headline.textContent = !cell ? this.message : this.waiting ? `${name.replace(/^cell /, 'Cell ')} needs an answer` : `Running ${name}`;
+    if (this.buttonName) this.buttonName.textContent = phase === 'ready' ? 'R is ready' : this.headline.textContent;
     if (cell) this.headline.href = `#${cell.element.id}`;
     else this.headline.removeAttribute('href');
     // While busy, the note finishes the sentence. Otherwise it stands alone.
@@ -4900,9 +5206,9 @@ globalThis.qwebrFillStatus = function(status, phase, ms = 0) {
     const prefix = document.createElement('span');
     prefix.className = 'qwebr-visually-hidden';
     prefix.textContent = 'Done in ';
-    status.append(qwebrIcon('fa-solid fa-check'), prefix, qwebrFormatDuration(ms));
+    status.append(qwebrIcon('check'), prefix, qwebrFormatDuration(ms));
   } else if (phase === 'error') {
-    status.append(qwebrIcon('fa-solid fa-xmark'), 'Error');
+    status.append(qwebrIcon('xmark'), 'Error');
   } else if (phase === 'stopped') {
     status.append('Stopped');
   } else if (phase === 'skipped') {
@@ -4948,7 +5254,7 @@ function qwebrLanguageLogo() {
   logo.title = 'R';
   logo.setAttribute('role', 'img');
   logo.setAttribute('aria-label', 'R');
-  logo.append(qwebrIcon('fa-brands fa-r-project'));
+  logo.append(qwebrIcon('r-project'));
   return [logo];
 }
 
@@ -4957,14 +5263,6 @@ function qwebrStopTitle(phase) {
   if (phase === 'queued') return 'Take this cell out of the queue';
   if (phase === 'waiting') return 'Stop';
   return globalThis.qwebrCanInterrupt?.() ? 'Stop' : 'Stop (restarts R and clears variables)';
-}
-
-// Function to create an icon, which screen readers skip
-globalThis.qwebrIcon = function(className) {
-  const icon = document.createElement('i');
-  icon.className = className;
-  icon.setAttribute('aria-hidden', 'true');
-  return icon;
 }
 
 // Function to say which sides hide part of a wide table or of long code, so that
@@ -5064,7 +5362,7 @@ globalThis.qwebrSetupOf = function(id) {
 function qwebrEnvironmentTag(qwebrCounter, { envir, inherit }) {
   if (!envir || envir === 'global') return {};
   const title = `This cell keeps its variables in the environment “${envir}”. Click to view them.`;
-  const tag = qwebrToolbarButton('envir', qwebrCounter, title, qwebrIcon('fa-solid fa-table'));
+  const tag = qwebrToolbarButton('envir', qwebrCounter, title, qwebrIcon('table'));
   tag.setAttribute('aria-label', `Environment ${envir}`);
   const variables = new QwebrCellVariables(qwebrVariables, {
     id: `qwebr-variables-${qwebrCounter}`, envir, tag,
@@ -5192,7 +5490,7 @@ globalThis.qwebrCreateInteractiveElement = function (qwebrCounter, qwebrOptions)
   rightButtonsDiv.className = 'qwebr-editor-toolbar-right-buttons';
 
   // Create Run button
-  var runCodeButton = qwebrToolbarButton('run', qwebrCounter, 'Run code (Shift + Enter)', qwebrIcon('fa-solid fa-play'), 'Run');
+  var runCodeButton = qwebrToolbarButton('run', qwebrCounter, 'Run code (Shift + Enter)', qwebrIcon('play'), 'Run');
 
   // Number the last run
   var runNumberSpan = document.createElement('span');
@@ -5211,12 +5509,12 @@ globalThis.qwebrCreateInteractiveElement = function (qwebrCounter, qwebrOptions)
   // Create Reset button, which shows once the code has changed
   const resetText = document.createElement('span');
   resetText.textContent = 'Reset';
-  var resetButton = qwebrToolbarButton('reset', qwebrCounter, 'Go back to the original code', qwebrIcon('fa-solid fa-rotate-left'), resetText);
+  var resetButton = qwebrToolbarButton('reset', qwebrCounter, 'Go back to the original code', qwebrIcon('rotate-left'), resetText);
   resetButton.setAttribute('aria-label', 'Reset code');
   resetButton.hidden = true;
 
   // Create Copy button
-  var copyButton = qwebrToolbarButton('copy', qwebrCounter, 'Copy code', qwebrIcon('fa-regular fa-copy'));
+  var copyButton = qwebrToolbarButton('copy', qwebrCounter, 'Copy code', qwebrIcon('copy'));
   copyButton.setAttribute('aria-label', 'Copy code');
 
   // Keep everything about running on the left, and about the code on the right
@@ -5248,7 +5546,7 @@ globalThis.qwebrCreateInteractiveElement = function (qwebrCounter, qwebrOptions)
   var timeSpan = document.createElement('span');
   timeSpan.className = 'qwebr-activity-time';
   // Create Stop button, which is there only while there is something to stop
-  var stopButton = qwebrToolbarButton('stop', qwebrCounter, 'Stop', qwebrIcon('fa-solid fa-stop'), 'Stop');
+  var stopButton = qwebrToolbarButton('stop', qwebrCounter, 'Stop', qwebrIcon('stop'), 'Stop');
   stopButton.addEventListener('click', () => {
     if (!qwebrPanel.withdraw(qwebrCounter)) qwebrStopCell(qwebrCounter);
   });
@@ -5353,8 +5651,8 @@ globalThis.createLoadingContainer = function(qwebrCounter) {
   container.className = 'qwebr-non-interactive-loading-container qwebr-cell-needs-evaluation';
 
   // Create an R project logo to indicate its a code space
-  const rProjectIcon = document.createElement('i');
-  rProjectIcon.className = 'fa-brands fa-r-project qwebr-r-project-logo';
+  const rProjectIcon = qwebrIcon('r-project');
+  rProjectIcon.classList.add('qwebr-r-project-logo');
 
   // Setup a loading icon
   const spinnerIcon = document.createElement('span');
@@ -7282,7 +7580,7 @@ async function qwebrRunCode(
     // Evaluate the code and parse the output into the document
     const entry = qwebrLogRun(options, codeToRun, { id, number: qwebrNumberRun(id) });
     qwebrCellStarted(id);
-    globalThis.qwebrShowVerdict?.(id, null);
+    globalThis.qwebrShowVerdict?.(id, null, { hold: run.check });
     // A webR that gets replaced never answers, so the restart ends the run.
     const restarted = new Promise((resolve) => {
         run.restart = () => {
@@ -7305,7 +7603,7 @@ async function qwebrRunCode(
         hadFocus ||= run.keepFocus || (stopButton !== null && document.activeElement === stopButton);
         qwebrFinishRun(entry, { error, stopped, ms });
         qwebrCellFinished(id, error, ms, stopped, verdict);
-        if (verdict) qwebrShowVerdict(id, verdict);
+        globalThis.qwebrShowVerdict?.(id, verdict);
         globalThis.qwebrFitCell?.(document.getElementById(`qwebr-interactive-area-${id}`));
         if (hadFocus && [document.body, stopButton].includes(document.activeElement)) {
             (run.pressed ?? elements.runButton).focus({ preventScroll: true });
@@ -9061,9 +9359,9 @@ globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
     
     // Write code data onto the clipboard, and show for a moment that it worked.
     navigator.clipboard?.writeText(data || "").then(() => {
-      copyButton.replaceChildren(qwebrIcon('fa-solid fa-check'));
+      copyButton.replaceChildren(qwebrIcon('check'));
       clearTimeout(copyTimer);
-      copyTimer = setTimeout(() => copyButton.replaceChildren(qwebrIcon('fa-regular fa-copy')), 2000);
+      copyTimer = setTimeout(() => copyButton.replaceChildren(qwebrIcon('copy')), 2000);
     }, () => {});
   };
   
