@@ -2443,6 +2443,14 @@ iframe.qwebr-output-code-browse {
   --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1.5 1a.5.5 0 0 0-.5.5v4a.5.5 0 0 1-1 0v-4A1.5 1.5 0 0 1 1.5 0h4a.5.5 0 0 1 0 1h-4zM10 .5a.5.5 0 0 1 .5-.5h4A1.5 1.5 0 0 1 16 1.5v4a.5.5 0 0 1-1 0v-4a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 1-.5-.5zM.5 10a.5.5 0 0 1 .5.5v4a.5.5 0 0 0 .5.5h4a.5.5 0 0 1 0 1h-4A1.5 1.5 0 0 1 0 14.5v-4a.5.5 0 0 1 .5-.5zm15 0a.5.5 0 0 1 .5.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a.5.5 0 0 1 0-1h4a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 1 .5-.5z'/%3E%3C/svg%3E");
 }
 
+.qwebr-icon[data-icon="page-up"] {
+  --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M8 15a.5.5 0 0 0 .5-.5V2.707l3.146 3.147a.5.5 0 0 0 .708-.708l-4-4a.5.5 0 0 0-.708 0l-4 4a.5.5 0 1 0 .708.708L7.5 2.707V14.5a.5.5 0 0 0 .5.5z'/%3E%3C/svg%3E");
+}
+
+.qwebr-icon[data-icon="page-down"] {
+  --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M8 1a.5.5 0 0 1 .5.5v11.793l3.146-3.147a.5.5 0 0 1 .708.708l-4 4a.5.5 0 0 1-.708 0l-4-4a.5.5 0 0 1 .708-.708L7.5 13.293V1.5A.5.5 0 0 1 8 1z'/%3E%3C/svg%3E");
+}
+
 </style>
 <script type="module">
 // Document level settings ----
@@ -4455,9 +4463,9 @@ class QwebrPanel {
   }
 
   /** Run what is in each editor, in order, ending at the first that fails or is stopped. */
-  async runAll() {
+  async runAll(cells = this.cells) {
     if (this.phase === 'failed' || this.busy) return;
-    this.queue = [...this.cells];
+    this.queue = [...cells];
     for (const cell of this.queue) qwebrShowCellPhase(cell.id, 'queued');
     while (this.queue.length) {
       const cell = this.queue.shift();
@@ -5975,7 +5983,7 @@ div.qwebr-interactive-area.qwebr-expanded {
   min-width: 5.9em;
 }
 
-.qwebr-view-stop .qwebr-icon {
+:is(.qwebr-view-stop, .qwebr-view-halt) .qwebr-icon {
   color: var(--qwebr-stop);
 }
 
@@ -6061,7 +6069,8 @@ div.qwebr-interactive-area.qwebr-expanded {
 
 .qwebr-view-cells {
   grid-area: 2 / cells / -1;
-  width: clamp(13rem, 17vw, 18rem);
+  /* At least as wide as the buttons above the list */
+  width: clamp(14rem, 17vw, 18rem);
   background-color: var(--qwebr-header-bg);
   border-right: 1px solid var(--qwebr-border);
 }
@@ -6071,6 +6080,59 @@ div.qwebr-interactive-area.qwebr-expanded {
   min-height: 0;
   overflow-y: auto;
   padding: 0 0.4rem 0.6rem;
+}
+
+/* Buttons in one piece, in line with the marks and the names below */
+.qwebr-view-runs {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 0.1rem 0.6rem 0.5rem 0.85rem;
+  font-size: var(--qwebr-view-small);
+}
+
+.qwebr-view-runs > .qwebr-icon {
+  flex: none;
+  margin-right: 0.55rem;
+  color: var(--qwebr-ready);
+  font-size: 0.75em;
+}
+
+.qwebr-view-runs:not(:has(.qwebr-button:not([aria-disabled]))) > .qwebr-icon {
+  color: var(--qwebr-muted);
+}
+
+.qwebr-expanded .qwebr-view-runs .qwebr-button {
+  gap: 0.25rem;
+  margin-left: -1px;
+  padding: 0.25rem 0.45rem;
+  font-size: inherit;
+  white-space: nowrap;
+  background-color: var(--qwebr-button-bg);
+  border-color: var(--qwebr-button-border);
+  border-radius: 0;
+}
+
+.qwebr-expanded .qwebr-view-runs .qwebr-button:first-of-type {
+  margin-left: 0;
+  border-radius: 0.3rem 0 0 0.3rem;
+}
+
+.qwebr-expanded .qwebr-view-runs .qwebr-button:last-of-type {
+  border-radius: 0 0.3rem 0.3rem 0;
+}
+
+.qwebr-expanded .qwebr-view-runs .qwebr-button:focus-visible {
+  z-index: 1;
+}
+
+.qwebr-expanded :is(.qwebr-view-runs, .qwebr-view-menu) .qwebr-button:hover:not([aria-disabled]) {
+  background-color: var(--qwebr-button-hover);
+}
+
+.qwebr-expanded :is(.qwebr-view-runs, .qwebr-view-menu) .qwebr-button[aria-disabled] {
+  color: color-mix(in srgb, var(--qwebr-muted) 60%, transparent);
+  cursor: default;
 }
 
 .qwebr-view-cell {
@@ -6139,12 +6201,141 @@ div.qwebr-interactive-area.qwebr-expanded {
   white-space: nowrap;
 }
 
+.qwebr-view-since {
+  overflow: hidden;
+  min-width: 0;
+}
+
+/* Exercises have more buttons, and the list says it, too. */
+@container (max-width: 22rem) {
+  .qwebr-editor-toolbar:has(.qwebr-button-check) .qwebr-view-since {
+    display: none;
+  }
+}
+
 /* Edited since it ran: the mark is empty again, but keeps its color. */
 .qwebr-view-cell[data-edited] .qwebr-toc-mark {
   background-color: transparent;
 }
 
 /* The code */
+
+/* One piece with Run */
+.qwebr-expanded .qwebr-button-run:has(+ .qwebr-view-more:not([hidden])) {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.qwebr-expanded .qwebr-view-more {
+  align-self: stretch;
+  margin-left: calc(-0.25rem - 1px);
+  padding-inline: 0.5rem;
+  background-color: var(--qwebr-button-bg);
+  border-color: var(--qwebr-button-border);
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.qwebr-expanded .qwebr-view-more:is(:hover, [aria-expanded="true"]) {
+  background-color: var(--qwebr-button-hover);
+}
+
+/* Like Run, which is off at the same time */
+.qwebr-expanded .qwebr-view-more[aria-disabled] {
+  background-color: transparent;
+  border-color: transparent;
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* Other buttons turn blue while what they open shows. */
+.qwebr-expanded .qwebr-view-more.qwebr-button .qwebr-icon {
+  height: 0.75em;
+  color: inherit;
+}
+
+.qwebr-view-menu {
+  position: fixed;
+  inset: auto;
+  min-width: 14rem;
+  margin: 0;
+  padding: 0.3rem;
+  color: var(--qwebr-text);
+  background-color: var(--qwebr-button-bg);
+  border: 1px solid var(--qwebr-button-border);
+  border-radius: 0.4rem;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.14);
+}
+
+.qwebr-expanded .qwebr-view-menu .qwebr-button {
+  display: flex;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  font-size: var(--qwebr-view-ui);
+}
+
+.qwebr-view-way {
+  flex: none;
+  width: 1.1em;
+}
+
+.qwebr-view-many {
+  margin-left: auto;
+  padding-left: 1.5rem;
+  color: var(--qwebr-muted);
+  font-size: var(--qwebr-view-small);
+}
+
+/* What another cell does takes the place of what this one waits for. */
+.qwebr-view-news {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.2rem;
+  padding: 0.3rem 0.4rem 0.3rem 0.85rem;
+  font-size: var(--qwebr-view-ui);
+  background-color: var(--qwebr-activity-bg);
+  border-top: 1px solid var(--qwebr-border);
+}
+
+.qwebr-expanded .qwebr-activity:has(+ .qwebr-view-news:not([hidden])) {
+  display: none;
+}
+
+.qwebr-view-says {
+  flex: 1;
+  min-width: 0;
+}
+
+.qwebr-view-news .qwebr-icon-spinner {
+  flex: none;
+  color: var(--qwebr-focus);
+}
+
+.qwebr-view-news[data-phase="waiting"] .qwebr-icon-spinner {
+  border-right-color: currentColor;
+  animation: none;
+}
+
+.qwebr-view-news[data-phase="error"] {
+  background-color: transparent;
+}
+
+.qwebr-view-news[data-phase="error"] .qwebr-icon-spinner,
+.qwebr-view-halt {
+  display: none;
+}
+
+.qwebr-expanded .qwebr-view-news .qwebr-button {
+  flex: none;
+  font-size: inherit;
+}
+
+.qwebr-expanded .qwebr-view-show {
+  border-color: var(--qwebr-button-border);
+}
 
 .qwebr-expanded .qwebr-editor-toolbar {
   position: sticky;
@@ -6299,6 +6490,10 @@ div.qwebr-interactive-area.qwebr-expanded {
 
 .qwebr-expanded[data-closed~="cells"] .qwebr-view-cells {
   width: 2.5rem;
+}
+
+.qwebr-expanded[data-closed~="cells"] .qwebr-view-runs {
+  display: none;
 }
 
 .qwebr-expanded[data-closed~="cells"] .qwebr-view-cells > .qwebr-view-body {
@@ -6559,6 +6754,31 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
     padding: 0.55rem 0.5rem;
   }
 
+  .qwebr-view-runs {
+    padding: 0.25rem 0.85rem 0.75rem;
+    font-size: 1rem;
+  }
+
+  .qwebr-view-runs > .qwebr-icon {
+    width: 0.75rem;
+    font-size: 0.75rem;
+  }
+
+  .qwebr-expanded .qwebr-view-runs .qwebr-button {
+    min-height: 2.6rem;
+    padding-inline: 0.9rem;
+  }
+
+  .qwebr-expanded .qwebr-view-menu .qwebr-button {
+    min-height: 2.75rem;
+    font-size: 1rem;
+  }
+
+  /* The bar has no Stop here. */
+  .qwebr-expanded .qwebr-view-halt {
+    display: inline-flex;
+  }
+
   .qwebr-view-cell[aria-current] {
     background-color: var(--qwebr-header-bg);
     box-shadow: none;
@@ -6615,10 +6835,17 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
   const NARROWEST = 260;
   // How far down a reader drags what came up from below to put it away
   const FAR = 60;
+  // Which cells to run, from the one that shows
+  const WAYS = [
+    { name: 'Above', icon: 'page-up', title: 'Run the cells above, then this one', from: (cells, at) => cells.slice(0, at + 1) },
+    { name: 'All', title: 'Run all cells', from: (cells) => cells },
+    { name: 'Below', icon: 'page-down', title: 'Run this cell, then those below', from: (cells, at) => cells.slice(at) },
+  ];
 
   // What R's cells and its panel have for the view
   const idOf = (cell) => Number(cell.id.split('-').pop());
   const dataOf = (cell) => qwebrPanel.cells.find(({ id }) => id === idOf(cell));
+  const cellOf = (id) => document.getElementById(`qwebr-interactive-area-${id}`);
   const page = {
     restartTitle: 'Restart R (clears variables)',
     historyTitle: 'View R history',
@@ -6634,6 +6861,16 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
     fit: (cell) => globalThis.qwebrFitCell?.(cell),
     get isReady() { return qwebrPanel.phase === 'ready'; },
     get isBusy() { return qwebrPanel.busy && qwebrPanel.showBusy; },
+    /** Whether several cells can run now */
+    get canRun() { return qwebrPanel.phase !== 'failed' && !qwebrPanel.busy; },
+    run: (cells) => qwebrPanel.runAll(cells.map(dataOf)),
+    /** The cell that runs, waits for an answer or ended the others, and how many are in line */
+    get news() {
+      const { busy, showBusy, running, waiting, inLine, stoppedAt } = qwebrPanel;
+      const about = busy ? showBusy && running : stoppedAt;
+      if (!about) return null;
+      return { cell: cellOf(about.id), phase: !busy ? 'error' : waiting ? 'waiting' : 'running', inLine: inLine.length };
+    },
     restart: () => qwebrRestartR(),
     stop: () => qwebrPanel.stopAll(),
     openHistory: () => qwebrOpenHistory(),
@@ -6764,6 +7001,9 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
       this.folds = {};
       this.list = element('div', 'qwebr-view-body');
       this.cellsPart = this.part('cells', 'Cells', this.list);
+      this.list.before(this.buildRuns());
+      this.buildMenu();
+      this.buildNews();
       this.since = element('span', 'qwebr-view-since', 'Edited');
       this.since.title = 'The code changed since it ran';
       this.code = element('div', 'qwebr-view-body');
@@ -6915,6 +7155,107 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
       arrow.focus({ preventScroll: true });
     }
 
+    /** Buttons above the list that run several cells */
+    buildRuns() {
+      this.runs = WAYS.map(({ name, icon, title }, i) => {
+        const node = button('', title, () => this.run(i), ...(icon ? [qwebrIcon(icon)] : []), name);
+        node.setAttribute('aria-label', `Run ${name.toLowerCase()}`);
+        return node;
+      });
+      const root = element('div', 'qwebr-view-runs', qwebrIcon('play'), ...this.runs);
+      root.setAttribute('role', 'group');
+      root.setAttribute('aria-label', 'Run several cells');
+      return root;
+    }
+
+    /** The same in a menu next to Run, which says how many cells that is */
+    buildMenu() {
+      this.offers = WAYS.map(({ name, icon, title }, i) => {
+        const sign = element('span', 'qwebr-view-way', ...(icon ? [qwebrIcon(icon)] : []));
+        const node = button('', title, () => this.run(i), sign, element('span', '', name), element('span', 'qwebr-view-many'));
+        node.setAttribute('role', 'menuitem');
+        return node;
+      });
+      const menu = element('div', 'qwebr-view-menu', ...this.offers);
+      menu.popover = 'auto';
+      menu.setAttribute('role', 'menu');
+      this.menu = menu;
+      this.more = iconButton('qwebr-view-more', 'Run other cells', 'chevron-down', () => {});
+      this.more.setAttribute('aria-haspopup', 'menu');
+      menu.addEventListener('toggle', ({ newState }) => {
+        this.more.setAttribute('aria-expanded', String(newState === 'open'));
+        if (newState !== 'open') return;
+        const { left, bottom } = this.more.previousElementSibling.getBoundingClientRect();
+        menu.style.left = `${left}px`;
+        menu.style.top = `${bottom + 4}px`;
+        this.offers.find((offer) => !offer.ariaDisabled)?.focus({ preventScroll: true });
+      });
+      menu.addEventListener('keydown', (event) => {
+        const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+        if (!step) return;
+        event.preventDefault();
+        const at = this.offers.indexOf(document.activeElement);
+        this.offers[(at + step + this.offers.length) % this.offers.length].focus();
+      });
+    }
+
+    /** What another cell does, below the code */
+    buildNews() {
+      const spinner = element('span', 'qwebr-icon-spinner');
+      spinner.setAttribute('aria-hidden', 'true');
+      this.says = element('span', 'qwebr-view-says');
+      this.halt = button('qwebr-view-halt', 'Stop the running cell, and those that wait', () => page.stop(), qwebrIcon('stop'), 'Stop');
+      this.show = button('qwebr-view-show', 'Go to that cell', () => this.showOther(), 'Show it');
+      this.news = element('div', 'qwebr-view-news', spinner, this.says, this.halt, this.show);
+      this.news.setAttribute('role', 'status');
+    }
+
+    showOther() {
+      const { cell } = page.news;
+      this.move(cell);
+      // It may ask for something.
+      const next = page.outputOf(cell).querySelector('input:enabled') ?? cell;
+      next.focus({ preventScroll: true });
+    }
+
+    /** Run the cells of one of the `WAYS`. */
+    run(i) {
+      const cells = this.ways[i];
+      if (this.menu.offsetWidth) this.menu.hidePopover();
+      if (cells.length < 2 || !page.canRun) return;
+      this.closeSheet();
+      page.run(cells);
+    }
+
+    updateRuns() {
+      const { canRun } = page;
+      // Not `disabled`: a button that has the focus would lose it.
+      const turn = (node, isOn) => {
+        if (isOn) node.removeAttribute('aria-disabled');
+        else node.setAttribute('aria-disabled', 'true');
+      };
+      this.ways.forEach((cells, i) => {
+        for (const node of [this.runs[i], this.offers[i]]) turn(node, canRun && cells.length > 1);
+      });
+      turn(this.more, canRun);
+      this.more.popoverTargetElement = canRun ? this.menu : null;
+    }
+
+    updateNews() {
+      const { news } = page;
+      const isElsewhere = Boolean(news) && news.cell !== this.cell;
+      this.news.hidden = !isElsewhere;
+      if (!isElsewhere) return;
+      const { cell, phase, inLine } = news;
+      const words = { running: 'Running', waiting: 'Waiting for an answer in', error: 'Stopped at an error in' };
+      const text = `${words[phase]} “${nameOf(cell) || 'another cell'}”${inLine > 0 ? `, ${inLine} waiting` : ''}`;
+      // Screen readers would read it out each time.
+      if (this.says.textContent !== text) this.says.textContent = text;
+      this.news.dataset.phase = phase;
+      this.halt.hidden = phase === 'error';
+      this.show.hidden = phase === 'running' || !canShow(cell);
+    }
+
     /** Go to a cell of the list, which has the focus on wide screens, and goes away on phones. */
     choose(cell) {
       this.sheet = '';
@@ -6978,6 +7319,12 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
       const { scrollTop } = this.list;
       this.items = this.cells.map((each, i) => this.makeItem(each, nameOf(each) || `Cell ${i + 1}`));
       this.list.replaceChildren(...this.items.map((item) => item.button));
+      this.ways = WAYS.map(({ from }) => from(this.cells, at));
+      this.offers.forEach((offer, i) => {
+        const many = `${this.ways[i].length} ${this.ways[i].length === 1 ? 'cell' : 'cells'}`;
+        offer.lastChild.textContent = many;
+        offer.setAttribute('aria-label', `Run ${WAYS[i].name.toLowerCase()}, ${many}`);
+      });
 
       this.pageSize = page.textSize(cell);
       this.editor = null;
@@ -6992,11 +7339,14 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
       });
       cell.prepend(this.bar, this.cellsPart, this.left, this.divider);
       cell.querySelector('.qwebr-cell-status').after(this.since);
+      cell.querySelector('.qwebr-button-run').after(this.more);
+      this.more.hidden = this.cells.length < 2;
+      cell.querySelector('.qwebr-activity').after(this.news);
       // The menu of an exercise doesn't list those that are `hidden`.
       this.own = [...cell.querySelectorAll('.qwebr-button-envir, .qwebr-button-expand')];
       for (const each of this.own) each.hidden = true;
       output.before(this.outputHead, this.empty);
-      cell.append(this.shade);
+      cell.append(this.shade, this.menu);
       this.shared = this.listOf(cell);
       this.variables.replaceChildren(this.shared.root);
       this.folds.variables.setAttribute('aria-controls', this.shared.root.id);
@@ -7034,7 +7384,7 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
       if (!cell.getAttribute('style')) cell.removeAttribute('style');
       cell.classList.remove('qwebr-expanded');
       for (const [mark, node] of this.moved) mark.replaceWith(node);
-      for (const node of [this.bar, this.cellsPart, this.left, this.divider, this.since, this.outputHead, this.empty, this.shade]) node.remove();
+      for (const node of [this.bar, this.cellsPart, this.left, this.divider, this.since, this.more, this.news, this.outputHead, this.empty, this.shade, this.menu]) node.remove();
       for (const node of this.aside) node.inert = false;
       for (const each of this.own) each.hidden = false;
       const editor = page.editorOf(cell);
@@ -7146,6 +7496,8 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
       }
 
       this.updateList();
+      this.updateRuns();
+      this.updateNews();
       const { phase } = cell.dataset;
       const isNews = phase !== this.phase && ['running', 'error'].includes(phase);
       this.phase = phase;
@@ -7156,7 +7508,7 @@ div.qwebr-expanded.qwebr-interactive-area[data-closed~="output"] {
       if (event.key !== 'Escape') return;
       const { target } = event;
       // The browser closes an open menu.
-      if ([...this.cell.querySelectorAll('.qwebr-menu')].some((menu) => menu.offsetWidth)) return;
+      if ([...this.cell.querySelectorAll('.qwebr-menu, .qwebr-view-menu')].some((menu) => menu.offsetWidth)) return;
       if (target.closest('.monaco-editor')) {
         // The editor closes its suggestions first. Then the keyboard can leave it.
         if (this.cell.querySelector(':is(.suggest-widget, .find-widget, .parameter-hints-widget).visible')) return;
