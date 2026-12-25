@@ -84,9 +84,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-294c318918178e6644cc5b7826cf49fd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-67de81e92973872f83744183e72ec281.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-294c318918178e6644cc5b7826cf49fd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-eda6d349c1577040fd99b649042f7ccb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-9e64b39255f63df88307ea218a11abe6.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-eda6d349c1577040fd99b649042f7ccb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script src="site_libs/quarto-contrib/kbd/kbd.js"></script>
 <link href="site_libs/quarto-contrib/kbd/kbd.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
@@ -363,16 +363,24 @@ body:is(.quarto-dark, .qwebr-dark),
   font-size: 0.8em;
 }
 
+.qwebr-button-run:not(:disabled) i {
+  color: var(--qwebr-ready);
+}
+
 .qwebr-button-reset,
 .qwebr-button-copy,
 .qwebr-button-envir {
   color: var(--qwebr-muted);
 }
 
-/* While its variables show right below it. */
-.qwebr-button-envir[aria-expanded="true"] {
+/* While what it opens shows. The name stays, so that nothing next to it moves. */
+.qwebr-editor-toolbar .qwebr-button[aria-expanded="true"] {
   color: var(--qwebr-text);
-  background-color: var(--qwebr-button-hover);
+  background-color: color-mix(in srgb, var(--qwebr-focus) 13%, transparent);
+}
+
+.qwebr-editor-toolbar .qwebr-button[aria-expanded="true"] i {
+  color: var(--qwebr-focus);
 }
 
 /* Above the line numbers, so that Run starts where the code does. */
@@ -6671,26 +6679,100 @@ local({
   }
 }
 
+.qwebr-button-check:not(:disabled) i {
+  color: var(--qwebr-focus);
+}
+
 .qwebr-button-help {
   color: var(--qwebr-muted);
   white-space: nowrap;
 }
 
-.qwebr-button-help[aria-expanded="true"] {
-  color: var(--qwebr-text);
+/* The bulb is lit. */
+.qwebr-button-hint[aria-expanded="true"] i {
+  font-weight: 900;
 }
 
-/* On phones the buttons of an exercise need a line of their own. */
-.qwebr-editor-toolbar:has(.qwebr-button-help),
-.qwebr-editor-toolbar:has(.qwebr-button-help) .qwebr-editor-toolbar-right-buttons {
+/* Without room for all buttons, those on the right are in a menu. */
+.qwebr-button-more {
+  display: none;
+  order: 1;
+}
+
+.qwebr-button-more .qwebr-drawing {
+  width: 1rem;
+  height: 1em;
+  stroke-width: 2.5;
+}
+
+@container (max-width: 38rem) {
+  .qwebr-editor-toolbar-right-buttons:has(> .qwebr-button-more) .qwebr-button-reset span {
+    display: none;
+  }
+}
+
+@container (max-width: 35rem) {
+  .qwebr-editor-toolbar-right-buttons:has(> .qwebr-button-more) > :not(.qwebr-button-more) {
+    display: none;
+  }
+
+  .qwebr-editor-toolbar .qwebr-button-more {
+    display: inline-flex;
+  }
+}
+
+/* The text is larger on slides. */
+@container (max-width: 46rem) {
+  .reveal .qwebr-editor-toolbar-right-buttons:has(> .qwebr-button-more) > :not(.qwebr-button-more) {
+    display: none;
+  }
+
+  .reveal .qwebr-editor-toolbar .qwebr-button-more {
+    display: inline-flex;
+  }
+}
+
+/* Without the menu, the buttons need a line of their own on phones. */
+.qwebr-editor-toolbar:has(.qwebr-button-help):not(:has(.qwebr-button-more)),
+.qwebr-editor-toolbar:has(.qwebr-button-help):not(:has(.qwebr-button-more)) .qwebr-editor-toolbar-right-buttons {
   flex-wrap: wrap;
   row-gap: 0.2rem;
 }
 
-.qwebr-editor-toolbar:has(.qwebr-button-help) .qwebr-editor-toolbar-right-buttons {
-  flex-shrink: 1;
-  justify-content: flex-end;
-  margin-left: auto;
+.qwebr-menu {
+  position: fixed;
+  inset: auto;
+  min-width: 12rem;
+  margin: 0;
+  padding: 0.3rem;
+  color: var(--qwebr-text);
+  background-color: var(--qwebr-button-bg);
+  border: 1px solid var(--qwebr-button-border);
+  border-radius: 0.4rem;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.14);
+}
+
+.qwebr-menu .qwebr-button {
+  display: flex;
+  gap: 0.7rem;
+  width: 100%;
+  min-height: 2.6rem;
+  font-size: 0.95rem;
+}
+
+.qwebr-menu .qwebr-button :is(i, svg) {
+  flex: none;
+  width: 1.1rem;
+  color: var(--qwebr-muted);
+  text-align: center;
+}
+
+.qwebr-menu .qwebr-button[aria-expanded="true"] {
+  background-color: color-mix(in srgb, var(--qwebr-focus) 13%, transparent);
+}
+
+.qwebr-menu .qwebr-button[aria-expanded="true"] i {
+  color: var(--qwebr-focus);
 }
 
 /* The hints and the solution of an exercise, under its code. */
@@ -6716,19 +6798,39 @@ local({
   font-weight: 600;
 }
 
-.qwebr-help-title span {
-  margin-right: auto;
+.qwebr-help-title .qwebr-help-place {
+  font-weight: 400;
 }
 
-/* Hints of different heights leave these in place, as they are above them. */
-.qwebr-help-title .qwebr-button-step {
-  margin: -0.25rem 0;
-  padding: 0.3rem 0.5rem;
+/* Small buttons that are only a drawing */
+.qwebr-help-title .qwebr-button {
+  justify-content: center;
+  width: 2.2em;
+  height: 2.2em;
+  margin: -0.4rem 0;
+  padding: 0;
+  color: inherit;
   font-size: inherit;
 }
 
-.qwebr-button-step:last-child {
-  margin-right: -0.5rem;
+.qwebr-drawing {
+  width: 1.25em;
+  height: 1.25em;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.75;
+}
+
+/* Hints of different heights leave these in place, as they are above them. */
+.qwebr-help-title span:first-child + .qwebr-button-step {
+  margin-left: 0.35rem;
+}
+
+.qwebr-help-title .qwebr-button-close {
+  margin-right: -0.4rem;
+  margin-left: auto;
 }
 
 .qwebr-button-step[aria-disabled="true"] {
@@ -6803,6 +6905,10 @@ local({
   font-size: 0.5em;
 }
 
+.reveal .qwebr-help-part .qwebr-help-title {
+  font-size: 0.85em;
+}
+
 .reveal .qwebr-help-part .qwebr-button {
   font-size: inherit;
 }
@@ -6820,6 +6926,7 @@ local({
 // move into the cell, behind buttons in its toolbar. What checks an answer, the
 // solution or the author's own code, comes with the cell's data.
 (function () {
+  const TITLES = { hint: 'Hint', solution: 'Solution' };
   const ICONS = { hint: 'fa-regular fa-lightbulb', solution: 'fa-solid fa-key' };
 
   function element(tag, className, text) {
@@ -6836,16 +6943,9 @@ local({
     button.setAttribute('aria-controls', help.id);
     const icon = element('i', ICONS[kind]);
     icon.setAttribute('aria-hidden', 'true');
-    const text = element('span');
-    button.append(icon, text);
+    button.append(icon, element('span', '', TITLES[kind]));
     button.addEventListener('click', onClick);
-    return {
-      button,
-      say(label, open) {
-        text.textContent = label;
-        button.setAttribute('aria-expanded', String(open));
-      },
-    };
+    return button;
   }
 
   /** One hint or solution, as it was in the page. */
@@ -6863,47 +6963,60 @@ local({
     part.setAttribute('aria-label', title);
     part.hidden = true;
     const heading = element('div', 'qwebr-help-title');
-    const text = element('span', '', title);
-    heading.append(text);
+    heading.append(element('span', '', title));
     part.append(heading, ...bodies);
-    return { part, heading, text };
+    return { part, heading };
   }
 
-  /** A button that opens and closes `part`. */
-  function helpToggle(kind, name, part, help) {
-    const toggle = helpButton(kind, help, () => {
-      part.hidden = !part.hidden;
-      say();
-    });
-    const say = () => toggle.say(part.hidden ? name : `Hide ${name.toLowerCase()}`, !part.hidden);
-    say();
-    return toggle.button;
+  /** A small button with a drawing, for the title of a part */
+  function iconButton(kind, label, path, onClick) {
+    const button = element('button', `qwebr-button qwebr-button-${kind}`);
+    button.type = 'button';
+    button.title = label;
+    button.setAttribute('aria-label', label);
+    button.innerHTML = `<svg class="qwebr-drawing" viewBox="0 0 16 16" aria-hidden="true"><path d="${path}"/></svg>`;
+    button.addEventListener('click', onClick);
+    return button;
+  }
+
+  /** A button that opens and closes `part`, which also has one to close it. */
+  function helpToggle(kind, { part, heading }, help) {
+    const show = (open) => {
+      part.hidden = !open;
+      button.setAttribute('aria-expanded', String(open));
+    };
+    const button = helpButton(kind, help, () => show(part.hidden));
+    heading.append(iconButton('close', `Close the ${kind}`, 'M4 4l8 8M12 4l-8 8', () => {
+      show(false);
+      button.focus();
+    }));
+    show(false);
+    return button;
   }
 
   /** Hints show one at a time, so that readers can stop at the first that helps. */
   function addHints(sources, help) {
     const hints = sources.map(helpBody);
-    const { part, heading, text } = helpPart('Hint', hints);
+    const made = helpPart('Hint', hints);
+    const { part, heading } = made;
     help.append(part);
     if (hints.length > 1) {
       let current = 0;
       const steps = [
-        ['Previous', -1],
-        ['Next', 1],
-      ].map(([label, by]) => {
-        const button = element('button', 'qwebr-button qwebr-button-step', label);
-        button.type = 'button';
-        button.setAttribute('aria-label', `${label} hint`);
+        ['Previous', -1, 'M10 3L5 8l5 5'],
+        ['Next', 1, 'M6 3l5 5-5 5'],
+      ].map(([label, by, path]) => {
         const possible = () => Boolean(hints[current + by]);
-        button.addEventListener('click', () => {
+        const button = iconButton('step', `${label} hint`, path, () => {
           if (possible()) current += by;
           show();
         });
         return { button, possible };
       });
+      const place = element('span', 'qwebr-help-place');
       const show = () => {
-        text.textContent = `Hint ${current + 1} of ${hints.length}`;
-        part.setAttribute('aria-label', text.textContent);
+        place.textContent = `${current + 1} of ${hints.length}`;
+        part.setAttribute('aria-label', `Hint ${place.textContent}`);
         hints.forEach((hint, index) => {
           hint.hidden = index !== current;
         });
@@ -6911,15 +7024,85 @@ local({
         for (const { button, possible } of steps) button.setAttribute('aria-disabled', String(!possible()));
       };
       show();
-      heading.append(...steps.map(({ button }) => button));
+      heading.append(steps[0].button, ' ', place, steps[1].button);
     }
-    return helpToggle('hint', 'Hint', part, help);
+    return helpToggle('hint', made, help);
   }
 
   function addSolution(sources, help) {
-    const { part } = helpPart('Solution', sources.map(helpBody));
-    help.append(part);
-    return helpToggle('solution', 'Solution', part, help);
+    const made = helpPart('Solution', sources.map(helpBody));
+    help.append(made.part);
+    return helpToggle('solution', made, help);
+  }
+
+  // What the buttons in the menu are called, if they don't say so themselves
+  const NAMES = { envir: 'Variables', reset: 'Reset code', copy: 'Copy code' };
+
+  /**
+   * Narrow cells have no room for all buttons of an exercise. There, those on the
+   * right go into a menu, which presses the real ones.
+   */
+  function addMenu(cell, buttons) {
+    // Without it, the buttons wrap.
+    if (!HTMLElement.prototype.togglePopover) return;
+    const menu = element('div', 'qwebr-menu');
+    menu.popover = 'auto';
+    menu.setAttribute('role', 'menu');
+    const more = iconButton('more', 'More', 'M3 8h.01M8 8h.01M13 8h.01', () => {});
+    more.setAttribute('aria-haspopup', 'menu');
+    more.popoverTargetElement = menu;
+    // Outside of the buttons, as those are what the menu lists
+    cell.append(menu);
+    buttons.append(more);
+
+    const itemFor = (button) => {
+      const kind = [...button.classList].map((name) => name.replace('qwebr-button-', '')).find((name) => name in NAMES);
+      const item = element('button', 'qwebr-button');
+      item.type = 'button';
+      item.setAttribute('role', 'menuitem');
+      const name = element('span', '', NAMES[kind] ?? (button.textContent.trim() || button.title));
+      item.append(button.querySelector('i, svg').cloneNode(true), name);
+      if (button.getAttribute('aria-expanded') === 'true') item.setAttribute('aria-expanded', 'true');
+      item.addEventListener('click', () => {
+        if (kind !== 'copy') menu.hidePopover();
+        button.click();
+        if (kind !== 'copy') return;
+        name.textContent = 'Copied';
+        setTimeout(() => menu.hidePopover(), 900);
+      });
+      return item;
+    };
+    menu.addEventListener('beforetoggle', ({ newState }) => {
+      if (newState !== 'open') return;
+      const hidden = [...buttons.children].filter((button) => button !== more && !button.hidden && !button.offsetWidth);
+      const isHelp = (button) => button.matches('.qwebr-button-help');
+      menu.replaceChildren(...[...hidden.filter(isHelp), ...hidden.filter((button) => !isHelp(button))].map(itemFor));
+    });
+    let place;
+    menu.addEventListener('toggle', ({ newState }) => {
+      more.setAttribute('aria-expanded', String(newState === 'open'));
+      if (newState !== 'open') return;
+      // Below the button, or above it at the bottom of the screen
+      const { top, bottom, right } = more.getBoundingClientRect();
+      place = top;
+      const { offsetWidth, offsetHeight } = menu;
+      const below = bottom + 4 + offsetHeight <= innerHeight;
+      menu.style.top = `${below ? bottom + 4 : Math.max(4, top - 4 - offsetHeight)}px`;
+      menu.style.left = `${Math.max(4, right - offsetWidth)}px`;
+      menu.querySelector('button')?.focus({ preventScroll: true });
+    });
+    menu.addEventListener('keydown', (event) => {
+      event.stopPropagation();
+      const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+      if (!step) return;
+      event.preventDefault();
+      const items = [...menu.children];
+      items[(items.indexOf(document.activeElement) + step + items.length) % items.length].focus();
+    });
+    // It would stay where it is while its button moves away.
+    addEventListener('scroll', () => {
+      if (more.getAttribute('aria-expanded') === 'true' && more.getBoundingClientRect().top !== place) menu.hidePopover();
+    }, { capture: true, passive: true });
   }
 
   /** Give the exercise in `cell` the hints and the solution that name it. */
@@ -6939,6 +7122,7 @@ local({
     for (const source of sources) source.remove();
 
     cell.querySelector('.qwebr-button-reset').before(...buttons);
+    addMenu(cell, buttons[0].parentElement);
     cell.querySelector('.qwebr-editor').after(help);
   };
 
@@ -8666,8 +8850,8 @@ window.Quarto = {
 <div style="overflow-x: auto;">
 <svg id="drawing-exercise" xmlns="http://www.w3.org/2000/svg" viewbox="-4 -4 768 377" role="img" aria-label="Where the parts of an exercise end up. The cell labelled ex01 is the code that readers change. The solution, a cell labelled ex01-solution, is behind the Solution button, and Check compares the answer with it. The hint, a div with the id ex01-hint-1, opens below the code. The common mistake, a cell labelled ex01-mistake-1, has a message that shows below the output.">
   <style>
-    #drawing-exercise { --text: var(--qwebr-text, #212529); --muted: var(--qwebr-muted, #6c757d); --border: var(--qwebr-border, #dee2e6); --toolbar-bg: var(--qwebr-header-bg, #f6f7f8); --button-bg: var(--qwebr-button-bg, #ffffff); --button-border: var(--qwebr-button-border, #c9ced4); --input-bg: var(--qwebr-activity-bg, #f0f6ff); --caution: var(--qwebr-caution, #9a5b00); --logo: var(--qwebr-logo, #276dc3); --code-comment: var(--qwebr-code-comment, #008000); --code-number: var(--qwebr-code-number, #098658); }
-    .quarto-dark #drawing-exercise { --text: var(--qwebr-text, #e9ecef); --muted: var(--qwebr-muted, #adb5bd); --border: var(--qwebr-border, #3d4247); --toolbar-bg: var(--qwebr-header-bg, #2b2f33); --button-bg: var(--qwebr-button-bg, #363b40); --button-border: var(--qwebr-button-border, #545b62); --input-bg: var(--qwebr-activity-bg, #262d38); --caution: var(--qwebr-caution, #f0b429); --logo: var(--qwebr-logo, #6ea3dc); --code-comment: var(--qwebr-code-comment, #608b4e); --code-number: var(--qwebr-code-number, #b5cea8); }
+    #drawing-exercise { --text: var(--qwebr-text, #212529); --muted: var(--qwebr-muted, #6c757d); --border: var(--qwebr-border, #dee2e6); --toolbar-bg: var(--qwebr-header-bg, #f6f7f8); --button-bg: var(--qwebr-button-bg, #ffffff); --button-border: var(--qwebr-button-border, #c9ced4); --input-bg: var(--qwebr-activity-bg, #f0f6ff); --caution: var(--qwebr-caution, #9a5b00); --ready: var(--qwebr-ready, #0d7a20); --focus: var(--qwebr-focus, #0d6efd); --logo: var(--qwebr-logo, #276dc3); --code-comment: var(--qwebr-code-comment, #008000); --code-number: var(--qwebr-code-number, #098658); }
+    .quarto-dark #drawing-exercise { --text: var(--qwebr-text, #e9ecef); --muted: var(--qwebr-muted, #adb5bd); --border: var(--qwebr-border, #3d4247); --toolbar-bg: var(--qwebr-header-bg, #2b2f33); --button-bg: var(--qwebr-button-bg, #363b40); --button-border: var(--qwebr-button-border, #545b62); --input-bg: var(--qwebr-activity-bg, #262d38); --caution: var(--qwebr-caution, #f0b429); --ready: var(--qwebr-ready, #5cd17a); --focus: var(--qwebr-focus, #6ea8fe); --logo: var(--qwebr-logo, #6ea3dc); --code-comment: var(--qwebr-code-comment, #608b4e); --code-number: var(--qwebr-code-number, #b5cea8); }
     #drawing-exercise { display:block; width:100%; min-width:31rem; height:auto; margin:1rem 0; font-family:var(--bs-body-font-family,system-ui,sans-serif); font-size:13.5px }
     #drawing-exercise text { fill:var(--text); white-space:pre }
     #drawing-exercise .muted { fill:var(--muted) }
@@ -8724,21 +8908,23 @@ window.Quarto = {
   <path d="M342 234.5L760 234.5" class="frame"></path>
   <path d="M342 284.5L760 284.5" class="frame"></path>
   <rect x="350" y="54" width="64" height="28" rx="4" class="button"></rect>
-  <g transform="translate(358 60) scale(1.0)" class="icon"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"></path></g>
+  <g transform="translate(358 60) scale(1.0)" class="icon" style="fill:var(--ready)"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393"></path></g>
   <text x="378" y="72.8">Run</text>
   <rect x="420" y="54" width="78" height="28" rx="4" class="button"></rect>
-  <g transform="translate(429 61.5) scale(0.812)" class="icon"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"></path><path d="m10.97 4.97-.02.022-3.473 4.425-2.093-2.094a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-1.071-1.05"></path></g>
+  <g transform="translate(429 61.5) scale(0.812)" class="icon" style="fill:var(--focus)"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"></path><path d="m10.97 4.97-.02.022-3.473 4.425-2.093-2.094a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-1.071-1.05"></path></g>
   <text x="448" y="72.8">Check</text>
-  <g transform="translate(554 61) scale(0.875)" class="icon"><path d="M2 6a6 6 0 1 1 10.174 4.31c-.203.196-.359.4-.453.619l-.762 1.769A.5.5 0 0 1 10.5 13a.5.5 0 0 1 0 1 .5.5 0 0 1 0 1l-.224.447a1 1 0 0 1-.894.553H6.618a1 1 0 0 1-.894-.553L5.5 15a.5.5 0 0 1 0-1 .5.5 0 0 1 0-1 .5.5 0 0 1-.46-.302l-.761-1.77a2 2 0 0 0-.453-.618A5.98 5.98 0 0 1 2 6m6-5a5 5 0 0 0-3.479 8.592c.263.254.514.564.676.941L5.83 12h4.342l.632-1.467c.162-.377.413-.687.676-.941A5 5 0 0 0 8 1"></path></g>
-  <text x="572" y="73">Hide hint</text>
+  <rect x="579" y="54" width="56" height="28" rx="4" fill-opacity=".13" style="fill:var(--focus)"></rect>
+  <g transform="translate(585 61) scale(0.875)" class="icon" style="fill:var(--focus)"><path d="M2 6a6 6 0 1 1 10.174 4.31c-.203.196-.359.4-.453.619l-.762 1.769A.5.5 0 0 1 10.5 13a.5.5 0 0 1 0 1 .5.5 0 0 1 0 1l-.224.447a1 1 0 0 1-.894.553H6.618a1 1 0 0 1-.894-.553L5.5 15a.5.5 0 0 1 0-1 .5.5 0 0 1 0-1 .5.5 0 0 1-.46-.302l-.761-1.77a2 2 0 0 0-.453-.618A5.98 5.98 0 0 1 2 6m6-5a5 5 0 0 0-3.479 8.592c.263.254.514.564.676.941L5.83 12h4.342l.632-1.467c.162-.377.413-.687.676-.941A5 5 0 0 0 8 1"></path></g>
+  <text x="602" y="73">Hint</text>
   <g transform="translate(644 61) scale(0.875)" class="icon muted"><path d="M3.5 11.5a3.5 3.5 0 1 1 3.163-5H14L15.5 8 14 9.5l-1-1-1 1-1-1-1 1-1-1-1 1H6.663a3.5 3.5 0 0 1-3.163 2M2.5 9a1 1 0 1 0 0-2 1 1 0 0 0 0 2"></path></g>
   <text x="663" y="73" class="muted">Solution</text>
   <g transform="translate(730 61) scale(0.875)" class="icon muted"><path fill-rule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"></path></g>
   <text x="368" y="128" class="mono muted" text-anchor="end">1</text>
   <text x="382" y="128" class="mono">sum(c(<tspan class="num">3</tspan>, <tspan class="num">5</tspan>))</text>
-  <text x="358" y="187" class="muted">Hint 1 of 2</text>
-  <text x="704" y="187" class="muted" text-anchor="end">Previous</text>
-  <text x="744" y="187" text-anchor="end">Next</text>
+  <text x="358" y="187" class="muted key">Hint</text>
+  <path d="M401 178l-4.5 4.5 4.5 4.5" class="muted" style="fill:none;stroke:var(--muted);stroke-width:1.5;opacity:.45"></path>
+  <text x="411" y="187" class="muted">1 of 2</text>
+  <path d="M457 178l4.5 4.5-4.5 4.5M734 178l9 9M743 178l-9 9" style="fill:none;stroke:var(--muted);stroke-width:1.5"></path>
   <text x="358" y="212">The prices are 3, 5 and 8.</text>
   <text x="382" y="264" class="mono">[1] 8</text>
   <g transform="translate(358 301) scale(0.875)" class="icon" style="fill:var(--caution)"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M5.354 4.646a.5.5 0 1 0-.708.708L7.293 8l-2.647 2.646a.5.5 0 0 0 .708.708L8 8.707l2.646 2.647a.5.5 0 0 0 .708-.708L8.707 8l2.647-2.646a.5.5 0 0 0-.708-.708L8 7.293z"></path></g>

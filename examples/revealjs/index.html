@@ -430,16 +430,24 @@
     font-size: 0.8em;
   }
 
+  .qwebr-button-run:not(:disabled) i {
+    color: var(--qwebr-ready);
+  }
+
   .qwebr-button-reset,
   .qwebr-button-copy,
   .qwebr-button-envir {
     color: var(--qwebr-muted);
   }
 
-  /* While its variables show right below it. */
-  .qwebr-button-envir[aria-expanded="true"] {
+  /* While what it opens shows. The name stays, so that nothing next to it moves. */
+  .qwebr-editor-toolbar .qwebr-button[aria-expanded="true"] {
     color: var(--qwebr-text);
-    background-color: var(--qwebr-button-hover);
+    background-color: color-mix(in srgb, var(--qwebr-focus) 13%, transparent);
+  }
+
+  .qwebr-editor-toolbar .qwebr-button[aria-expanded="true"] i {
+    color: var(--qwebr-focus);
   }
 
   /* Above the line numbers, so that Run starts where the code does. */

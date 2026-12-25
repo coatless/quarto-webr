@@ -40,7 +40,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="index_files/libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="index_files/libs/bootstrap/bootstrap.min.js"></script>
 <link href="index_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="index_files/libs/bootstrap/bootstrap-168820f8940bf4618093c28f82b16ee1.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="index_files/libs/bootstrap/bootstrap-6e197c7fde22c42c850424992d4ffec7.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <meta name="quarto-isolation" content="auto">
   <link data-external="1" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/monaco-editor@0.47.0/min/vs/editor/editor.main.css">
   <link data-external="1" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
@@ -279,16 +279,24 @@ body:is(.quarto-dark, .qwebr-dark),
   font-size: 0.8em;
 }
 
+.qwebr-button-run:not(:disabled) i {
+  color: var(--qwebr-ready);
+}
+
 .qwebr-button-reset,
 .qwebr-button-copy,
 .qwebr-button-envir {
   color: var(--qwebr-muted);
 }
 
-/* While its variables show right below it. */
-.qwebr-button-envir[aria-expanded="true"] {
+/* While what it opens shows. The name stays, so that nothing next to it moves. */
+.qwebr-editor-toolbar .qwebr-button[aria-expanded="true"] {
   color: var(--qwebr-text);
-  background-color: var(--qwebr-button-hover);
+  background-color: color-mix(in srgb, var(--qwebr-focus) 13%, transparent);
+}
+
+.qwebr-editor-toolbar .qwebr-button[aria-expanded="true"] i {
+  color: var(--qwebr-focus);
 }
 
 /* Above the line numbers, so that Run starts where the code does. */
