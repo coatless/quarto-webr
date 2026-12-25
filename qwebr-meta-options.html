@@ -558,6 +558,7 @@ gtag('config', 'G-S8CXP9TZG0', { 'anonymize_ip': true});
   <li><a href="#show-header-message" id="toc-show-header-message" class="nav-link" data-scroll-target="#show-header-message"><code>show-header-message</code></a></li>
   <li><a href="#show-language-logo" id="toc-show-language-logo" class="nav-link" data-scroll-target="#show-language-logo"><code>show-language-logo</code></a></li>
   <li><a href="#load-on-demand" id="toc-load-on-demand" class="nav-link" data-scroll-target="#load-on-demand"><code>load-on-demand</code></a></li>
+  <li><a href="#expanded-view" id="toc-expanded-view" class="nav-link" data-scroll-target="#expanded-view"><code>expanded-view</code></a></li>
   <li><a href="#cross-origin-isolation" id="toc-cross-origin-isolation" class="nav-link" data-scroll-target="#cross-origin-isolation"><code>cross-origin-isolation</code></a></li>
   <li><a href="#cell-options" id="toc-cell-options" class="nav-link" data-scroll-target="#cell-options"><code>cell-options</code></a></li>
   <li><a href="#repos" id="toc-repos" class="nav-link" data-scroll-target="#repos"><code>repos</code></a></li>
@@ -838,6 +839,17 @@ Note
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">load-on-demand</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Packages and cells with <code>context: setup</code> load along with R. A page with a cell that runs by itself, through <code>autorun: true</code> or <code>context: output</code>, doesn’t wait.</p>
 </section>
+<section id="expanded-view" class="level3">
+<h3 class="anchored" data-anchor-id="expanded-view"><code>expanded-view</code></h3>
+<ul>
+<li><strong>Description</strong>: Lets readers fill the window with a cell, through a button at its top right. The output then has most of the room, next to the code and its variables, and arrows lead to the other cells. On slides, the cell fills the whole screen. Plots have a button of their own that shows the output alone. Press <kbd>Esc</kbd> to go back to the page.</li>
+<li><strong>Default Value</strong>: <code>true</code></li>
+<li><strong>Possible Values</strong>: <code>true</code> or <code>false</code>, which leaves out the buttons.</li>
+<li><strong>Example:</strong></li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">webr</span><span class="kw">:</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">expanded-view</span><span class="kw">:</span><span class="at"> </span><span class="ch">false</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
 <section id="cross-origin-isolation" class="level3">
 <h3 class="anchored" data-anchor-id="cross-origin-isolation"><code>cross-origin-isolation</code></h3>
 <ul>
@@ -856,11 +868,11 @@ Note
 <li><strong>Demo Document</strong>: <a href="./demos/qwebr-global-cell-defaults.html">Set Global Cell Options</a></li>
 <li><strong>Example:</strong></li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">webr</span><span class="kw">:</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">cell-options</span><span class="kw">:</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">autorun</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">fig-height</span><span class="kw">:</span><span class="at"> </span><span class="dv">400</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">fig-width</span><span class="kw">:</span><span class="at"> </span><span class="dv">300</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">webr</span><span class="kw">:</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">cell-options</span><span class="kw">:</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">autorun</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">fig-height</span><span class="kw">:</span><span class="at"> </span><span class="dv">400</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">fig-width</span><span class="kw">:</span><span class="at"> </span><span class="dv">300</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>This modifies the default cell options for <code>autorun</code>, <code>fig-width</code>, and <code>fig-height</code> for all cells in the document.</p>
 </section>
 <section id="repos" class="level3">

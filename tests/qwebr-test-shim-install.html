@@ -270,7 +270,7 @@ body:is(.quarto-dark, .qwebr-dark),
 }
 
 .qwebr-button:focus-visible,
-.qwebr-canvas-image-download-btn:focus-visible {
+:is(.qwebr-canvas-image-download-btn, .qwebr-plot-enlarge):focus-visible {
   outline: 2px solid var(--qwebr-focus);
   outline-offset: 2px;
 }
@@ -1749,7 +1749,7 @@ button.qwebr-button.qwebr-variables-copy {
 
   .qwebr-button,
   .qwebr-toast,
-  .qwebr-canvas-image-download-btn {
+  :is(.qwebr-canvas-image-download-btn, .qwebr-plot-enlarge) {
     transition: none;
   }
 }
@@ -1855,7 +1855,7 @@ button.qwebr-button.qwebr-variables-copy {
   font-size: 0.9rem;
 }
 
-.qwebr-canvas-image-download-btn {
+:is(.qwebr-canvas-image-download-btn, .qwebr-plot-enlarge) {
   position: absolute;
   top: 0.4rem;
   right: 0.4rem;
@@ -1871,14 +1871,19 @@ button.qwebr-button.qwebr-variables-copy {
   transition: opacity 0.15s ease-in-out;
 }
 
-.qwebr-canvas-image-plot:hover .qwebr-canvas-image-download-btn,
-.qwebr-canvas-image-plot:focus-within .qwebr-canvas-image-download-btn {
+/* To the left of the other */
+.qwebr-plot-enlarge {
+  right: calc(1.3rem + 18px);
+}
+
+.qwebr-canvas-image-plot:hover :is(.qwebr-canvas-image-download-btn, .qwebr-plot-enlarge),
+.qwebr-canvas-image-plot:focus-within :is(.qwebr-canvas-image-download-btn, .qwebr-plot-enlarge) {
   opacity: 1;
 }
 
 /* Touch screens have no pointer to bring the button up. */
 @media (hover: none) {
-  .qwebr-canvas-image-download-btn {
+  :is(.qwebr-canvas-image-download-btn, .qwebr-plot-enlarge) {
     opacity: 1;
   }
 }
@@ -2225,6 +2230,7 @@ button.qwebr-button.qwebr-variables-copy {
 }
 
 .reveal .qwebr-output-code-area pre {
+  box-sizing: border-box;
   width: 100%;
   box-shadow: none;
   line-height: 1.4;
@@ -2233,6 +2239,11 @@ button.qwebr-button.qwebr-variables-copy {
 /* Collapse the inside code tags to avoid extra space between line outputs */
 .reveal .qwebr-output-code-area pre code {
   display: contents;
+}
+
+/* Tables fall apart when their lines wrap. */
+.reveal .qwebr-output-code-area pre code:not(.qwebr-output-code-stderr) {
+  white-space: inherit;
 }
 
 /* Cap output height and allow text to scroll */
@@ -2373,6 +2384,14 @@ iframe.qwebr-output-code-browse {
   --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 512'%3E%3Cpath d='M310.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L242.7 256 73.4 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z'/%3E%3C/svg%3E");
 }
 
+.qwebr-icon[data-icon="chevron-up"] {
+  --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M233.4 105.4c12.5-12.5 32.8-12.5 45.3 0l192 192c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L256 173.3 86.6 342.6c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3l192-192z'/%3E%3C/svg%3E");
+}
+
+.qwebr-icon[data-icon="chevron-down"] {
+  --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z'/%3E%3C/svg%3E");
+}
+
 .qwebr-icon[data-icon="circle-check"] {
   --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath d='M256 512A256 256 0 1 0 256 0a256 256 0 1 0 0 512zM369 209L241 337c-9.4 9.4-24.6 9.4-33.9 0l-64-64c-9.4-9.4-9.4-24.6 0-33.9s24.6-9.4 33.9 0l47 47L335 175c9.4-9.4 24.6-9.4 33.9 0s9.4 24.6 0 33.9z'/%3E%3C/svg%3E");
 }
@@ -2416,6 +2435,10 @@ iframe.qwebr-output-code-browse {
 
 .qwebr-icon[data-icon="page-restart"] {
   --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2v1z'/%3E%3Cpath d='M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466z'/%3E%3C/svg%3E");
+}
+
+.qwebr-icon[data-icon="page-expand"] {
+  --qwebr-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1.5 1a.5.5 0 0 0-.5.5v4a.5.5 0 0 1-1 0v-4A1.5 1.5 0 0 1 1.5 0h4a.5.5 0 0 1 0 1h-4zM10 .5a.5.5 0 0 1 .5-.5h4A1.5 1.5 0 0 1 16 1.5v4a.5.5 0 0 1-1 0v-4a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 1-.5-.5zM.5 10a.5.5 0 0 1 .5.5v4a.5.5 0 0 0 .5.5h4a.5.5 0 0 1 0 1h-4A1.5 1.5 0 0 1 0 14.5v-4a.5.5 0 0 1 .5-.5zm15 0a.5.5 0 0 1 .5.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a.5.5 0 0 1 0-1h4a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 1 .5-.5z'/%3E%3C/svg%3E");
 }
 
 </style>
@@ -3687,7 +3710,7 @@ qwebrOffScreenCanvasSupportWarningMessage();
       this.root.id = id;
       this.root.hidden = true;
       this.root.setAttribute('role', 'group');
-      this.root.setAttribute('aria-label', `Variables in ${envir}`);
+      this.root.setAttribute('aria-label', envir ? `Variables in ${envir}` : 'Variables');
       this.closer = qwebrCloseButton('Close the variables', () => this.toggle());
       this.closer.classList.add('qwebr-variables-close');
       this.root.append(this.list, this.code, this.pages, this.closer);
@@ -3708,10 +3731,15 @@ qwebrOffScreenCanvasSupportWarningMessage();
     }
 
     toggle() {
+      this.setOpen(!this.isOpen);
+    }
+
+    setOpen(isOpen) {
+      if (isOpen === this.isOpen) return;
       const hadFocus = this.root.contains(document.activeElement);
-      this.root.hidden = this.isOpen;
-      this.home.setAttribute('aria-expanded', String(this.isOpen));
-      if (this.isOpen) {
+      this.root.hidden = !isOpen;
+      this.home.setAttribute('aria-expanded', String(isOpen));
+      if (isOpen) {
         this.start();
         return;
       }
@@ -3739,13 +3767,13 @@ qwebrOffScreenCanvasSupportWarningMessage();
 
     /** What the environment has, then the shared variables that the cell can use too. */
     contents(variables, changed) {
-      const own = variables.filter(({ envir }) => envir === this.envir);
+      const own = variables.filter(({ envir }) => (envir || '') === this.envir);
       const names = new Set(own.map(({ name }) => name));
-      const shared = this.inherit ? variables.filter(({ envir, name }) => !envir && !names.has(name)) : [];
+      const shared = this.inherit && this.envir ? variables.filter(({ envir, name }) => !envir && !names.has(name)) : [];
       const nodes = [
         own.length ? this.tableOf(own.map((variable) => this.row(variable, changed(variable)))) : element('p', '', this.prepared ? EMPTY_PREPARED : EMPTY_CELL),
       ];
-      if (own.length) {
+      if (own.length && this.envir) {
         const line = element('p', 'qwebr-variables-envir', 'In ');
         line.append(element('span', '', this.envir));
         nodes.unshift(line);
@@ -3968,6 +3996,7 @@ function qwebrReuseRunButton({ id, code, hidden, part, number }) {
     button.setAttribute('aria-label', `Reuse the code of run ${number}`);
     button.addEventListener('click', () => {
         qwebrHistoryDialog.close();
+        globalThis.qwebrExpandedView?.follow(id);
         qwebrReplaceCode(id, code);
     });
     return [button];
@@ -3984,7 +4013,7 @@ function qwebrShowResult({ element, number, result }) {
 
 // Function to show one entry: what ran and how it went, above its code
 function qwebrEntryElement(entry) {
-    const { restart, label, code, hidden, date, number, context, target } = entry;
+    const { restart, id, label, code, hidden, date, number, context, target } = entry;
     if (restart) return qwebrElement('div', 'qwebr-history-restart', 'R restarted ', qwebrTimeElement(date));
 
     const kind = qwebrElement('span', 'qwebr-run-number');
@@ -3999,7 +4028,10 @@ function qwebrEntryElement(entry) {
         const link = qwebrElement('a', '', qwebrCellName(label));
         link.href = `#${target}`;
         link.title = 'Go to this cell';
-        link.addEventListener('click', () => qwebrHistoryDialog.close());
+        link.addEventListener('click', (event) => {
+            qwebrHistoryDialog.close();
+            if (globalThis.qwebrExpandedView?.follow(id)) event.preventDefault();
+        });
         name.append(link);
     } else {
         name.append(qwebrCellName(label));
@@ -4493,6 +4525,7 @@ class QwebrPanel {
     // News takes the place of "Ready", which the dot says too.
     this.headline.classList.toggle('qwebr-visually-hidden', phase === 'ready' && this.note.textContent !== '');
     this.markContents();
+    globalThis.qwebrExpandedView?.update();
   }
 
   noteFor(cell) {
@@ -5435,21 +5468,30 @@ globalThis.qwebrSetupOf = function(id) {
 
 // Function to add a button for the variables of the cell, if they aren't shared by
 // all. It opens a list of them.
-function qwebrEnvironmentTag(qwebrCounter, { envir, inherit }) {
+function qwebrEnvironmentTag(qwebrCounter, qwebrOptions) {
+  const { envir } = qwebrOptions;
   if (!envir || envir === 'global') return {};
   const title = `This cell keeps its variables in the environment “${envir}”. Click to view them.`;
   const tag = qwebrToolbarButton('envir', qwebrCounter, title, qwebrIcon('table'));
   tag.setAttribute('aria-label', `Environment ${envir}`);
+  return { tag, variables: qwebrListVariables({ id: qwebrCounter, options: qwebrOptions }, { id: `qwebr-variables-${qwebrCounter}`, tag }) };
+}
+
+// Function to list the variables that the code of a cell can use. `tag` is the button
+// that opens the list.
+globalThis.qwebrListVariables = function({ id: qwebrCounter, options }, { id, tag }) {
+  const { envir = 'global', inherit } = options;
   const variables = new QwebrCellVariables(qwebrVariables, {
-    id: `qwebr-variables-${qwebrCounter}`, envir, tag,
+    id, tag,
+    envir: envir === 'global' ? '' : envir,
     inherit: inherit !== 'false',
     prepared: qwebrSetupOf(qwebrCounter).length > 0,
   });
-  if (String(qwebrCellDetails.find(({ id }) => id === qwebrCounter)?.options['read-only']) !== 'true') {
+  if (String(options['read-only']) !== 'true') {
     // The editor may still be loading.
     variables.adder = () => qwebrEditorInstances[qwebrCounter] && { add: (code) => qwebrAddCode(qwebrCounter, code) };
   }
-  return { tag, variables };
+  return variables;
 }
 
 // The cell that the reader clicked or typed in last
@@ -5620,7 +5662,9 @@ globalThis.qwebrCreateInteractiveElement = function (qwebrCounter, qwebrOptions)
   // Keep everything about running on the left, and about the code on the right
   leftButtonsDiv.append(...qwebrLanguageLogo(), runCodeButton, runNumberSpan, loadingSpan, statusSpan);
   const { tag, variables } = qwebrEnvironmentTag(qwebrCounter, qwebrOptions);
-  rightButtonsDiv.append(...(tag ? [tag] : []), resetButton, copyButton);
+  // Authors can leave the expanded view out of the page.
+  const expandButton = globalThis.qwebrExpandButton?.(mainDiv) ?? [];
+  rightButtonsDiv.append(...(tag ? [tag] : []), resetButton, copyButton, ...expandButton);
 
   // Create console area div
   var consoleAreaDiv = document.createElement('div');
@@ -6965,6 +7009,16 @@ globalThis.qwebrGroupPlots = function (figure) {
     plot.classList.toggle('qwebr-plot-other', i !== chosen);
     strip.children[i].setAttribute('aria-pressed', i === chosen);
   });
+  strip.addEventListener('keydown', (event) => {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (!step || event.altKey || event.ctrlKey || event.metaKey) return;
+    // On slides, these keys would go to another one.
+    event.stopPropagation();
+    event.preventDefault();
+    const next = strip.children[[...strip.children].indexOf(event.target) + step];
+    next?.focus();
+    next?.click();
+  });
   plots.forEach((plot, i) => {
     const button = document.createElement('button');
     button.type = 'button';
@@ -7189,7 +7243,10 @@ function qwebrPlot(img, index, options, defaultWidth) {
         link.click();
     });
 
-    plot.append(canvas, downloadButton);
+    // Authors can leave the expanded view out of the page.
+    const isInteractive = options["context"] === "interactive";
+    const enlargeButton = isInteractive ? globalThis.qwebrEnlargeButton?.() ?? [] : [];
+    plot.append(canvas, ...enlargeButton, downloadButton);
     return plot;
 }
 
@@ -8932,19 +8989,16 @@ globalThis.qwebrCreateMonacoEditorInstance = function (cellData) {
     
     // Dynamically modify the height of the editor window if new lines are added.
     let ignoreEvent = false;
+    // If editor-max-height is missing, allow infinite growth. The expanded view lifts this.
+    const maxEditorHeight = qwebrOptions['editor-max-height'];
+    editorDiv.style.maxHeight = maxEditorHeight ? `${maxEditorHeight}px` : '';
     const updateHeight = () => {
       // Increment editor height by 2 to prevent vertical scroll bar from appearing
       const contentHeight = editor.getContentHeight() + 2;
 
-      // Retrieve editor-max-height option
-      const maxEditorHeight = qwebrOptions['editor-max-height'];
-
-      // If editor-max-height is missing, allow infinite growth. Otherwise, threshold.
-      const editorHeight = !maxEditorHeight ?  contentHeight : Math.min(contentHeight, maxEditorHeight);
-
       // We're avoiding a width change
       //editorDiv.style.width = `${width}px`;
-      editorDiv.style.height = `${editorHeight}px`;
+      editorDiv.style.height = `${contentHeight}px`;
       try {
         ignoreEvent = true;
 
