@@ -1243,6 +1243,45 @@ body:is(.quarto-dark, .qwebr-dark) .qwebr-r-project-logo {
   font-weight: 400;
 }
 
+/* A click on a title sorts. The arrow is between the columns, so that titles
+   stay in line with what is below them. */
+.qwebr-variables-list .qwebr-table-sort {
+  position: relative;
+  margin: -0.3rem -0.7rem;
+  max-width: none;
+  padding: 0.3rem 0.7rem;
+  color: inherit;
+  text-align: inherit;
+}
+
+.qwebr-variables-list .qwebr-table-sort:hover {
+  text-decoration: none;
+}
+
+.qwebr-table-sort::after {
+  position: absolute;
+  top: 0.95em;
+  right: 0.1rem;
+  width: 0.55em;
+  height: 0.38em;
+  background-color: currentColor;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  opacity: 0;
+  content: "";
+}
+
+.qwebr-table-sort:is(:hover, :focus-visible)::after {
+  opacity: 0.4;
+}
+
+[aria-sort] > .qwebr-table-sort::after {
+  opacity: 1;
+}
+
+[aria-sort="descending"] > .qwebr-table-sort::after {
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
 .qwebr-table tbody th {
   color: var(--qwebr-muted);
   font-weight: 400;

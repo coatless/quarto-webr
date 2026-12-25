@@ -333,6 +333,11 @@ test('the variables follow the cells, and data frames open', async ({ page }) =>
   const table = page.getByRole('dialog', { name: /^cars data\.frame, 256 rows/ })
   await expect(table.locator('thead th')).toHaveText(['', 'mpgnumeric', 'cylnumeric', 'dispnumeric'])
   await expect(table.locator('tbody tr').first()).toHaveText('Mazda RX421.06160.0')
+  const sort = table.getByRole('button', { name: 'Sort by mpg' })
+  await sort.click()
+  await expect(table.locator('tbody tr').first()).toHaveText(/^Cadillac Fleetwood10\.4/)
+  await sort.click()
+  await expect(table.locator('tbody tr').first()).toHaveText(/^Toyota Corolla33\.9/)
   await table.getByRole('button', { name: 'Next rows' }).click()
   await expect(table.locator('.qwebr-table-position')).toHaveText('Rows 101 to 200 of 256')
 

@@ -1,8 +1,8 @@
 # The part of a table that the page gets, as named pieces
-part_of <- function(value, start = 0) {
+part_of <- function(value, start = 0, ...) {
   assign("shown", value, globalenv())
   withr::defer(rm("shown", envir = globalenv()))
-  part <- .qwebr$table_part("shown", start)
+  part <- .qwebr$table_part("shown", start, "", ...)
   numbers <- as.integer(part[3:7])
   rows <- numbers[4]
   columns <- numbers[5]
@@ -48,6 +48,34 @@ test_that("long and wide tables come in parts", {
   expect_equal(part_of(long, 900)$numbers[3], 200)
   expect_equal(part_of(long, 199)$numbers[3], 100)
   expect_equal(part_of(as.data.frame(matrix(0, 1, 300)))$numbers, c(1, 300, 0, 1, 100))
+})
+
+test_that("a column sorts all rows, which keep their names", {
+  long <- data.frame(n = c(3, 1, NA, 2), t = c("b", "C", "a", NA), row.names = c("w", "x", "y", "z"))
+  expect_equal(part_of(long, 0, 1)$labels, c("x", "z", "w", "y"))
+  expect_equal(part_of(long, 0, 1, TRUE)$labels, c("w", "z", "x", "y"))
+  # Upper and lower case together
+  expect_equal(part_of(long, 0, 2)$labels, c("y", "w", "x", "z"))
+  expect_equal(part_of(long, 0, 2, TRUE)$labels, c("x", "w", "y", "z"))
+  many <- part_of(data.frame(n = 250:1), 100, 1)
+  expect_equal(c(many$cells[1], many$labels[1]), c("101", "150"))
+})
+
+test_that("each kind of column sorts by its values", {
+  mixed <- data.frame(
+    f = factor(c("low", "high", "mid"), c("low", "mid", "high")), d = as.Date(c("2026-12-24", "2025-01-01", "2026-02-03")),
+    l = I(list("b", 1:20, "a")), b = c(TRUE, FALSE, TRUE)
+  )
+  mixed$time <- as.POSIXlt(mixed$d)
+  order_of <- function(by) as.integer(part_of(mixed, 0, by)$labels)
+  expect_equal(lapply(1:4, order_of), list(c(1, 3, 2), c(2, 3, 1), c(3, 1, 2), c(2, 1, 3)))
+  # The rows of a table in a table all look the same.
+  mixed$inner <- mtcars[1:3, 1:2]
+  expect_equal(order_of(6), 1:3)
+  # A column that is gone by now
+  expect_equal(order_of(9), 1:3)
+  expect_equal(part_of(matrix(c(2, 1, 3, 4), 2), 0, 1)$cells[, 2], c("4", "3"))
+  expect_equal(part_of(matrix(c(2, 1), dimnames = list(c("r", "s"), "c")), 0, 1)$labels, c("s", "r"))
 })
 
 test_that("matrices open too, with numbers where they have no names", {

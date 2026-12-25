@@ -136,11 +136,11 @@
       }
     }
 
-    async requestTable({ view, envir, name, start }) {
+    async requestTable({ view, envir, name, start, sort }) {
       if (this.state !== 'ready') return;
       let table;
       try {
-        const fields = await this.ask(qwebrCallR('table_part', name, start, envir ?? ''));
+        const fields = await this.ask(qwebrCallR('table_part', name, start, envir ?? '', ...(sort ? [sort.column + 1, sort.down] : [])));
         if (!fields) return;
         table = readTable(fields);
       } catch (error) {
@@ -170,7 +170,8 @@
       this.shown = null;
       // The variables as R last listed them.
       this.latest = [];
-      // The table that is open instead of the list: {envir, name, start}.
+      // The table that is open instead of the list: {envir, name, start, sort}.
+      // `sort` has the number and name of a column, and whether it goes `down`.
       this.table = null;
 
       this.back = iconButton('fa-chevron-left', backLabel, () => this.backToList());
@@ -260,8 +261,29 @@
     }
 
     requestTable(start) {
-      const { envir, name } = this.table;
-      this.engine.requestTable({ view: this.id, envir, name, start });
+      const { envir, name, sort } = this.table;
+      this.engine.requestTable({ view: this.id, envir, name, start, sort });
+    }
+
+    /** Let the titles of a table sort it by their column: up, down, then as it was. */
+    addSorting(titles, names) {
+      titles.forEach((title, column) => {
+        const name = names[column];
+        const button = element('button', 'qwebr-table-sort');
+        button.type = 'button';
+        button.title = `Sort by ${name}`;
+        button.setAttribute('aria-label', button.title);
+        button.append(...title.childNodes);
+        button.addEventListener('click', () => {
+          const { sort } = this.table;
+          if (sort?.column !== column) this.table.sort = { column, name, down: false };
+          else this.table.sort = sort.down ? undefined : { ...sort, down: true };
+          this.requestTable(0);
+        });
+        title.replaceChildren(button);
+        const { sort } = this.table;
+        if (sort?.column === column) title.setAttribute('aria-sort', sort.down ? 'descending' : 'ascending');
+      });
     }
 
     openTable({ envir, name }) {
@@ -292,7 +314,13 @@
     }
 
     showTable(table) {
-      const { name } = this.table;
+      const { name, sort } = this.table;
+      if (sort && !table.error && table.names[sort.column] !== sort.name) {
+        // The code has made another table, which has something else there.
+        this.table.sort = undefined;
+        this.requestTable(0);
+        return;
+      }
       this.keepFocus(() => {
         if (table.error) {
           this.showTitle(name);
@@ -307,6 +335,7 @@
         const again = this.list.querySelector('.qwebr-table');
         const holder = element('div', 'qwebr-table');
         holder.append(tableElement(table));
+        if (rows > 1) this.addSorting([...holder.querySelectorAll('thead th')].slice(-width || Infinity), table.names);
         this.list.replaceChildren(holder);
         this.list.scrollTop = again && !turned ? scrollTop : 0;
         this.list.scrollLeft = again ? scrollLeft : 0;
