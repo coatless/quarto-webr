@@ -1,7 +1,8 @@
 // The R links in the right margin: what R is doing across the whole page, and
 // the controls that act on all of it. Each section's cells are marked in the
 // table of contents. On slides all of this is in the menu: the controls among
-// its tools, and the marks in its list of slides.
+// its tools, and the marks in its list of slides. Slides without a menu have a
+// button in its place that opens the controls.
 
 // Don't show the page as busy for cells that finish at once.
 globalThis.qwebrPanelDelay = 400;
@@ -83,9 +84,21 @@ function qwebrMarginSidebar() {
   return sidebar;
 }
 
+function qwebrLinkList(groups) {
+  const list = qwebrElement('ul');
+  for (const links of groups) {
+    const item = qwebrElement('li');
+    item.append(...links);
+    list.append(item);
+  }
+  return list;
+}
+
+// Function to add the controls to the menu of slides. Tells whether there is one.
 function qwebrAddToRevealMenu(status, links) {
   const list = document.querySelector('div[data-panel="Custom0"] > ul.slide-menu-items');
-  if (!list) return;
+  // With `menu: false`, Quarto has a menu that only opens at a key.
+  if (!list || !document.querySelector('.slide-menu-button')) return false;
   const last = list.querySelector('li.slide-tool-item:last-child');
   let next = last ? parseInt(last.dataset.item, 10) + 1 : 0;
   const menu = () => globalThis.Reveal?.getPlugin?.('menu');
@@ -110,6 +123,51 @@ function qwebrAddToRevealMenu(status, links) {
     menu()?.openPanel?.(null, panel.dataset.panel);
     panel.scrollTop += heading.getBoundingClientRect().top - panel.getBoundingClientRect().top;
   });
+  return true;
+}
+
+// Function to add a button to slides that opens `panel`. It is where the button of
+// the menu would be. Returns the button's name, which says what R is doing.
+function qwebrAddSlideButton(panel, mark) {
+  const deck = document.querySelector('.reveal');
+  // The corner is shared with quarto-pyodide, which adds its own button.
+  let corner = deck.querySelector(':scope > .quarto-slide-buttons');
+  if (!corner) {
+    corner = qwebrElement('div', 'quarto-slide-buttons');
+    deck.append(corner);
+  }
+  const root = qwebrElement('details', 'qwebr-slide-button');
+  const button = qwebrElement('summary');
+  const name = qwebrElement('span', 'qwebr-visually-hidden');
+  button.append(qwebrIcon('r-project'), name, mark);
+  root.append(button, panel);
+  corner.append(root);
+
+  // After a click, the keys are for the slides again.
+  const close = (clicked) => {
+    root.open = false;
+    if (clicked) document.activeElement?.blur();
+    else button.focus({ preventScroll: true });
+  };
+  button.addEventListener('click', (event) => {
+    if (root.open && event.detail) button.blur();
+  });
+  // Close after a choice, so the slide behind it is visible again.
+  panel.addEventListener('click', (event) => {
+    if (event.target.closest('a[href]')) close(event.detail > 0);
+  });
+  root.addEventListener('keydown', (event) => {
+    if (event.key === ' ' || event.key === 'Enter') event.stopPropagation();
+    if (event.key !== 'Escape' || !root.open) return;
+    event.stopPropagation();
+    close(false);
+  });
+  document.addEventListener('click', (event) => {
+    if (!root.contains(event.target)) root.open = false;
+  });
+
+  qwebrOfferTools(() => { root.open = true; }, 'at the ', 'bottom left');
+  return name;
 }
 
 class QwebrPanel {
@@ -134,6 +192,8 @@ class QwebrPanel {
     this.marks = new Map();
     // The menu's list of slides, on slides.
     this.slides = null;
+    // The name of the button that slides without a menu have.
+    this.buttonName = null;
   }
 
   /** The cells that wait for their turn. */
@@ -180,9 +240,20 @@ class QwebrPanel {
       this.menuMark = qwebrElement('span', 'qwebr-menu-mark');
       this.menuMark.append(qwebrElement('span', 'qwebr-mark'));
       const addToMenu = () => {
-        qwebrAddToRevealMenu([this.heading, ' ', this.status], links);
-        document.querySelector('.slide-menu-button')?.append(this.menuMark);
-        this.slides = document.querySelector('div[data-panel="Slides"]');
+        if (qwebrAddToRevealMenu([this.heading, ' ', this.status], links)) {
+          document.querySelector('.slide-menu-button').append(this.menuMark);
+          this.slides = document.querySelector('div[data-panel="Slides"]');
+        } else {
+          this.icons = qwebrMarginIcons;
+          for (const link of links) {
+            const icon = link.querySelector('i');
+            const [use] = Object.entries(qwebrSlideIcons).find(([, name]) => name === icon.dataset.icon);
+            icon.dataset.icon = this.icons[use];
+          }
+          const panel = qwebrElement('div', 'quarto-code-links qwebr-panel');
+          panel.append(this.status, qwebrLinkList(links.map((link) => [link])));
+          this.buttonName = qwebrAddSlideButton(panel, this.menuMark);
+        }
         this.update();
       };
       const Reveal = globalThis.Reveal;
@@ -198,12 +269,7 @@ class QwebrPanel {
 
     this.stopLink = qwebrActionLink('qwebr-stop-all', this.icons.stop, 'Stop all cells', 'Stop the running cell and empty the queue', () => this.stopAll());
     this.stopLink.hidden = true;
-    const list = qwebrElement('ul');
-    for (const links of [...(this.cells.length ? [[this.runLink, this.stopLink]] : []), [variables], [history], [this.restartLink]]) {
-      const item = qwebrElement('li');
-      item.append(...links);
-      list.append(item);
-    }
+    const list = qwebrLinkList([...(this.cells.length ? [[this.runLink, this.stopLink]] : []), [variables], [history], [this.restartLink]]);
     root.append(this.heading, this.status, list);
     qwebrMarginSidebar().append(root);
 
@@ -352,6 +418,7 @@ class QwebrPanel {
     if (this.menuMark) this.menuMark.dataset.phase = phase;
     const name = cell && qwebrCellName(cell.options.label, cell.id);
     this.headline.textContent = !cell ? this.message : this.waiting ? `${name.replace(/^cell /, 'Cell ')} needs an answer` : `Running ${name}`;
+    if (this.buttonName) this.buttonName.textContent = phase === 'ready' ? 'R is ready' : this.headline.textContent;
     if (cell) this.headline.href = `#${cell.element.id}`;
     else this.headline.removeAttribute('href');
     // While busy, the note finishes the sentence. Otherwise it stands alone.

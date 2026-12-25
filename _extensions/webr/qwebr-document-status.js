@@ -132,14 +132,16 @@ class QwebrToast {
     corner.append(this.root);
   }
 
-  addHint(openTools) {
+  addHint(openTools, before, place) {
     this.hint = document.createElement("p");
     this.hint.className = "qwebr-toast-hint";
-    const link = qwebrToastButton("menu under Tools", () => {
+    const link = qwebrToastButton(place, (event) => {
+      // Tools that close on a click elsewhere would close again.
+      event.stopPropagation();
       this.hide();
       openTools();
     });
-    this.hint.append("Find variables, history and restart in the ", link, ".");
+    this.hint.append("Find variables, history and restart ", before, link, ".");
     this.body.append(this.hint);
   }
 
@@ -188,9 +190,9 @@ class QwebrToast {
   }
 }
 
-// Function for the panel to say that the deck's menu has tools for R
-globalThis.qwebrOfferTools = function(openTools) {
-  qwebrToast?.addHint(openTools);
+// Function for the panel to say where the deck has tools for R
+globalThis.qwebrOfferTools = function(openTools, before = "in the ", place = "menu under Tools") {
+  qwebrToast?.addHint(openTools, before, place);
 }
 
 // Function for cells to say that the reader runs one
