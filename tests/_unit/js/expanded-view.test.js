@@ -25,6 +25,15 @@ describe('the expanded view', () => {
   const press = (name) => $$('.qwebr-expanded button').find((button) => (button.getAttribute('aria-label') ?? button.textContent.trim()) === name).click()
   const key = (target, name) => target.dispatchEvent(new ctx.KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true }))
   const closed = () => view().dataset.closed
+  const type = (id, code) => {
+    ctx.qwebrEditorInstances[id].getValue = () => code
+    ctx.qwebrFollowEdits(CELLS[id - 1])
+  }
+  const start = (id) => {
+    ctx.qwebrPanel.noteCode(id)
+    ctx.qwebrCellStarted(id)
+  }
+  const finish = (id) => ctx.qwebrCellFinished(id, false, 5)
 
   /** The page on a screen that is `width` pixels wide */
   const load = ({ width = 1200, body = PAGE, cells = CELLS, scripts = SCRIPTS } = {}) => {
@@ -99,7 +108,7 @@ describe('the expanded view', () => {
     load()
     expand(1)
     expect(area(1).querySelectorAll('section')).toHaveLength(0)
-    expect($$('.qwebr-expanded [role=region]').map((part) => part.getAttribute('aria-label'))).toEqual(['Code', 'Variables'])
+    expect($$('.qwebr-expanded [role=region]').map((part) => part.getAttribute('aria-label'))).toEqual(['Cells', 'Code', 'Variables'])
   })
 
   it('gives the code a size to read, and takes it back', () => {
@@ -162,7 +171,7 @@ describe('the expanded view', () => {
     // What is open stays open for the next cell.
     press('Next cell: Fit a model')
     expect(closed()).toBe('variables output')
-    expect($$('.qwebr-view-fold').map((fold) => fold.getAttribute('aria-expanded'))).toEqual(['true', 'false', 'false'])
+    expect($$('.qwebr-view-fold').map((fold) => fold.getAttribute('aria-expanded'))).toEqual(['true', 'true', 'false', 'false'])
     press('Variables')
     expect(closed()).toBe('output')
     expect($('.qwebr-view-variables .qwebr-cell-variables').hidden).toBe(false)
@@ -181,10 +190,10 @@ describe('the expanded view', () => {
     expect(view()).toBe(area(1))
   })
 
-  it('starts without the variables on narrower screens', () => {
+  it('starts without the list and the variables on narrower screens', () => {
     load({ width: 800 })
     expand(1)
-    expect(closed()).toBe('variables')
+    expect(closed()).toBe('cells variables')
   })
 
   it('shows the output again once the code runs', () => {
@@ -256,11 +265,13 @@ describe('the expanded view', () => {
     $('#qwebr-output-code-area-1').append(enlarge)
     enlarge.focus()
     enlarge.click()
-    expect([view(), closed().split(' ').includes('code')]).toEqual([area(1), true])
+    expect([view(), closed().split(' ').slice(0, 2)]).toEqual([area(1), ['cells', 'code']])
     // There may be other plots and text above it.
     await vi.waitFor(() => expect(ctx.HTMLElement.prototype.scrollIntoView.mock.contexts).toContain(enlarge.parentElement))
     key(area(1), 'Escape')
     expect(ctx.document.activeElement).toBe(enlarge)
+    expand(1)
+    expect(closed(), 'the list is back for the cell').toBe('')
   })
 
   it('hears the keys when nothing has the focus', () => {
@@ -305,5 +316,79 @@ describe('the expanded view', () => {
     expect(view().dataset.sheet).toBe('')
     key(ctx.document.activeElement, 'Escape')
     expect(view()).toBe(null)
+  })
+
+  describe('has a list of the cells', () => {
+    const items = () => $$('.qwebr-view-cell')
+    const marks = () => items().map((item) => item.querySelector('.qwebr-toc-mark').dataset.phase)
+    const edited = () => items().map((item) => !item.querySelector('.qwebr-view-edited').hidden)
+
+    it('names them, shows their first line, and says how far each one is', () => {
+      load()
+      expand(1)
+      expect(items().map((item) => [item.querySelector('.qwebr-view-cell-name').textContent, item.querySelector('code').textContent])).toEqual([
+        ['Look at the data', 'x1 <- 1'], ['Fit a model', 'x2 <- 2'], ['Plot it', 'x4 <- 4'],
+      ])
+      expect(items().map((item) => item.getAttribute('aria-current'))).toEqual(['true', null, null])
+      expect(marks()).toEqual(['idle', 'idle', 'idle'])
+      start(4)
+      expect(marks()).toEqual(['idle', 'idle', 'running'])
+      finish(4)
+      expect(marks()).toEqual(['idle', 'idle', 'done'])
+      expect(items()[2].querySelector('.qwebr-toc-mark').getAttribute('aria-label')).toBe('Done')
+    })
+
+    it('goes to the one that is clicked', () => {
+      load()
+      expand(1)
+      items()[2].click()
+      expect(view()).toBe(area(4))
+      expect(items().map((item) => item.getAttribute('aria-current'))).toEqual([null, null, 'true'])
+      expect(ctx.document.activeElement).toBe(items()[2])
+    })
+
+    it('says whose code has changed since it ran', () => {
+      load()
+      expand(1)
+      type(1, 'x1 <- 9')
+      expect(items()[0].querySelector('code').textContent).toBe('x1 <- 9')
+      expect(edited(), 'it has not run yet').toEqual([false, false, false])
+      start(1)
+      finish(1)
+      expect(edited()).toEqual([false, false, false])
+      type(1, 'x1 <- 10')
+      expect(edited()).toEqual([true, false, false])
+      expect($('.qwebr-view-since').hidden, 'also next to the button').toBe(false)
+      press('Back to the page')
+      expect($('.qwebr-view-since')).toBe(null)
+    })
+
+    it('opens and closes, and starts closed on narrower screens', () => {
+      load({ width: 900 })
+      expand(1)
+      expect(closed()).toBe('cells variables')
+      press('Cells')
+      expect(closed()).toBe('variables')
+      expect(items()).toHaveLength(3)
+    })
+
+    it('is not there for a single cell', () => {
+      load({ cells: [cell(1)] })
+      expand(1)
+      expect($('.qwebr-view-cells').hidden).toBe(true)
+    })
+
+    it('comes up from below on phones, with the history and the restart', () => {
+      load({ width: 390 })
+      expand(1)
+      expect($('.qwebr-view-bar .qwebr-view-session')).toBe(null)
+      press('Show the cells')
+      expect(view().dataset.sheet).toBe('cells')
+      expect($('.qwebr-view-cells .qwebr-view-session')).not.toBe(null)
+      expect(ctx.document.activeElement).toBe(items()[0])
+      items()[1].click()
+      expect(view()).toBe(area(2))
+      expect(view().dataset.sheet).toBe('')
+    })
   })
 })

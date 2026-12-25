@@ -40,6 +40,17 @@ test('a cell fills the window, with its output next to the code', async ({ page 
   expect(plot.height, 'as large as there is room for').toBeGreaterThan(500)
   expect(plot.y + plot.height).toBeLessThanOrEqual(760)
 
+  // The list leads to the cells, and tells which ran and which changed since.
+  const items = page.locator('.qwebr-view-cell')
+  await cell(2).locator('.view-lines').click()
+  await page.keyboard.type(' ')
+  await expect(items.nth(1)).toContainText('edited')
+  await expect(items.nth(0)).not.toHaveAttribute('data-edited')
+  await items.nth(0).click()
+  await expect(page.getByRole('dialog', { name: 'Look at the data' })).toBeVisible()
+  await expect(items.nth(0)).toBeFocused()
+  await items.nth(1).click()
+
   // The first Esc leaves the editor, where keys belong to the code.
   await cell(2).locator('.view-lines').click()
   await page.keyboard.press('Escape')
