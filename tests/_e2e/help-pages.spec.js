@@ -46,6 +46,21 @@ test('help on a page folds what is long, and is one line next to other results',
   await expect(file.locator('.qwebr-output-code-pager')).toHaveText('Just a file')
 })
 
+test('output has the background of the code, whatever the color of the page', async ({ page }) => {
+  await page.goto(`${baseURL}/help-page.html`)
+  await page.addStyleTag({ content: 'body { background-color: rgb(200, 150, 100) !important; }' })
+  const cell = page.locator('.qwebr-interactive-area').first()
+  for (const theme of ['vs', 'vs-dark']) {
+    await expect(cell.locator('.monaco-editor').first()).toHaveClass(new RegExp(`(^| )${theme}( |$)`))
+    const [output, code] = await cell.evaluate((node) => [node, node.querySelector('.monaco-editor .margin')]
+      .map((part) => getComputedStyle(part).backgroundColor.match(/[\d.]+/g).map(Number)))
+    // Opaque, and at most a shade off
+    expect(output, theme).toHaveLength(3)
+    expect(Math.max(...output.map((value, index) => Math.abs(value - code[index]))), theme).toBeLessThan(2)
+    await page.evaluate(() => document.body.classList.add('quarto-dark'))
+  }
+})
+
 test.describe('on a slide', () => {
   const go = async (page, number) => {
     await page.evaluate((index) => globalThis.Reveal.slide(index), number)
