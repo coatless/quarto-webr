@@ -1212,7 +1212,7 @@
     "href": "qwebr-release-notes.html",
     "title": "Release Notes",
     "section": "",
-    "text": "Let readers drag a number in your code and watch the result follow:\n```{webr-r}\n#| sliders:\n#|   bw: [1, 15]\nplot(density(faithful$waiting, bw = 4))\n```\nThe code stays editable, and the slider follows what readers type. (#341)",
+    "text": "Let readers drag a number in your code and watch the result follow:\n```{webr-r}\n#| sliders:\n#|   bw: [1, 15]\nplot(density(faithful$waiting, bw = 4))\n```\nThe code stays editable, and the slider follows what readers type. (#341)\n\n\n\nOn a page that isn’t white, output and help now have the same background as the code. Choose another one with --qwebr-output-bg. (#342)",
     "crumbs": [
       "Extra Information",
       "Release Notes"
@@ -1224,6 +1224,17 @@
     "title": "Release Notes",
     "section": "",
     "text": "Let readers drag a number in your code and watch the result follow:\n```{webr-r}\n#| sliders:\n#|   bw: [1, 15]\nplot(density(faithful$waiting, bw = 4))\n```\nThe code stays editable, and the slider follows what readers type. (#341)",
+    "crumbs": [
+      "Extra Information",
+      "Release Notes"
+    ]
+  },
+  {
+    "objectID": "qwebr-release-notes.html#colored-pages",
+    "href": "qwebr-release-notes.html#colored-pages",
+    "title": "Release Notes",
+    "section": "",
+    "text": "On a page that isn’t white, output and help now have the same background as the code. Choose another one with --qwebr-output-bg. (#342)",
     "crumbs": [
       "Extra Information",
       "Release Notes"
@@ -1883,7 +1894,7 @@
     "href": "qwebr-theming.html#colors",
     "title": "Theming Elements",
     "section": "Colors",
-    "text": "Colors\nEvery color of a cell is a CSS variable. These are the ones you are most likely to want:\n\n\n  \n  \n  \n  \n  \n  Error: object 'stepz' not found\n  \n  \n  \n  \n  \n  \n  Run\n  [1]\n  \n  Error\n  \n  1\n  sum(c(4, 7))\n  2\n  stepz\n  [1] 11\n  R\n  \n  Ready\n  --qwebr-border\n  --qwebr-error-bg\n  --qwebr-header-bg\n  --qwebr-error\n  --qwebr-button-border\n  --qwebr-stdout\n  --qwebr-button-bg\n  --qwebr-muted\n  --qwebr-text\n  --qwebr-logo\n  --qwebr-ready\n\n\n\n\n\n\n\n\n\n\n\n\nVariable\nLight\nDark\nColors\n\n\n\n\n--qwebr-header-bg\n#f6f7f8\n#2b2f33\nthe bar with the Run button\n\n\n--qwebr-border\n#dee2e6\n#3d4247\nthe frame of a cell and the lines inside it\n\n\n--qwebr-text\n#212529\n#e9ecef\nbuttons and values\n\n\n--qwebr-muted\n#6c757d\n#adb5bd\nthe run number, the time and other small text\n\n\n--qwebr-button-bg\n#ffffff\n#363b40\nthe Run button\n\n\n--qwebr-button-border\n#c9ced4\n#545b62\nthe frame of the Run button\n\n\n--qwebr-stdout\n#111111\n#eeeeee\nprinted text\n\n\n--qwebr-warning\n#7a5200\n#e5c07b\nwarnings\n\n\n--qwebr-error\n#b3261e\n#ff8a80\nerrors\n\n\n--qwebr-error-bg\n#fdecea\n#3b1d1d\nthe background of an error\n\n\n--qwebr-ready\n#0d7a20\n#5cd17a\nthe green dot and correct answers\n\n\n--qwebr-logo\n#276dc3\n#6ea3dc\nthe R logo\n\n\n\nThe rest are at the top of qwebr-styling.css.\nSet the ones you want to change in your stylesheet, once for light pages and once for dark ones:\nhtml body {\n  --qwebr-header-bg: #eef3f8;\n  --qwebr-border: #b9c9da;\n}\n\nhtml body.quarto-dark {\n  --qwebr-header-bg: #1d2a38;\n  --qwebr-border: #35506b;\n}\nIf your site only has a dark theme, use html body.qwebr-dark instead of html body.quarto-dark. The html in front makes your rules win over the built-in ones wherever Quarto puts them.\nTo color only some cells, give them a class with the classes option and set the variables on that class.",
+    "text": "Colors\nEvery color of a cell is a CSS variable. These are the ones you are most likely to want:\n\n\n  \n  \n  \n  \n  \n  Error: object 'stepz' not found\n  \n  \n  \n  \n  \n  \n  Run\n  [1]\n  \n  Error\n  \n  1\n  sum(c(4, 7))\n  2\n  stepz\n  [1] 11\n  R\n  \n  Ready\n  --qwebr-border\n  --qwebr-error-bg\n  --qwebr-header-bg\n  --qwebr-error\n  --qwebr-button-border\n  --qwebr-output-bg\n  --qwebr-stdout\n  --qwebr-button-bg\n  --qwebr-muted\n  --qwebr-text\n  --qwebr-logo\n  --qwebr-ready\n\n\n\n\n\n\n\n\n\n\n\n\nVariable\nLight\nDark\nColors\n\n\n\n\n--qwebr-header-bg\n#f6f7f8\n#2b2f33\nthe bar with the Run button\n\n\n--qwebr-border\n#dee2e6\n#3d4247\nthe frame of a cell and the lines inside it\n\n\n--qwebr-text\n#212529\n#e9ecef\nbuttons and values\n\n\n--qwebr-muted\n#6c757d\n#adb5bd\nthe run number, the time and other small text\n\n\n--qwebr-button-bg\n#ffffff\n#363b40\nthe Run button\n\n\n--qwebr-button-border\n#c9ced4\n#545b62\nthe frame of the Run button\n\n\n--qwebr-output-bg\n#ffffff\n#1e1e1e\nthe background of output, plots and help\n\n\n--qwebr-stdout\n#111111\n#eeeeee\nprinted text\n\n\n--qwebr-warning\n#7a5200\n#e5c07b\nwarnings\n\n\n--qwebr-error\n#b3261e\n#ff8a80\nerrors\n\n\n--qwebr-error-bg\n#fdecea\n#3b1d1d\nthe background of an error\n\n\n--qwebr-ready\n#0d7a20\n#5cd17a\nthe green dot and correct answers\n\n\n--qwebr-logo\n#276dc3\n#6ea3dc\nthe R logo\n\n\n\nThe rest are at the top of qwebr-styling.css.\nSet the ones you want to change in your stylesheet, once for light pages and once for dark ones:\nhtml body {\n  --qwebr-header-bg: #eef3f8;\n  --qwebr-border: #b9c9da;\n}\n\nhtml body.quarto-dark {\n  --qwebr-header-bg: #1d2a38;\n  --qwebr-border: #35506b;\n}\nIf your site only has a dark theme, use html body.qwebr-dark instead of html body.quarto-dark. The html in front makes your rules win over the built-in ones wherever Quarto puts them.\nTo color only some cells, give them a class with the classes option and set the variables on that class.",
     "crumbs": [
       "Deployment",
       "Theming Elements"

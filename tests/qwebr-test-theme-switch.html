@@ -95,6 +95,7 @@ body {
   --qwebr-caution: #9a5b00;
   --qwebr-focus: #0d6efd;
   --qwebr-on-focus: #ffffff;
+  --qwebr-output-bg: #ffffff;
   --qwebr-stdout: #111111;
   --qwebr-warning: #7a5200;
   --qwebr-error-bg: #fdecea;
@@ -130,6 +131,7 @@ body:is(.quarto-dark, .qwebr-dark),
   --qwebr-caution: #f0b429;
   --qwebr-focus: #6ea8fe;
   --qwebr-on-focus: #0b1a33;
+  --qwebr-output-bg: #1e1e1e;
   --qwebr-stdout: #eeeeee;
   --qwebr-warning: #e5c07b;
   --qwebr-error-bg: #3b1d1d;
@@ -167,6 +169,7 @@ body:is(.quarto-dark, .qwebr-dark),
 /* One card: the buttons, the code, what the cell is doing, and its output. */
 .qwebr-interactive-area {
   margin: 1rem 0;
+  background-color: var(--qwebr-output-bg);
   border: 1px solid var(--qwebr-border);
   border-radius: 0.5rem;
   overflow: hidden;
@@ -5914,7 +5917,7 @@ div.qwebr-interactive-area.qwebr-expanded {
   font-size: var(--qwebr-view-words);
   line-height: 1.5;
   text-align: left;
-  background-color: var(--qwebr-button-bg);
+  background-color: var(--qwebr-output-bg);
   border: none;
   border-radius: 0;
   outline: none;

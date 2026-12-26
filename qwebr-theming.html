@@ -141,6 +141,7 @@ body {
   --qwebr-caution: #9a5b00;
   --qwebr-focus: #0d6efd;
   --qwebr-on-focus: #ffffff;
+  --qwebr-output-bg: #ffffff;
   --qwebr-stdout: #111111;
   --qwebr-warning: #7a5200;
   --qwebr-error-bg: #fdecea;
@@ -176,6 +177,7 @@ body:is(.quarto-dark, .qwebr-dark),
   --qwebr-caution: #f0b429;
   --qwebr-focus: #6ea8fe;
   --qwebr-on-focus: #0b1a33;
+  --qwebr-output-bg: #1e1e1e;
   --qwebr-stdout: #eeeeee;
   --qwebr-warning: #e5c07b;
   --qwebr-error-bg: #3b1d1d;
@@ -213,6 +215,7 @@ body:is(.quarto-dark, .qwebr-dark),
 /* One card: the buttons, the code, what the cell is doing, and its output. */
 .qwebr-interactive-area {
   margin: 1rem 0;
+  background-color: var(--qwebr-output-bg);
   border: 1px solid var(--qwebr-border);
   border-radius: 0.5rem;
   overflow: hidden;
@@ -5960,7 +5963,7 @@ div.qwebr-interactive-area.qwebr-expanded {
   font-size: var(--qwebr-view-words);
   line-height: 1.5;
   text-align: left;
-  background-color: var(--qwebr-button-bg);
+  background-color: var(--qwebr-output-bg);
   border: none;
   border-radius: 0;
   outline: none;
@@ -10483,7 +10486,7 @@ async function qwebrRunCode(
     <div>
     <div class="quarto-title-meta-heading">Modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date-modified">December 25, 2026</p>
+      <p class="date-modified">December 26, 2026</p>
     </div>
   </div>
     
@@ -10512,10 +10515,10 @@ Note
 <h2 class="anchored" data-anchor-id="colors">Colors</h2>
 <p>Every color of a cell is a CSS variable. These are the ones you are most likely to want:</p>
 <div style="overflow-x: auto;">
-<svg id="drawing-colors" xmlns="http://www.w3.org/2000/svg" viewbox="-4 -4 768 396" role="img" aria-label="Which variable colors which part of a cell. --qwebr-header-bg is the bar on top, --qwebr-border the frame, --qwebr-logo the logo, --qwebr-button-bg and --qwebr-button-border the Run button, --qwebr-text its label, --qwebr-muted the run number, --qwebr-stdout the printed text, --qwebr-error and --qwebr-error-bg an error, and --qwebr-ready the dot in the panel.">
+<svg id="drawing-colors" xmlns="http://www.w3.org/2000/svg" viewbox="-4 -4 768 396" role="img" aria-label="Which variable colors which part of a cell. --qwebr-header-bg is the bar on top, --qwebr-border the frame, --qwebr-logo the logo, --qwebr-button-bg and --qwebr-button-border the Run button, --qwebr-text its label, --qwebr-muted the run number, --qwebr-output-bg the background of the output, --qwebr-stdout the printed text, --qwebr-error and --qwebr-error-bg an error, and --qwebr-ready the dot in the panel.">
   <style>
-    #drawing-colors { --text: var(--qwebr-text, #212529); --muted: var(--qwebr-muted, #6c757d); --border: var(--qwebr-border, #dee2e6); --toolbar-bg: var(--qwebr-header-bg, #f6f7f8); --button-bg: var(--qwebr-button-bg, #ffffff); --button-border: var(--qwebr-button-border, #c9ced4); --ready: var(--qwebr-ready, #0d7a20); --stderr: var(--qwebr-error, #b3261e); --logo: var(--qwebr-logo, #276dc3); --code-number: var(--qwebr-code-number, #098658); --stdout: var(--qwebr-stdout, #111111); --error-bg: var(--qwebr-error-bg, #fdecea); --error-border: var(--qwebr-error-border, #f1aeb5); }
-    .quarto-dark #drawing-colors { --text: var(--qwebr-text, #e9ecef); --muted: var(--qwebr-muted, #adb5bd); --border: var(--qwebr-border, #3d4247); --toolbar-bg: var(--qwebr-header-bg, #2b2f33); --button-bg: var(--qwebr-button-bg, #363b40); --button-border: var(--qwebr-button-border, #545b62); --ready: var(--qwebr-ready, #5cd17a); --stderr: var(--qwebr-error, #ff8a80); --logo: var(--qwebr-logo, #6ea3dc); --code-number: var(--qwebr-code-number, #b5cea8); --stdout: var(--qwebr-stdout, #eeeeee); --error-bg: var(--qwebr-error-bg, #3b1d1d); --error-border: var(--qwebr-error-border, #7a2e2e); }
+    #drawing-colors { --output-bg: var(--qwebr-output-bg, #ffffff); --text: var(--qwebr-text, #212529); --muted: var(--qwebr-muted, #6c757d); --border: var(--qwebr-border, #dee2e6); --toolbar-bg: var(--qwebr-header-bg, #f6f7f8); --button-bg: var(--qwebr-button-bg, #ffffff); --button-border: var(--qwebr-button-border, #c9ced4); --ready: var(--qwebr-ready, #0d7a20); --stderr: var(--qwebr-error, #b3261e); --logo: var(--qwebr-logo, #276dc3); --code-number: var(--qwebr-code-number, #098658); --stdout: var(--qwebr-stdout, #111111); --error-bg: var(--qwebr-error-bg, #fdecea); --error-border: var(--qwebr-error-border, #f1aeb5); }
+    .quarto-dark #drawing-colors { --output-bg: var(--qwebr-output-bg, #1e1e1e); --text: var(--qwebr-text, #e9ecef); --muted: var(--qwebr-muted, #adb5bd); --border: var(--qwebr-border, #3d4247); --toolbar-bg: var(--qwebr-header-bg, #2b2f33); --button-bg: var(--qwebr-button-bg, #363b40); --button-border: var(--qwebr-button-border, #545b62); --ready: var(--qwebr-ready, #5cd17a); --stderr: var(--qwebr-error, #ff8a80); --logo: var(--qwebr-logo, #6ea3dc); --code-number: var(--qwebr-code-number, #b5cea8); --stdout: var(--qwebr-stdout, #eeeeee); --error-bg: var(--qwebr-error-bg, #3b1d1d); --error-border: var(--qwebr-error-border, #7a2e2e); }
     #drawing-colors { display:block; width:100%; min-width:31rem; height:auto; margin:1rem 0; font-family:var(--bs-body-font-family,system-ui,sans-serif); font-size:13.5px }
     #drawing-colors text { fill:var(--text); white-space:pre }
     #drawing-colors .muted { fill:var(--muted) }
@@ -10524,7 +10527,7 @@ Note
     #drawing-colors .head2 { font-weight:600 }
     #drawing-colors .frame { fill:none; stroke:var(--border) }
     #drawing-colors .bar { fill:var(--toolbar-bg) }
-    #drawing-colors .paper { fill:var(--bs-body-bg,#fff) }
+    #drawing-colors .paper { fill:var(--output-bg) }
     #drawing-colors .button { fill:var(--button-bg); stroke:var(--button-border) }
     #drawing-colors .icon { fill:var(--text) }
     #drawing-colors .icon.muted { fill:var(--muted) }
@@ -10569,6 +10572,7 @@ Note
   <g class="note"><rect x="2" y="130" width="536" height="37" rx="4" class="ring"></rect><path d="M420 75L420 148" class="lead"></path><circle cx="420" cy="148" r="2.5" class="dot"></circle><rect x="400.5" y="75.5" width="11" height="11" rx="2.5" class="swatch" style="fill:var(--toolbar-bg)"></rect><text x="393" y="85" class="mono small" text-anchor="end">--qwebr-header-bg</text></g>
   <g class="note"><rect x="42" y="273" width="235.8" height="26" rx="4" class="ring"></rect><path d="M279.8 286L558 286" class="lead"></path><circle cx="279.8" cy="286" r="2.5" class="dot"></circle><rect x="566.5" y="280.5" width="11" height="11" rx="2.5" class="swatch" style="fill:var(--stderr)"></rect><text x="584" y="290.3" class="mono small">--qwebr-error</text></g>
   <g class="note"><rect x="38" y="132" width="68" height="32" rx="4" class="ring"></rect><path d="M48 29L48 134" class="lead"></path><circle cx="48" cy="134" r="2.5" class="dot"></circle><rect x="56.5" y="29.5" width="11" height="11" rx="2.5" class="swatch" style="fill:var(--button-border)"></rect><text x="74" y="39" class="mono small">--qwebr-button-border</text></g>
+  <g class="note"><rect x="2" y="228" width="536" height="37" rx="4" class="ring"></rect><path d="M500 231L558 231" class="lead"></path><circle cx="500" cy="231" r="2.5" class="dot"></circle><rect x="566.5" y="225.5" width="11" height="11" rx="2.5" class="swatch" style="fill:var(--output-bg)"></rect><text x="584" y="235.3" class="mono small">--qwebr-output-bg</text></g>
   <g class="note"><rect x="42" y="233" width="60" height="26" rx="4" class="ring"></rect><path d="M104.8 246.5L558 246.5" class="lead"></path><circle cx="104.8" cy="246.5" r="2.5" class="dot"></circle><rect x="566.5" y="241" width="11" height="11" rx="2.5" class="swatch" style="fill:var(--stdout)"></rect><text x="584" y="250.8" class="mono small">--qwebr-stdout</text></g>
   <g class="note"><rect x="43" y="137" width="58" height="22" rx="4" class="ring"></rect><path d="M62 52L62 141" class="lead"></path><circle cx="62" cy="141" r="2.5" class="dot"></circle><rect x="70.5" y="52.5" width="11" height="11" rx="2.5" class="swatch" style="fill:var(--button-bg)"></rect><text x="88" y="62" class="mono small">--qwebr-button-bg</text></g>
   <g class="note"><rect x="113" y="135" width="32" height="26" rx="4" class="ring"></rect><path d="M128 98L128 139" class="lead"></path><circle cx="128" cy="139" r="2.5" class="dot"></circle><rect x="136.5" y="98.5" width="11" height="11" rx="2.5" class="swatch" style="fill:var(--muted)"></rect><text x="154" y="108" class="mono small">--qwebr-muted</text></g>
@@ -10631,36 +10635,42 @@ Note
 <td>the frame of the Run button</td>
 </tr>
 <tr class="odd">
+<td><code>--qwebr-output-bg</code></td>
+<td><code>#ffffff</code></td>
+<td><code>#1e1e1e</code></td>
+<td>the background of output, plots and help</td>
+</tr>
+<tr class="even">
 <td><code>--qwebr-stdout</code></td>
 <td><code>#111111</code></td>
 <td><code>#eeeeee</code></td>
 <td>printed text</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>--qwebr-warning</code></td>
 <td><code>#7a5200</code></td>
 <td><code>#e5c07b</code></td>
 <td>warnings</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>--qwebr-error</code></td>
 <td><code>#b3261e</code></td>
 <td><code>#ff8a80</code></td>
 <td>errors</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>--qwebr-error-bg</code></td>
 <td><code>#fdecea</code></td>
 <td><code>#3b1d1d</code></td>
 <td>the background of an error</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>--qwebr-ready</code></td>
 <td><code>#0d7a20</code></td>
 <td><code>#5cd17a</code></td>
 <td>the green dot and correct answers</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>--qwebr-logo</code></td>
 <td><code>#276dc3</code></td>
 <td><code>#6ea3dc</code></td>
