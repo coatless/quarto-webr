@@ -6,7 +6,7 @@
 
 This community developed Quarto extension enables the [webR](https://docs.r-wasm.org/webr/latest/) code cell within various [Quarto](https://quarto.org/) formats, including [HTML](https://quarto.org/docs/output-formats/html-basics.html), [RevealJS](https://quarto.org/docs/presentations/revealjs/), [Websites](https://quarto.org/docs/websites/), [Blogs](https://quarto.org/docs/websites/website-blog.html), and [Books](https://quarto.org/docs/books). 
 
-![`quarto-webr` Filter in Action](https://i.imgur.com/JIQZIZ8.gif)
+[![Watch the quarto-webr trailer on YouTube. A geyser erupts at night beside a page with an R cell and the histogram it drew.](docs/images/quarto-webr-trailer.jpg)](https://youtu.be/naCg-045dr4)
 
 Take a look at a live example of the extension in action [here](https://quarto-webr.thecoatlessprofessor.com/examples/readme)! To delve deeper into the extension's capabilities, see our comprehensive [documentation website](https://quarto-webr.thecoatlessprofessor.com/).
 
